@@ -20,4 +20,18 @@
   .details {
     color: var(--color-text-secondary);
   }
+
+  .item {
+    display: flex;
+    gap: var(--space-inline-md);
+    align-items: center;
+  }
+
+  .thumb {
+    flex: none;
+    inline-size: var(--size-thumb);
+    block-size: var(--size-thumb);
+    border-radius: var(--radius-control);
+    object-fit: cover;
+  }
 }

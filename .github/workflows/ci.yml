@@ -47,7 +47,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # Supabase local y desechable (Auth + correo de prueba); nunca un proyecto remoto.
       - run: npm install --global supabase@3.2.0
-      - run: supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Variables de Supabase local
         run: |
           eval "$(supabase status -o env)"
