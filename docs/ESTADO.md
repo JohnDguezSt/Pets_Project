@@ -42,6 +42,9 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | Animal ajeno, inexistente o con identificador inválido: la misma página «No encontramos este animal» | Implementada | M-03 |
 | Ids de formulario únicos con `useId`: Next conserva ocultas las páginas visitadas y los ids repetidos rompían las etiquetas | Aplicada | — |
 | Tras guardar se invalida la caché de `/mis-mascotas` (`revalidatePath`) y el formulario de edición se vuelve a montar con cada versión | Aplicada | — |
+| Fotos en bucket privado `animal-photos` (solo WebP, 2 MB); ruta `<animal>/<foto>/(grande\|miniatura).webp`; ver exige vínculo activo, subir o borrar exige tutor; sin clave de servicio | Implementada | Precisión 6 |
+| Metadatos eliminados en el servidor con sharp (GPS, cámara, fecha, ICC, XMP); el navegador reduce la foto antes de enviarla (límite de Vercel ~4.5 MB) | Implementada | Precisión 6 |
+| Las fotos se muestran con enlaces firmados de 1 hora; cada foto nueva usa otra ruta (sin sobrescribir) y la anterior se borra después de guardar | Implementada | — |
 | Tipos de la base generados (`pnpm db:types` → `src/server/database.types.ts`) | Aplicada | — |
 
 ## Terminado
@@ -58,9 +61,11 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 
 - **Paso 6 — Perfil y edición:** perfil con especie, edad, nacimiento tal como se registró («Nació en marzo de 2023»), sexo y esterilizado; lo no registrado dice «Sin registrar» con enlace para completarlo. Edición con el mismo formulario del alta, precargado; aviso «Cambios guardados». Pruebas: perfil, edición (también cambiar precisión de fecha y cancelar), errores, otra cuenta recibe «No encontramos este animal» en perfil y edición, y un UPDATE forzado con su sesión no cambia nada; axe en claro y oscuro.
 
+- **Paso 7 — Foto opcional:** agregar, cambiar y quitar la foto desde el perfil; miniatura en la lista. Migración `20261201000000_foto_animal.sql` (columna `photo_path` con regla de pertenencia, bucket privado y sus políticas). 17 pruebas pgTAP nuevas (77 en total) y pruebas de navegador: la foto guardada no trae metadatos, la anterior se borra, archivos inválidos se rechazan y otra cuenta no puede ver, firmar, descargar, subir ni borrar. **Pendiente: aplicar la migración al proyecto de desarrollo.**
+
 ## Pendiente (en orden)
 
-1. **Paso 7:** fotografía opcional (bucket privado, limpieza de metadatos).
+1. **Aplicar la migración del paso 7 al proyecto de desarrollo** (lo hace la persona, guiada, con `--dry-run` primero).
 2. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
 3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 

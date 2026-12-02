@@ -62,7 +62,12 @@ async function MyPets({ searchParams }: Pick<PageProps<"/mis-mascotas">, "search
           </div>
           <Stack gap="sm" as="ul" role="list" aria-label={t.listLabel} className={styles.list}>
             {animals.map((animal) => (
-              <Card as="li" key={animal.id}>
+              <Card as="li" key={animal.id} className={styles.item}>
+                {animal.photoUrl ? (
+                  // Miniatura decorativa (el nombre está al lado); enlace firmado y temporal.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={animal.photoUrl} alt="" width={64} height={64} className={styles.thumb} />
+                ) : null}
                 <Stack gap="xs">
                   <h2 className={styles.name}>
                     <Link href={`/mis-mascotas/${animal.id}`}>{animal.name}</Link>
