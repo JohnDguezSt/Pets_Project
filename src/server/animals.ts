@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { DatePrecision } from "@/domain/animals/age";
 import type { Database } from "./database.types";
+import { signedPhotoUrls } from "./photos";
 import { createSupabaseServerClient } from "./supabase";
 
 export type AnimalSummary = {
@@ -11,6 +12,8 @@ export type AnimalSummary = {
   speciesUncertain: boolean;
   birthDate: string | null;
   birthDatePrecision: DatePrecision | null;
+  /** Enlace temporal a la foto (miniatura en la lista, grande en el perfil), o null. */
+  photoUrl: string | null;
 };
 
 type Enums = Database["public"]["Enums"];
@@ -19,6 +22,8 @@ export type AnimalDetail = AnimalSummary & {
   taxonId: string;
   sex: Enums["animal_sex"] | null;
   sterilized: Enums["tri_state"] | null;
+  /** Carpeta de la foto en el bucket, o null. */
+  photoPath: string | null;
   /** Instante de la última edición; identifica la versión de los datos. */
   updatedAt: string;
   /** La persona tiene un vínculo de tutor activo: puede editar. */
@@ -42,10 +47,14 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, taxon_certainty, taxon:taxa(common_name_es)")
+    .select("id, name, birth_date, birth_date_precision, taxon_certainty, photo_path, taxon:taxa(common_name_es)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
+  const photos = await signedPhotoUrls(
+    data.flatMap((row) => (row.photo_path ? [row.photo_path] : [])),
+    "miniatura",
+  );
   return data.map((row) => ({
     id: row.id,
     name: row.name,
@@ -53,6 +62,7 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
     speciesUncertain: row.taxon_certainty === "uncertain",
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
+    photoUrl: row.photo_path ? (photos.get(row.photo_path) ?? null) : null,
   }));
 }
 
@@ -67,7 +77,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     supabase
       .from("animals")
       .select(
-        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, updated_at, taxon:taxa(common_name_es)",
+        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, photo_path, updated_at, taxon:taxa(common_name_es)",
       )
       .eq("id", id)
       .eq("status", "active")
@@ -84,6 +94,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
   if (animal.error) throw new Error(`No se pudo leer el animal: ${animal.error.code}`);
   if (!animal.data) return null;
   const row = animal.data;
+  const photo = row.photo_path ? (await signedPhotoUrls([row.photo_path], "grande")).get(row.photo_path) : undefined;
   return {
     id: row.id,
     name: row.name,
@@ -94,6 +105,8 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     sterilized: row.sterilized,
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
+    photoPath: row.photo_path,
+    photoUrl: photo ?? null,
     updatedAt: row.updated_at,
     canEdit: (bond.data?.length ?? 0) > 0,
   };

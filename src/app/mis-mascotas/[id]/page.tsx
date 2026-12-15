@@ -40,6 +40,7 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
   if (!animal) notFound();
 
   const editHref = `/mis-mascotas/${animal.id}/editar`;
+  const notice = { guardado: t.saved, foto: t.photoSaved, "sin-foto": t.photoRemoved }[String(query.aviso)];
   const birth = formatBirth(animal.birthDate, animal.birthDatePrecision);
   const age = formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, todayIn(timeZone)));
 
@@ -59,10 +60,21 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
     <Stack gap="lg">
       <h1>{animal.name}</h1>
 
-      {query.aviso === "guardado" ? (
+      {notice ? (
         <Alert tone="success" announce="polite">
-          {t.saved}
+          {notice}
         </Alert>
+      ) : null}
+
+      {animal.photoUrl ? (
+        // Enlace firmado y temporal de un bucket privado: no pasa por la optimización de Next.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={animal.photoUrl} alt={t.photoAlt(animal.name)} className={styles.photo} />
+      ) : null}
+      {animal.canEdit ? (
+        <p>
+          <Link href={`/mis-mascotas/${animal.id}/foto`}>{animal.photoUrl ? t.photoChange : t.photoAdd}</Link>
+        </p>
       ) : null}
 
       <Stack gap="sm" as="section" aria-labelledby="details-title">

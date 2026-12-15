@@ -1,0 +1,16 @@
+@layer components {
+  .preview {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 20rem;
+    border-radius: var(--radius-card);
+    object-fit: contain;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-inline-md);
+    align-items: center;
+  }
+}

@@ -117,6 +117,7 @@
     --size-target-touch: var(--size-11);
     --size-content-max: 72rem;
     --size-reading-max: 68ch;
+    --size-thumb: var(--size-16);
 
     /* Radios */
     --radius-control: var(--radius-2);
