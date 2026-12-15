@@ -10,7 +10,10 @@ description: "UI/UX design intelligence for web, mobile, and desktop. This skill
 Copia local para Pets_Project (ver `../README.md`). Se copiaron solo el skill, sus referencias, sus datos y los scripts de búsqueda; no se incluyeron el CLI de npm, los hooks, el validador de datos ni las pruebas.
 
 1. **Stack fijo:** Next.js (App Router) con CSS nativo + CSS Modules + tokens en variables CSS. **Sin Tailwind**, sin shadcn ni otras librerías de UI. Si un resultado trae clases o configuración de Tailwind, tradúcelo a CSS Modules y tokens; no añadas dependencias. Para guías de stack usa `--stack nextjs` y descarta lo que dependa de Tailwind.
-2. **Estética:** amigable, humana, moderna, clara y confiable. **No** infantil, cartoon, excesivamente cozy, clínica ni futurista. Si existe el documento 20 de dirección visual del proyecto, síguelo por encima de cualquier recomendación de esta base de datos.
+2. **Dirección visual: la fuente es `docs/20_DIRECCION_VISUAL_Y_EXPERIENCIA.md`** (léelo antes de proponer estilo). Tiene prioridad sobre cualquier recomendación de esta base de datos.
+   - Están **[CONFIRMADOS]** la personalidad (§1: amigable, humana, moderna, confiable; no infantil, cartoon, cozy, clínica ni futurista) y los principios (§2), y aplican los antipatrones (§4) y la tabla Sí/No (§5).
+   - Paleta, marca, acento, tipografía, radios, sombras, densidades, proporciones de fotos e iconos siguen **[PENDIENTE]/[PROPUESTA]** (§6, §7, §11, §12, §20). Los resultados de `--design-system`, `--domain color` o `--domain typography` son **opciones a comparar**, nunca valores decididos: preséntalos así y no los conviertas en tokens definitivos sin aprobación.
+   - Usa la lista de evaluación de mockups (§19) para revisar pantallas.
 3. **Accesibilidad:** WCAG 2.2 AA como mínimo (contraste, foco visible, navegación con teclado, etiquetas, objetivos táctiles, `prefers-reduced-motion`). Ninguna recomendación de estilo justifica bajar este nivel.
 4. **Escritura de archivos:** el modo normal (búsqueda) solo lee `data/`. **No uses `--persist`, `--preview`, `--output-dir` ni `--force` sin autorización explícita del responsable**, porque escriben archivos en el repo o en carpetas temporales.
 5. **Privacidad:** no incluyas datos reales de usuarios o animales en las consultas.
