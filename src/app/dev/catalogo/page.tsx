@@ -5,6 +5,7 @@ import { Cluster, Container, Grid, Stack } from "@/design-system/layout";
 import { Alert, EmptyState, FormField } from "@/design-system/patterns";
 import { Button, ButtonLink, Card, Checkbox, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { AdBanner } from "@/features/ads/AdBanner";
+import { AdSlot } from "@/features/ads/AdSlot";
 import type { AdCampaign } from "@/features/ads/campaigns";
 import { isCatalogEnabled } from "./enabled";
 import styles from "./page.module.css";
@@ -184,6 +185,15 @@ export default function CatalogPage() {
         <Specimen title="AdBanner (publicidad, solo imagen)">
           {(theme) => <AdBanner campaign={{ ...sampleBanner, id: `ejemplo-${theme}` }} large />}
         </Specimen>
+
+        {/* Solo sobre marfil: la publicidad nunca va en zonas de tinta. */}
+        <Stack gap="sm" as="section" aria-label="AdSlot sin campaña">
+          <h2>AdSlot sin campaña («Anúnciate aquí»)</h2>
+          <Grid min="lg" gap="md">
+            <AdSlot slot="homeTop" today="2026-12-16" large />
+            <AdSlot slot="petProfile" today="2026-12-16" />
+          </Grid>
+        </Stack>
       </Stack>
     </Container>
   );
