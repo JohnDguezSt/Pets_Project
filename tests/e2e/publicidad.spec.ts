@@ -14,7 +14,7 @@ const campaign: AdCampaign = {
 };
 
 test.describe("bannerFor", () => {
-  test("sin campañas, ningún lugar muestra banner", () => {
+  test("sin campañas, ningún lugar tiene banner", () => {
     expect(bannerFor("homeTop", "2026-12-16")).toBeNull();
     expect(bannerFor("petsEmpty", "2026-12-16")).toBeNull();
   });

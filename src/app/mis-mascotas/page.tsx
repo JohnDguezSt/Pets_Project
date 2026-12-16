@@ -4,8 +4,7 @@ import { Icon } from "@/design-system/icons";
 import { Blob } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
-import { AdBanner } from "@/features/ads/AdBanner";
-import { bannerFor } from "@/features/ads/campaigns";
+import { AdSlot } from "@/features/ads/AdSlot";
 import { formatAge } from "@/features/animals/format-age";
 import { PetCard } from "@/features/animals/PetCard";
 import { AppShell } from "@/features/shell/AppShell";
@@ -41,7 +40,6 @@ async function MyPets() {
   );
 
   if (animals.length === 0) {
-    const banner = bannerFor("petsEmpty", toIsoDate(today));
     return (
       <>
         <ShellHeader title={title} />
@@ -66,7 +64,7 @@ async function MyPets() {
             {t.add}
           </ButtonLink>
         </section>
-        {banner ? <AdBanner campaign={banner} className={styles.emptyBanner} /> : null}
+        <AdSlot slot="petsEmpty" today={toIsoDate(today)} className={styles.emptyBanner} />
       </>
     );
   }

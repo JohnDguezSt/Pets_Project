@@ -5,8 +5,8 @@ import { Blob } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
-import { AdBanner } from "@/features/ads/AdBanner";
-import { bannerFor } from "@/features/ads/campaigns";
+import { AdSlot } from "@/features/ads/AdSlot";
+import { slotShown } from "@/features/ads/campaigns";
 import { formatAge } from "@/features/animals/format-age";
 import { FutureCard } from "@/features/shell/FutureCard";
 import { AppShell } from "@/features/shell/AppShell";
@@ -74,9 +74,9 @@ async function Dashboard({ userId }: { userId: string }) {
   const today = todayIn(timeZone);
   const date = toIsoDate(today);
   // Banners: el de arriba ocupa el lugar de la bienvenida; los otros dos van a la derecha en escritorio.
-  const top = bannerFor("homeTop", date);
-  const side1 = bannerFor("homeSide1", date);
-  const side2 = bannerFor("homeSide2", date);
+  const top = slotShown("homeTop", date);
+  const side1 = slotShown("homeSide1", date);
+  const side2 = slotShown("homeSide2", date);
   const future: { icon: IconName; title: string; text: string }[] = [
     { icon: "zap", ...t.quickActions },
     { icon: "calendar", ...t.nextCare },
@@ -88,7 +88,7 @@ async function Dashboard({ userId }: { userId: string }) {
       <ShellHeader title={name ? t.greetingName(name) : t.greeting} subtitle={t.subtitle} />
       <div className={styles.grid}>
         {top ? (
-          <AdBanner campaign={top} large className={styles.topBanner} />
+          <AdSlot slot="homeTop" today={date} large className={styles.topBanner} />
         ) : (
           <section className={styles.hero} aria-labelledby="hero-title">
             <div className={styles.heroArt} aria-hidden="true">
@@ -163,10 +163,10 @@ async function Dashboard({ userId }: { userId: string }) {
               {...card}
               className={index === 2 && (side1 || side2) ? `${styles.future} ${styles.futureWide}` : styles.future}
             />
-            {index === 1 && side1 ? <AdBanner campaign={side1} className={styles.sideBanner} /> : null}
+            {index === 1 && side1 ? <AdSlot slot="homeSide1" today={date} className={styles.sideBanner} /> : null}
           </Fragment>
         ))}
-        {side2 ? <AdBanner campaign={side2} className={styles.sideBanner} /> : null}
+        {side2 ? <AdSlot slot="homeSide2" today={date} className={styles.sideBanner} /> : null}
       </div>
     </AppShell>
   );

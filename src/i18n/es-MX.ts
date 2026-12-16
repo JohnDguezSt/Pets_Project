@@ -67,6 +67,9 @@ export const esMX = {
   ads: {
     label: "Publicidad",
     newTab: "(se abre en otra pestaña)",
+    emptyTitle: "Espacio para un banner",
+    emptyWide: "12:5 · mínimo 1200 × 500 px",
+    emptyLarge: "12:5 en móvil · 3:2 en escritorio (mínimo 1200 × 800 px)",
   },
   auth: {
     /** Panel de tinta junto al formulario (solo escritorio). */
