@@ -63,6 +63,11 @@ export const esMX = {
     search: "Buscar en la app",
     account: "Tu cuenta",
   },
+  /** Banners de negocios (solo imagen). */
+  ads: {
+    label: "Publicidad",
+    newTab: "(se abre en otra pestaña)",
+  },
   auth: {
     /** Panel de tinta junto al formulario (solo escritorio). */
     panel: {

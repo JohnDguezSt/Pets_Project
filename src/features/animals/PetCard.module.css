@@ -29,7 +29,7 @@
   }
 
   /* Sin foto: la inicial arriba, para que el panel no la tape */
-  .card:not([data-featured]) .photo {
+  .card:not([data-featured]) .photo[data-tone] {
     --initial-size: var(--font-size-fluid-display);
 
     place-items: start center;

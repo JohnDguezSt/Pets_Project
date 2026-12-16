@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { Cluster, Container, Grid, Stack } from "@/design-system/layout";
 import { Alert, EmptyState, FormField } from "@/design-system/patterns";
 import { Button, ButtonLink, Card, Checkbox, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { AdBanner } from "@/features/ads/AdBanner";
+import type { AdCampaign } from "@/features/ads/campaigns";
 import { isCatalogEnabled } from "./enabled";
 import styles from "./page.module.css";
 
@@ -178,10 +180,31 @@ export default function CatalogPage() {
             </Stack>
           )}
         </Specimen>
+
+        <Specimen title="AdBanner (publicidad, solo imagen)">
+          {(theme) => <AdBanner campaign={{ ...sampleBanner, id: `ejemplo-${theme}` }} large />}
+        </Specimen>
       </Stack>
     </Container>
   );
 }
+
+/** Banner de muestra: imagen SVG en línea, sin pedir nada a la red. */
+const sampleSvg = (w: number, h: number) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#1f6f8b"/><text x="60" y="${h / 2}" font-size="${h / 7}" fill="#fff" font-family="sans-serif">Banner de ejemplo</text></svg>`,
+  )}`;
+
+const sampleBanner: AdCampaign = {
+  id: "ejemplo",
+  alt: "Negocio de ejemplo: 20 % en baños",
+  href: "https://example.com",
+  wide: sampleSvg(1200, 500),
+  large: sampleSvg(1200, 800),
+  slots: [],
+  starts: "2026-01-01",
+  ends: "2026-12-31",
+};
 
 /**
  * Muestra el mismo ejemplo sobre marfil y sobre una zona de tinta (.toneInk),

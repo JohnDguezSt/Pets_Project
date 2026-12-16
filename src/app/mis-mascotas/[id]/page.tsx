@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
-import { ageFrom, parseCivilDate, todayIn } from "@/domain/animals/age";
+import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
+import { AdBanner } from "@/features/ads/AdBanner";
+import { bannerFor } from "@/features/ads/campaigns";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
@@ -46,8 +48,10 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
   const photoHref = `/mis-mascotas/${animal.id}/foto` as const;
   const notice = { guardado: t.saved, foto: t.photoSaved, "sin-foto": t.photoRemoved }[String(query.aviso)];
   const birth = formatBirth(animal.birthDate, animal.birthDatePrecision);
+  const today = todayIn(timeZone);
+  const banner = bannerFor("petProfile", toIsoDate(today));
   const age = birth
-    ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, todayIn(timeZone)))
+    ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today))
     : null;
   const long = animal.name.length > LONG_NAME;
   const species = animal.speciesUncertain
@@ -204,6 +208,9 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
           </ul>
           <FutureCard icon="calendar" {...t.nextCare} />
         </div>
+
+        {/* Publicidad al final del perfil (solo banner; nunca dentro de los datos). */}
+        {banner ? <AdBanner campaign={banner} /> : null}
       </div>
     </div>
   );

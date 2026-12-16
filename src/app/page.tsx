@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Blob } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-import { ageFrom, parseCivilDate, todayIn } from "@/domain/animals/age";
+import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
+import { AdBanner } from "@/features/ads/AdBanner";
+import { bannerFor } from "@/features/ads/campaigns";
 import { formatAge } from "@/features/animals/format-age";
 import { FutureCard } from "@/features/shell/FutureCard";
 import { AppShell } from "@/features/shell/AppShell";
@@ -70,6 +72,11 @@ async function Dashboard({ userId }: { userId: string }) {
     getMyTimeZone(userId),
   ]);
   const today = todayIn(timeZone);
+  const date = toIsoDate(today);
+  // Banners: el de arriba ocupa el lugar de la bienvenida; los otros dos van a la derecha en escritorio.
+  const top = bannerFor("homeTop", date);
+  const side1 = bannerFor("homeSide1", date);
+  const side2 = bannerFor("homeSide2", date);
   const future: { icon: IconName; title: string; text: string }[] = [
     { icon: "zap", ...t.quickActions },
     { icon: "calendar", ...t.nextCare },
@@ -80,28 +87,32 @@ async function Dashboard({ userId }: { userId: string }) {
     <AppShell current="home" tabBar>
       <ShellHeader title={name ? t.greetingName(name) : t.greeting} subtitle={t.subtitle} />
       <div className={styles.grid}>
-        <section className={styles.hero} aria-labelledby="hero-title">
-          <div className={styles.heroArt} aria-hidden="true">
-            <Blob tone="amber" shape={1} className={styles.heroBlobAmber} />
-            <Blob tone="teal" shape={2} className={styles.heroBlobTeal} />
-            <span className={`${styles.artCircle} ${styles.heroLg}`}>
-              <Icon name="dog" />
-            </span>
-            <span className={`${styles.artCircle} ${styles.heroSm}`}>
-              <Icon name="cat" />
-            </span>
-          </div>
-          <div className={styles.heroText}>
-            <h2 id="hero-title" className={styles.heroTitle}>
-              {t.heroTitle}
-            </h2>
-            <p className={styles.secondary}>{t.heroText}</p>
-            <ButtonLink href="/mis-mascotas/nueva" className={styles.heroButton}>
-              {getMessages().myPets.add}
-              <Icon name="arrowRight" />
-            </ButtonLink>
-          </div>
-        </section>
+        {top ? (
+          <AdBanner campaign={top} large className={styles.topBanner} />
+        ) : (
+          <section className={styles.hero} aria-labelledby="hero-title">
+            <div className={styles.heroArt} aria-hidden="true">
+              <Blob tone="amber" shape={1} className={styles.heroBlobAmber} />
+              <Blob tone="teal" shape={2} className={styles.heroBlobTeal} />
+              <span className={`${styles.artCircle} ${styles.heroLg}`}>
+                <Icon name="dog" />
+              </span>
+              <span className={`${styles.artCircle} ${styles.heroSm}`}>
+                <Icon name="cat" />
+              </span>
+            </div>
+            <div className={styles.heroText}>
+              <h2 id="hero-title" className={styles.heroTitle}>
+                {t.heroTitle}
+              </h2>
+              <p className={styles.secondary}>{t.heroText}</p>
+              <ButtonLink href="/mis-mascotas/nueva" className={styles.heroButton}>
+                {getMessages().myPets.add}
+                <Icon name="arrowRight" />
+              </ButtonLink>
+            </div>
+          </section>
+        )}
 
         <section className={styles.panel} aria-labelledby="pets-title">
           <div className={styles.panelHead}>
@@ -145,9 +156,17 @@ async function Dashboard({ userId }: { userId: string }) {
           </ul>
         </section>
 
-        {future.map((card) => (
-          <FutureCard key={card.title} {...card} className={styles.future} />
+        {/* Escritorio (maqueta): acciones, próximos y un banner; consejos a lo ancho y otro banner */}
+        {future.map((card, index) => (
+          <Fragment key={card.title}>
+            <FutureCard
+              {...card}
+              className={index === 2 && (side1 || side2) ? `${styles.future} ${styles.futureWide}` : styles.future}
+            />
+            {index === 1 && side1 ? <AdBanner campaign={side1} className={styles.sideBanner} /> : null}
+          </Fragment>
         ))}
+        {side2 ? <AdBanner campaign={side2} className={styles.sideBanner} /> : null}
       </div>
     </AppShell>
   );

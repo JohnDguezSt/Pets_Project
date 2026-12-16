@@ -433,6 +433,11 @@
   }
 
 
+  /* Banners de la columna derecha: solo en escritorio */
+  .sideBanner {
+    display: none;
+  }
+
   @media (width >= 40rem) {
     .mini {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -458,8 +463,21 @@
       grid-column: span 6;
     }
 
-    .future {
+    .future,
+    .sideBanner {
       grid-column: span 4;
+    }
+
+    .sideBanner {
+      display: block;
+    }
+
+    .futureWide {
+      grid-column: span 8;
+    }
+
+    .topBanner {
+      grid-column: span 6;
     }
 
     .hero {
