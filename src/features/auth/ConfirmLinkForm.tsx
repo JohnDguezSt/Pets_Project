@@ -36,9 +36,7 @@ export function ConfirmLinkForm({ link }: { link: ConfirmLink }) {
             <input type="hidden" name="purpose" value={link.purpose} />
           </>
         )}
-        <div>
-          <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
-        </div>
+        <SubmitButton block pendingLabel={t.submitting}>{t.submit}</SubmitButton>
       </Stack>
     </form>
   );

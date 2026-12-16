@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { getMessages, locale } from "@/i18n";
 import "@/design-system/styles/index.css";
-import { SiteHeader } from "./SiteHeader";
+import { bricolage, quicksand } from "./fonts";
 
 const t = getMessages();
 
@@ -16,25 +16,21 @@ export const metadata: Metadata = {
 };
 
 /*
- * Colores de la barra del navegador. No pueden leer variables CSS, así que
- * repiten los valores de --color-surface-page de tokens/base.css.
+ * Color de la barra del navegador. No puede leer variables CSS, así que
+ * repite --color-surface-page (marfil). Un solo aspecto: sin tema oscuro.
  */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f5f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#181613" },
-  ],
+  colorScheme: "light",
+  themeColor: "#f7f5f0",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={locale}>
+    <html lang={locale} className={`${quicksand.variable} ${bricolage.variable}`}>
       <body>
-        <SiteHeader />
         {children}
       </body>
     </html>

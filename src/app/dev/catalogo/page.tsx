@@ -183,16 +183,19 @@ export default function CatalogPage() {
   );
 }
 
-/** Muestra el mismo ejemplo en tema claro y oscuro, lado a lado. */
-function Specimen({ title, children }: { title: string; children: (theme: "light" | "dark") => ReactNode }) {
+/**
+ * Muestra el mismo ejemplo sobre marfil y sobre una zona de tinta (.toneInk),
+ * las dos superficies del diseño. No hay tema oscuro.
+ */
+function Specimen({ title, children }: { title: string; children: (tone: "page" | "ink") => ReactNode }) {
   return (
     <Stack gap="sm" as="section" aria-label={title}>
       <h2>{title}</h2>
       <Grid min="lg" gap="md">
-        {(["light", "dark"] as const).map((theme) => (
-          <div key={theme} data-theme={theme} className={styles.theme}>
-            <p className={styles.themeLabel}>{theme === "light" ? "Claro" : "Oscuro"}</p>
-            {children(theme)}
+        {(["page", "ink"] as const).map((tone) => (
+          <div key={tone} data-tone={tone} className={tone === "ink" ? `${styles.theme} toneInk` : styles.theme}>
+            <p className={styles.themeLabel}>{tone === "page" ? "Sobre marfil" : "Sobre tinta"}</p>
+            {children(tone)}
           </div>
         ))}
       </Grid>

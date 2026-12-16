@@ -1,37 +1,113 @@
 @layer components {
-  .page {
-    padding-block: var(--space-section);
+  .accent {
+    color: inherit;
   }
 
-  .muted {
-    color: var(--color-text-secondary);
+  .desktopOnly {
+    display: none;
   }
 
-  .list {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
     padding: 0;
+    margin: 0;
     list-style: none;
   }
 
-  .name {
-    font-size: var(--text-heading-3-size);
-    line-height: var(--text-heading-3-line-height);
+  .addTop {
+    display: none;
   }
 
-  .details {
+  .empty {
+    display: grid;
+    flex: 1;
+    gap: var(--space-3);
+    align-content: center;
+    justify-items: center;
+    padding-block: var(--space-8);
+    text-align: center;
+  }
+
+  .emptyArt {
+    position: relative;
+    inline-size: 15rem;
+    block-size: 12rem;
+  }
+
+  .emptyBlob {
+    inset: var(--space-4) var(--space-1) 0;
+  }
+
+  .emptyIcon {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-brand-primary);
+  }
+
+  .emptyIconLg {
+    --icon-size: var(--size-11);
+
+    inset-block-start: 3.75rem;
+    inset-inline-start: 2.5rem;
+    inline-size: 5.375rem;
+    block-size: 5.375rem;
+  }
+
+  .emptyIconSm {
+    --icon-size: var(--size-9);
+
+    inset-block-start: 5.25rem;
+    inset-inline-start: 8.5rem;
+    inline-size: 4.375rem;
+    block-size: 4.375rem;
+  }
+
+
+  .emptyTitle {
+    font-size: var(--font-size-28);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+  }
+
+  .emptyText {
+    max-inline-size: 28ch;
     color: var(--color-text-secondary);
   }
 
-  .item {
-    display: flex;
-    gap: var(--space-inline-md);
-    align-items: center;
+  @media (width >= 40rem) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
-  .thumb {
-    flex: none;
-    inline-size: var(--size-thumb);
-    block-size: var(--size-thumb);
-    border-radius: var(--radius-control);
-    object-fit: cover;
+  @media (width >= 64rem) {
+    .accent {
+      color: var(--color-brand-primary);
+    }
+
+    .desktopOnly {
+      display: inline;
+    }
+
+    .addTop {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .addBottom {
+      display: none;
+    }
+
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 16.25rem;
+      gap: var(--space-5);
+    }
   }
 }

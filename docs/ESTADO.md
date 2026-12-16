@@ -9,7 +9,7 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | Next.js (App Router) + TypeScript estricto, desplegado en Vercel | Aprobada 17 nov 2026 | [ADR 0001](adr/0001-stack.md) |
 | Supabase (PostgreSQL, Auth, Storage) como backend | Aprobada | Instrucciones del proyecto |
 | CSS nativo + `@layer` + CSS Modules + tokens; sin Tailwind | Aprobada (R22-8) | Doc. 16 §6 |
-| Tema claro y oscuro con `light-dark()` y `color-scheme`, sin duplicar tokens | Implementada | `src/design-system/tokens/semantic.css` |
+| Un solo aspecto (sin tema claro/oscuro ni preferencia del sistema), decisión del responsable 2026-12-16; zonas de tinta con la clase `toneInk` | Implementada | `src/design-system/tokens/semantic.css` |
 | Paleta, tipografía y radios provisionales y neutros | Provisional hasta la marca (R24-1, R24-2, R24-4) | Doc. 20 §20 |
 | Idioma `es-MX`; zona horaria por persona; instantes en UTC | Aprobada | Precisión 3 |
 | Server Components por defecto; Client Components cuando la interacción lo justifique | Aprobada | Precisión 2 |
@@ -61,13 +61,14 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 
 - **Paso 6 — Perfil y edición:** perfil con especie, edad, nacimiento tal como se registró («Nació en marzo de 2023»), sexo y esterilizado; lo no registrado dice «Sin registrar» con enlace para completarlo. Edición con el mismo formulario del alta, precargado; aviso «Cambios guardados». Pruebas: perfil, edición (también cambiar precisión de fecha y cancelar), errores, otra cuenta recibe «No encontramos este animal» en perfil y edición, y un UPDATE forzado con su sesión no cambia nada; axe en claro y oscuro.
 
-- **Paso 7 — Foto opcional:** agregar, cambiar y quitar la foto desde el perfil; miniatura en la lista. Migración `20261201000000_foto_animal.sql` (columna `photo_path` con regla de pertenencia, bucket privado y sus políticas). 17 pruebas pgTAP nuevas (77 en total) y pruebas de navegador: la foto guardada no trae metadatos, la anterior se borra, archivos inválidos se rechazan y otra cuenta no puede ver, firmar, descargar, subir ni borrar. **Pendiente: aplicar la migración al proyecto de desarrollo.**
+- **Paso 7 — Foto opcional:** agregar, cambiar y quitar la foto desde el perfil; miniatura en la lista. Migración `20261201000000_foto_animal.sql` (columna `photo_path` con regla de pertenencia, bucket privado y sus políticas). 17 pruebas pgTAP nuevas (77 en total) y pruebas de navegador: la foto guardada no trae metadatos, la anterior se borra, archivos inválidos se rechazan y otra cuenta no puede ver, firmar, descargar, subir ni borrar. Migración aplicada a desarrollo.
+
+- **Diseño «Paw Light» (provisional, aprobado en maqueta 2026-12-16):** paleta tinta/violeta/ámbar/teal/marfil, Bricolage Grotesque + Quicksand, iconos Lucide; barra lateral en escritorio y barra inferior en móvil (lo futuro marcado «Pronto»/«Futuro», sin datos inventados); bienvenida, entrar y crear cuenta en tinta; tarjetas de mascota con foto y panel difuminado; perfil con foto curva, aviso de datos pendientes y bloques; editar con avatar; registrar por pasos (la mascota se guarda al terminar el paso 3, el paso 4 es la foto opcional) y pantalla «¡Listo!». Sin migraciones.
 
 ## Pendiente (en orden)
 
-1. **Aplicar la migración del paso 7 al proyecto de desarrollo** (lo hace la persona, guiada, con `--dry-run` primero).
-2. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
-3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
+1. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
+2. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 
 ## Fuera del primer hito
 

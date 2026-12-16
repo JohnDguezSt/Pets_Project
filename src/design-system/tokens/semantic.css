@@ -2,72 +2,128 @@
  * Tokens SEMÁNTICOS: valores con una intención. Son los únicos que usan
  * componentes y páginas (doc. 16 §2).
  *
- * Tema claro y oscuro SIN duplicar: cada color se define una sola vez con
- * light-dark(claro, oscuro). El tema lo decide `color-scheme`:
- *   - por defecto, la preferencia del sistema;
- *   - <html data-theme="light|dark"> fuerza uno (elección manual, C-07).
+ * UN SOLO ASPECTO (decisión del responsable, dic. 2026): no hay tema claro
+ * ni oscuro ni se sigue la preferencia del sistema. Las zonas de tinta
+ * (barra lateral, acceso, pantalla de éxito) usan la clase .toneInk,
+ * que redefine estos mismos tokens para esa zona.
  */
 @layer tokens {
-  /*
-   * Se declaran también en cada [data-theme]: Chrome resuelve light-dark()
-   * en el elemento donde se declara la variable, así que una zona con otro
-   * tema necesita recalcularlas allí. Es la misma declaración, no una copia.
-   */
-  :root,
-  [data-theme] {
-    color-scheme: light dark;
+  :root {
+    color-scheme: light;
 
     /* Superficies */
-    --color-surface-page: light-dark(var(--color-neutral-50), var(--color-neutral-950));
-    --color-surface-card: light-dark(var(--color-neutral-0), var(--color-neutral-900));
-    --color-surface-raised: light-dark(var(--color-neutral-0), var(--color-neutral-850));
-    --color-surface-sunken: light-dark(var(--color-neutral-100), var(--color-neutral-950));
-    --color-surface-overlay: light-dark(var(--color-neutral-0), var(--color-neutral-850));
+    --color-surface-page: var(--color-ink-50);
+    --color-surface-card: var(--color-ink-0);
+    --color-surface-raised: var(--color-ink-0);
+    --color-surface-sunken: var(--color-ink-100);
+    --color-surface-overlay: var(--color-ink-0);
+    --color-surface-ink: var(--color-night-900);
+    --color-text-on-ink: var(--color-night-50);
 
     /* Texto */
-    --color-text-primary: light-dark(var(--color-neutral-900), var(--color-neutral-50));
-    --color-text-secondary: light-dark(var(--color-neutral-700), var(--color-neutral-200));
-    --color-text-muted: light-dark(var(--color-neutral-600), var(--color-neutral-300));
-    --color-text-link: light-dark(var(--color-neutral-900), var(--color-neutral-25));
-    --color-text-on-action: light-dark(var(--color-neutral-0), var(--color-neutral-950));
+    --color-text-primary: var(--color-night-900);
+    --color-text-secondary: var(--color-ink-600);
+    --color-text-muted: var(--color-ink-500);
+    --color-text-link: var(--color-violet-600);
+    --color-text-on-action: var(--color-ink-0);
 
-    /* Marca [PROVISIONAL]: neutra hasta el brief de marca (R24-1) */
-    --color-brand-primary: light-dark(var(--color-neutral-900), var(--color-neutral-50));
+    /* Marca [PROVISIONAL]: violeta hasta el brief de marca (R24-1) */
+    --color-brand-primary: var(--color-violet-600);
+    --color-brand-on-primary: var(--color-ink-0);
+    --color-brand-mark: var(--color-amber-400); /* huella del logotipo, sobre tinta */
 
-    /* Acciones */
-    --color-action-primary-bg: light-dark(var(--color-neutral-900), var(--color-neutral-50));
-    --color-action-primary-bg-hover: light-dark(var(--color-neutral-700), var(--color-neutral-200));
+    /* Acciones: cada estado es un color sólido propio */
+    --color-action-primary-bg: var(--color-violet-600);
+    --color-action-primary-bg-hover: var(--color-violet-700);
     --color-action-primary-text: var(--color-text-on-action);
-    --color-action-secondary-bg: light-dark(var(--color-neutral-0), var(--color-neutral-900));
-    --color-action-secondary-bg-hover: light-dark(var(--color-neutral-100), var(--color-neutral-850));
+    --color-action-secondary-bg: var(--color-ink-0);
+    --color-action-secondary-bg-hover: var(--color-ink-100);
     --color-action-secondary-text: var(--color-text-primary);
-    --color-action-danger-bg: light-dark(var(--color-red-700), var(--color-red-300));
-    --color-action-danger-text: light-dark(var(--color-neutral-0), var(--color-red-950));
-    --color-action-disabled-bg: light-dark(var(--color-neutral-200), var(--color-neutral-800));
-    --color-action-disabled-text: light-dark(var(--color-neutral-500), var(--color-neutral-400));
+    --color-action-danger-bg: var(--color-red-700);
+    --color-action-danger-text: var(--color-ink-0);
+    --color-action-disabled-bg: var(--color-ink-disabled-bg);
+    --color-action-disabled-text: var(--color-ink-disabled);
 
     /* Bordes */
-    --color-border-subtle: light-dark(var(--color-neutral-200), var(--color-neutral-800));
-    --color-border-strong: light-dark(var(--color-neutral-500), var(--color-neutral-500));
+    --color-border-subtle: var(--color-ink-200);
+    --color-border-strong: var(--color-ink-400);
     --border-width-thin: var(--border-width-1);
     --border-width-thick: var(--border-width-2);
+    --border-width-control: var(--border-width-1-5); /* campos, tarjetas y botones secundarios */
+
+    /*
+     * Acentos ámbar y teal: fondos de foto, manchas y bloques de datos.
+     * Texto encima SIEMPRE --color-text-on-accent (tinta).
+     */
+    --color-accent-amber: var(--color-amber-400);
+    --color-accent-teal: var(--color-teal-400);
+    --color-accent-violet: var(--color-violet-100);
+    --color-text-on-accent: var(--color-night-900);
+    --color-tile-amber: var(--color-amber-100);
+    --color-tile-teal: var(--color-teal-100);
+    --color-tile-violet: var(--color-violet-100);
+
+    /* Fondos de mascota sin foto: la inicial va en tinta */
+    --color-placeholder-1: var(--color-amber-400);
+    --color-placeholder-2: var(--color-teal-400);
+    --color-placeholder-3: var(--color-violet-100);
+    --color-placeholder-4: var(--color-amber-100);
+    --color-placeholder-5: var(--color-teal-100);
+    --color-placeholder-6: var(--color-ink-100);
+    --color-placeholder-text: var(--color-night-900);
+
+    /* Aviso de datos pendientes: violeta suave, distinto del ámbar de marca */
+    --color-pending-bg: var(--color-violet-50);
+    --color-pending-border: var(--color-violet-600);
+    --color-pending-text: var(--color-violet-900);
+
+    /* Etiqueta de función futura («Pronto»): neutra */
+    --color-future-bg: var(--color-ink-100);
+    --color-future-text: var(--color-ink-600);
+    --color-future-border: var(--color-ink-400);
+
+    /*
+     * Panel difuminado sobre las fotos de las tarjetas: ÚNICA excepción a
+     * «todo sólido», decidida por el responsable. Tinta al 80 % + desenfoque;
+     * el texto blanco cumple AA sobre foto blanca o negra.
+     * Sin soporte de backdrop-filter, o con transparencia reducida, es sólido.
+     */
+    --color-glass-bg: rgb(23 23 43 / 80%);
+    --color-glass-bg-solid: var(--color-night-900);
+    --color-glass-text: var(--color-ink-0);
+    --color-glass-text-secondary: #dedde8;
+    --color-glass-action-bg: var(--color-ink-0);
+    --color-glass-action-text: var(--color-night-900);
+    --blur-glass: 14px;
+
+    /* Etiqueta sólida sobre foto (especie en la tarjeta, botones redondos) */
+    --color-on-photo-bg: var(--color-ink-0);
+    --color-on-photo-text: var(--color-night-900);
 
     /* Estados: nunca solo color (doc. 20 §17) */
-    --color-status-danger-text: light-dark(var(--color-red-700), var(--color-red-300));
-    --color-status-danger-bg: light-dark(var(--color-red-50), var(--color-red-950));
-    --color-status-danger-border: light-dark(var(--color-red-600), var(--color-red-300));
-    --color-status-warning-text: light-dark(var(--color-amber-700), var(--color-amber-300));
-    --color-status-warning-bg: light-dark(var(--color-amber-50), var(--color-amber-950));
-    --color-status-warning-border: light-dark(var(--color-amber-600), var(--color-amber-300));
-    --color-status-success-text: light-dark(var(--color-green-700), var(--color-green-300));
-    --color-status-success-bg: light-dark(var(--color-green-50), var(--color-green-950));
-    --color-status-success-border: light-dark(var(--color-green-600), var(--color-green-300));
-    --color-status-info-text: light-dark(var(--color-blue-700), var(--color-blue-300));
-    --color-status-info-bg: light-dark(var(--color-blue-50), var(--color-blue-950));
-    --color-status-info-border: light-dark(var(--color-blue-600), var(--color-blue-300));
+    --color-status-danger-text: var(--color-red-700);
+    --color-status-danger-bg: var(--color-red-50);
+    --color-status-danger-border: var(--color-red-600);
+    --color-status-warning-text: var(--color-amber-700);
+    --color-status-warning-bg: var(--color-amber-50);
+    --color-status-warning-border: var(--color-amber-600);
+    --color-status-success-text: var(--color-green-700);
+    --color-status-success-bg: var(--color-green-50);
+    --color-status-success-border: var(--color-green-600);
+    --color-status-info-text: var(--color-blue-700);
+    --color-status-info-bg: var(--color-blue-50);
+    --color-status-info-border: var(--color-blue-600);
+
+    /* Error junto a un campo: cambia en zonas de tinta (los avisos no, tienen fondo propio) */
+    --color-field-error-text: var(--color-status-danger-text);
+    --color-field-error-border: var(--color-status-danger-border);
+
+    /* Texto y enlaces dentro de un aviso: fijos, también en zonas de tinta */
+    --color-status-body: var(--color-night-900);
+    --color-status-link: var(--color-violet-600);
 
     /* Foco: un único estilo en toda la aplicación */
-    --focus-ring-color: light-dark(var(--color-blue-700), var(--color-blue-300));
+    --focus-ring-color: var(--color-blue-700);
     --focus-ring-width: var(--border-width-2);
     --focus-ring-offset: var(--border-width-2);
 
@@ -84,27 +140,45 @@
     --space-section: var(--space-12);
     --space-gutter: var(--space-4);
 
-    /* Tipografía por rol (doc. 20 §7) */
+    /*
+     * Tipografía por rol (doc. 20 §7). Quicksand es de trazo fino: mínimo 500
+     * en el texto. Sus cifras no son tabulares e I/l se parecen, así que los
+     * títulos y TODOS los números (dosis, fechas, microchip) van en Bricolage
+     * con cifras tabulares (--font-data).
+     */
     --font-body: var(--font-family-sans);
+    --font-display: var(--font-family-display);
+    --font-data: var(--font-family-display);
+    --text-display-size: var(--font-size-fluid-display);
+    --text-display-weight: var(--font-weight-extrabold);
+    --text-display-line-height: var(--line-height-100);
     --text-heading-1-size: var(--font-size-fluid-heading);
-    --text-heading-1-weight: var(--font-weight-semibold);
-    --text-heading-1-line-height: var(--line-height-120);
+    --text-heading-1-weight: var(--font-weight-extrabold);
+    --text-heading-1-line-height: var(--line-height-110);
     --text-heading-2-size: var(--font-size-20);
-    --text-heading-2-weight: var(--font-weight-semibold);
+    --text-heading-2-weight: var(--font-weight-bold);
     --text-heading-2-line-height: var(--line-height-125);
-    --text-heading-3-size: var(--font-size-17);
-    --text-heading-3-weight: var(--font-weight-semibold);
-    --text-heading-3-line-height: var(--line-height-130);
+    --text-heading-3-size: var(--font-size-19);
+    --text-heading-3-weight: var(--font-weight-bold);
+    --text-heading-3-line-height: var(--line-height-120);
     --text-body-size: var(--font-size-16);
-    --text-body-weight: var(--font-weight-regular);
+    --text-body-weight: var(--font-weight-medium);
     --text-body-line-height: var(--line-height-150);
-    --text-label-size: var(--font-size-16);
-    --text-label-weight: var(--font-weight-medium);
+    --text-label-size: var(--font-size-14);
+    --text-label-weight: var(--font-weight-bold);
     --text-label-line-height: var(--line-height-130);
     --text-caption-size: var(--font-size-14);
-    --text-caption-weight: var(--font-weight-regular);
+    --text-caption-weight: var(--font-weight-semibold);
+    --text-hint-size: var(--font-size-13);
+    --text-small-size: var(--font-size-12);
+    --text-tiny-size: var(--font-size-11);
+    --text-button-size: var(--font-size-17);
+    --text-button-weight: var(--font-weight-bold);
+    --text-field-weight: var(--font-weight-semibold);
+    --text-page-title-size: var(--font-size-32);
+    --text-page-title-size-lg: clamp(2rem, 1.2rem + 2.5vw, 3.25rem);
     --text-caption-line-height: var(--line-height-140);
-    --text-data-weight: var(--font-weight-medium);
+    --text-data-weight: var(--font-weight-semibold);
     --text-data-numeric: tabular-nums;
 
     /* Tamaños */
@@ -113,20 +187,31 @@
     --size-control-sm: var(--size-9);
     --size-control-md: var(--size-11);
     --size-control-lg: var(--size-12);
+    --size-field: var(--size-13);
+    --size-button: var(--size-13-5);
+    --size-avatar-edit: var(--size-33);
     --size-target-min: var(--size-6);
     --size-target-touch: var(--size-11);
     --size-content-max: 72rem;
     --size-reading-max: 68ch;
     --size-thumb: var(--size-16);
+    --size-round-button: var(--size-12);
+    --size-profile-photo: var(--size-75);
+    --size-profile-photo-lg: var(--size-130);
+    --size-avatar-lg: var(--size-24);
 
-    /* Radios */
-    --radius-control: var(--radius-2);
-    --radius-card: var(--radius-3);
+    /* Radios: formas muy redondeadas; botones y campos en píldora */
+    --radius-control: var(--radius-full);
+    --radius-field: var(--radius-5);
+    --radius-alert: var(--radius-4);
+    --radius-card: var(--radius-6);
+    --radius-panel: var(--radius-5);
+    --radius-hero: var(--radius-7);
     --radius-pill: var(--radius-full);
 
-    /* Elevación: en oscuro se apoya en el tono de la superficie */
-    --shadow-raised: 0 1px 2px light-dark(rgb(33 31 27 / 8%), rgb(0 0 0 / 40%));
-    --shadow-overlay: 0 8px 24px light-dark(rgb(33 31 27 / 14%), rgb(0 0 0 / 55%));
+    /* Elevación: sin sombras (decisión del responsable); se separa con color o borde sólido */
+    --shadow-raised: none;
+    --shadow-overlay: none;
 
     /* Movimiento */
     --duration-fast: var(--duration-100);
@@ -145,21 +230,45 @@
     --layer-toast: 500;
 
     /* Proporciones de imagen (doc. 20 §8) [PENDIENTE] confirmar con fotos reales */
-    --aspect-card: 4 / 3;
+    --aspect-card: 3 / 4;
+    --aspect-card-featured: 5 / 4;
+    --aspect-hero: 1 / 1;
+    --aspect-hero-wide: 4 / 5;
     --aspect-avatar: 1 / 1;
   }
 
   /*
-   * Forzar un tema en la página (<html data-theme>) o en una zona concreta,
-   * como el catálogo interno. Los tokens se recalculan en ese elemento
-   * (ver el selector del bloque principal).
+   * Zona de tinta: barra lateral, entrar y crear cuenta, pantalla «¡Listo!».
+   * Redefine los tokens para que los componentes funcionen igual encima.
    */
-  [data-theme="light"] {
-    color-scheme: light;
-  }
-
-  [data-theme="dark"] {
+  .toneInk {
     color-scheme: dark;
+
+    --color-surface-page: var(--color-night-900);
+    --color-surface-card: var(--color-night-800);
+    --color-surface-raised: var(--color-night-800);
+    --color-surface-sunken: var(--color-night-750);
+    --color-surface-overlay: var(--color-night-800);
+    --color-text-primary: var(--color-night-50);
+    --color-text-secondary: var(--color-night-300);
+    --color-text-muted: var(--color-night-300);
+    --color-text-link: var(--color-violet-250);
+    --color-action-secondary-bg: var(--color-night-800);
+    --color-action-secondary-bg-hover: var(--color-night-750);
+    --color-action-secondary-text: var(--color-night-50);
+    --color-action-disabled-bg: var(--color-night-700);
+    --color-action-disabled-text: var(--color-night-300);
+    --color-border-subtle: var(--color-night-700);
+    --color-border-strong: var(--color-night-500);
+    --color-future-bg: var(--color-night-750);
+    --color-future-text: var(--color-night-300);
+    --color-future-border: var(--color-night-500);
+    --color-field-error-text: var(--color-red-300);
+    --color-field-error-border: var(--color-red-300);
+    --focus-ring-color: var(--color-blue-300);
+
+    background-color: var(--color-surface-page);
+    color: var(--color-text-primary);
   }
 
   /* Densidad compacta: expediente, historial, organizaciones (doc. 20 §11) */

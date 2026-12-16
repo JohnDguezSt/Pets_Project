@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Icon } from "../../icons";
+import { Icon, type IconName } from "../../icons";
 import styles from "./RadioGroup.module.css";
 
 export type RadioOption = {
@@ -7,6 +7,8 @@ export type RadioOption = {
   label: ReactNode;
   /** Aclaración breve debajo de la opción. */
   hint?: ReactNode;
+  /** Icono decorativo delante del texto (solo en `chips`). */
+  icon?: IconName;
 };
 
 type RadioGroupProps = {
@@ -22,6 +24,8 @@ type RadioGroupProps = {
   required?: boolean;
   disabled?: boolean;
   orientation?: "vertical" | "horizontal";
+  /** `chips`: opciones en píldora (estilo «Paw Light»); siguen siendo radios nativos. */
+  appearance?: "radios" | "chips";
   /** Avisa del valor elegido; solo desde un Client Component (p. ej. para mostrar campos que dependen de él). */
   onValueChange?: (value: string) => void;
 };
@@ -38,6 +42,7 @@ export function RadioGroup({
   required,
   disabled,
   orientation = "vertical",
+  appearance = "radios",
   onValueChange,
 }: RadioGroupProps) {
   const hintId = hint ? `${id}-hint` : undefined;
@@ -52,7 +57,7 @@ export function RadioGroup({
           {hint}
         </p>
       ) : null}
-      <div className={styles.options} data-orientation={orientation}>
+      <div className={styles.options} data-orientation={orientation} data-appearance={appearance}>
         {options.map((option, index) => {
           const optionId = `${id}-${index}`;
           const optionHintId = option.hint ? `${optionId}-hint` : undefined;
@@ -72,6 +77,7 @@ export function RadioGroup({
                 aria-describedby={[optionHintId, errorId].filter(Boolean).join(" ") || undefined}
               />
               <label htmlFor={optionId} className={styles.label}>
+                {option.icon ? <Icon name={option.icon} className={styles.optionIcon} /> : null}
                 {option.label}
                 {option.hint ? (
                   <span id={optionHintId} className={styles.optionHint}>

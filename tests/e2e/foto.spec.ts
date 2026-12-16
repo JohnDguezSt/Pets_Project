@@ -1,9 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
+import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Foto del animal contra Supabase LOCAL (con Storage). Crean cuentas con
@@ -14,17 +14,6 @@ test.beforeEach(({}, testInfo) => {
 });
 
 test.use({ timezoneId: "America/Mazatlan" });
-
-const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-async function sinViolaciones(page: Page) {
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-    expect(results.violations, `${colorScheme}: ${JSON.stringify(results.violations, null, 2)}`).toEqual([]);
-  }
-  await page.emulateMedia({ colorScheme: "light" });
-}
 
 /** JPEG grande con ubicación GPS, cámara y fecha. */
 async function fotoConGps(color: string) {
@@ -37,14 +26,7 @@ async function fotoConGps(color: string) {
     .toBuffer();
 }
 
-async function registrar(page: Page, nombre: string): Promise<string> {
-  await page.goto("/mis-mascotas/nueva");
-  await page.getByLabel("Nombre").filter({ visible: true }).fill(nombre);
-  await page.getByRole("radio", { name: "Gato" }).check();
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page).toHaveURL(/registrado=/);
-  return new URL(page.url()).searchParams.get("registrado")!;
-}
+const registrar = (page: Page, nombre: string) => registrarMascota(page, { nombre, especie: "Gato" });
 
 async function subir(page: Page, buffer: Buffer, nombre = "foto.jpg", mimeType = "image/jpeg") {
   await page
@@ -110,6 +92,16 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
   await expect(page.getByRole("img", { name: "Foto de Luna" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Agregar foto" })).toBeVisible();
   await expect.poll(async () => (await page.request.get(segunda)).ok()).toBe(false);
+});
+
+test("paso 4 del alta: la foto se guarda y lleva a «¡Listo!»", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("foto-alta"));
+  const id = await registrar(page, "Nube");
+  await expect(page.getByRole("heading", { level: 1, name: "Foto de Nube" })).toBeVisible();
+  await subir(page, await fotoConGps("#58a878"));
+  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}/listo$`));
+  await page.getByRole("link", { name: "Ver mi mascota" }).click();
+  await expect(page.getByRole("img", { name: "Foto de Nube" })).toBeVisible();
 });
 
 test("un archivo que no es foto se rechaza con un mensaje en el campo", async ({ page }) => {

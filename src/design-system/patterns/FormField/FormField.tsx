@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { getMessages } from "@/i18n";
 import { Icon } from "../../icons";
 import styles from "./FormField.module.css";
 
@@ -17,7 +16,7 @@ type FormFieldProps = {
   label: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
-  /** Por defecto los campos son opcionales y lo dicen; los obligatorios no llevan marca. */
+  /** Marca el control como obligatorio (atributo `required`). Lo opcional lo explica cada pantalla. */
   required?: boolean;
   /** Recibe los atributos de accesibilidad y devuelve el control (Input, Select…). */
   children: (control: FieldControlProps) => ReactNode;
@@ -29,7 +28,6 @@ type FormFieldProps = {
  * funcionalidad (doc. 16 §4).
  */
 export function FormField({ id, label, hint, error, required = false, children }: FormFieldProps) {
-  const t = getMessages().ui;
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
@@ -38,19 +36,18 @@ export function FormField({ id, label, hint, error, required = false, children }
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
         {label}
-        {required ? null : <span className={styles.optional}> ({t.optional})</span>}
       </label>
-      {hint ? (
-        <p id={hintId} className={styles.hint}>
-          {hint}
-        </p>
-      ) : null}
       {children({
         id,
         "aria-describedby": describedBy,
         "aria-invalid": error ? true : undefined,
         required: required || undefined,
       })}
+      {hint ? (
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
+      ) : null}
       {error ? (
         <p id={errorId} className={styles.error}>
           <Icon name="danger" size="sm" />

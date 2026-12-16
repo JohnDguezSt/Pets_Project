@@ -7,6 +7,7 @@ import { safeNextPath } from "@/domain/auth/safe-next-path";
 import { AuthPage } from "@/features/auth/AuthPage";
 import { SignInForm } from "@/features/auth/SignInForm";
 import { getMessages } from "@/i18n";
+import styles from "@/features/auth/AuthPage.module.css";
 
 const t = getMessages().auth.signIn;
 
@@ -14,7 +15,16 @@ export const metadata: Metadata = { title: t.title };
 
 export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
   return (
-    <AuthPage title={t.title}>
+    <AuthPage
+      title={t.welcome}
+      intro={t.welcomeIntro}
+      centered
+      footer={
+        <>
+          {t.noAccount} <Link href="/crear-cuenta">{t.createAccount}</Link>
+        </>
+      }
+    >
       <Stack gap="md">
         <Suspense fallback={null}>
           <PasswordUpdatedNotice searchParams={searchParams} />
@@ -27,14 +37,9 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
           }
         />
       </Stack>
-      <Stack gap="xs" as="ul" role="list">
-        <li>
-          <Link href="/recuperar">{t.forgot}</Link>
-        </li>
-        <li>
-          {t.noAccount} <Link href="/crear-cuenta">{t.createAccount}</Link>
-        </li>
-      </Stack>
+      <p className={styles.center}>
+        <Link href="/recuperar">{t.forgot}</Link>
+      </p>
     </AuthPage>
   );
 }

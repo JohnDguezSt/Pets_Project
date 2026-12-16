@@ -13,7 +13,7 @@ test.beforeEach(({}, testInfo) => {
 
 async function entrar(page: Page, correo: string, contrasena: string) {
   await page.getByLabel("Correo electrónico").filter({ visible: true }).fill(correo);
-  await page.getByLabel("Contraseña").filter({ visible: true }).fill(contrasena);
+  await page.getByLabel("Contraseña", { exact: true }).filter({ visible: true }).fill(contrasena);
   await page.getByRole("button", { name: "Entrar" }).click();
 }
 
@@ -25,16 +25,16 @@ test.describe("cuenta", () => {
     await crearCuentaConfirmada(page, correo);
 
     await expect(page.getByRole("heading", { level: 1, name: "Mis mascotas" })).toBeVisible();
-    await expect(page.getByText(correo)).toBeVisible();
+    await expect(page.getByText(correo).filter({ visible: true })).toBeVisible();
 
     // La sesión sobrevive a recargar.
     await page.reload();
-    await expect(page.getByText(correo)).toBeVisible();
+    await expect(page.getByText(correo).filter({ visible: true })).toBeVisible();
 
     // Salir.
-    await page.getByRole("button", { name: "Salir" }).click();
+    await page.getByRole("button", { name: "Salir" }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("link", { name: "Entrar" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toBeVisible();
 
     // Sin sesión, la página protegida manda a entrar y luego regresa.
     await page.goto("/mis-mascotas");
@@ -65,17 +65,17 @@ test.describe("cuenta", () => {
   test("datos inválidos: errores en cada campo y foco en el primero", async ({ page }) => {
     await page.goto("/crear-cuenta");
     await page.getByLabel("Correo electrónico").filter({ visible: true }).fill("no-es-correo");
-    await page.getByLabel("Contraseña").filter({ visible: true }).fill("corta");
+    await page.getByLabel("Contraseña", { exact: true }).filter({ visible: true }).fill("corta");
     await page.getByRole("button", { name: "Crear cuenta" }).click();
 
     const correo = page.getByLabel("Correo electrónico").filter({ visible: true });
     await expect(correo).toHaveAttribute("aria-invalid", "true");
     await expect(correo).toBeFocused();
     await expect(correo).toHaveAccessibleDescription(/correo válido/);
-    await expect(page.getByLabel("Contraseña").filter({ visible: true })).toHaveAccessibleDescription(/al menos 8 caracteres/);
+    await expect(page.getByLabel("Contraseña", { exact: true }).filter({ visible: true })).toHaveAccessibleDescription(/al menos 8 caracteres/);
     // El correo escrito se conserva; la contraseña no se devuelve.
     await expect(correo).toHaveValue("no-es-correo");
-    await expect(page.getByLabel("Contraseña").filter({ visible: true })).toHaveValue("");
+    await expect(page.getByLabel("Contraseña", { exact: true }).filter({ visible: true })).toHaveValue("");
   });
 
   test("contraseña incorrecta: mensaje genérico", async ({ page }) => {
@@ -88,7 +88,7 @@ test.describe("cuenta", () => {
   test("no redirige a otros sitios después de entrar", async ({ page }) => {
     const correo = correoDePrueba("redir");
     await crearCuentaConfirmada(page, correo);
-    await page.getByRole("button", { name: "Salir" }).click();
+    await page.getByRole("button", { name: "Salir" }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto("/entrar?siguiente=https%3A%2F%2Fevil.example%2Frobar");
@@ -109,7 +109,7 @@ test.describe("cuenta", () => {
   test("recuperar contraseña de punta a punta", async ({ page }) => {
     const correo = correoDePrueba("recupera");
     await crearCuentaConfirmada(page, correo);
-    await page.getByRole("button", { name: "Salir" }).click();
+    await page.getByRole("button", { name: "Salir" }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto("/recuperar");
@@ -152,7 +152,7 @@ test.describe("cuenta", () => {
     const correo = correoDePrueba("otro-navegador");
     await page.goto("/crear-cuenta");
     await page.getByLabel("Correo electrónico").filter({ visible: true }).fill(correo);
-    await page.getByLabel("Contraseña").filter({ visible: true }).fill(CONTRASENA);
+    await page.getByLabel("Contraseña", { exact: true }).filter({ visible: true }).fill(CONTRASENA);
     await page.getByRole("button", { name: "Crear cuenta" }).click();
     await expect(page.getByRole("status")).toContainText("Revisa tu correo");
 

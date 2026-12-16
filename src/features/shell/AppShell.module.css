@@ -1,0 +1,174 @@
+@layer components {
+  .shell {
+    min-block-size: 100dvh;
+  }
+
+  /* ---------- Barra lateral (solo escritorio) ---------- */
+  .side {
+    display: none;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg);
+    min-inline-size: 0;
+    padding: var(--space-4) var(--space-5) var(--space-8);
+  }
+
+  /* Hueco para que la barra inferior fija no tape el final de la página */
+  .main[data-tab-bar] {
+    padding-block-end: calc(var(--size-14) + var(--space-12));
+  }
+
+  @media (width >= 64rem) {
+    .shell {
+      display: grid;
+      grid-template-columns: 15.625rem minmax(0, 1fr);
+    }
+
+    .side {
+      position: sticky;
+      inset-block-start: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      block-size: 100dvh;
+      padding: var(--space-8) var(--space-4) var(--space-5);
+      overflow: hidden;
+    }
+
+    .main,
+    .main[data-tab-bar] {
+      gap: var(--space-6);
+      padding: var(--space-8) var(--space-8) var(--space-10);
+    }
+  }
+
+  .brand {
+    align-self: center;
+  }
+
+  .sideList {
+    position: relative;
+    z-index: var(--layer-sticky);
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .sideLink,
+  .sideSoon {
+    display: flex;
+    gap: var(--space-inline-md);
+    align-items: center;
+    min-block-size: var(--size-control-lg);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+  }
+
+  .sideLink {
+    color: var(--color-text-primary);
+  }
+
+  .sideLink[aria-current="page"] {
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  @media (hover: hover) {
+    .sideLink:not([aria-current="page"]):hover {
+      background-color: var(--color-surface-sunken);
+    }
+  }
+
+  .sideSoon {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .soonTag {
+    margin-inline-start: auto;
+    padding: 0 var(--space-2);
+    border: var(--border-width-thin) solid var(--color-future-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-future-bg);
+    color: var(--color-future-text);
+    font-size: var(--text-tiny-size);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* Mancha al pie de la barra lateral */
+  .sideBlob {
+    position: absolute;
+    inset-inline: calc(var(--space-10) * -1);
+    inset-block-end: calc(var(--space-16) * -1);
+    block-size: 11rem;
+    border-radius: 50% 50% 0 0 / 40% 60% 0 0;
+    background-color: var(--color-surface-sunken);
+    pointer-events: none;
+  }
+
+  .side > :last-child {
+    margin-block-start: auto;
+  }
+
+  /* ---------- Barra inferior (solo móvil) ---------- */
+  .tabBar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: var(--layer-sticky);
+    padding: var(--space-2) var(--space-2) calc(var(--space-3) + env(safe-area-inset-bottom));
+    border-block-start: var(--border-width-control) solid var(--color-border-subtle);
+    background-color: var(--color-surface-card);
+  }
+
+  .tabList {
+    display: flex;
+    justify-content: space-around;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .tab {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+    min-inline-size: var(--size-16);
+    min-block-size: var(--size-target-touch);
+    padding-block-start: var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--text-tiny-size);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+  }
+
+  .tab[aria-current="page"] {
+    color: var(--color-text-link);
+  }
+
+  .tabSoon {
+    color: var(--color-text-muted);
+  }
+
+  .tabSoon .soonTag {
+    position: absolute;
+    inset-block-start: calc(var(--space-2) * -1);
+    inset-inline-end: calc(var(--space-1) * -1);
+    margin: 0;
+  }
+
+  @media (width >= 64rem) {
+    .tabBar {
+      display: none;
+    }
+  }
+}

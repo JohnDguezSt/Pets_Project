@@ -1,6 +1,9 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useState } from "react";
 import { FormField } from "@/design-system/patterns";
-import { Input } from "@/design-system/primitives";
+import { Input, inputToggleClass } from "@/design-system/primitives";
+import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
 
 export function EmailField({ error, defaultValue }: { error?: string; defaultValue?: string }) {
@@ -14,6 +17,7 @@ export function EmailField({ error, defaultValue }: { error?: string; defaultVal
           {...control}
           name="email"
           type="email"
+          icon="mail"
           autoComplete="email"
           inputMode="email"
           spellCheck={false}
@@ -38,6 +42,7 @@ export function PasswordField({
 }) {
   const t = getMessages().auth.fields;
   const id = `${useId()}password`;
+  const [visible, setVisible] = useState(false);
   return (
     <FormField
       id={id}
@@ -50,7 +55,19 @@ export function PasswordField({
         <Input
           {...control}
           name="password"
-          type="password"
+          type={visible ? "text" : "password"}
+          icon="lock"
+          end={
+            <button
+              type="button"
+              className={inputToggleClass}
+              aria-pressed={visible}
+              aria-label={t.showPassword}
+              onClick={() => setVisible((v) => !v)}
+            >
+              <Icon name={visible ? "eye" : "eyeOff"} />
+            </button>
+          }
           autoComplete={kind === "new" ? "new-password" : "current-password"}
           minLength={kind === "new" ? 8 : undefined}
         />

@@ -9,6 +9,8 @@ export const esMX = {
   app: {
     name: "Plataforma de cuidado animal",
     shortName: "Cuidado animal",
+    /** [PROVISIONAL] Nombre y logotipo pendientes del brief de marca. */
+    brand: "TuPet",
     description: "Expediente, cuidados y recordatorios de tus animales, en un solo lugar.",
   },
   /** Textos genéricos de los componentes del sistema de diseño. */
@@ -24,15 +26,26 @@ export const esMX = {
     },
   },
   home: {
-    title: "Estamos construyendo la plataforma",
-    intro:
-      "Esta es una versión en desarrollo. Ya puedes crear tu cuenta y registrar a tus animales.",
-    nextTitle: "Lo que llegará primero",
-    next: [
-      "Consultar y editar el perfil básico de cada animal.",
-      "Agregar una foto, si quieres.",
-    ],
-    community: "La comunidad de tu ciudad llegará más adelante. No mostramos actividad simulada.",
+    /** Bienvenida sin sesión: una sola pantalla (el onboarding completo llega después). */
+    welcomeTitle: "Cuida, organiza y disfruta de tus mascotas",
+    haveAccount: "Ya tengo cuenta",
+    start: "Crear cuenta",
+    /** Inicio con sesión. */
+    greeting: "Hola",
+    greetingName: (name: string) => `Hola, ${name}`,
+    subtitle: "¿Listo para cuidar a tus mascotas?",
+    heroTitle: "Porque ellos hacen la vida mejor",
+    heroText: "Registra a tus mascotas y ten sus datos a la mano.",
+    seeAll: "Ver todas",
+    addPet: "Agregar mascota",
+    /** Módulos que aún no existen: se muestran marcados, sin datos de ejemplo. */
+    future: "Futuro",
+    quickActions: {
+      title: "Acciones rápidas",
+      text: "Agendar cita, registrar salud y ver expediente llegan con los módulos de cuidados y expediente.",
+    },
+    nextCare: { title: "Próximos cuidados", text: "Vacunas y recordatorios: módulo de cuidados. Sin datos de ejemplo." },
+    tips: { title: "Consejos para ti", text: "Contenido editorial revisado; se define más adelante." },
   },
   nav: {
     label: "Principal",
@@ -41,6 +54,13 @@ export const esMX = {
     signIn: "Entrar",
     signUp: "Crear cuenta",
     signOut: "Salir",
+    agenda: "Agenda",
+    community: "Comunidad",
+    profile: "Perfil",
+    settings: "Configuración",
+    soon: "Pronto",
+    search: "Buscar en la app",
+    account: "Tu cuenta",
   },
   auth: {
     fields: {
@@ -48,6 +68,7 @@ export const esMX = {
       password: "Contraseña",
       newPassword: "Contraseña nueva",
       passwordHint: "Mínimo 8 caracteres. Una frase larga es más segura y fácil de recordar.",
+      showPassword: "Mostrar contraseña",
     },
     validation: {
       emailRequired: "Escribe tu correo electrónico.",
@@ -70,6 +91,8 @@ export const esMX = {
     },
     signIn: {
       title: "Entrar",
+      welcome: "Bienvenido",
+      welcomeIntro: "Inicia sesión para continuar",
       submit: "Entrar",
       submitting: "Entrando…",
       forgot: "¿Olvidaste tu contraseña?",
@@ -79,6 +102,7 @@ export const esMX = {
     },
     signUp: {
       title: "Crear cuenta",
+      back: "Volver",
       intro: "Con tu cuenta guardas el expediente de tus animales. Solo tú lo ves.",
       submit: "Crear cuenta",
       submitting: "Creando cuenta…",
@@ -115,8 +139,11 @@ export const esMX = {
     title: "Mis mascotas",
     signedInAs: "Entraste como",
     add: "Registrar mascota",
-    emptyTitle: "Agrega a tu primera mascota",
-    emptyDescription: "Con su nombre y especie basta para empezar. Lo demás lo puedes completar después.",
+    titleStart: "Mis",
+    titleAccent: "mascotas",
+    count: (n: number) => (n === 1 ? "1 mascota registrada" : `${n} mascotas registradas`),
+    emptyTitle: "Aún no tienes mascotas",
+    emptyDescription: "Registra a tu primer amigo para comenzar.",
     listLabel: "Tus animales",
     registered: (name: string) => `Listo, registraste a ${name}.`,
     uncertainSpecies: "especie por confirmar",
@@ -126,6 +153,17 @@ export const esMX = {
     title: "Perfil de mascota",
     back: "Mis mascotas",
     edit: "Editar datos",
+    editShort: "Editar",
+    photoShort: "Foto",
+    pending: (count: number, list: string) =>
+      count === 1 ? `Falta 1 dato: ${list}.` : `Faltan ${count} datos: ${list}.`,
+    pendingNames: { birth: "nacimiento", sex: "sexo", sterilized: "esterilización" },
+    complete: "Completar",
+    add: "Agregar",
+    fullName: "Nombre completo",
+    soonTitle: "Próximamente",
+    soonItems: { vaccines: "Vacunas", health: "Salud", notes: "Notas" },
+    nextCare: { title: "Próximo cuidado", text: "Llega con el módulo de cuidados. Sin datos de ejemplo." },
     editTitle: (name: string) => `Editar a ${name}`,
     saved: "Cambios guardados.",
     detailsTitle: "Datos básicos",
@@ -134,6 +172,7 @@ export const esMX = {
     birth: "Nacimiento",
     sex: "Sexo",
     sterilized: "Esterilizado",
+    sterilizedFemale: "Esterilizada",
     notRecorded: "Sin registrar",
     /** Enlaces para completar un dato; cada uno nombra su campo para que sea único. */
     addBirth: "Agregar nacimiento",
@@ -155,7 +194,10 @@ export const esMX = {
     title: (name: string) => `Foto de ${name}`,
     current: "Foto actual",
     field: "Elige una foto",
-    hint: "JPEG, PNG o WebP. Antes de guardarla quitamos la ubicación y los datos de la cámara.",
+    hint: "JPEG, PNG o WebP. Quitamos la ubicación y otros datos ocultos.",
+    changeLater: "Puedes cambiarla después desde su perfil. Cada mascota tiene una foto.",
+    saved: (name: string, female: boolean) => `${name} ya está ${female ? "guardada" : "guardado"}`,
+    skip: "Omitir por ahora",
     preview: "Vista previa de la foto elegida",
     submit: "Guardar foto",
     submitting: "Guardando foto…",
@@ -171,6 +213,13 @@ export const esMX = {
       unexpected: "No pudimos guardar la foto. Vuelve a intentarlo en un momento.",
     },
   },
+  /** Pantalla «¡Listo!» al terminar el registro. */
+  animalDone: {
+    title: "¡Listo!",
+    text: (name: string) => `La información de ${name} se guardó correctamente.`,
+    view: "Ver mi mascota",
+    back: "Volver a Mis mascotas",
+  },
   /** Edad mostrada a partir de una fecha de nacimiento completa o parcial. */
   age: {
     unknown: "Edad sin registrar",
@@ -185,6 +234,18 @@ export const esMX = {
   animalForm: {
     title: "Registrar mascota",
     intro: "Solo el nombre y la especie son obligatorios. Si no sabes algo, déjalo así.",
+    introTitle: "¿Nueva mascota?",
+    introText: "Registra sus datos y comienza a cuidar de ella. Solo el nombre y la especie son obligatorios.",
+    start: "Empezar",
+    step: (n: number, name: string) => `Paso ${n} de 4 · ${name}`,
+    stepNames: ["Nombre y especie", "Nacimiento (opcional)", "Sexo y esterilización (opcional)", "Foto (opcional)"],
+    continue: "Continuar",
+    skipStep: "Omitir este paso",
+    previous: "Paso anterior",
+    backToProfile: "Volver al perfil",
+    changePhoto: "Cambiar foto",
+    saveAndContinue: "Guardar y seguir",
+    saveChanges: "Guardar cambios",
     back: "Volver a Mis mascotas",
     name: "Nombre",
     nameHint: "Como lo llamas en casa.",
@@ -226,6 +287,7 @@ export const esMX = {
       "diciembre",
     ],
     sterilized: "¿Está esterilizado?",
+    sterilizedFemale: "¿Está esterilizada?",
     sterilizedOptions: { yes: "Sí", no: "No", unknown: "No lo sé" },
     submit: "Guardar",
     submitting: "Guardando…",

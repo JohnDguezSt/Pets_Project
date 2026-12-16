@@ -6,6 +6,8 @@ type ButtonProps = {
   /** primary: la acción principal (una por vista). danger: acciones irreversibles, siempre con ConfirmDialog. */
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md";
+  /** Ocupa todo el ancho disponible. */
+  block?: boolean;
   /** Muestra el indicador de carga y bloquea el botón mientras dura la acción. */
   loading?: boolean;
   /** Texto durante la carga, por ejemplo «Guardando…». Por defecto, «Cargando…». */
@@ -17,6 +19,7 @@ type ButtonProps = {
 export function Button({
   variant = "primary",
   size = "md",
+  block = false,
   loading = false,
   loadingLabel,
   type = "button",
@@ -32,6 +35,7 @@ export function Button({
       className={className ? `${styles.button} ${className}` : styles.button}
       data-variant={variant}
       data-size={size}
+      data-block={block || undefined}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
     >

@@ -1,0 +1,65 @@
+@layer components {
+  .header {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+  }
+
+  .titles {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .title {
+    font-size: var(--text-page-title-size);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+    overflow-wrap: break-word;
+  }
+
+  .subtitle {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .search {
+    display: none;
+  }
+
+  .future {
+    margin-inline-start: auto;
+    padding: 0 var(--space-2);
+    border: var(--border-width-thin) solid var(--color-future-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-future-bg);
+    color: var(--color-future-text);
+    font-size: var(--text-tiny-size);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  @media (width >= 64rem) {
+    .title {
+      font-size: var(--text-page-title-size-lg);
+      line-height: var(--line-height-100);
+    }
+
+    .subtitle {
+      font-size: var(--font-size-19);
+    }
+
+    .search {
+      display: flex;
+      gap: var(--space-inline-sm);
+      align-items: center;
+      inline-size: 18.75rem;
+      min-block-size: var(--size-field);
+      padding-inline: var(--space-5);
+      border: var(--border-width-control) dashed var(--color-border-strong);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-surface-card);
+      color: var(--color-text-secondary);
+    }
+  }
+}

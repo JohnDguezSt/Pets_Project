@@ -1,9 +1,105 @@
 @layer components {
   .page {
-    padding-block: var(--space-section);
+    position: relative;
+    display: grid;
+    min-block-size: 100dvh;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .blobTop {
+    inset-block-start: -3.75rem;
+    inset-inline-end: -3.75rem;
+    inline-size: 10.5rem;
+    block-size: 9.5rem;
+  }
+
+  .blobBottom {
+    inset-block-end: -4rem;
+    inset-inline-end: -2rem;
+    inline-size: 9.5rem;
+    block-size: 5.75rem;
+  }
+
+  .inner {
+    position: relative;
+    z-index: var(--layer-sticky);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    padding: var(--space-8) var(--space-5) var(--space-12);
+    margin-inline: auto;
+  }
+
+  .back {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .brand {
+    align-self: center;
+  }
+
+  .header {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .header[data-centered] {
+    text-align: center;
+  }
+
+  .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
   }
 
   .intro {
     color: var(--color-text-secondary);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .footer {
+    margin-block-start: auto;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  /* Los enlaces de estas pantallas van en negrita, como en el diseño */
+  .page a:not(.back, .brand) {
+    font-weight: var(--font-weight-bold);
+  }
+
+  @media (width >= 64rem) {
+    .inner {
+      justify-content: center;
+    }
+
+    .blobTop {
+      inline-size: 22rem;
+      block-size: 19rem;
+    }
+
+    .blobBottom {
+      inline-size: 20rem;
+      block-size: 12rem;
+    }
   }
 }

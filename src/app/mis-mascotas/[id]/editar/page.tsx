@@ -1,28 +1,32 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Container, Stack } from "@/design-system/layout";
+import { Icon } from "@/design-system/icons";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { updateAnimal } from "@/features/animals/actions";
 import { AnimalForm } from "@/features/animals/AnimalForm";
+import { PetPhoto } from "@/features/animals/PetPhoto";
+import { ScreenBar } from "@/features/animals/ScreenBar";
 import { formValuesFrom } from "@/features/animals/form-values";
+import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone, getSpeciesCatalog } from "@/server/animals";
 import { requireUser } from "@/server/auth";
-import styles from "../page.module.css";
+import styles from "./page.module.css";
 
 const t = getMessages().animalProfile;
 
 export const metadata: Metadata = { title: t.edit, robots: { index: false } };
 
-/** Editar el perfil básico (M-15): el mismo formulario del alta, con los datos cargados. */
+/** Editar el perfil básico (M-15): una sola pantalla con los datos cargados. */
 export default function EditAnimalPage(props: PageProps<"/mis-mascotas/[id]/editar">) {
   return (
-    <Container as="main" width="reading" className={styles.page}>
+    <AppShell current="pets">
       <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
         <Edit {...props} />
       </Suspense>
-    </Container>
+    </AppShell>
   );
 }
 
@@ -35,18 +39,31 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
 
   const profileHref = `/mis-mascotas/${animal.id}`;
   return (
-    <Stack gap="lg">
-      <h1>{t.editTitle(animal.name)}</h1>
-      {/* Otra versión de los datos = formulario nuevo, aunque Next conserve la página anterior. */}
-      <AnimalForm
-        key={animal.updatedAt}
-        action={updateAnimal.bind(null, animal.id)}
-        catalog={catalog}
-        today={toIsoDate(todayIn(timeZone))}
-        initialValues={formValuesFrom(animal, catalog)}
-        backHref={profileHref}
-        backLabel={getMessages().ui.cancel}
-      />
-    </Stack>
+    // Otra versión de los datos = formulario nuevo, aunque Next conserve la página anterior.
+    <AnimalForm
+      key={animal.updatedAt}
+      mode="edit"
+      action={updateAnimal.bind(null, animal.id)}
+      catalog={catalog}
+      today={toIsoDate(todayIn(timeZone))}
+      initialValues={formValuesFrom(animal, catalog)}
+      header={
+        <>
+          <ScreenBar back={{ href: profileHref, label: getMessages().animalForm.backToProfile }}>
+            {t.editTitle(animal.name)}
+          </ScreenBar>
+          <div className={styles.avatar}>
+            <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={styles.avatarPhoto} />
+            <Link
+              href={`/mis-mascotas/${animal.id}/foto`}
+              className={styles.camera}
+              aria-label={animal.photoUrl ? t.photoChange : t.photoAdd}
+            >
+              <Icon name="camera" />
+            </Link>
+          </div>
+        </>
+      }
+    />
   );
 }

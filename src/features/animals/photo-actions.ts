@@ -45,6 +45,8 @@ async function setPhotoPath(animalId: string, photoPath: string | null): Promise
  */
 export async function uploadAnimalPhoto(
   animalId: string,
+  /** Paso 4 del alta: al terminar va a «¡Listo!» en vez de al perfil. Solo cambia a dónde se redirige. */
+  registering: boolean,
   _prev: PhotoFormState,
   formData: FormData,
 ): Promise<PhotoFormState> {
@@ -69,7 +71,11 @@ export async function uploadAnimalPhoto(
   if (animal.photoPath) await removePhotoFiles(animal.photoPath);
 
   revalidatePath("/mis-mascotas", "layout");
-  redirect(`/mis-mascotas/${encodeURIComponent(animal.id)}?aviso=foto`);
+  redirect(
+    registering
+      ? `/mis-mascotas/${encodeURIComponent(animal.id)}/listo`
+      : `/mis-mascotas/${encodeURIComponent(animal.id)}?aviso=foto`,
+  );
 }
 
 /** Quita la foto: primero del animal y luego sus archivos. */

@@ -10,9 +10,13 @@
     padding: var(--space-stack-md) var(--space-inline-lg);
     border: var(--border-width-thin) solid var(--alert-border);
     border-inline-start-width: var(--border-width-thick);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-alert);
     background-color: var(--alert-bg);
-    color: var(--color-text-primary);
+    color: var(--color-status-body);
+  }
+
+  .alert a {
+    color: var(--color-status-link);
   }
 
   .alert[data-tone="success"] {

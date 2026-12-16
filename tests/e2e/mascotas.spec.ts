@@ -1,28 +1,17 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
+import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
- * Mis mascotas y registrar mascota contra Supabase LOCAL. Crean cuentas con
- * correo, así que corren solo en el proyecto de escritorio.
+ * Mis mascotas y registrar mascota (por pasos) contra Supabase LOCAL. Crean
+ * cuentas con correo, así que corren solo en el proyecto de escritorio.
  */
 test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== "escritorio", "Recorridos con cuenta: solo en escritorio.");
 });
 
 test.use({ timezoneId: "America/Mazatlan" });
-
-const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
-async function sinViolaciones(page: Page) {
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-    expect(results.violations, `${colorScheme}: ${JSON.stringify(results.violations, null, 2)}`).toEqual([]);
-  }
-  await page.emulateMedia({ colorScheme: "light" });
-}
 
 /** Hoy en Mazatlán, como lo ve la persona. */
 function hoyEnMazatlan() {
@@ -33,126 +22,164 @@ function hoyEnMazatlan() {
   return { year: year!, month: month!, day: day! };
 }
 
-test("alta mínima: nombre y especie, y vuelve a la lista con un aviso", async ({ page }) => {
+test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!»", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("mascota-minima"));
 
-  await expect(page.getByRole("heading", { name: "Agrega a tu primera mascota" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Aún no tienes mascotas" })).toBeVisible();
   await sinViolaciones(page);
 
-  await page.getByRole("link", { name: "Registrar mascota" }).click();
+  await page.getByRole("link", { name: "Registrar mascota" }).first().click();
   await expect(page).toHaveURL(/\/mis-mascotas\/nueva$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Registrar mascota" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "¿Nueva mascota?" })).toBeVisible();
   await sinViolaciones(page);
 
-  await page.getByLabel("Nombre").filter({ visible: true }).fill("  Luna  ");
-  await page.getByRole("radio", { name: "Gato" }).check();
-  await page.getByRole("button", { name: "Guardar" }).click();
+  await page.getByRole("button", { name: "Empezar" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Registrar mascota" })).toBeVisible();
+  await expect(page.getByText("Paso 1 de 4").filter({ visible: true })).toBeFocused();
+  await sinViolaciones(page);
 
-  await expect(page).toHaveURL(/\/mis-mascotas\?registrado=[0-9a-f-]{36}$/);
-  await expect(page.getByRole("status")).toHaveText(/Listo, registraste a Luna\./);
+  // Enter en el nombre avanza (con validación), no guarda a medias.
+  await page.getByLabel("Nombre").filter({ visible: true }).fill("  Luna  ");
+  await page.getByRole("radio", { name: "Gato", exact: true }).check();
+  await page.getByLabel("Nombre").filter({ visible: true }).press("Enter");
+  await expect(page.getByText("Paso 2 de 4").filter({ visible: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/mis-mascotas\/nueva$/);
+  await sinViolaciones(page);
+
+  // «Paso anterior» conserva lo escrito.
+  await page.getByRole("button", { name: "Paso anterior" }).click();
+  await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("  Luna  ");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Omitir este paso" }).click();
+  await expect(page.getByText("Paso 3 de 4").filter({ visible: true })).toBeVisible();
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: "Guardar y seguir" }).click();
+
+  // Paso 4: la mascota ya está guardada; la foto se puede omitir.
+  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/foto\?alta=1$/);
+  await expect(page.getByText("Paso 4 de 4 · Luna ya está guardado").filter({ visible: true })).toBeVisible();
+  await sinViolaciones(page);
+  await page.getByRole("link", { name: "Omitir por ahora" }).click();
+
+  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/listo$/);
+  await expect(page.getByRole("heading", { level: 1, name: "¡Listo!" })).toBeVisible();
+  await expect(page.getByText("La información de Luna se guardó correctamente.")).toBeVisible();
+  await sinViolaciones(page);
+
+  await page.getByRole("link", { name: "Volver a Mis mascotas" }).click();
   const lista = page.getByRole("list", { name: "Tus animales" });
   await expect(lista.getByRole("listitem")).toHaveCount(1);
   await expect(lista.getByRole("heading", { name: "Luna" })).toBeVisible();
-  await expect(lista).toContainText("Gato · Edad sin registrar");
+  await expect(lista).toContainText("Gato");
+  await expect(lista).not.toContainText("Edad sin registrar");
   await sinViolaciones(page);
 
   // Registrar otra: el formulario llega vacío, sin lo escrito la vez anterior.
-  await page.getByRole("link", { name: "Registrar mascota" }).click();
+  await page.getByRole("link", { name: "Registrar mascota" }).first().click();
+  await page.getByRole("button", { name: "Empezar" }).click();
   await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("");
-  await expect(page.getByRole("radio", { name: "Gato" })).not.toBeChecked();
-  await page.goBack();
-
-  // Al recargar sin el parámetro ya no se repite el aviso.
-  await page.goto("/mis-mascotas");
-  await expect(page.getByRole("status")).toHaveCount(0);
-  await expect(lista.getByRole("heading", { name: "Luna" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Gato", exact: true })).not.toBeChecked();
 });
 
 test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opcionales", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("mascota-completa"));
   await page.goto("/mis-mascotas/nueva");
+  await page.getByRole("button", { name: "Empezar" }).click();
 
   await page.getByLabel("Nombre").filter({ visible: true }).fill("Toto");
   await page.getByRole("radio", { name: "Otra especie" }).check();
   await page.getByLabel("Elige la especie").filter({ visible: true }).selectOption({ label: "Hurón" });
   await page.getByLabel("No estoy seguro de la especie exacta").filter({ visible: true }).check();
-  await page.getByRole("radio", { name: "Macho" }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
 
   const hoy = hoyEnMazatlan();
   await page.getByRole("radio", { name: "El mes y el año" }).check();
   await page.getByLabel("Mes", { exact: true }).filter({ visible: true }).selectOption(String(hoy.month));
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill(String(hoy.year - 2));
+  await page.getByRole("button", { name: "Continuar" }).click();
+
+  await page.getByRole("radio", { name: "Macho" }).check();
   await page.getByRole("group", { name: "¿Está esterilizado?" }).getByRole("radio", { name: "Sí" }).check();
   await sinViolaciones(page);
+  await page.getByRole("button", { name: "Guardar y seguir" }).click();
 
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByRole("status")).toHaveText(/registraste a Toto/);
-  await expect(page.getByRole("list", { name: "Tus animales" })).toContainText(
-    "Hurón, especie por confirmar · Unos 2 años",
-  );
+  await expect(page).toHaveURL(/\/foto\?alta=1$/);
+  await page.goto("/mis-mascotas");
+  const lista = page.getByRole("list", { name: "Tus animales" });
+  await expect(lista).toContainText("Hurón, especie por confirmar");
+  await expect(lista).toContainText("Unos 2 años");
 });
 
-test("errores por campo: se explican, llevan el foco y conservan lo escrito", async ({ page }) => {
+test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con el error", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("mascota-errores"));
   await page.goto("/mis-mascotas/nueva");
+  await page.getByRole("button", { name: "Empezar" }).click();
 
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByRole("status")).toContainText("Revisa los datos marcados.");
+  await page.getByRole("button", { name: "Continuar" }).click();
   const nombre = page.getByLabel("Nombre").filter({ visible: true });
   await expect(nombre).toBeFocused();
   await expect(nombre).toHaveAttribute("aria-invalid", "true");
   await expect(nombre).toHaveAccessibleDescription(/Escribe su nombre\./);
   await expect(page.getByRole("group", { name: "Especie" })).toHaveAccessibleDescription(/Elige una especie/);
+  await expect(page.getByText("Paso 1 de 4").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
 
-  // Fecha futura: la rechaza el servidor y se conservan los demás datos.
+  // Fecha futura: la rechaza el servidor al guardar y vuelve al paso 2 con lo escrito.
   await nombre.fill("Kira");
-  await page.getByRole("radio", { name: "Perro" }).check();
+  await page.getByRole("radio", { name: "Perro", exact: true }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("radio", { name: "La fecha exacta" }).check();
   const hoy = hoyEnMazatlan();
   await page.getByLabel("Fecha de nacimiento").filter({ visible: true }).fill(`${hoy.year + 1}-01-15`);
-  await page.getByRole("button", { name: "Guardar" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Guardar y seguir" }).click();
 
   const fecha = page.getByLabel("Fecha de nacimiento").filter({ visible: true });
   await expect(fecha).toBeFocused();
   await expect(fecha).toHaveAccessibleDescription(/no puede ser posterior a hoy/);
-  await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("Kira");
-  await expect(page.getByRole("radio", { name: "Perro" })).toBeChecked();
+  await expect(page.getByText("Paso 2 de 4").filter({ visible: true })).toBeVisible();
 
   // Año incompleto.
   await page.getByRole("radio", { name: "Solo el año" }).check();
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("21");
-  await page.getByRole("button", { name: "Guardar" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Guardar y seguir" }).click();
   const anio = page.getByLabel("Año", { exact: true }).filter({ visible: true });
   await expect(anio).toBeFocused();
   await expect(anio).toHaveAccessibleDescription(/cuatro cifras/);
 
+  // Lo del paso 1 sigue ahí.
+  await page.getByRole("button", { name: "Paso anterior" }).click();
+  await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("Kira");
+  await expect(page.getByRole("radio", { name: "Perro", exact: true })).toBeChecked();
+  await page.getByRole("button", { name: "Continuar" }).click();
+
   // Corregido, se guarda.
   await anio.fill(String(hoy.year - 3));
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByRole("list", { name: "Tus animales" })).toContainText("Perro · Unos 3 años");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Guardar y seguir" }).click();
+  await expect(page).toHaveURL(/\/foto\?alta=1$/);
+  await page.goto("/mis-mascotas");
+  await expect(page.getByRole("list", { name: "Tus animales" })).toContainText("Unos 3 años");
 });
 
 test("otra cuenta no ve el animal, ni siquiera con su identificador", async ({ browser }) => {
   const contextoA = await browser.newContext({ timezoneId: "America/Mazatlan" });
   const a = await contextoA.newPage();
   await crearCuentaConfirmada(a, correoDePrueba("tutor-a"));
-  await a.goto("/mis-mascotas/nueva");
-  await a.getByLabel("Nombre").filter({ visible: true }).fill("Secreto");
-  await a.getByRole("radio", { name: "Conejo" }).check();
-  await a.getByRole("button", { name: "Guardar" }).click();
-  await expect(a).toHaveURL(/registrado=/);
-  const id = new URL(a.url()).searchParams.get("registrado");
+  const id = await registrarMascota(a, { nombre: "Secreto", especie: "Conejo" });
 
   const contextoB = await browser.newContext({ timezoneId: "America/Mazatlan" });
   const b = await contextoB.newPage();
   await crearCuentaConfirmada(b, correoDePrueba("tutor-b"));
-  await expect(b.getByRole("heading", { name: "Agrega a tu primera mascota" })).toBeVisible();
+  await expect(b.getByRole("heading", { name: "Aún no tienes mascotas" })).toBeVisible();
   await expect(b.getByText("Secreto")).toHaveCount(0);
 
-  await b.goto(`/mis-mascotas?registrado=${id}`);
-  await expect(b.getByRole("status")).toHaveCount(0);
-  await expect(b.getByText("Secreto")).toHaveCount(0);
+  for (const ruta of [`/mis-mascotas/${id}/foto?alta=1`, `/mis-mascotas/${id}/listo`]) {
+    await b.goto(ruta);
+    await expect(b.getByRole("heading", { level: 1, name: "No encontramos este animal" })).toBeVisible();
+    await expect(b.getByText("Secreto")).toHaveCount(0);
+  }
 
   await contextoA.close();
   await contextoB.close();

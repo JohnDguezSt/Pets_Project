@@ -1,9 +1,0 @@
-@layer components {
-  .page {
-    padding-block: var(--space-section);
-  }
-
-  .intro {
-    color: var(--color-text-secondary);
-  }
-}

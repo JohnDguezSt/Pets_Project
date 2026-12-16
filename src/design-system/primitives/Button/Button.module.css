@@ -9,14 +9,14 @@
     gap: var(--space-inline-sm);
     align-items: center;
     justify-content: center;
-    min-block-size: var(--size-control-md);
-    padding-inline: var(--space-inline-lg);
-    border: var(--border-width-thin) solid var(--button-border);
+    min-block-size: var(--size-button);
+    padding-inline: var(--space-6);
+    border: var(--border-width-thick) solid var(--button-border);
     border-radius: var(--radius-control);
     background-color: var(--button-bg);
     color: var(--button-text);
-    font-size: var(--text-label-size);
-    font-weight: var(--text-label-weight);
+    font-size: var(--text-button-size);
+    font-weight: var(--text-button-weight);
     line-height: var(--text-label-line-height);
     text-align: center;
     cursor: pointer;
@@ -29,8 +29,14 @@
   }
 
   .button[data-size="sm"] {
-    min-block-size: var(--size-control-sm);
-    padding-inline: var(--space-inline-md);
+    min-block-size: var(--size-control-md);
+    padding-inline: var(--space-inline-lg);
+    font-size: var(--text-body-size);
+  }
+
+  /* Ancho completo (botón principal de formularios y pasos en móvil) */
+  .button[data-block="true"] {
+    inline-size: 100%;
   }
 
   .button[data-variant="secondary"] {
@@ -40,10 +46,15 @@
     --button-border: var(--color-border-strong);
   }
 
+  /* Fantasma: parece un enlace («Omitir por ahora», «Salir») */
   .button[data-variant="ghost"] {
     --button-bg: transparent;
-    --button-bg-hover: var(--color-action-secondary-bg-hover);
-    --button-text: var(--color-action-secondary-text);
+    --button-bg-hover: transparent;
+    --button-text: var(--color-text-link);
+
+    min-block-size: var(--size-control-md);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   .button[data-variant="danger"] {

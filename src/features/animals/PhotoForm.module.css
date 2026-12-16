@@ -1,4 +1,72 @@
 @layer components {
+  .drop {
+    position: relative;
+    border: var(--border-width-2) dashed var(--color-action-primary-bg);
+    border-radius: var(--radius-card);
+    background-color: var(--color-pending-bg);
+  }
+
+  .drop[data-invalid] {
+    border-color: var(--color-field-error-border);
+  }
+
+  .drop:focus-within {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* El campo nativo cubre toda la zona: se puede pulsar en cualquier parte. */
+  .file {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .dropLabel {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+  }
+
+  .dropIcon {
+    --icon-size: 1.875rem;
+
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-16);
+    block-size: var(--size-16);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .dropTitle {
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .dropHint,
+  .note {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption-size);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .error {
+    display: flex;
+    gap: var(--space-inline-xs);
+    align-items: center;
+    color: var(--color-field-error-text);
+    font-size: var(--text-caption-size);
+    font-weight: var(--font-weight-medium);
+  }
+
   .preview {
     display: block;
     max-inline-size: 100%;
@@ -8,9 +76,7 @@
   }
 
   .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-inline-md);
-    align-items: center;
+    display: grid;
+    gap: var(--space-2);
   }
 }
