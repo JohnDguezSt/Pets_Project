@@ -1,4 +1,9 @@
 @layer components {
+  .wrap {
+    display: grid;
+    flex: 1;
+  }
+
   .page {
     position: relative;
     display: grid;
@@ -92,7 +97,10 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  .view {
+  .actions {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
     margin-block-start: var(--space-3);
   }
 
@@ -101,5 +109,44 @@
     align-items: center;
     min-block-size: var(--size-target-touch);
     font-weight: var(--font-weight-bold);
+  }
+
+  /* Escritorio (maqueta, sección 6): tarjeta de tinta centrada junto a la barra lateral */
+  @media (width >= 64rem) {
+    .wrap {
+      place-items: center;
+      padding: var(--space-6);
+    }
+
+    .page {
+      inline-size: 100%;
+      max-inline-size: 45rem;
+      min-block-size: 32.5rem;
+      padding: var(--space-12);
+      border-radius: 2.5rem;
+    }
+
+    .blobAmber {
+      inline-size: 16.25rem;
+      block-size: 10rem;
+    }
+
+    .blobTeal {
+      inline-size: 16.25rem;
+      block-size: 10rem;
+    }
+
+    .title {
+      font-size: 3rem;
+    }
+
+    .text {
+      max-inline-size: 34ch;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+    }
   }
 }

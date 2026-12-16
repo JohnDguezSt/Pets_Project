@@ -271,6 +271,44 @@
     color: var(--color-text-primary);
   }
 
+  /*
+   * Tinta solo en móvil y tableta: entrar y crear cuenta son de tinta en el
+   * teléfono, y en escritorio el formulario pasa a una tarjeta blanca junto a
+   * un panel de tinta. Mismos valores que .toneInk: si cambias uno, cambia
+   * el otro.
+   */
+  @media (width < 64rem) {
+    .toneInkCompact {
+      color-scheme: dark;
+
+      --color-surface-page: var(--color-night-900);
+      --color-surface-card: var(--color-night-800);
+      --color-surface-raised: var(--color-night-800);
+      --color-surface-sunken: var(--color-night-750);
+      --color-surface-overlay: var(--color-night-800);
+      --color-text-primary: var(--color-night-50);
+      --color-text-secondary: var(--color-night-300);
+      --color-text-muted: var(--color-night-300);
+      --color-text-link: var(--color-violet-250);
+      --color-action-secondary-bg: var(--color-night-800);
+      --color-action-secondary-bg-hover: var(--color-night-750);
+      --color-action-secondary-text: var(--color-night-50);
+      --color-action-disabled-bg: var(--color-night-700);
+      --color-action-disabled-text: var(--color-night-300);
+      --color-border-subtle: var(--color-night-700);
+      --color-border-strong: var(--color-night-500);
+      --color-future-bg: var(--color-night-750);
+      --color-future-text: var(--color-night-300);
+      --color-future-border: var(--color-night-500);
+      --color-field-error-text: var(--color-red-300);
+      --color-field-error-border: var(--color-red-300);
+      --focus-ring-color: var(--color-blue-300);
+
+      background-color: var(--color-surface-page);
+      color: var(--color-text-primary);
+    }
+  }
+
   /* Densidad compacta: expediente, historial, organizaciones (doc. 20 §11) */
   [data-density="compact"] {
     --space-stack-sm: var(--space-1);

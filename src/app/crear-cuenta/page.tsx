@@ -13,6 +13,7 @@ export default function SignUpPage() {
     <AuthPage
       title={t.title}
       intro={t.intro}
+      panel={{ title: t.panelTitle, text: t.intro }}
       back={{ href: "/", label: t.back }}
       footer={
         <>

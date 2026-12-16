@@ -79,4 +79,14 @@
     display: grid;
     gap: var(--space-2);
   }
+
+  /* Escritorio: «Omitir»/«Cancelar» a la izquierda y «Guardar foto» a la derecha */
+  @media (width >= 64rem) {
+    .actions {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
 }

@@ -64,6 +64,7 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 - **Paso 7 — Foto opcional:** agregar, cambiar y quitar la foto desde el perfil; miniatura en la lista. Migración `20261201000000_foto_animal.sql` (columna `photo_path` con regla de pertenencia, bucket privado y sus políticas). 17 pruebas pgTAP nuevas (77 en total) y pruebas de navegador: la foto guardada no trae metadatos, la anterior se borra, archivos inválidos se rechazan y otra cuenta no puede ver, firmar, descargar, subir ni borrar. Migración aplicada a desarrollo.
 
 - **Diseño «Paw Light» (provisional, aprobado en maqueta 2026-12-16):** paleta tinta/violeta/ámbar/teal/marfil, Bricolage Grotesque + Quicksand, iconos Lucide; barra lateral en escritorio y barra inferior en móvil (lo futuro marcado «Pronto»/«Futuro», sin datos inventados); bienvenida, entrar y crear cuenta en tinta; tarjetas de mascota con foto y panel difuminado; perfil con foto curva, aviso de datos pendientes y bloques; editar con avatar; registrar por pasos (la mascota se guarda al terminar el paso 3, el paso 4 es la foto opcional) y pantalla «¡Listo!». Sin migraciones.
+- **Escritorio (aprobado 2026-12-16):** bienvenida en dos columnas; entrar y crear cuenta partidas (panel de tinta + tarjeta blanca, clase `toneInkCompact`); «Mis mascotas» vacío, entrada de registrar, foto, editar (avatar a la izquierda) y «¡Listo!» en tarjetas junto a la barra lateral. Al editar, sexo y esterilización van antes del nacimiento.
 
 ## Pendiente (en orden)
 

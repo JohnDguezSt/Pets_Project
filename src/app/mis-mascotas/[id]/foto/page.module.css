@@ -26,6 +26,8 @@
   /* Escritorio: el paso 4 del alta va en la misma tarjeta centrada que los pasos 1–3. */
   @media (width >= 64rem) {
     .screen[data-card] {
+      position: relative;
+      inline-size: 100%;
       margin-inline: auto;
       padding: var(--space-8);
       border: var(--border-width-control) solid var(--color-border-subtle);

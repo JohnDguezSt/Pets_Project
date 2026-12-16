@@ -105,19 +105,96 @@
     margin-block-start: var(--space-2);
   }
 
-  /* Escritorio: el alta va en una tarjeta centrada, como en la maqueta. */
+  /* Escritorio: el alta y la edición van en tarjetas centradas (maqueta, sección 6). */
   @media (width >= 64rem) {
-    .wizard {
-      max-inline-size: 37.5rem;
+    .wizard,
+    .edit {
+      position: relative;
       margin-inline: auto;
-      padding: var(--space-8);
       border: var(--border-width-control) solid var(--color-border-subtle);
       border-radius: var(--radius-hero);
       background-color: var(--color-surface-card);
     }
 
-    .edit {
+    .wizard {
       max-inline-size: 37.5rem;
+      padding: var(--space-8);
+    }
+
+    /* Entrada «¿Nueva mascota?»: arte a la izquierda y texto a la derecha */
+    .wizard[data-intro] {
+      max-inline-size: 53.75rem;
+    }
+
+    .intro {
+      grid-template-areas:
+        "art back"
+        "art title"
+        "art text"
+        "art start";
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-8);
+      align-content: center;
+      align-items: center;
+    }
+
+    .intro > .round {
+      grid-area: back;
+      align-self: end;
+    }
+
+    .introArt {
+      grid-area: art;
+      block-size: 18.75rem;
+    }
+
+    .introBlob {
+      inline-size: 16.25rem;
+      block-size: 13.125rem;
+    }
+
+    .introCircle {
+      --icon-size: var(--size-16);
+
+      inline-size: 8.125rem;
+      block-size: 8.125rem;
+    }
+
+    .introTitle {
+      grid-area: title;
+      font-size: 2.75rem;
+    }
+
+    .intro > .secondary {
+      grid-area: text;
+    }
+
+    .introStart {
+      grid-area: start;
+      place-self: start;
+    }
+
+    /* Editar: avatar a la izquierda y el formulario a la derecha */
+    .edit {
+      grid-template-columns: 12.5rem minmax(0, 1fr);
+      gap: var(--space-5) 1.75rem;
+      align-items: start;
+      max-inline-size: 53.75rem;
+      padding: 1.75rem var(--space-8);
+    }
+
+    :where(.edit) > * {
+      grid-column: 2;
+    }
+
+    .birthRow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+      align-items: start;
+    }
+
+    .edit .actions {
+      justify-items: end;
     }
   }
 }

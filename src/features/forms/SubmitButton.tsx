@@ -13,8 +13,8 @@ export function SubmitButton({
   children: string;
   pendingLabel: string;
   variant?: "primary" | "secondary";
-  /** Ocupa todo el ancho (formularios de cuenta y pasos en móvil). */
-  block?: boolean;
+  /** Ocupa todo el ancho (formularios de cuenta y pasos en móvil); "mobile": solo en móvil. */
+  block?: boolean | "mobile";
 }) {
   const { pending } = useFormStatus();
   return (

@@ -26,4 +26,13 @@
     background-color: var(--color-action-primary-bg);
     color: var(--color-action-primary-text);
   }
+
+  /* Escritorio: el avatar ocupa la columna izquierda de la tarjeta */
+  @media (width >= 64rem) {
+    .avatar {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      margin-block-start: 3.5rem;
+    }
+  }
 }

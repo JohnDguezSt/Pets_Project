@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { Icon } from "@/design-system/icons";
 import { Blob } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
+import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyAnimal } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -14,16 +15,23 @@ const t = getMessages().animalDone;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
-/** Final de «Registrar mascota»: confirma que se guardó y ofrece ver su perfil. */
+/**
+ * Final de «Registrar mascota»: confirma que se guardó y ofrece ver su perfil.
+ * Móvil: pantalla completa de tinta. Escritorio: barra lateral y tarjeta de tinta centrada.
+ */
 export default function AnimalDonePage(props: PageProps<"/mis-mascotas/[id]/listo">) {
   return (
-    <main className={`${styles.page} toneInk`}>
-      <Blob tone="amber" shape={2} className={styles.blobAmber} />
-      <Blob tone="teal" shape={3} className={styles.blobTeal} />
-      <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
-        <Done {...props} />
-      </Suspense>
-    </main>
+    <AppShell current="pets" bleed>
+      <div className={styles.wrap}>
+        <div className={`${styles.page} toneInk`}>
+          <Blob tone="amber" shape={2} className={styles.blobAmber} />
+          <Blob tone="teal" shape={3} className={styles.blobTeal} />
+          <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+            <Done {...props} />
+          </Suspense>
+        </div>
+      </div>
+    </AppShell>
   );
 }
 
@@ -45,12 +53,12 @@ async function Done({ params }: PageProps<"/mis-mascotas/[id]/listo">) {
       </div>
       <h1 className={styles.title}>{t.title}</h1>
       <p className={styles.text}>{t.text(animal.name)}</p>
-      <ButtonLink href={`/mis-mascotas/${animal.id}`} className={styles.view}>
-        {t.view}
-      </ButtonLink>
-      <Link href="/mis-mascotas" className={styles.back}>
-        {t.back}
-      </Link>
+      <div className={styles.actions}>
+        <ButtonLink href={`/mis-mascotas/${animal.id}`}>{t.view}</ButtonLink>
+        <Link href="/mis-mascotas" className={styles.back}>
+          {t.back}
+        </Link>
+      </div>
     </div>
   );
 }

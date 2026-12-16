@@ -103,13 +103,13 @@ export function PhotoForm({ upload, remove, secondary, note }: PhotoFormProps) {
           <div className={styles.actions}>
             <Button
               type="submit"
-              block
+              block="mobile"
               loading={busy}
               loadingLabel={preparing && !pending ? t.preparing : t.submitting}
             >
               {t.submit}
             </Button>
-            <ButtonLink href={secondary.href} variant="ghost" block>
+            <ButtonLink href={secondary.href} variant="ghost" block="mobile">
               {secondary.label}
             </ButtonLink>
           </div>

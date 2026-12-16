@@ -5,8 +5,8 @@ import styles from "./Button.module.css";
 type ButtonLinkProps = {
   variant?: "primary" | "secondary" | "ghost";
   size?: "sm" | "md";
-  /** Ocupa todo el ancho disponible. */
-  block?: boolean;
+  /** Ocupa todo el ancho; con "mobile", solo en móvil y tableta (en escritorio, su ancho natural). */
+  block?: boolean | "mobile";
   children: ReactNode;
 } & Omit<ComponentProps<typeof Link>, "style" | "children">;
 

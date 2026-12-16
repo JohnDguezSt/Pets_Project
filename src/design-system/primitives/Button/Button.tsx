@@ -6,8 +6,8 @@ type ButtonProps = {
   /** primary: la acción principal (una por vista). danger: acciones irreversibles, siempre con ConfirmDialog. */
   variant?: "primary" | "secondary" | "ghost" | "danger";
   size?: "sm" | "md";
-  /** Ocupa todo el ancho disponible. */
-  block?: boolean;
+  /** Ocupa todo el ancho; con "mobile", solo en móvil y tableta (en escritorio, su ancho natural). */
+  block?: boolean | "mobile";
   /** Muestra el indicador de carga y bloquea el botón mientras dura la acción. */
   loading?: boolean;
   /** Texto durante la carga, por ejemplo «Guardando…». Por defecto, «Cargando…». */

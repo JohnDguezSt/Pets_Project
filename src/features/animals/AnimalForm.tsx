@@ -126,7 +126,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   const errors = { ...state.fieldErrors, ...clientErrors };
 
   return (
-    <div className={wizard ? styles.wizard : styles.edit}>
+    <div className={wizard ? styles.wizard : styles.edit} data-intro={(wizard && step === 0) || undefined}>
       {wizard && step > 0 ? (
         <div className={styles.bar}>
           <button type="button" className={styles.round} onClick={() => go(step - 1)} aria-label={t.previous}>
@@ -152,8 +152,9 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
             {t.introTitle}
           </h1>
           <p className={styles.secondary}>{t.introText}</p>
-          <Button block onClick={() => go(1)}>
+          <Button block="mobile" className={styles.introStart} onClick={() => go(1)}>
             {t.start}
+            <Icon name="arrowRight" />
           </Button>
         </section>
       ) : null}
@@ -173,7 +174,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
         />
         <div className={styles.actions}>
           {!wizard ? (
-            <SubmitButton block pendingLabel={t.submitting}>
+            <SubmitButton block="mobile" pendingLabel={t.submitting}>
               {t.saveChanges}
             </SubmitButton>
           ) : step < 3 ? (
@@ -246,6 +247,20 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
     { value: "day", label: t.birthOptions.day },
   ];
   const hiddenUnless = (n: number) => wizard && step !== n;
+  const sterilizedField = (
+    <RadioGroup
+      id={id("sterilized")}
+      name="sterilized"
+      legend={sex === "female" ? t.sterilizedFemale : t.sterilized}
+      appearance="chips"
+      defaultValue={values.sterilized}
+      options={[
+        { value: "yes", label: t.sterilizedOptions.yes },
+        { value: "no", label: t.sterilizedOptions.no },
+        { value: "unknown", label: t.sterilizedOptions.unknown },
+      ]}
+    />
+  );
 
   return (
     <>
@@ -296,10 +311,15 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
         <Checkbox id={id("taxon_uncertain")} name="taxon_uncertain" label={t.uncertain} defaultChecked={values.uncertain} />
       </div>
 
-      {/* Al editar, el orden sigue la maqueta: sexo antes del nacimiento. */}
-      {wizard ? null : <SexField id={id("sex")} defaultValue={values.sex} onChange={setSex} />}
+      {/* Al editar, el orden sigue la maqueta de escritorio: sexo y esterilización antes del nacimiento. */}
+      {wizard ? null : (
+        <>
+          <SexField id={id("sex")} defaultValue={values.sex} onChange={setSex} />
+          {sterilizedField}
+        </>
+      )}
 
-      <div className={styles.step} hidden={hiddenUnless(2)}>
+      <div className={wizard ? styles.step : `${styles.step} ${styles.birthRow}`} hidden={hiddenUnless(2)}>
         {wizard ? (
           <RadioGroup
             id={id("birth_precision")}
@@ -378,21 +398,12 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
         ) : null}
       </div>
 
-      <div className={styles.step} hidden={hiddenUnless(3)}>
-        {wizard ? <SexField id={id("sex")} defaultValue={values.sex} onChange={setSex} /> : null}
-        <RadioGroup
-          id={id("sterilized")}
-          name="sterilized"
-          legend={sex === "female" ? t.sterilizedFemale : t.sterilized}
-          appearance="chips"
-          defaultValue={values.sterilized}
-          options={[
-            { value: "yes", label: t.sterilizedOptions.yes },
-            { value: "no", label: t.sterilizedOptions.no },
-            { value: "unknown", label: t.sterilizedOptions.unknown },
-          ]}
-        />
-      </div>
+      {wizard ? (
+        <div className={styles.step} hidden={hiddenUnless(3)}>
+          <SexField id={id("sex")} defaultValue={values.sex} onChange={setSex} />
+          {sterilizedField}
+        </div>
+      ) : null}
     </>
   );
 }

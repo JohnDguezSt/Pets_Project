@@ -7,6 +7,7 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ScreenBar } from "@/features/animals/ScreenBar";
 import { Stepper } from "@/features/animals/Stepper";
 import { AppShell } from "@/features/shell/AppShell";
+import { CornerBlob } from "@/features/shell/CornerBlob";
 import { getMessages } from "@/i18n";
 import { getMyAnimal } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -41,34 +42,37 @@ async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fot
   const profileHref = `/mis-mascotas/${animal.id}`;
 
   return (
-    <div className={styles.screen} data-card={registering || undefined}>
-      <ScreenBar back={registering ? undefined : { href: profileHref, label: t.back }}>
-        {t.title(animal.name)}
-      </ScreenBar>
-      {registering ? <Stepper current={4} label={t.saved(animal.name, animal.sex === "female")} /> : null}
-      {animal.photoUrl ? (
-        <figure className={styles.current}>
-          <PetPhoto
-            id={animal.id}
-            name={animal.name}
-            url={animal.photoUrl}
-            alt={getMessages().animalProfile.photoAlt(animal.name)}
-            className={styles.currentPhoto}
-          />
-          <figcaption className={styles.caption}>{t.current}</figcaption>
-        </figure>
-      ) : null}
-      <PhotoForm
-        key={animal.updatedAt}
-        upload={uploadAnimalPhoto.bind(null, animal.id, registering)}
-        remove={animal.photoPath ? removeAnimalPhoto.bind(null, animal.id) : undefined}
-        secondary={
-          registering
-            ? { href: `/mis-mascotas/${animal.id}/listo`, label: t.skip }
-            : { href: profileHref, label: getMessages().ui.cancel }
-        }
-        note={registering ? t.changeLater : undefined}
-      />
-    </div>
+    <>
+      {registering ? <CornerBlob /> : null}
+      <div className={styles.screen} data-card={registering || undefined}>
+        <ScreenBar back={registering ? undefined : { href: profileHref, label: t.back }}>
+          {t.title(animal.name)}
+        </ScreenBar>
+        {registering ? <Stepper current={4} label={t.saved(animal.name, animal.sex === "female")} /> : null}
+        {animal.photoUrl ? (
+          <figure className={styles.current}>
+            <PetPhoto
+              id={animal.id}
+              name={animal.name}
+              url={animal.photoUrl}
+              alt={getMessages().animalProfile.photoAlt(animal.name)}
+              className={styles.currentPhoto}
+            />
+            <figcaption className={styles.caption}>{t.current}</figcaption>
+          </figure>
+        ) : null}
+        <PhotoForm
+          key={animal.updatedAt}
+          upload={uploadAnimalPhoto.bind(null, animal.id, registering)}
+          remove={animal.photoPath ? removeAnimalPhoto.bind(null, animal.id) : undefined}
+          secondary={
+            registering
+              ? { href: `/mis-mascotas/${animal.id}/listo`, label: t.skip }
+              : { href: profileHref, label: getMessages().ui.cancel }
+          }
+          note={registering ? t.changeLater : undefined}
+        />
+      </div>
+    </>
   );
 }

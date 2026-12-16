@@ -39,6 +39,12 @@
     inline-size: 100%;
   }
 
+  @media (width < 64rem) {
+    .button[data-block="mobile"] {
+      inline-size: 100%;
+    }
+  }
+
   .button[data-variant="secondary"] {
     --button-bg: var(--color-action-secondary-bg);
     --button-bg-hover: var(--color-action-secondary-bg-hover);

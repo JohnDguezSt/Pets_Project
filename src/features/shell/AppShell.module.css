@@ -21,6 +21,10 @@
     padding-block-end: calc(var(--size-14) + var(--space-12));
   }
 
+  .main[data-bleed] {
+    padding: 0;
+  }
+
   @media (width >= 64rem) {
     .shell {
       display: grid;
@@ -39,9 +43,13 @@
     }
 
     .main,
-    .main[data-tab-bar] {
+    .main[data-tab-bar],
+    .main[data-bleed] {
+      position: relative;
       gap: var(--space-6);
       padding: var(--space-8) var(--space-8) var(--space-10);
+      overflow: clip;
+      isolation: isolate;
     }
   }
 

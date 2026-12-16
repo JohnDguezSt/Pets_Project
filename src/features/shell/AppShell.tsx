@@ -13,6 +13,8 @@ type AppShellProps = {
   current: Section;
   /** Barra inferior en móvil: solo en las pantallas principales (lista, perfil, inicio). */
   tabBar?: boolean;
+  /** Sin márgenes en móvil: la pantalla ocupa todo (p. ej. «¡Listo!» en tinta). */
+  bleed?: boolean;
   children: ReactNode;
 };
 
@@ -27,7 +29,7 @@ const real: { section: Section; href: "/" | "/mis-mascotas"; icon: IconName; lab
  * Comunidad, Perfil, Configuración) se ve marcado «Pronto» y no es un
  * enlace: no lleva a ninguna parte (decisión del responsable, opción B).
  */
-export function AppShell({ current, tabBar = false, children }: AppShellProps) {
+export function AppShell({ current, tabBar = false, bleed = false, children }: AppShellProps) {
   const t = getMessages().nav;
   return (
     <div className={styles.shell}>
@@ -67,7 +69,7 @@ export function AppShell({ current, tabBar = false, children }: AppShellProps) {
         </Suspense>
       </nav>
 
-      <main className={styles.main} data-tab-bar={tabBar || undefined}>
+      <main className={styles.main} data-tab-bar={tabBar || undefined} data-bleed={bleed || undefined}>
         {children}
       </main>
 

@@ -36,8 +36,9 @@ function Welcome() {
       <Blob tone="amber" shape={1} className={styles.welcomeBlobAmber} />
       <Blob tone="teal" shape={2} className={styles.welcomeBlobTeal} />
       <div className={styles.welcomeInner}>
-        <Brand />
+        <Brand className={styles.welcomeBrand} />
         <h1 className={styles.welcomeTitle}>{t.welcomeTitle}</h1>
+        <p className={styles.welcomeIntro}>{t.welcomeIntro}</p>
         <div className={styles.welcomeArt} aria-hidden="true">
           <span className={`${styles.artCircle} ${styles.artLg}`}>
             <Icon name="dog" />
@@ -50,7 +51,9 @@ function Welcome() {
           <Link href="/entrar" className={styles.haveAccount}>
             {t.haveAccount}
           </Link>
-          <Link href="/crear-cuenta" className={styles.start} aria-label={t.start}>
+          {/* En móvil es solo la flecha; en escritorio se lee «Crear cuenta». */}
+          <Link href="/crear-cuenta" className={styles.start}>
+            <span className={styles.startLabel}>{t.start}</span>
             <Icon name="arrowRight" />
           </Link>
         </div>

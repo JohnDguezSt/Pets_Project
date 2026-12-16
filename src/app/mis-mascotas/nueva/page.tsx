@@ -4,6 +4,7 @@ import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { createAnimal } from "@/features/animals/actions";
 import { AnimalForm } from "@/features/animals/AnimalForm";
 import { AppShell } from "@/features/shell/AppShell";
+import { CornerBlob } from "@/features/shell/CornerBlob";
 import { getMessages } from "@/i18n";
 import { getMyTimeZone, getSpeciesCatalog } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -20,6 +21,7 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
 export default function NewAnimalPage() {
   return (
     <AppShell current="pets">
+      <CornerBlob />
       <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
         <Form />
       </Suspense>

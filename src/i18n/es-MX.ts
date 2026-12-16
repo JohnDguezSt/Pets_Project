@@ -28,6 +28,7 @@ export const esMX = {
   home: {
     /** Bienvenida sin sesión: una sola pantalla (el onboarding completo llega después). */
     welcomeTitle: "Cuida, organiza y disfruta de tus mascotas",
+    welcomeIntro: "Registra a tus animales y ten su información siempre a la mano.",
     haveAccount: "Ya tengo cuenta",
     start: "Crear cuenta",
     /** Inicio con sesión. */
@@ -63,6 +64,11 @@ export const esMX = {
     account: "Tu cuenta",
   },
   auth: {
+    /** Panel de tinta junto al formulario (solo escritorio). */
+    panel: {
+      title: "Cuida, organiza y disfruta de tus mascotas",
+      text: "Su información, siempre a la mano y solo para ti.",
+    },
     fields: {
       email: "Correo electrónico",
       password: "Contraseña",
@@ -102,6 +108,7 @@ export const esMX = {
     },
     signUp: {
       title: "Crear cuenta",
+      panelTitle: "Tu primera mascota, en minutos",
       back: "Volver",
       intro: "Con tu cuenta guardas el expediente de tus animales. Solo tú lo ves.",
       submit: "Crear cuenta",

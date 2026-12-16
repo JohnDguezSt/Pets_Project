@@ -24,4 +24,12 @@
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
   }
+
+  /* Escritorio: títulos de las tarjetas de foto y edición, como en la maqueta */
+  @media (width >= 64rem) {
+    .title {
+      font-size: var(--font-size-28);
+      font-weight: var(--font-weight-extrabold);
+    }
+  }
 }

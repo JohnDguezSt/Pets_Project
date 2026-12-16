@@ -45,6 +45,8 @@ async function MyPets() {
         <section className={styles.empty} aria-labelledby="empty-title">
           <div className={styles.emptyArt} aria-hidden="true">
             <Blob tone="amberSoft" shape={3} className={styles.emptyBlob} />
+            <span className={`${styles.emptySpark} ${styles.emptySpark1}`} />
+            <span className={`${styles.emptySpark} ${styles.emptySpark2}`} />
             <span className={`${styles.emptyIcon} ${styles.emptyIconLg}`}>
               <Icon name="cat" />
             </span>
