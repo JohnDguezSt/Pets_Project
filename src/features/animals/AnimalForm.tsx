@@ -57,6 +57,8 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   if (state.attempt !== seenAttempt) {
     setSeenAttempt(state.attempt);
     setClientErrors({});
+    // El foco lo pone useFocusResult en el campo con error, no el texto del paso.
+    setMoved(false);
     if (wizard) {
       const fields = Object.keys(state.fieldErrors ?? {}) as AnimalField[];
       setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field])) : 3);

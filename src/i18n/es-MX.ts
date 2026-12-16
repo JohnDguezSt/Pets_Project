@@ -177,7 +177,7 @@ export const esMX = {
     /** Enlaces para completar un dato; cada uno nombra su campo para que sea único. */
     addBirth: "Agregar nacimiento",
     addSex: "Agregar sexo",
-    addSterilized: "Indicar si está esterilizado",
+    addSterilized: "Agregar esterilización",
     sexValues: { female: "Hembra", male: "Macho", unknown: "No se sabe" },
     sterilizedValues: { yes: "Sí", no: "No", unknown: "No se sabe" },
     bornOn: (date: string) => `Nació el ${date}`,

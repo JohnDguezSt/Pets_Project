@@ -31,7 +31,7 @@ test("perfil: muestra lo registrado y ofrece completar lo que falta", async ({ p
   await expect(datos(page)).not.toContainText("Nacimiento");
   await expect(page.getByRole("link", { name: "Agregar nacimiento" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agregar sexo" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Indicar si está esterilizado" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Agregar esterilización" })).toBeVisible();
   await sinViolaciones(page);
 
   await page.getByRole("link", { name: "Mis mascotas" }).first().click();

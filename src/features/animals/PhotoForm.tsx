@@ -63,7 +63,7 @@ export function PhotoForm({ upload, remove, secondary, note }: PhotoFormProps) {
         <Stack gap="md">
           <FormMessage state={state} />
           {/* Zona de subida: toda la tarjeta es la etiqueta del campo de archivo nativo. */}
-          <div className={styles.drop} data-invalid={state.fieldError ? true : undefined}>
+          <div className={styles.drop} data-error={state.fieldError ? true : undefined}>
             <input
               id={id}
               className={styles.file}

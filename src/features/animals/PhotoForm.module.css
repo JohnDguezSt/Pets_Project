@@ -6,7 +6,7 @@
     background-color: var(--color-pending-bg);
   }
 
-  .drop[data-invalid] {
+  .drop[data-error] {
     border-color: var(--color-field-error-border);
   }
 
