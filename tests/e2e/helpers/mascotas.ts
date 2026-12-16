@@ -5,6 +5,8 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** Un solo aspecto (sin tema claro/oscuro): basta con revisar una vez. */
 export async function sinViolaciones(page: Page) {
+  // Next transmite el <title> después del contenido: se espera a que llegue para no revisar una página a medias.
+  await expect(page).toHaveTitle(/\S/);
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 }
