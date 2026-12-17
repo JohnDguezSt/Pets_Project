@@ -4,52 +4,100 @@ import sharp from "sharp";
 export const PHOTO_SIZES = {
   grande: { width: 1200, height: 1200, fit: "inside" as const, quality: 80 },
   miniatura: { width: 320, height: 320, fit: "cover" as const, quality: 75 },
+  /** La foto completa, para volver a encuadrarla después. */
+  original: { width: 2048, height: 2048, fit: "inside" as const, quality: 82 },
 };
 
 export type PhotoSize = keyof typeof PHOTO_SIZES;
 
 /** Lo que el servidor acepta del navegador (ya reducido), antes de procesar. */
 export const PHOTO_MAX_BYTES = 3.5 * 1024 * 1024;
+/** Límite del bucket por archivo. */
+const STORED_MAX_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_FORMATS = new Set(["jpeg", "png", "webp"]);
 /** Evita imágenes «bomba» (dimensiones enormes en pocos bytes). */
 const MAX_INPUT_PIXELS = 50_000_000;
 
 export type ProcessedPhoto = Record<PhotoSize, Buffer>;
 export type PhotoProblem = "empty" | "tooLarge" | "format";
+/** Cuadrado elegido en el editor, en píxeles de la foto ya orientada. */
+export type PhotoCrop = { left: number; top: number; size: number };
+
+/** Lee «left,top,size» del formulario; null si falta o no es válido. */
+export function parsePhotoCrop(value: unknown): PhotoCrop | null {
+  if (typeof value !== "string") return null;
+  const parts = value.split(",").map(Number);
+  if (parts.length !== 3 || !parts.every((n) => Number.isInteger(n) && n >= 0)) return null;
+  const [left, top, size] = parts as [number, number, number];
+  return size > 0 ? { left, top, size } : null;
+}
+
+/** Ajusta el cuadrado a la foto (los redondeos del navegador pueden salirse un píxel). */
+function fitCrop(crop: PhotoCrop, width: number, height: number): PhotoCrop {
+  const size = Math.min(crop.size, width, height);
+  return { size, left: Math.min(crop.left, width - size), top: Math.min(crop.top, height - size) };
+}
 
 /**
- * Convierte la foto recibida en WebP sin metadatos.
+ * Convierte la foto recibida en WebP sin metadatos: la original (para volver
+ * a encuadrar) y, del cuadrado elegido en el editor, los tamaños grande y
+ * miniatura. Sin recorte (navegador que no pudo abrir la foto) se usa la foto
+ * entera, como antes del editor.
  *
  * sharp no copia EXIF, ICC ni XMP a la salida salvo que se pida con
  * keepMetadata/withMetadata: así se eliminan ubicación GPS, cámara y fecha.
  * `rotate()` sin argumentos aplica la orientación EXIF antes de descartarla,
- * para que la foto no quede de lado. El formato se comprueba leyendo la
- * imagen, sin fiarse del tipo que declara el navegador.
+ * para que la foto no quede de lado; el recorte se aplica después, sobre la
+ * foto ya orientada, que es la que ve la persona. El formato se comprueba
+ * leyendo la imagen, sin fiarse del tipo que declara el navegador.
  */
-export async function processPhoto(input: Buffer): Promise<ProcessedPhoto | PhotoProblem> {
+export async function processPhoto(input: Buffer, crop: PhotoCrop | null = null): Promise<ProcessedPhoto | PhotoProblem> {
   if (input.length === 0) return "empty";
   if (input.length > PHOTO_MAX_BYTES) return "tooLarge";
 
   let format: string | undefined;
+  let width = 0;
+  let height = 0;
   try {
-    ({ format } = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).metadata());
+    const meta = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
+    format = meta.format;
+    // Orientaciones 5–8 giran la foto 90°: ancho y alto se intercambian.
+    const swap = (meta.orientation ?? 1) >= 5;
+    width = (swap ? meta.height : meta.width) ?? 0;
+    height = (swap ? meta.width : meta.height) ?? 0;
   } catch {
     return "format";
   }
-  if (!format || !ACCEPTED_FORMATS.has(format)) return "format";
+  if (!format || !ACCEPTED_FORMATS.has(format) || width === 0 || height === 0) return "format";
+  const square = crop ? fitCrop(crop, width, height) : null;
 
-  const render = (size: PhotoSize) => {
-    const { width, height, fit, quality } = PHOTO_SIZES[size];
-    return sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error", animated: false })
-      .rotate()
-      .resize({ width, height, fit, withoutEnlargement: fit === "inside" })
-      .webp({ quality })
-      .toBuffer();
+  const render = async (size: PhotoSize) => {
+    const { width: w, height: h, fit, quality } = PHOTO_SIZES[size];
+    let image = sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error", animated: false }).rotate();
+    if (square && size !== "original") {
+      // Se materializa el giro antes de recortar, para que el recorte use la foto orientada.
+      const oriented = await image.raw().toBuffer({ resolveWithObject: true });
+      image = sharp(oriented.data, { raw: oriented.info }).extract({
+        left: square.left,
+        top: square.top,
+        width: square.size,
+        height: square.size,
+      });
+    }
+    for (const q of [quality, quality - 15]) {
+      const buffer = await image
+        .clone()
+        .resize({ width: w, height: h, fit, withoutEnlargement: fit === "inside" })
+        .webp({ quality: q })
+        .toBuffer();
+      if (buffer.length <= STORED_MAX_BYTES) return buffer;
+    }
+    throw new Error("tooLarge");
   };
 
   try {
-    const [grande, miniatura] = await Promise.all([render("grande"), render("miniatura")]);
-    return { grande, miniatura };
+    const [grande, miniatura, original] = await Promise.all([render("grande"), render("miniatura"), render("original")]);
+    return { grande, miniatura, original };
   } catch {
     return "format";
   }

@@ -2,8 +2,6 @@ import { type Crop, cropRect } from "./crop";
 
 /** Lado mayor de la foto que se abre en el editor o se envía sin editar. */
 const MAX_SIDE = 2048;
-/** Lado de la foto recortada (cuadrada); el servidor guarda como mucho 1200 px. */
-const CROP_SIDE = 1200;
 /** Por debajo del límite de las Server Actions (4 MB) con margen. */
 const MAX_BYTES = 3 * 1024 * 1024;
 
@@ -41,7 +39,7 @@ function newCanvas(width: number, height: number) {
  * reducida a 2048 px. Devuelve null si el navegador no sabe leerla (p. ej.
  * HEIC en algunos equipos): entonces se envía sin editar.
  */
-export async function openPhoto(file: File): Promise<EditablePhoto | null> {
+export async function openPhoto(file: Blob): Promise<EditablePhoto | null> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -69,15 +67,17 @@ export async function rotatePhoto(photo: EditablePhoto): Promise<EditablePhoto |
   return withUrl(canvas);
 }
 
-/** Recorta el cuadrado elegido y lo codifica en JPEG. Los metadatos se quitan en el servidor siempre. */
-export async function cropPhoto(photo: EditablePhoto, crop: Crop): Promise<Blob | null> {
+/**
+ * Prepara el envío: la foto completa ya orientada (el servidor guarda una
+ * copia para volver a encuadrarla) y el cuadrado elegido, «left,top,size» en
+ * sus píxeles. El servidor recorta y quita los metadatos siempre.
+ */
+export async function prepareUpload(photo: EditablePhoto, crop: Crop): Promise<{ blob: Blob; crop: string } | null> {
+  const blob = await encode(photo.canvas);
+  if (!blob) return null;
   const { sx, sy, size } = cropRect(photo, crop);
-  const side = Math.max(1, Math.round(Math.min(CROP_SIDE, size)));
-  const { canvas, context } = newCanvas(side, side);
-  if (!context) return null;
-  context.imageSmoothingQuality = "high";
-  context.drawImage(photo.canvas, sx, sy, size, size, 0, 0, side, side);
-  return encode(canvas);
+  const side = Math.max(1, Math.round(size));
+  return { blob, crop: [Math.round(sx), Math.round(sy), side].join(",") };
 }
 
 /**

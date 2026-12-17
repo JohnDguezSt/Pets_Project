@@ -223,6 +223,8 @@ export const esMX = {
     framing: (name: string) => `Encuadra a ${name}`,
     opening: "Abriendo foto…",
     notEditable: "No pudimos abrir esta foto para encuadrarla. Se guardará centrada.",
+    reframe: "Reencuadrar la foto actual",
+    reframeFailed: "No pudimos abrir la foto actual. Vuelve a intentarlo o elige otra.",
     cropper: {
       label: "Encuadre de la foto",
       dragHint: "Arrastra para mover",

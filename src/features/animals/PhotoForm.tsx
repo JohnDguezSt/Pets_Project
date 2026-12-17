@@ -20,7 +20,7 @@ import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
 import { PhotoCropper } from "./PhotoCropper";
 import type { PhotoFormState } from "./photo-actions";
-import { type EditablePhoto, cropPhoto, openPhoto, reducePhoto, rotatePhoto } from "./reduce-photo";
+import { type EditablePhoto, openPhoto, prepareUpload, reducePhoto, rotatePhoto } from "./reduce-photo";
 import { Stepper } from "./Stepper";
 import styles from "./PhotoForm.module.css";
 
@@ -36,11 +36,13 @@ type PhotoFormProps = {
   note?: string;
   /** Paso 4 del alta: textos del indicador antes y durante el encuadre. */
   step?: { saved: string; framing: string };
+  /** Enlace (firmado) de la foto guardada, para volver a encuadrarla. */
+  currentSource?: string;
 };
 
 const idle: PhotoFormState = { status: "idle" };
 
-export function PhotoForm({ upload, remove, secondary, note, step }: PhotoFormProps) {
+export function PhotoForm({ upload, remove, secondary, note, step, currentSource }: PhotoFormProps) {
   const t = getMessages().animalPhoto;
   const [state, action, pending] = useActionState(upload, idle);
   const [removeState, removeAction] = useActionState(remove ?? (async () => idle), idle);
@@ -49,6 +51,7 @@ export function PhotoForm({ upload, remove, secondary, note, step }: PhotoFormPr
   const [photo, setPhoto] = useState<EditablePhoto | null>(null);
   const [crop, setCrop] = useState<Crop>({ zoom: 1, x: 0, y: 0 });
   const [notEditable, setNotEditable] = useState(false);
+  const [reframeFailed, setReframeFailed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const id = `${useId()}photo`;
@@ -78,6 +81,23 @@ export function PhotoForm({ upload, remove, secondary, note, step }: PhotoFormPr
     startOpening(async () => show(await openPhoto(file)));
   }
 
+  /** Abre en el editor la foto ya guardada. */
+  function onReframe() {
+    if (!currentSource) return;
+    setReframeFailed(false);
+    startOpening(async () => {
+      let opened: EditablePhoto | null = null;
+      try {
+        const response = await fetch(currentSource);
+        if (response.ok) opened = await openPhoto(await response.blob());
+      } catch {
+        opened = null;
+      }
+      if (opened) show(opened);
+      else setReframeFailed(true);
+    });
+  }
+
   function onRotate() {
     if (!photo) return;
     startOpening(async () => {
@@ -94,9 +114,10 @@ export function PhotoForm({ upload, remove, secondary, note, step }: PhotoFormPr
     const formData = new FormData(event.currentTarget);
     const file = formData.get("photo");
     startPreparing(async () => {
-      const cropped = photo ? await cropPhoto(photo, crop) : null;
-      if (cropped) {
-        formData.set("photo", cropped, "foto.jpg");
+      const prepared = photo ? await prepareUpload(photo, crop) : null;
+      if (prepared) {
+        formData.set("photo", prepared.blob, "foto.jpg");
+        formData.set("crop", prepared.crop);
       } else if (file instanceof File && file.size > 0) {
         formData.set("photo", await reducePhoto(file), "foto.jpg");
       }
@@ -139,6 +160,19 @@ export function PhotoForm({ upload, remove, secondary, note, step }: PhotoFormPr
       <form ref={formRef} action={action} onSubmit={onSubmit} noValidate>
         <Stack gap="md">
           <FormMessage state={state} />
+          {currentSource && !editing ? (
+            <div>
+              <Button variant="secondary" onClick={onReframe} disabled={opening}>
+                <Icon name="crop" />
+                {t.reframe}
+              </Button>
+            </div>
+          ) : null}
+          {reframeFailed ? (
+            <p className={styles.note} role="status">
+              {t.reframeFailed}
+            </p>
+          ) : null}
           {/* Zona de subida: toda la tarjeta es la etiqueta del campo de archivo nativo. Con el editor abierto queda oculta y «Elegir otra» la usa. */}
           <div className={styles.drop} data-error={state.fieldError ? true : undefined} hidden={editing}>
             <input
