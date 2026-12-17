@@ -5,6 +5,6 @@
     block-size: var(--icon-size, var(--size-icon-md));
   }
 
+  /* Otros tamaños: la clase de quien lo usa define --icon-size. */
   .icon[data-size="sm"] { --icon-size: var(--size-icon-sm); }
-  .icon[data-size="md"] { --icon-size: var(--size-icon-md); }
 }

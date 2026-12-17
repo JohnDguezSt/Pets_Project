@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 import { Cluster, Container, Grid, Stack } from "@/design-system/layout";
 import { Alert, EmptyState, FormField } from "@/design-system/patterns";
 import { Button, ButtonLink, Card, Checkbox, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { AdBanner } from "@/features/ads/AdBanner";
+import { AdSlot } from "@/features/ads/AdSlot";
+import type { AdCampaign } from "@/features/ads/campaigns";
 import { isCatalogEnabled } from "./enabled";
 import styles from "./page.module.css";
 
@@ -178,21 +181,54 @@ export default function CatalogPage() {
             </Stack>
           )}
         </Specimen>
+
+        <Specimen title="AdBanner (publicidad, solo imagen)">
+          {(theme) => <AdBanner campaign={{ ...sampleBanner, id: `ejemplo-${theme}` }} large />}
+        </Specimen>
+
+        {/* Solo sobre marfil: la publicidad nunca va en zonas de tinta. */}
+        <Stack gap="sm" as="section" aria-label="AdSlot sin campaña">
+          <h2>AdSlot sin campaña («Anúnciate aquí»)</h2>
+          <Grid min="lg" gap="md">
+            <AdSlot slot="homeTop" today="2026-12-16" large />
+            <AdSlot slot="petProfile" today="2026-12-16" />
+          </Grid>
+        </Stack>
       </Stack>
     </Container>
   );
 }
 
-/** Muestra el mismo ejemplo en tema claro y oscuro, lado a lado. */
-function Specimen({ title, children }: { title: string; children: (theme: "light" | "dark") => ReactNode }) {
+/** Banner de muestra: imagen SVG en línea, sin pedir nada a la red. */
+const sampleSvg = (w: number, h: number) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#1f6f8b"/><text x="60" y="${h / 2}" font-size="${h / 7}" fill="#fff" font-family="sans-serif">Banner de ejemplo</text></svg>`,
+  )}`;
+
+const sampleBanner: AdCampaign = {
+  id: "ejemplo",
+  alt: "Negocio de ejemplo: 20 % en baños",
+  href: "https://example.com",
+  wide: sampleSvg(1200, 500),
+  large: sampleSvg(1200, 800),
+  slots: [],
+  starts: "2026-01-01",
+  ends: "2026-12-31",
+};
+
+/**
+ * Muestra el mismo ejemplo sobre marfil y sobre una zona de tinta (.toneInk),
+ * las dos superficies del diseño. No hay tema oscuro.
+ */
+function Specimen({ title, children }: { title: string; children: (tone: "page" | "ink") => ReactNode }) {
   return (
     <Stack gap="sm" as="section" aria-label={title}>
       <h2>{title}</h2>
       <Grid min="lg" gap="md">
-        {(["light", "dark"] as const).map((theme) => (
-          <div key={theme} data-theme={theme} className={styles.theme}>
-            <p className={styles.themeLabel}>{theme === "light" ? "Claro" : "Oscuro"}</p>
-            {children(theme)}
+        {(["page", "ink"] as const).map((tone) => (
+          <div key={tone} data-tone={tone} className={tone === "ink" ? `${styles.theme} toneInk` : styles.theme}>
+            <p className={styles.themeLabel}>{tone === "page" ? "Sobre marfil" : "Sobre tinta"}</p>
+            {children(tone)}
           </div>
         ))}
       </Grid>

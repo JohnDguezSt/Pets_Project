@@ -21,9 +21,7 @@ export function NewPasswordForm() {
       <Stack gap="md">
         <FormMessage state={state} />
         <PasswordField kind="new" label={t.fields.newPassword} error={state.fieldErrors?.password} />
-        <div>
-          <SubmitButton pendingLabel={t.newPassword.submitting}>{t.newPassword.submit}</SubmitButton>
-        </div>
+        <SubmitButton block pendingLabel={t.newPassword.submitting}>{t.newPassword.submit}</SubmitButton>
       </Stack>
     </form>
   );

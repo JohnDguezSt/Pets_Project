@@ -17,6 +17,13 @@
     line-height: var(--text-body-line-height);
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
   h1 {
     font-size: var(--text-heading-1-size);
     font-weight: var(--text-heading-1-weight);
@@ -60,6 +67,7 @@
   /* Las dosis, pesos y horarios usan cifras tabulares */
   data,
   time {
+    font-family: var(--font-data);
     font-variant-numeric: var(--text-data-numeric);
   }
 }

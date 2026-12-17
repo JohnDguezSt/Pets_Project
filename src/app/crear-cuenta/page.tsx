@@ -10,11 +10,18 @@ export const metadata: Metadata = { title: t.title };
 
 export default function SignUpPage() {
   return (
-    <AuthPage title={t.title} intro={t.intro}>
+    <AuthPage
+      title={t.title}
+      intro={t.intro}
+      panel={{ title: t.panelTitle, text: t.intro }}
+      back={{ href: "/", label: t.back }}
+      footer={
+        <>
+          {t.haveAccount} <Link href="/entrar">{t.signIn}</Link>
+        </>
+      }
+    >
       <SignUpForm />
-      <p>
-        {t.haveAccount} <Link href="/entrar">{t.signIn}</Link>
-      </p>
     </AuthPage>
   );
 }

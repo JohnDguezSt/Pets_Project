@@ -21,9 +21,7 @@ export function ResetRequestForm() {
       <Stack gap="md">
         <FormMessage state={state} successTitle={t.sentTitle} />
         <EmailField error={state.fieldErrors?.email} defaultValue={state.values?.email} />
-        <div>
-          <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
-        </div>
+        <SubmitButton block pendingLabel={t.submitting}>{t.submit}</SubmitButton>
       </Stack>
     </form>
   );

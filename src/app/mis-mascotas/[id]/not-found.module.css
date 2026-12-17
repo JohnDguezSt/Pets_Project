@@ -1,0 +1,18 @@
+@layer components {
+  .box {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    max-inline-size: 36rem;
+  }
+
+  .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .text {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+}

@@ -1,0 +1,36 @@
+@layer components {
+  .blob {
+    position: absolute;
+    z-index: var(--layer-base);
+    pointer-events: none;
+    background-color: var(--color-accent-violet);
+  }
+
+  .blob[data-tone="amber"] {
+    background-color: var(--color-accent-amber);
+  }
+
+  .blob[data-tone="teal"] {
+    background-color: var(--color-accent-teal);
+  }
+
+  .blob[data-tone="amberSoft"] {
+    background-color: var(--color-tile-amber);
+  }
+
+  .blob[data-tone="ink"] {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .blob[data-shape="1"] {
+    border-radius: 55% 45% 50% 50% / 45% 55%;
+  }
+
+  .blob[data-shape="2"] {
+    border-radius: 50% 50% 60% 40% / 40% 55% 45% 60%;
+  }
+
+  .blob[data-shape="3"] {
+    border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
+  }
+}

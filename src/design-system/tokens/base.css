@@ -3,26 +3,49 @@
  * Solo los tokens semánticos (semantic.css) pueden usarlos.
  * Los componentes NUNCA usan estos tokens directamente (doc. 16 §2).
  *
- * [PROVISIONAL] La paleta es neutra hasta la dirección de marca (R24-1).
+ * [PROVISIONAL] Estilo «Paw Light» elegido por el responsable (dic. 2026).
+ * Nombre, logotipo y paleta definitiva siguen pendientes del brief de marca (R24-1).
+ * Todos los colores son sólidos: sin transparencias ni degradados.
  * Cambiar estos valores no obliga a tocar ningún componente.
  */
 @layer tokens {
   :root {
-    /* Neutros ligeramente cálidos (doc. 20 §6) */
-    --color-neutral-0: #fff;
-    --color-neutral-25: #fcfbf9;
-    --color-neutral-50: #f7f5f2;
-    --color-neutral-100: #efece7;
-    --color-neutral-200: #e2ded7;
-    --color-neutral-300: #cdc7be;
-    --color-neutral-400: #a8a196;
-    --color-neutral-500: #847d72;
-    --color-neutral-600: #655f56;
-    --color-neutral-700: #4b463f;
-    --color-neutral-800: #34302b;
-    --color-neutral-850: #2a2723;
-    --color-neutral-900: #211f1b;
-    --color-neutral-950: #181613;
+    /* Neutros: marfil cálido y tinta azul noche, todos sólidos */
+    --color-ink-0: #fff;
+    --color-ink-50: #f7f5f0; /* marfil: fondo de página */
+    --color-ink-100: #efebe3;
+    --color-ink-200: #e4dfd5;
+    --color-ink-400: #8a8478;
+    --color-ink-500: #66625a;
+    --color-ink-600: #4a4a5e;
+    --color-ink-disabled-bg: #e4dfd5;
+    --color-ink-disabled: #66625a;
+
+    /* Tinta: barra lateral, acceso y pantalla de éxito */
+    --color-night-900: #17172b;
+    --color-night-800: #22223a;
+    --color-night-750: #25253d;
+    --color-night-700: #34344f;
+    --color-night-500: #8c8ba3;
+    --color-night-300: #c9c8d6;
+    --color-night-50: #f7f5f0;
+
+    /* Marca [PROVISIONAL]: violeta hasta el brief de marca (R24-1) */
+    --color-violet-50: #ece8fb;
+    --color-violet-100: #e7e2fa;
+    --color-violet-250: #c9bcf8;
+    --color-violet-600: #5b3fc4;
+    --color-violet-700: #4a32a6;
+    --color-violet-900: #2e2470;
+
+    /*
+     * Acentos [PROVISIONAL]: ámbar y teal. NUNCA como color de texto ni con
+     * texto blanco encima (1.9:1 y 2.8:1); siempre con texto tinta (9.4:1 y 6.2:1).
+     */
+    --color-amber-400: #ffad32;
+    --color-amber-100: #ffe3b8;
+    --color-teal-400: #36aaa3;
+    --color-teal-100: #cdeeeb;
 
     /* Estados: reservados a estados, siempre con icono y texto */
     --color-red-50: #fdeeec;
@@ -59,35 +82,56 @@
     --space-12: 3rem;
     --space-16: 4rem;
 
-    /* Tipografía [PENDIENTE] familia (R24-2): pila del sistema mientras tanto */
-    --font-family-sans:
-      system-ui, -apple-system, "Segoe UI", roboto, "Helvetica Neue", arial,
-      sans-serif;
+    /*
+     * Tipografía [PROVISIONAL] (R24-2): Quicksand para el texto y Bricolage
+     * Grotesque para títulos y cifras. next/font las aloja en el proyecto y
+     * define --font-quicksand y --font-bricolage en <html> (app/fonts.ts).
+     */
+    --font-family-sans: var(--font-quicksand), system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+    --font-family-display: var(--font-bricolage), system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+    --font-size-13: 0.8125rem;
     --font-size-14: 0.875rem;
     --font-size-16: 1rem;
     --font-size-17: 1.0625rem;
     --font-size-20: 1.25rem;
+    --font-size-19: 1.1875rem;
     --font-size-24: 1.5rem;
-    --font-size-fluid-heading: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    --font-size-28: 1.75rem;
+    --font-size-32: 2rem;
+    --font-size-11: 0.6875rem;
+    --font-size-12: 0.75rem;
+    --font-size-26: 1.625rem;
+    --font-size-38: 2.375rem;
+    --font-size-56: 3.5rem;
+    --font-size-fluid-heading: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
+    --font-size-fluid-display: clamp(2.25rem, 1.6rem + 3vw, 4rem);
     --font-weight-regular: 400;
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
+    --font-weight-extrabold: 800;
+    --line-height-100: 1;
+    --line-height-110: 1.1;
     --line-height-120: 1.2;
     --line-height-125: 1.25;
     --line-height-130: 1.3;
     --line-height-140: 1.4;
     --line-height-150: 1.5;
 
-    /* Radios [PENDIENTE] valores definitivos (R24-4) */
+    /* Radios [PROVISIONAL] (R24-4): formas muy redondeadas */
     --radius-0: 0;
     --radius-1: 0.25rem;
     --radius-2: 0.5rem;
     --radius-3: 0.75rem;
+    --radius-4: 1.125rem;
+    --radius-5: 1.375rem;
+    --radius-6: 1.875rem;
+    --radius-7: 2.25rem;
     --radius-full: 9999px;
 
     /* Bordes */
     --border-width-1: 1px;
+    --border-width-1-5: 1.5px;
     --border-width-2: 2px;
 
     /* Movimiento */
@@ -106,6 +150,13 @@
     --size-9: 2.25rem;
     --size-11: 2.75rem;
     --size-12: 3rem;
+    --size-13: 3.25rem;
+    --size-13-5: 3.375rem;
+    --size-14: 3.5rem;
     --size-16: 4rem;
+    --size-24: 6rem;
+    --size-33: 8.25rem;
+    --size-75: 18.75rem;
+    --size-130: 32.5rem;
   }
 }

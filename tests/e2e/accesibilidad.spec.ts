@@ -14,14 +14,11 @@ const pages = [
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const { name, path } of pages) {
-  for (const colorScheme of ["light", "dark"] as const) {
-    test(`${name} cumple WCAG 2.2 AA en tema ${colorScheme === "light" ? "claro" : "oscuro"}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
-      await page.goto(path);
-      const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-      expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
-    });
-  }
+  test(`${name} cumple WCAG 2.2 AA`, async ({ page }) => {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+  });
 
   test(`${name} no desborda horizontalmente`, async ({ page }) => {
     await page.goto(path);
@@ -54,13 +51,22 @@ test("los campos con error se anuncian como inválidos", async ({ page }) => {
   await expect(weight).toHaveAccessibleDescription(/mayor que 0/);
 });
 
-test("el catálogo muestra de verdad el tema oscuro junto al claro", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
+test("el catálogo muestra la zona de tinta junto a la de marfil", async ({ page }) => {
   await page.goto("/dev/catalogo");
-  const [light, dark] = await Promise.all(
-    ["light", "dark"].map((theme) =>
-      page.locator(`[data-theme="${theme}"]`).first().evaluate((el) => getComputedStyle(el).backgroundColor),
+  const [base, ink] = await Promise.all(
+    ["page", "ink"].map((tone) =>
+      page.locator(`[data-tone="${tone}"]`).first().evaluate((el) => getComputedStyle(el).backgroundColor),
     ),
   );
-  expect(dark).not.toBe(light);
+  expect(ink).not.toBe(base);
+});
+
+test("la app se ve igual aunque el sistema prefiera el modo oscuro", async ({ page }) => {
+  const colors: string[] = [];
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    colors.push(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor));
+  }
+  expect(colors[1]).toBe(colors[0]);
 });

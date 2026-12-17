@@ -9,6 +9,8 @@ export type AnimalSummary = {
   id: string;
   name: string;
   speciesName: string;
+  /** Grupo de cuidado de la especie (perros, gatos…): elige el icono. */
+  careGroup: string;
   speciesUncertain: boolean;
   birthDate: string | null;
   birthDatePrecision: DatePrecision | null;
@@ -47,7 +49,7 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, taxon_certainty, photo_path, taxon:taxa(common_name_es)")
+    .select("id, name, birth_date, birth_date_precision, taxon_certainty, photo_path, taxon:taxa(common_name_es, care_group)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
@@ -59,6 +61,7 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
     id: row.id,
     name: row.name,
     speciesName: row.taxon.common_name_es,
+    careGroup: row.taxon.care_group,
     speciesUncertain: row.taxon_certainty === "uncertain",
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
@@ -77,7 +80,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     supabase
       .from("animals")
       .select(
-        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, photo_path, updated_at, taxon:taxa(common_name_es)",
+        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, photo_path, updated_at, taxon:taxa(common_name_es, care_group)",
       )
       .eq("id", id)
       .eq("status", "active")
@@ -100,6 +103,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     name: row.name,
     taxonId: row.taxon_id,
     speciesName: row.taxon.common_name_es,
+    careGroup: row.taxon.care_group,
     speciesUncertain: row.taxon_certainty === "uncertain",
     sex: row.sex,
     sterilized: row.sterilized,
@@ -143,4 +147,11 @@ export async function getMyTimeZone(userId: string): Promise<string> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase.from("parties").select("time_zone").eq("user_id", userId).maybeSingle();
   return data?.time_zone ?? "America/Mexico_City";
+}
+
+/** Nombre con el que la persona quiere que la saludemos, si lo dio. */
+export async function getMyDisplayName(userId: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.from("parties").select("display_name").eq("user_id", userId).maybeSingle();
+  return data?.display_name ?? null;
 }

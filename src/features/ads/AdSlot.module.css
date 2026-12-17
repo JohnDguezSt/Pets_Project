@@ -1,0 +1,179 @@
+@layer components {
+  /*
+   * «Anúnciate aquí» (maqueta, sección 8): ámbar o teal con texto en tinta y
+   * botón de tinta. Los tamaños siguen el ancho del banner (cqi) para que se
+   * vea igual en la columna, en el móvil y arriba de Inicio.
+   */
+  .house {
+    --house-bg: var(--color-accent-amber);
+    --house-blob: var(--color-accent-teal);
+
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 12 / 5;
+    border-radius: var(--radius-card);
+    background-color: var(--house-bg);
+    color: var(--color-text-on-accent);
+    text-decoration: none;
+    container-type: inline-size;
+    isolation: isolate;
+  }
+
+  .house[data-tone="teal"] {
+    --house-bg: var(--color-accent-teal);
+    --house-blob: var(--color-accent-amber);
+  }
+
+  .tag {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    z-index: var(--layer-sticky);
+    padding: 0 var(--space-2);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-11);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .art {
+    position: absolute;
+    inset: 0;
+  }
+
+  .blob {
+    position: absolute;
+    inset-block-start: -6cqi;
+    inset-inline-end: -8cqi;
+    inline-size: 46cqi;
+    block-size: 46cqi;
+    border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
+    background-color: var(--house-blob);
+  }
+
+  .circle {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-page);
+    color: var(--color-text-on-accent);
+  }
+
+  .circle svg {
+    inline-size: 52%;
+    block-size: 52%;
+  }
+
+  .circleLg {
+    inset-block-start: 11cqi;
+    inset-inline-end: 9cqi;
+    inline-size: 22cqi;
+    block-size: 22cqi;
+  }
+
+  .circleSm {
+    inset-block-start: 27cqi;
+    inset-inline-end: 3cqi;
+    inline-size: 14cqi;
+    block-size: 14cqi;
+  }
+
+  .text {
+    position: relative;
+    display: grid;
+    gap: 2.2cqi;
+    align-content: center;
+    justify-items: start;
+    max-inline-size: 64%;
+    block-size: 100%;
+    padding-inline: 6cqi;
+  }
+
+  .kicker {
+    font-size: max(var(--font-size-12), 3.6cqi);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.15;
+  }
+
+  .title {
+    font-family: var(--font-display);
+    font-size: 9.4cqi;
+    font-weight: var(--font-weight-extrabold);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+
+  .cta {
+    display: inline-flex;
+    gap: 1.4cqi;
+    align-items: center;
+    padding: 1.8cqi 3.6cqi;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-ink);
+    color: var(--color-text-on-ink);
+    font-size: max(var(--font-size-12), 3.4cqi);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+  }
+
+  .cta svg {
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  .house:hover .cta {
+    text-decoration: underline;
+  }
+
+  /* Arriba de Inicio en escritorio: 3:2, texto abajo y arte arriba */
+  @media (width >= 64rem) {
+    .house[data-large] {
+      aspect-ratio: 3 / 2;
+    }
+
+    .house[data-large] .blob {
+      inset-block-start: -14cqi;
+      inset-inline-end: -14cqi;
+      inline-size: 62cqi;
+      block-size: 50cqi;
+    }
+
+    .house[data-large] .circleLg {
+      inset-block-start: 7cqi;
+      inset-inline-end: 10cqi;
+      inline-size: 24cqi;
+      block-size: 24cqi;
+    }
+
+    .house[data-large] .circleSm {
+      inset-block-start: 6cqi;
+      inset-inline-end: 37cqi;
+      inline-size: 14cqi;
+      block-size: 14cqi;
+    }
+
+    .house[data-large] .text {
+      gap: 2.6cqi;
+      align-content: end;
+      max-inline-size: none;
+      padding: 0 7cqi 8cqi;
+    }
+
+    .house[data-large] .kicker {
+      font-size: 4.2cqi;
+    }
+
+    .house[data-large] .title {
+      font-size: 11.5cqi;
+    }
+
+    .house[data-large] .cta {
+      padding: 2.2cqi 4.4cqi;
+      font-size: 3.8cqi;
+    }
+  }
+}

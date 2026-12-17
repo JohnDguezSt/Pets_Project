@@ -28,9 +28,7 @@ export function SignInForm({ extra }: { extra?: ReactNode }) {
         {extra}
         <EmailField error={state.fieldErrors?.email} defaultValue={state.values?.email} />
         <PasswordField kind="current" error={state.fieldErrors?.password} />
-        <div>
-          <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
-        </div>
+        <SubmitButton block pendingLabel={t.submitting}>{t.submit}</SubmitButton>
       </Stack>
     </form>
   );

@@ -8,14 +8,17 @@ export function SubmitButton({
   children,
   pendingLabel,
   variant,
+  block = false,
 }: {
   children: string;
   pendingLabel: string;
   variant?: "primary" | "secondary";
+  /** Ocupa todo el ancho (formularios de cuenta y pasos en móvil); "mobile": solo en móvil. */
+  block?: boolean | "mobile";
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant={variant} loading={pending} loadingLabel={pendingLabel}>
+    <Button type="submit" variant={variant} block={block} loading={pending} loadingLabel={pendingLabel}>
       {children}
     </Button>
   );

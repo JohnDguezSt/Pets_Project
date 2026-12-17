@@ -1,52 +1,78 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Container, Stack } from "@/design-system/layout";
 import { removeAnimalPhoto, uploadAnimalPhoto } from "@/features/animals/photo-actions";
 import { PhotoForm } from "@/features/animals/PhotoForm";
+import { PetPhoto } from "@/features/animals/PetPhoto";
+import { ScreenBar } from "@/features/animals/ScreenBar";
+import { Stepper } from "@/features/animals/Stepper";
+import { AppShell } from "@/features/shell/AppShell";
+import { CornerBlob } from "@/features/shell/CornerBlob";
 import { getMessages } from "@/i18n";
 import { getMyAnimal } from "@/server/animals";
 import { requireUser } from "@/server/auth";
-import styles from "../page.module.css";
+import styles from "./page.module.css";
 
 const t = getMessages().animalPhoto;
 
 export const metadata: Metadata = { title: getMessages().animalProfile.photoAdd, robots: { index: false } };
 
-/** Agregar, cambiar o quitar la foto principal (solo tutores). */
+/**
+ * Agregar, cambiar o quitar la foto principal (solo tutores). Con `?alta=1`
+ * es el paso 4 de «Registrar mascota»: la mascota ya está guardada y la foto
+ * se puede omitir.
+ */
 export default function AnimalPhotoPage(props: PageProps<"/mis-mascotas/[id]/foto">) {
   return (
-    <Container as="main" width="reading" className={styles.page}>
+    <AppShell current="pets">
       <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
         <Photo {...props} />
       </Suspense>
-    </Container>
+    </AppShell>
   );
 }
 
-async function Photo({ params }: PageProps<"/mis-mascotas/[id]/foto">) {
+async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/foto">) {
   const { id } = await params;
   await requireUser(`/mis-mascotas/${id}/foto`);
-  const animal = await getMyAnimal(id);
+  const [animal, query] = await Promise.all([getMyAnimal(id), searchParams]);
   if (!animal || !animal.canEdit) notFound();
 
+  const registering = query.alta === "1";
+  const profileHref = `/mis-mascotas/${animal.id}`;
+
   return (
-    <Stack gap="lg">
-      <h1>{t.title(animal.name)}</h1>
-      {animal.photoUrl ? (
-        <figure className={styles.figure}>
-          {/* Enlace firmado y temporal de un bucket privado: no se optimiza ni se guarda en caché pública. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={animal.photoUrl} alt={getMessages().animalProfile.photoAlt(animal.name)} className={styles.photo} />
-          <figcaption className={styles.caption}>{t.current}</figcaption>
-        </figure>
-      ) : null}
-      <PhotoForm
-        key={animal.updatedAt}
-        upload={uploadAnimalPhoto.bind(null, animal.id)}
-        remove={animal.photoPath ? removeAnimalPhoto.bind(null, animal.id) : undefined}
-        backHref={`/mis-mascotas/${animal.id}`}
-      />
-    </Stack>
+    <>
+      {registering ? <CornerBlob /> : null}
+      <div className={styles.screen} data-card={registering || undefined}>
+        <ScreenBar back={registering ? undefined : { href: profileHref, label: t.back }}>
+          {t.title(animal.name)}
+        </ScreenBar>
+        {registering ? <Stepper current={4} label={t.saved(animal.name, animal.sex === "female")} /> : null}
+        {animal.photoUrl ? (
+          <figure className={styles.current}>
+            <PetPhoto
+              id={animal.id}
+              name={animal.name}
+              url={animal.photoUrl}
+              alt={getMessages().animalProfile.photoAlt(animal.name)}
+              className={styles.currentPhoto}
+            />
+            <figcaption className={styles.caption}>{t.current}</figcaption>
+          </figure>
+        ) : null}
+        <PhotoForm
+          key={animal.updatedAt}
+          upload={uploadAnimalPhoto.bind(null, animal.id, registering)}
+          remove={animal.photoPath ? removeAnimalPhoto.bind(null, animal.id) : undefined}
+          secondary={
+            registering
+              ? { href: `/mis-mascotas/${animal.id}/listo`, label: t.skip }
+              : { href: profileHref, label: getMessages().ui.cancel }
+          }
+          note={registering ? t.changeLater : undefined}
+        />
+      </div>
+    </>
   );
 }

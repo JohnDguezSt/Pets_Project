@@ -1,0 +1,38 @@
+@layer components {
+  .photo {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    background-color: var(--color-placeholder-1);
+    color: var(--color-placeholder-text);
+    object-fit: cover;
+  }
+
+  .photo[data-tone="2"] {
+    background-color: var(--color-placeholder-2);
+  }
+
+  .photo[data-tone="3"] {
+    background-color: var(--color-placeholder-3);
+  }
+
+  .photo[data-tone="4"] {
+    background-color: var(--color-placeholder-4);
+  }
+
+  .photo[data-tone="5"] {
+    background-color: var(--color-placeholder-5);
+  }
+
+  .photo[data-tone="6"] {
+    background-color: var(--color-placeholder-6);
+  }
+
+  .initial {
+    font-family: var(--font-display);
+    font-size: var(--initial-size, var(--font-size-fluid-display));
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-100);
+  }
+}

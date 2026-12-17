@@ -1,0 +1,15 @@
+@layer components {
+  .blob {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .blob {
+      display: block;
+      inset-block-start: var(--space-10);
+      inset-inline-end: -3.75rem;
+      inline-size: 18.75rem;
+      block-size: 16.25rem;
+    }
+  }
+}

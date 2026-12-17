@@ -1,0 +1,28 @@
+@layer components {
+  .brand {
+    display: inline-grid;
+    gap: var(--space-1);
+    justify-items: center;
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .brand[data-layout="inline"] {
+    display: inline-flex;
+    gap: var(--space-inline-sm);
+    align-items: center;
+  }
+
+  .mark {
+    --icon-size: var(--size-11);
+
+    color: var(--color-brand-mark);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--font-size-28);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-100);
+  }
+}

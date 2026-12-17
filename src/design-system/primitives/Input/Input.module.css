@@ -1,21 +1,24 @@
 @layer components {
+  /* Campo en píldora (estilo «Paw Light»). Con icono, va dentro de .wrapper. */
   .input {
     inline-size: 100%;
-    min-block-size: var(--size-control-md);
-    padding-inline: var(--space-inline-md);
-    border: var(--border-width-thin) solid var(--color-border-strong);
+    min-block-size: var(--size-field);
+    padding-inline: var(--space-5);
+    border: var(--border-width-control) solid var(--color-border-strong);
     border-radius: var(--radius-control);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
     font-size: var(--text-body-size); /* 16 px: evita el zoom automático en iOS */
+    font-weight: var(--text-field-weight);
   }
 
   .input::placeholder {
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
+    font-weight: var(--text-body-weight);
   }
 
   .input[aria-invalid="true"] {
-    border-color: var(--color-status-danger-border);
+    border-color: var(--color-field-error-border);
     border-width: var(--border-width-thick);
   }
 
@@ -23,5 +26,47 @@
     background-color: var(--color-action-disabled-bg);
     color: var(--color-action-disabled-text);
     cursor: not-allowed;
+  }
+
+  .wrapper {
+    position: relative;
+    display: block;
+  }
+
+  .wrapper .input[data-has-icon="true"] {
+    padding-inline-start: calc(var(--space-5) + var(--size-icon-md) + var(--space-inline-sm));
+  }
+
+  .wrapper .input[data-has-end="true"] {
+    padding-inline-end: calc(var(--size-control-md) + var(--space-inline-sm));
+  }
+
+  .icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--space-5);
+    translate: 0 -50%;
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .end {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--space-1);
+    translate: 0 -50%;
+  }
+
+  .toggle {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-control-md);
+    block-size: var(--size-control-md);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
   }
 }

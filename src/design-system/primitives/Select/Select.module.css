@@ -6,19 +6,20 @@
 
   .select {
     inline-size: 100%;
-    min-block-size: var(--size-control-md);
-    padding-inline: var(--space-inline-md) calc(var(--space-inline-md) * 2 + var(--size-icon-sm));
-    border: var(--border-width-thin) solid var(--color-border-strong);
+    min-block-size: var(--size-field);
+    padding-inline: var(--space-5) calc(var(--space-5) * 2 + var(--size-icon-sm));
+    border: var(--border-width-control) solid var(--color-border-strong);
     border-radius: var(--radius-control);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
     font-size: var(--text-body-size);
+    font-weight: var(--text-field-weight);
     appearance: none;
     cursor: pointer;
   }
 
   .select[aria-invalid="true"] {
-    border-color: var(--color-status-danger-border);
+    border-color: var(--color-field-error-border);
     border-width: var(--border-width-thick);
   }
 
@@ -31,7 +32,7 @@
   .chevron {
     position: absolute;
     inset-block-start: 50%;
-    inset-inline-end: var(--space-inline-md);
+    inset-inline-end: var(--space-5);
     translate: 0 -50%;
     color: var(--color-text-secondary);
     pointer-events: none;

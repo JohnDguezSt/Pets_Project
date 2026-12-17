@@ -40,9 +40,7 @@ export function SignUpForm() {
         <input ref={timeZoneRef} type="hidden" name="time_zone" defaultValue="" />
         <EmailField error={state.fieldErrors?.email} defaultValue={state.values?.email} />
         <PasswordField kind="new" error={state.fieldErrors?.password} />
-        <div>
-          <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
-        </div>
+        <SubmitButton block pendingLabel={t.submitting}>{t.submit}</SubmitButton>
       </Stack>
     </form>
   );

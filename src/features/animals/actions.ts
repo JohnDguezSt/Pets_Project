@@ -78,7 +78,7 @@ export async function createAnimal(prev: AnimalFormState, formData: FormData): P
 
   // Vacía la caché del navegador para Mis mascotas y sus perfiles.
   revalidatePath("/mis-mascotas", "layout");
-  redirect(`/mis-mascotas?registrado=${encodeURIComponent(animalId)}`);
+  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}/foto?alta=1`);
 }
 
 /**

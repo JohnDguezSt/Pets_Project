@@ -1,0 +1,35 @@
+@layer components {
+  .bar {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .title {
+    flex: 1;
+    min-inline-size: 0;
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  /* Escritorio: títulos de las tarjetas de foto y edición, como en la maqueta */
+  @media (width >= 64rem) {
+    .title {
+      font-size: var(--font-size-28);
+      font-weight: var(--font-weight-extrabold);
+    }
+  }
+}

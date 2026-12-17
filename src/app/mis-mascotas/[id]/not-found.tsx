@@ -1,20 +1,20 @@
-import Link from "next/link";
-import { Container, Stack } from "@/design-system/layout";
+import { ButtonLink } from "@/design-system/primitives";
+import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
-import styles from "./page.module.css";
+import styles from "./not-found.module.css";
 
 /** Igual si el animal no existe o si no es de la persona: no se revela cuál de las dos. */
 export default function AnimalNotFound() {
   const t = getMessages().animalProfile;
   return (
-    <Container as="main" width="reading" className={styles.page}>
-      <Stack gap="md">
-        <h1>{t.notFoundTitle}</h1>
-        <p>{t.notFound}</p>
-        <p>
-          <Link href="/mis-mascotas">{t.back}</Link>
-        </p>
-      </Stack>
-    </Container>
+    <AppShell current="pets" tabBar>
+      <div className={styles.box}>
+        <h1 className={styles.title}>{t.notFoundTitle}</h1>
+        <p className={styles.text}>{t.notFound}</p>
+        <ButtonLink href="/mis-mascotas" variant="secondary">
+          {t.back}
+        </ButtonLink>
+      </div>
+    </AppShell>
   );
 }

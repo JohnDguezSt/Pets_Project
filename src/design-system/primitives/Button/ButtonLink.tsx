@@ -5,6 +5,8 @@ import styles from "./Button.module.css";
 type ButtonLinkProps = {
   variant?: "primary" | "secondary" | "ghost";
   size?: "sm" | "md";
+  /** Ocupa todo el ancho; con "mobile", solo en móvil y tableta (en escritorio, su ancho natural). */
+  block?: boolean | "mobile";
   children: ReactNode;
 } & Omit<ComponentProps<typeof Link>, "style" | "children">;
 
@@ -12,13 +14,14 @@ type ButtonLinkProps = {
  * Enlace con aspecto de botón, para llevar a otra página («Registrar
  * mascota»). Sigue siendo un enlace: se anuncia como tal y abre con Enter.
  */
-export function ButtonLink({ variant = "primary", size = "md", className, children, ...rest }: ButtonLinkProps) {
+export function ButtonLink({ variant = "primary", size = "md", block = false, className, children, ...rest }: ButtonLinkProps) {
   return (
     <Link
       {...rest}
       className={className ? `${styles.button} ${className}` : styles.button}
       data-variant={variant}
       data-size={size}
+      data-block={block || undefined}
     >
       {children}
     </Link>

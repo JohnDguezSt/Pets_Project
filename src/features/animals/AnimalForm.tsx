@@ -1,15 +1,18 @@
 "use client";
 
-import { useActionState, useId, useRef, useState } from "react";
-import { Stack } from "@/design-system/layout";
-import { FormField } from "@/design-system/patterns";
-import { ButtonLink, Checkbox, Input, RadioGroup, Select } from "@/design-system/primitives";
+import Link from "next/link";
+import { type FormEvent, type KeyboardEvent, type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
+import { Icon } from "@/design-system/icons";
+import { Blob, FormField } from "@/design-system/patterns";
+import { Button, Checkbox, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
-import { type AnimalFormState, type AnimalFormValues, OTHER_SPECIES } from "./form-state";
+import { type AnimalField, type AnimalFormState, type AnimalFormValues, OTHER_SPECIES } from "./form-state";
+import { quickPickIcon } from "./species-icon";
+import { Stepper } from "./Stepper";
 import styles from "./AnimalForm.module.css";
 
 type FieldsProps = {
@@ -21,76 +24,264 @@ type FieldsProps = {
 type AnimalFormProps = FieldsProps & {
   /** Server Action: createAnimal para el alta o updateAnimal ligada al animal. */
   action: (state: AnimalFormState, formData: FormData) => Promise<AnimalFormState>;
+  /**
+   * `create`: «Registrar mascota» por pasos (entrada, 1 nombre y especie,
+   * 2 nacimiento, 3 sexo y esterilización; se guarda al terminar el 3).
+   * `edit`: una sola pantalla con los datos cargados.
+   */
+  mode: "create" | "edit";
   /** Datos guardados, al editar. */
   initialValues?: AnimalFormValues;
-  /** A dónde vuelve «Cancelar». */
-  backHref: string;
-  backLabel: string;
+  /** Encabezado de la pantalla de edición (botón atrás, título, avatar). */
+  header?: ReactNode;
 };
 
-export function AnimalForm({ catalog, today, action: submit, initialValues, backHref, backLabel }: AnimalFormProps) {
+/** Paso donde vive cada campo con error, para volver a él tras enviar. */
+const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, birth: 2 };
+
+export function AnimalForm({ catalog, today, action: submit, mode, initialValues, header }: AnimalFormProps) {
   const t = getMessages().animalForm;
   const [state, action] = useActionState(submit, { status: "idle", attempt: 0, values: initialValues });
   const formRef = useRef<HTMLFormElement>(null);
+  const stepLabelRef = useRef<HTMLParagraphElement>(null);
+  const introTitleRef = useRef<HTMLHeadingElement>(null);
+  const wizard = mode === "create";
+  // 0 = entrada «¿Nueva mascota?»; 1–3 = pasos del formulario.
+  const [step, setStep] = useState(wizard ? 0 : 1);
+  const [moved, setMoved] = useState(false);
+  const [clientErrors, setClientErrors] = useState<Partial<Record<AnimalField, string>>>({});
+  const [seenAttempt, setSeenAttempt] = useState(state.attempt);
+
+  // Tras un envío con error, se vuelve al primer paso con un campo marcado
+  // ANTES de pintar, para que useFocusResult encuentre el campo visible.
+  if (state.attempt !== seenAttempt) {
+    setSeenAttempt(state.attempt);
+    setClientErrors({});
+    // El foco lo pone useFocusResult en el campo con error, no el texto del paso.
+    setMoved(false);
+    if (wizard) {
+      const fields = Object.keys(state.fieldErrors ?? {}) as AnimalField[];
+      setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field])) : 3);
+    }
+  }
+
   useFocusResult(formRef, state);
 
+  // Al cambiar de paso a mano, el foco va al texto «Paso N de 4» (o al título de la entrada).
+  useEffect(() => {
+    if (!moved) return;
+    (step === 0 ? introTitleRef.current : stepLabelRef.current)?.focus();
+  }, [step, moved]);
+
+  const go = (next: number) => {
+    setMoved(true);
+    setStep(next);
+  };
+
+  const validateFirstStep = (): boolean => {
+    const data = new FormData(formRef.current ?? undefined);
+    const name = String(data.get("name") ?? "").trim();
+    const taxon = String(data.get("taxon") ?? "");
+    const listed = String(data.get("taxon_listed") ?? "");
+    const errors: Partial<Record<AnimalField, string>> = {};
+    if (!name) errors.name = t.validation.nameRequired;
+    if (!taxon || (taxon === OTHER_SPECIES && !listed)) errors.taxon = t.validation.speciesRequired;
+    setClientErrors(errors);
+    if (Object.keys(errors).length === 0) return true;
+    // Espera a que se pinten los errores para llevar el foco al primero.
+    requestAnimationFrame(() => {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]')?.focus();
+    });
+    return false;
+  };
+
+  const next = () => {
+    if (step === 1 && !validateFirstStep()) return;
+    go(step + 1);
+  };
+
+  // Enter en un campo de los pasos 1 y 2 avanza en vez de guardar a medias.
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (wizard && step < 3) {
+      event.preventDefault();
+      next();
+    }
+  };
+
+  // Enter en un campo de texto de los pasos 1 y 2 equivale a «Continuar»
+  // (sin botón de envío visible, el navegador no siempre envía el formulario).
+  const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
+    const target = event.target as HTMLElement;
+    if (!wizard || step >= 3 || event.key !== "Enter" || target.tagName !== "INPUT") return;
+    if ((target as HTMLInputElement).type === "checkbox" || (target as HTMLInputElement).type === "radio") return;
+    event.preventDefault();
+    next();
+  };
+
+  const skipBirth = () => {
+    formRef.current?.querySelector<HTMLInputElement>('input[name="birth_precision"][value="unknown"]')?.click();
+    go(3);
+  };
+
+  const errors = { ...state.fieldErrors, ...clientErrors };
+
   return (
-    <form ref={formRef} action={action} noValidate>
-      <Stack gap="lg">
+    <div className={wizard ? styles.wizard : styles.edit} data-intro={(wizard && step === 0) || undefined}>
+      {wizard && step > 0 ? (
+        <div className={styles.bar}>
+          <button type="button" className={styles.round} onClick={() => go(step - 1)} aria-label={t.previous}>
+            <Icon name="arrowLeft" />
+          </button>
+          <h1 className={styles.barTitle}>{t.title}</h1>
+        </div>
+      ) : null}
+      {header}
+
+      {wizard ? (
+        <section className={styles.intro} hidden={step !== 0} aria-labelledby="intro-title">
+          <Link href="/mis-mascotas" className={styles.round} aria-label={t.back}>
+            <Icon name="arrowLeft" />
+          </Link>
+          <div className={styles.introArt} aria-hidden="true">
+            <Blob tone="amber" shape={1} className={styles.introBlob} />
+            <span className={styles.introCircle}>
+              <Icon name="pawPrint" />
+            </span>
+          </div>
+          <h1 id="intro-title" ref={introTitleRef} tabIndex={-1} className={styles.introTitle}>
+            {t.introTitle}
+          </h1>
+          <p className={styles.secondary}>{t.introText}</p>
+          <Button block="mobile" className={styles.introStart} onClick={() => go(1)}>
+            {t.start}
+            <Icon name="arrowRight" />
+          </Button>
+        </section>
+      ) : null}
+
+      <form ref={formRef} action={action} onSubmit={onSubmit} onKeyDown={onKeyDown} noValidate hidden={wizard && step === 0} className={styles.form}>
+        {wizard ? <Stepper current={Math.max(step, 1)} labelRef={stepLabelRef} /> : null}
         <FormMessage state={state} />
         {/* Se vuelve a montar tras cada envío con error para mostrar lo que se escribió. */}
-        <Fields key={state.attempt} state={state} catalog={catalog} today={today} />
+        <Fields
+          key={state.attempt}
+          values={state.values ?? {}}
+          errors={errors}
+          catalog={catalog}
+          today={today}
+          wizard={wizard}
+          step={step}
+        />
         <div className={styles.actions}>
-          <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
-          <ButtonLink href={backHref} variant="ghost">
-            {backLabel}
-          </ButtonLink>
+          {!wizard ? (
+            <SubmitButton block="mobile" pendingLabel={t.submitting}>
+              {t.saveChanges}
+            </SubmitButton>
+          ) : step < 3 ? (
+            <>
+              <Button block onClick={next}>
+                {t.continue}
+              </Button>
+              {step === 2 ? (
+                <Button block variant="ghost" onClick={skipBirth}>
+                  {t.skipStep}
+                </Button>
+              ) : null}
+            </>
+          ) : (
+            <SubmitButton block pendingLabel={t.submitting}>
+              {t.saveAndContinue}
+            </SubmitButton>
+          )}
         </div>
-      </Stack>
-    </form>
+      </form>
+    </div>
   );
 }
 
-function Fields({ state, catalog, today }: { state: AnimalFormState } & FieldsProps) {
+type FieldsState = {
+  values: AnimalFormValues;
+  errors: Partial<Record<AnimalField, string>>;
+  wizard: boolean;
+  step: number;
+};
+
+/**
+ * Todos los campos quedan montados aunque su paso esté oculto: así el
+ * formulario envía todo junto en el paso 3 y lo escrito no se pierde al ir y
+ * volver entre pasos.
+ */
+function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & FieldsProps) {
   const t = getMessages().animalForm;
-  const values = state.values ?? {};
-  const errors = state.fieldErrors ?? {};
   // Ids únicos por formulario: Next conserva ocultas las páginas visitadas y
   // dos formularios con los mismos ids romperían la asociación de etiquetas.
   const uid = useId();
   const id = (name: string) => `${uid}${name}`;
   const [species, setSpecies] = useState(values.taxonChoice ?? "");
   const [precision, setPrecision] = useState(values.birthPrecision ?? "unknown");
+  const [sex, setSex] = useState(values.sex ?? "");
 
   const listed = species === OTHER_SPECIES;
   const otherAnimal = catalog.quickPicks.find((taxon) => taxon.slug === "animal");
   const speciesOptions = [
     ...catalog.quickPicks
       .filter((taxon) => taxon !== otherAnimal)
-      .map((taxon) => ({ value: taxon.id, label: t.quickLabels[taxon.slug] ?? taxon.name })),
-    { value: OTHER_SPECIES, label: t.otherSpecies, hint: t.otherSpeciesHint },
+      .map((taxon) => ({
+        value: taxon.id,
+        label: t.quickLabels[taxon.slug] ?? taxon.name,
+        icon: quickPickIcon(taxon.slug),
+      })),
     ...(otherAnimal
       ? [{ value: otherAnimal.id, label: t.quickLabels.animal ?? otherAnimal.name, hint: t.otherAnimalHint }]
       : []),
+    { value: OTHER_SPECIES, label: t.otherSpecies, hint: t.otherSpeciesHint },
   ];
 
   const birthError = errors.birth;
   const monthError = birthError === t.validation.birthMonthRequired ? birthError : undefined;
   const yearError = precision !== "day" && !monthError ? birthError : undefined;
+  const precisionOptions = [
+    { value: "unknown", label: t.birthOptions.unknown },
+    { value: "year", label: t.birthOptions.year },
+    { value: "month", label: t.birthOptions.month },
+    { value: "day", label: t.birthOptions.day },
+  ];
+  const hiddenUnless = (n: number) => wizard && step !== n;
+  const sterilizedField = (
+    <RadioGroup
+      id={id("sterilized")}
+      name="sterilized"
+      legend={sex === "female" ? t.sterilizedFemale : t.sterilized}
+      appearance="chips"
+      defaultValue={values.sterilized}
+      options={[
+        { value: "yes", label: t.sterilizedOptions.yes },
+        { value: "no", label: t.sterilizedOptions.no },
+        { value: "unknown", label: t.sterilizedOptions.unknown },
+      ]}
+    />
+  );
 
   return (
     <>
-      <FormField id={id("name")} label={t.name} hint={t.nameHint} error={errors.name} required>
-        {(control) => (
-          <Input {...control} name="name" autoComplete="off" maxLength={60} defaultValue={values.name} />
-        )}
-      </FormField>
+      <div className={styles.step} hidden={hiddenUnless(1)}>
+        <FormField
+          id={id("name")}
+          label={t.name}
+          hint={wizard ? t.nameHint : undefined}
+          error={errors.name}
+          required
+        >
+          {(control) => (
+            <Input {...control} name="name" autoComplete="off" maxLength={60} defaultValue={values.name} />
+          )}
+        </FormField>
 
-      <Stack gap="sm">
         <RadioGroup
           id={id("taxon")}
           name="taxon"
           legend={t.species}
+          appearance="chips"
           options={speciesOptions}
           defaultValue={values.taxonChoice}
           error={listed ? undefined : errors.taxon}
@@ -118,104 +309,120 @@ function Fields({ state, catalog, today }: { state: AnimalFormState } & FieldsPr
           </FormField>
         ) : null}
         <Checkbox id={id("taxon_uncertain")} name="taxon_uncertain" label={t.uncertain} defaultChecked={values.uncertain} />
-      </Stack>
+      </div>
 
-      <Stack gap="md" as="section" aria-labelledby={id("optional-title")}>
-        <h2 id={id("optional-title")} className={styles.sectionTitle}>
-          {t.optionalTitle}
-        </h2>
+      {/* Al editar, el orden sigue la maqueta de escritorio: sexo y esterilización antes del nacimiento. */}
+      {wizard ? null : (
+        <>
+          <SexField id={id("sex")} defaultValue={values.sex} onChange={setSex} />
+          {sterilizedField}
+        </>
+      )}
 
-        <RadioGroup
-          id={id("sex")}
-          name="sex"
-          legend={t.sex}
-          orientation="horizontal"
-          defaultValue={values.sex}
-          options={[
-            { value: "female", label: t.sexOptions.female },
-            { value: "male", label: t.sexOptions.male },
-            { value: "unknown", label: t.sexOptions.unknown },
-          ]}
-        />
-
-        <Stack gap="sm">
+      <div className={wizard ? styles.step : `${styles.step} ${styles.birthRow}`} hidden={hiddenUnless(2)}>
+        {wizard ? (
           <RadioGroup
             id={id("birth_precision")}
             name="birth_precision"
             legend={t.birth}
+            appearance="chips"
             defaultValue={precision}
             onValueChange={setPrecision}
-            options={[
-              { value: "unknown", label: t.birthOptions.unknown },
-              { value: "year", label: t.birthOptions.year },
-              { value: "month", label: t.birthOptions.month },
-              { value: "day", label: t.birthOptions.day },
-            ]}
+            options={precisionOptions}
           />
-          {precision === "day" ? (
-            <FormField id={id("birth_day")} label={t.birthDate} error={birthError} required>
+        ) : (
+          <FormField id={id("birth_precision")} label={t.birth}>
+            {(control) => (
+              <Select
+                {...control}
+                name="birth_precision"
+                defaultValue={precision}
+                onChange={(event) => setPrecision(event.currentTarget.value)}
+              >
+                {precisionOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </FormField>
+        )}
+        {precision === "day" ? (
+          <FormField id={id("birth_day")} label={t.birthDate} error={birthError} required>
+            {(control) => (
+              <Input
+                {...control}
+                name="birth_day"
+                type="date"
+                icon="calendar"
+                min="1900-01-01"
+                max={today}
+                defaultValue={values.birthDay}
+              />
+            )}
+          </FormField>
+        ) : null}
+        {precision === "month" || precision === "year" ? (
+          <div className={styles.dateParts}>
+            {precision === "month" ? (
+              <FormField id={id("birth_month")} label={t.birthMonth} error={monthError} required>
+                {(control) => (
+                  <Select {...control} name="birth_month" defaultValue={values.birthMonth ?? ""}>
+                    <option value="" disabled>
+                      {t.speciesListPlaceholder}
+                    </option>
+                    {t.months.map((month, index) => (
+                      <option key={month} value={String(index + 1)}>
+                        {month}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </FormField>
+            ) : null}
+            <FormField id={id("birth_year")} label={t.birthYear} hint={t.birthYearHint} error={yearError} required>
               {(control) => (
                 <Input
                   {...control}
-                  name="birth_day"
-                  type="date"
-                  min="1900-01-01"
-                  max={today}
-                  defaultValue={values.birthDay}
-                  className={styles.short}
+                  name="birth_year"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={4}
+                  pattern="[0-9]{4}"
+                  defaultValue={values.birthYear}
                 />
               )}
             </FormField>
-          ) : null}
-          {precision === "month" || precision === "year" ? (
-            <div className={styles.dateParts}>
-              {precision === "month" ? (
-                <FormField id={id("birth_month")} label={t.birthMonth} error={monthError} required>
-                  {(control) => (
-                    <Select {...control} name="birth_month" defaultValue={values.birthMonth ?? ""}>
-                      <option value="" disabled>
-                        {t.speciesListPlaceholder}
-                      </option>
-                      {t.months.map((month, index) => (
-                        <option key={month} value={String(index + 1)}>
-                          {month}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
-                </FormField>
-              ) : null}
-              <FormField id={id("birth_year")} label={t.birthYear} hint={t.birthYearHint} error={yearError} required>
-                {(control) => (
-                  <Input
-                    {...control}
-                    name="birth_year"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={4}
-                    pattern="[0-9]{4}"
-                    defaultValue={values.birthYear}
-                    className={styles.year}
-                  />
-                )}
-              </FormField>
-            </div>
-          ) : null}
-        </Stack>
+          </div>
+        ) : null}
+      </div>
 
-        <RadioGroup
-          id={id("sterilized")}
-          name="sterilized"
-          legend={t.sterilized}
-          orientation="horizontal"
-          defaultValue={values.sterilized}
-          options={[
-            { value: "yes", label: t.sterilizedOptions.yes },
-            { value: "no", label: t.sterilizedOptions.no },
-            { value: "unknown", label: t.sterilizedOptions.unknown },
-          ]}
-        />
-      </Stack>
+      {wizard ? (
+        <div className={styles.step} hidden={hiddenUnless(3)}>
+          <SexField id={id("sex")} defaultValue={values.sex} onChange={setSex} />
+          {sterilizedField}
+        </div>
+      ) : null}
     </>
+  );
+}
+
+function SexField({ id, defaultValue, onChange }: { id: string; defaultValue?: string; onChange: (value: string) => void }) {
+  const t = getMessages().animalForm;
+  return (
+    <RadioGroup
+      id={id}
+      name="sex"
+      legend={t.sex}
+      appearance="chips"
+      defaultValue={defaultValue}
+      onValueChange={onChange}
+      options={[
+        { value: "female", label: t.sexOptions.female },
+        { value: "male", label: t.sexOptions.male },
+        { value: "unknown", label: t.sexOptions.unknown },
+      ]}
+    />
   );
 }

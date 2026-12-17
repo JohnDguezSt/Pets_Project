@@ -1,9 +1,231 @@
 @layer components {
   .page {
-    padding-block: var(--space-section);
+    display: grid;
+    min-block-size: 100dvh;
+  }
+
+  /* ---------- Panel de tinta (solo escritorio) ---------- */
+  .panel {
+    display: none;
+  }
+
+  /* ---------- Lado del formulario: tinta en móvil, marfil en escritorio ---------- */
+  .formSide {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .blobTop {
+    inset-block-start: -3.75rem;
+    inset-inline-end: -3.75rem;
+    inline-size: 10.5rem;
+    block-size: 9.5rem;
+  }
+
+  .blobBottom {
+    inset-block-end: -4rem;
+    inset-inline-end: -2rem;
+    inline-size: 9.5rem;
+    block-size: 5.75rem;
+  }
+
+  .inner {
+    position: relative;
+    z-index: var(--layer-sticky);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    padding: var(--space-8) var(--space-5) var(--space-12);
+    margin-inline: auto;
+  }
+
+  .back {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .brand {
+    align-self: center;
+  }
+
+  .header {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .header[data-centered] {
+    text-align: center;
+  }
+
+  .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
   }
 
   .intro {
     color: var(--color-text-secondary);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .center {
+    text-align: center;
+  }
+
+  .footer {
+    margin-block-start: auto;
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  /* Los enlaces de estas pantallas van en negrita, como en el diseño */
+  .formSide a:not(.back, .brand) {
+    font-weight: var(--font-weight-bold);
+  }
+
+  /*
+   * Escritorio (maqueta, sección 6): mitad tinta con la marca y mitad
+   * marfil con el formulario en una tarjeta blanca.
+   */
+  @media (width >= 64rem) {
+    .page {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      padding: var(--space-12) 3.5rem;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .panelBlobTeal {
+      inset-block-start: -5rem;
+      inset-inline-end: -5rem;
+      inline-size: 16.25rem;
+      block-size: 13.75rem;
+    }
+
+    .panelBlobAmber {
+      inset-block-end: -5.625rem;
+      inset-inline-start: -4.375rem;
+      inline-size: 20rem;
+      block-size: 12.5rem;
+    }
+
+    .panelBrand,
+    .panelTitle,
+    .panelText,
+    .panelArt {
+      position: relative;
+      z-index: var(--layer-sticky);
+    }
+
+    .panel .panelBrand {
+      justify-items: start;
+      align-self: start;
+    }
+
+    .panelTitle {
+      max-inline-size: 12ch;
+      font-family: var(--font-display);
+      font-size: 3.25rem;
+      font-weight: var(--font-weight-extrabold);
+      line-height: var(--line-height-100);
+    }
+
+    .panelText {
+      max-inline-size: 34ch;
+      color: var(--color-text-secondary);
+      font-size: 1.125rem;
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .panelArt {
+      flex: 1;
+      min-block-size: 16rem;
+    }
+
+    .artCircle {
+      --icon-size: 4.75rem;
+
+      position: absolute;
+      inset-block-start: var(--space-5);
+      inset-inline-start: var(--space-10);
+      display: grid;
+      place-items: center;
+      inline-size: 9.375rem;
+      block-size: 9.375rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-ink-50);
+      color: var(--color-text-on-accent);
+    }
+
+    .artSm {
+      --icon-size: 3.5rem;
+
+      inset-block-start: 7.5rem;
+      inset-inline-start: 11.25rem;
+      inline-size: 6.875rem;
+      block-size: 6.875rem;
+    }
+
+    .formSide {
+      place-items: center;
+      padding: var(--space-10);
+    }
+
+    .blobTop,
+    .blobBottom,
+    .brand {
+      display: none;
+    }
+
+    .inner {
+      gap: var(--space-4);
+      max-inline-size: 27.5rem;
+      padding: 2.25rem;
+      border: var(--border-width-control) solid var(--color-border-subtle);
+      border-radius: var(--radius-hero);
+      background-color: var(--color-surface-card);
+    }
+
+    .header[data-centered] {
+      text-align: start;
+    }
+
+    .title {
+      font-size: 2.25rem;
+      line-height: 1.05;
+    }
+
+    .intro {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .intro[data-on-panel] {
+      display: none;
+    }
+
+    .footer {
+      margin-block-start: 0;
+    }
   }
 }
