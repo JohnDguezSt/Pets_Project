@@ -39,6 +39,9 @@ export const esMX = {
     heroText: "Registra a tus mascotas y ten sus datos a la mano.",
     seeAll: "Ver todas",
     addPet: "Agregar mascota",
+    /** Última tarjeta del carrusel en móvil cuando hay más de 5. */
+    seeCount: (count: number) => `Ver las ${count}`,
+    carousel: "Tus mascotas",
     /** Módulos que aún no existen: se muestran marcados, sin datos de ejemplo. */
     future: "Futuro",
     quickActions: {
