@@ -10,6 +10,7 @@ import { getMessages } from "@/i18n";
 import { getMyAnimal } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./page.module.css";
+import { FormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().animalDone;
 
@@ -26,7 +27,7 @@ export default function AnimalDonePage(props: PageProps<"/mis-mascotas/[id]/list
         <div className={`${styles.page} toneInk`}>
           <Blob tone="amber" shape={2} className={styles.blobAmber} />
           <Blob tone="teal" shape={3} className={styles.blobTeal} />
-          <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+          <Suspense fallback={<FormLoading />}>
             <Done {...props} />
           </Suspense>
         </div>

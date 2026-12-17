@@ -13,6 +13,7 @@ import { getMyAnimal } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { signedPhotoUrls } from "@/server/photos";
 import styles from "./page.module.css";
+import { FormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().animalPhoto;
 
@@ -26,7 +27,7 @@ export const metadata: Metadata = { title: getMessages().animalProfile.photoAdd,
 export default function AnimalPhotoPage(props: PageProps<"/mis-mascotas/[id]/foto">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+      <Suspense fallback={<FormLoading card />}>
         <Photo {...props} />
       </Suspense>
     </AppShell>

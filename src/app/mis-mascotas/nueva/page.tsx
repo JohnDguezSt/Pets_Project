@@ -8,6 +8,7 @@ import { CornerBlob } from "@/features/shell/CornerBlob";
 import { getMessages } from "@/i18n";
 import { getMyTimeZone, getSpeciesCatalog } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { FormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().animalForm;
 
@@ -22,7 +23,7 @@ export default function NewAnimalPage() {
   return (
     <AppShell current="pets">
       <CornerBlob />
-      <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+      <Suspense fallback={<FormLoading card />}>
         <Form />
       </Suspense>
     </AppShell>

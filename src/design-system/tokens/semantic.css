@@ -18,6 +18,11 @@
     --color-surface-sunken: var(--color-ink-100);
     --color-surface-overlay: var(--color-ink-0);
     --color-surface-ink: var(--color-night-900);
+
+    /* Esqueletos de carga (maqueta, sección 12): sólidos; el brillo es un color más claro que pasa */
+    --color-skeleton: var(--color-ink-150);
+    --color-skeleton-shine: var(--color-ink-50);
+    --color-skeleton-on-card: var(--color-ink-100);
     --color-text-on-ink: var(--color-night-50);
 
     /* Texto */
@@ -242,6 +247,7 @@
     --duration-base: var(--duration-150);
     --duration-slow: var(--duration-250);
     --duration-loop: var(--duration-800); /* indicadores de carga */
+    --duration-shimmer: var(--duration-1500); /* brillo de los esqueletos */
     --easing-standard: var(--easing-out);
     --easing-exit: var(--easing-in);
 
@@ -287,6 +293,9 @@
     --color-future-bg: var(--color-night-750);
     --color-future-text: var(--color-night-300);
     --color-future-border: var(--color-night-500);
+    --color-skeleton: var(--color-night-700);
+    --color-skeleton-shine: var(--color-night-700);
+    --color-skeleton-on-card: var(--color-night-700);
     --color-field-error-text: var(--color-red-300);
     --color-field-error-border: var(--color-red-300);
     --focus-ring-color: var(--color-blue-300);

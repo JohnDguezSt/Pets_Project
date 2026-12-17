@@ -2,7 +2,7 @@ import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
-import { AccountBox } from "./Account";
+import { AccountBox, AccountBoxSkeleton } from "./Account";
 import { Brand } from "./Brand";
 import styles from "./AppShell.module.css";
 
@@ -64,7 +64,7 @@ export function AppShell({ current, tabBar = false, bleed = false, children }: A
           ))}
         </ul>
         <span className={styles.sideBlob} aria-hidden="true" />
-        <Suspense fallback={null}>
+        <Suspense fallback={<AccountBoxSkeleton />}>
           <AccountBox />
         </Suspense>
       </nav>

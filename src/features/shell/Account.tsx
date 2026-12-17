@@ -1,4 +1,5 @@
 import { Icon } from "@/design-system/icons";
+import { Skeleton } from "@/design-system/patterns";
 import { signOut } from "@/features/auth/actions";
 import { getMessages } from "@/i18n";
 import { getCurrentUser } from "@/server/auth";
@@ -70,5 +71,27 @@ export function SignOutButton() {
         <Icon name="logOut" />
       </button>
     </form>
+  );
+}
+
+/** La cuenta de la barra lateral mientras se verifica la sesión (maqueta, sección 12). */
+export function AccountBoxSkeleton() {
+  return (
+    <div className={styles.box} aria-hidden="true">
+      <Skeleton shape="circle" className={styles.avatar} />
+      <span className={styles.skeletonLines}>
+        <Skeleton shape="line" width="85%" />
+        <Skeleton shape="line" width="40%" />
+      </span>
+    </div>
+  );
+}
+
+/** El botón de cuenta de la cabecera (escritorio) mientras se verifica la sesión. */
+export function AccountMenuSkeleton() {
+  return (
+    <span className={styles.menu} aria-hidden="true">
+      <Skeleton shape="pill" className={styles.skeletonMenu} />
+    </span>
   );
 }

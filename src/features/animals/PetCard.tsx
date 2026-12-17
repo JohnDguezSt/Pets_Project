@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/design-system/icons";
+import { Skeleton } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import type { AnimalSummary } from "@/server/animals";
 import { PetPhoto } from "./PetPhoto";
@@ -43,5 +44,18 @@ export function PetCard({ animal, age, featured = false }: PetCardProps) {
         </span>
       </Link>
     </li>
+  );
+}
+
+/** La misma tarjeta mientras llegan los datos (maqueta, sección 12): bloque y panel blanco con dos líneas. */
+export function PetCardSkeleton({ featured = false, widths }: { featured?: boolean; widths: [string, string] }) {
+  return (
+    <div className={styles.card} data-featured={featured || undefined}>
+      <Skeleton className={styles.photo} />
+      <span className={styles.skeletonBar}>
+        <Skeleton shape="line" onCard width={widths[0]} className={featured ? styles.skeletonName : undefined} />
+        <Skeleton shape="line" onCard width={widths[1]} className={styles.skeletonMeta} />
+      </span>
+    </div>
   );
 }

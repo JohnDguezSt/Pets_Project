@@ -14,6 +14,7 @@ import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone, getSpeciesCatalog } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./page.module.css";
+import { FormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().animalProfile;
 
@@ -23,7 +24,7 @@ export const metadata: Metadata = { title: t.edit, robots: { index: false } };
 export default function EditAnimalPage(props: PageProps<"/mis-mascotas/[id]/editar">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+      <Suspense fallback={<FormLoading card />}>
         <Edit {...props} />
       </Suspense>
     </AppShell>

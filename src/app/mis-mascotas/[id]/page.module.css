@@ -233,6 +233,25 @@
     font-weight: var(--font-weight-bold);
   }
 
+  /* Esqueletos de carga: mismos tamaños que el contenido real */
+  .nameSkeleton {
+    block-size: 2.25rem;
+  }
+
+  .tile[data-loading] {
+    border-style: solid;
+    border-color: var(--color-border-subtle);
+  }
+
+  .tileIconSkeleton {
+    inline-size: 1.625rem;
+  }
+
+  .buttonSkeleton {
+    flex: 1;
+    block-size: var(--size-button);
+  }
+
   /* Escritorio: foto grande a la izquierda y datos a la derecha. */
   @media (width >= 64rem) {
     .profile {

@@ -1,0 +1,69 @@
+@layer components {
+  /*
+   * Bloque de carga (maqueta, sección 12). Colores sólidos: el brillo es una
+   * franja de un color más claro que cruza el bloque. Con «reducir
+   * movimiento» se queda quieto.
+   */
+  .skeleton {
+    --skeleton-base: var(--color-skeleton);
+
+    display: block;
+    border-radius: var(--radius-2);
+    background-color: var(--skeleton-base);
+    background-image: linear-gradient(
+      100deg,
+      var(--skeleton-base) 40%,
+      var(--color-skeleton-shine) 50%,
+      var(--skeleton-base) 60%
+    );
+    background-size: 300% 100%;
+    animation: shimmer var(--duration-shimmer) ease-in-out infinite;
+  }
+
+  .skeleton[data-on-card] {
+    --skeleton-base: var(--color-skeleton-on-card);
+  }
+
+  /* Una línea de texto */
+  .skeleton[data-shape="line"] {
+    block-size: 0.875rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .skeleton[data-shape="pill"] {
+    border-radius: var(--radius-pill);
+  }
+
+  .skeleton[data-shape="circle"] {
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+  }
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      background-image: none;
+      animation: none;
+    }
+  }
+
+  /* Lo que llega del servidor entra con un fundido corto (sin él con «reducir movimiento») */
+  .appear {
+    animation: appear var(--duration-slow) var(--easing-standard);
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+}

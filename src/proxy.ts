@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Rutas que piden sesión. La comprobación real se repite en cada página y acción. */
 const PROTECTED_PREFIXES = ["/mis-mascotas", "/nueva-contrasena"];
 /** Rutas que no tienen sentido con la sesión iniciada. */
-const GUEST_ONLY = ["/entrar", "/crear-cuenta"];
+const GUEST_ONLY = ["/entrar", "/crear-cuenta", "/bienvenida"];
 
 function matches(pathname: string, prefixes: string[]) {
   return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -59,6 +59,16 @@ export async function proxy(request: NextRequest) {
     target.pathname = "/mis-mascotas";
     target.search = "";
     return redirectTo(target);
+  }
+
+  // Sin sesión, Inicio es la bienvenida (misma dirección). Así la página de
+  // Inicio no tiene que esperar la sesión para mostrar su estructura.
+  if (!signedIn && pathname === "/") {
+    const target = request.nextUrl.clone();
+    target.pathname = "/bienvenida";
+    const rewrite = NextResponse.rewrite(target, { request });
+    for (const cookie of response.cookies.getAll()) rewrite.cookies.set(cookie);
+    return rewrite;
   }
 
   return response;

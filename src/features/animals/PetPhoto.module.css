@@ -9,6 +9,11 @@
     object-fit: cover;
   }
 
+  /* Mientras se descarga la imagen se ve el color de los esqueletos (maqueta, sección 12) */
+  img.photo {
+    background-color: var(--color-skeleton);
+  }
+
   .photo[data-tone="2"] {
     background-color: var(--color-placeholder-2);
   }

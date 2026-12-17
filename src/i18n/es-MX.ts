@@ -17,6 +17,10 @@ export const esMX = {
   ui: {
     optional: "opcional",
     loading: "Cargando…",
+    /** Lo que anuncia el lector de pantalla mientras se ven los esqueletos. */
+    loadingPets: "Cargando tus mascotas",
+    loadingProfile: "Cargando el perfil",
+    loadingForm: "Cargando el formulario",
     cancel: "Cancelar",
     status: {
       info: "Información",

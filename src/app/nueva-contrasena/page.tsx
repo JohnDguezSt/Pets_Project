@@ -4,6 +4,7 @@ import { AuthPage } from "@/features/auth/AuthPage";
 import { NewPasswordForm } from "@/features/auth/NewPasswordForm";
 import { getMessages } from "@/i18n";
 import { requireUser } from "@/server/auth";
+import { FormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().auth.newPassword;
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
 export default function NewPasswordPage() {
   return (
     <AuthPage title={t.title}>
-      <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+      <Suspense fallback={<FormLoading />}>
         <GuardedForm />
       </Suspense>
     </AuthPage>
