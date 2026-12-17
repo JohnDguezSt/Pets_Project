@@ -39,6 +39,18 @@ export async function removePhotoFiles(photoPath: string): Promise<void> {
     .remove([objectPath(photoPath, "grande"), objectPath(photoPath, "miniatura"), objectPath(photoPath, "original")]);
 }
 
+/** Dirección fija de una foto en la app (ver src/app/fotos). */
+export function photoUrl(photoPath: string, size: PhotoSize): string {
+  return `/fotos/${photoPath}/${size}.webp`;
+}
+
+/** Bytes de una foto, con la sesión de la persona (políticas del bucket); null si no puede verla o no existe. */
+export async function downloadPhoto(photoPath: string, size: PhotoSize): Promise<Blob | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.storage.from(PHOTO_BUCKET).download(objectPath(photoPath, size));
+  return error ? null : data;
+}
+
 /**
  * Enlaces temporales para mostrar fotos. Solo se firman las que la persona
  * puede ver (política de lectura del bucket); las demás quedan fuera.

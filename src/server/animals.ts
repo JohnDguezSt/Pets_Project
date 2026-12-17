@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import type { DatePrecision } from "@/domain/animals/age";
 import type { Database } from "./database.types";
-import { signedPhotoUrls } from "./photos";
+import { photoUrl } from "./photos";
 import { createSupabaseServerClient } from "./supabase";
 
 export type AnimalSummary = {
@@ -14,7 +15,7 @@ export type AnimalSummary = {
   speciesUncertain: boolean;
   birthDate: string | null;
   birthDatePrecision: DatePrecision | null;
-  /** Enlace temporal a la foto (miniatura en la lista, grande en el perfil), o null. */
+  /** Dirección de la foto (miniatura en la lista, grande en el perfil), o null. */
   photoUrl: string | null;
 };
 
@@ -53,10 +54,6 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
-  const photos = await signedPhotoUrls(
-    data.flatMap((row) => (row.photo_path ? [row.photo_path] : [])),
-    "miniatura",
-  );
   return data.map((row) => ({
     id: row.id,
     name: row.name,
@@ -65,7 +62,7 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
     speciesUncertain: row.taxon_certainty === "uncertain",
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
-    photoUrl: row.photo_path ? (photos.get(row.photo_path) ?? null) : null,
+    photoUrl: row.photo_path ? photoUrl(row.photo_path, "miniatura") : null,
   }));
 }
 
@@ -97,7 +94,6 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
   if (animal.error) throw new Error(`No se pudo leer el animal: ${animal.error.code}`);
   if (!animal.data) return null;
   const row = animal.data;
-  const photo = row.photo_path ? (await signedPhotoUrls([row.photo_path], "grande")).get(row.photo_path) : undefined;
   return {
     id: row.id,
     name: row.name,
@@ -110,7 +106,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
     photoPath: row.photo_path,
-    photoUrl: photo ?? null,
+    photoUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
     updatedAt: row.updated_at,
     canEdit: (bond.data?.length ?? 0) > 0,
   };
@@ -139,19 +135,26 @@ export async function getSpeciesCatalog(): Promise<SpeciesCatalog> {
   };
 }
 
+/** Datos de la persona que usa la interfaz: una sola consulta por petición. */
+const getMyParty = cache(async (userId: string) => {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("parties")
+    .select("display_name, time_zone")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return data;
+});
+
 /**
  * Zona horaria IANA de la persona, para calcular «hoy» y la edad.
  * Sin zona guardada se usa la de Ciudad de México (es-MX).
  */
 export async function getMyTimeZone(userId: string): Promise<string> {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.from("parties").select("time_zone").eq("user_id", userId).maybeSingle();
-  return data?.time_zone ?? "America/Mexico_City";
+  return (await getMyParty(userId))?.time_zone ?? "America/Mexico_City";
 }
 
 /** Nombre con el que la persona quiere que la saludemos, si lo dio. */
 export async function getMyDisplayName(userId: string): Promise<string | null> {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.from("parties").select("display_name").eq("user_id", userId).maybeSingle();
-  return data?.display_name ?? null;
+  return (await getMyParty(userId))?.display_name ?? null;
 }

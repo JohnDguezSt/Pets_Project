@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { connection } from "next/server";
 import type { Database } from "./database.types";
 
@@ -25,9 +26,10 @@ export function supabaseConfig() {
 
 /**
  * Cliente de Supabase para Server Components, Server Actions y Route Handlers.
- * Se crea uno por petición (nunca se comparte entre personas).
+ * Se crea uno por petición (nunca se comparte entre personas). `cache` lo
+ * reutiliza dentro de la misma petición, en lugar de crear uno por consulta.
  */
-export async function createSupabaseServerClient() {
+export const createSupabaseServerClient = cache(async function createSupabaseServerClient() {
   // La sesión es siempre de la petición: nunca se prerenderiza. Sin esto, el
   // cliente de Auth arranca tareas con la hora actual durante el prerender.
   await connection();
@@ -51,4 +53,4 @@ export async function createSupabaseServerClient() {
       },
     },
   });
-}
+});
