@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Fragment, Suspense } from "react";
-import { Icon, type IconName } from "@/design-system/icons";
+import { Suspense } from "react";
+import { Icon } from "@/design-system/icons";
 import { Blob } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
@@ -10,6 +10,7 @@ import { slotShown } from "@/features/ads/campaigns";
 import { formatAge } from "@/features/animals/format-age";
 import { FutureCard } from "@/features/shell/FutureCard";
 import { AppShell } from "@/features/shell/AppShell";
+import { Carousel } from "@/features/shell/Carousel";
 import { Brand } from "@/features/shell/Brand";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
@@ -73,24 +74,21 @@ async function Dashboard({ userId }: { userId: string }) {
   ]);
   const today = todayIn(timeZone);
   const date = toIsoDate(today);
-  // Banners: el de arriba ocupa el lugar de la bienvenida; los otros dos van a la derecha en escritorio.
+  // Banners (maqueta, sección 9): en móvil, uno arriba en lugar de la bienvenida;
+  // en escritorio vuelve la bienvenida y van dos: a la derecha y abajo a la izquierda.
   const top = slotShown("homeTop", date);
   const side1 = slotShown("homeSide1", date);
   const side2 = slotShown("homeSide2", date);
-  const future: { icon: IconName; title: string; text: string }[] = [
-    { icon: "zap", ...t.quickActions },
-    { icon: "calendar", ...t.nextCare },
-    { icon: "lightbulb", ...t.tips },
-  ];
+  const quickActions = { icon: "zap" as const, ...t.quickActions };
+  const nextCare = { icon: "calendar" as const, ...t.nextCare };
+  const tips = { icon: "lightbulb" as const, ...t.tips };
 
   return (
     <AppShell current="home" tabBar>
       <ShellHeader title={name ? t.greetingName(name) : t.greeting} subtitle={t.subtitle} />
       <div className={styles.grid}>
-        {top ? (
-          <AdSlot slot="homeTop" today={date} large className={styles.topBanner} />
-        ) : (
-          <section className={styles.hero} aria-labelledby="hero-title">
+        {top ? <AdSlot slot="homeTop" today={date} className={styles.topBanner} /> : null}
+        <section className={styles.hero} data-mobile-hidden={top || undefined} aria-labelledby="hero-title">
             <div className={styles.heroArt} aria-hidden="true">
               <Blob tone="amber" shape={1} className={styles.heroBlobAmber} />
               <Blob tone="teal" shape={2} className={styles.heroBlobTeal} />
@@ -112,7 +110,6 @@ async function Dashboard({ userId }: { userId: string }) {
               </ButtonLink>
             </div>
           </section>
-        )}
 
         <section className={styles.panel} aria-labelledby="pets-title">
           <div className={styles.panelHead}>
@@ -125,11 +122,12 @@ async function Dashboard({ userId }: { userId: string }) {
               <Icon name="arrowRight" />
             </Link>
           </div>
-          <ul role="list" className={styles.mini}>
-            {animals.slice(0, 3).map((animal) => {
+          {/* Móvil: carrusel con las primeras 5 y puntos. Tableta y escritorio: las primeras 3 y «Agregar». */}
+          <Carousel label={t.carousel} className={styles.mini}>
+            {animals.slice(0, 5).map((animal, index) => {
               const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
               return (
-                <li key={animal.id}>
+                <li key={animal.id} data-mobile-only={index >= 3 || undefined}>
                   <Link href={`/mis-mascotas/${animal.id}`} className={styles.miniCard}>
                     <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={styles.miniPhoto} />
                     <span className={styles.miniBody}>
@@ -145,7 +143,17 @@ async function Dashboard({ userId }: { userId: string }) {
                 </li>
               );
             })}
-            <li>
+            {animals.length > 5 ? (
+              <li data-mobile-only>
+                <Link href="/mis-mascotas" className={styles.miniAdd}>
+                  <span className={styles.miniAddIcon}>
+                    <Icon name="arrowRight" />
+                  </span>
+                  {t.seeCount(animals.length)}
+                </Link>
+              </li>
+            ) : null}
+            <li data-desktop-only={animals.length > 5 || undefined}>
               <Link href="/mis-mascotas/nueva" className={styles.miniAdd}>
                 <span className={styles.miniAddIcon}>
                   <Icon name="plus" />
@@ -153,20 +161,15 @@ async function Dashboard({ userId }: { userId: string }) {
                 {t.addPet}
               </Link>
             </li>
-          </ul>
+          </Carousel>
         </section>
 
-        {/* Escritorio (maqueta): acciones, próximos y un banner; consejos a lo ancho y otro banner */}
-        {future.map((card, index) => (
-          <Fragment key={card.title}>
-            <FutureCard
-              {...card}
-              className={index === 2 && (side1 || side2) ? `${styles.future} ${styles.futureWide}` : styles.future}
-            />
-            {index === 1 && side1 ? <AdSlot slot="homeSide1" today={date} className={styles.sideBanner} /> : null}
-          </Fragment>
-        ))}
+        {/* Escritorio (maqueta, sección 9): acciones, próximos y un banner; abajo, un banner y consejos a lo ancho */}
+        <FutureCard {...quickActions} className={styles.future} />
+        <FutureCard {...nextCare} className={styles.future} />
+        {side1 ? <AdSlot slot="homeSide1" today={date} className={styles.sideBanner} /> : null}
         {side2 ? <AdSlot slot="homeSide2" today={date} className={styles.sideBanner} /> : null}
+        <FutureCard {...tips} className={side2 ? `${styles.future} ${styles.futureWide}` : styles.future} />
       </div>
     </AppShell>
   );

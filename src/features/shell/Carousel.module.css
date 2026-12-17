@@ -1,0 +1,27 @@
+@layer components {
+  .dots {
+    display: flex;
+    gap: var(--space-1);
+    justify-content: center;
+    padding-block-start: var(--space-2);
+  }
+
+  .dot {
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-indicator);
+    transition: inline-size var(--duration-150) ease;
+  }
+
+  .dot[data-active] {
+    inline-size: 1.25rem;
+    background-color: var(--color-indicator-active);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      transition: none;
+    }
+  }
+}

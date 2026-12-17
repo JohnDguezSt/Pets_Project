@@ -47,6 +47,10 @@
     /* Bordes */
     --color-border-subtle: var(--color-ink-200);
     --color-border-strong: var(--color-ink-400);
+
+    /* Puntos de paginación (carrusel) */
+    --color-indicator: var(--color-ink-300);
+    --color-indicator-active: var(--color-brand-primary);
     --border-width-thin: var(--border-width-1);
     --border-width-thick: var(--border-width-2);
     --border-width-control: var(--border-width-1-5); /* campos, tarjetas y botones secundarios */
