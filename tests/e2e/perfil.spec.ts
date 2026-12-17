@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Perfil y edición contra Supabase LOCAL. Crean cuentas con correo, así que
@@ -53,10 +53,10 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   // Cambiar a una especie de la lista, con fecha exacta y datos opcionales.
   await page.getByLabel("Nombre").filter({ visible: true }).fill("Toto Grande");
   await page.getByRole("radio", { name: "Otra especie" }).check();
-  await page.getByLabel("Elige la especie").filter({ visible: true }).selectOption({ label: "Hurón" });
+  await elegir(page, "Elige la especie", "Hurón");
   await page.getByRole("radio", { name: "Hembra" }).check();
-  await page.getByLabel("¿Sabes cuándo nació?").filter({ visible: true }).selectOption({ label: "La fecha exacta" });
-  await page.getByLabel("Fecha de nacimiento").filter({ visible: true }).fill("2023-03-15");
+  await elegir(page, "¿Sabes cuándo nació?", "La fecha exacta");
+  await elegirFecha(page, "Fecha de nacimiento", "2023-03-15");
   await page.getByRole("group", { name: "¿Está esterilizada?" }).getByRole("radio", { name: "No", exact: true }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 
@@ -74,12 +74,14 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   // Al volver a editar, la especie de la lista y la fecha siguen cargadas.
   await page.getByRole("link", { name: "Editar datos" }).first().click();
   await expect(page.getByRole("radio", { name: "Otra especie" })).toBeChecked();
-  await expect(page.getByLabel("Elige la especie").filter({ visible: true })).toHaveValue(/[0-9a-f-]{36}/);
-  await expect(page.getByLabel("Fecha de nacimiento").filter({ visible: true })).toHaveValue("2023-03-15");
+  await expect(page.getByLabel("Elige la especie").filter({ visible: true })).toHaveText("Hurón");
+  await expect(page.locator('input[name="taxon_listed"]')).toHaveValue(/[0-9a-f-]{36}/);
+  await expect(page.getByLabel("Fecha de nacimiento").filter({ visible: true })).toHaveText("15 de marzo de 2023");
+  await expect(page.locator('input[name="birth_day"]')).toHaveValue("2023-03-15");
 
   // Pasar a «solo mes y año» guarda la fecha con esa precisión.
-  await page.getByLabel("¿Sabes cuándo nació?").filter({ visible: true }).selectOption({ label: "El mes y el año" });
-  await page.getByLabel("Mes", { exact: true }).filter({ visible: true }).selectOption("6");
+  await elegir(page, "¿Sabes cuándo nació?", "El mes y el año");
+  await elegir(page, "Mes", "Junio");
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("2022");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(datos(page)).toContainText("NacimientoNació en junio de 2022");
@@ -97,7 +99,7 @@ test("editar: los errores se explican y conservan lo escrito", async ({ page }) 
   await page.goto(`/mis-mascotas/${id}/editar`);
 
   await page.getByLabel("Nombre").filter({ visible: true }).fill("");
-  await page.getByLabel("¿Sabes cuándo nació?").filter({ visible: true }).selectOption({ label: "Solo el año" });
+  await elegir(page, "¿Sabes cuándo nació?", "Solo el año");
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("1850");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 

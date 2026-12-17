@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { Blob, FormField } from "@/design-system/patterns";
-import { Button, Checkbox, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { Button, Checkbox, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
@@ -291,20 +291,16 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
         {listed ? (
           <FormField id={id("taxon_listed")} label={t.speciesList} error={errors.taxon} required>
             {(control) => (
-              <Select {...control} name="taxon_listed" defaultValue={values.taxonListed ?? ""}>
-                <option value="" disabled>
-                  {t.speciesListPlaceholder}
-                </option>
-                {catalog.groups.map((group) => (
-                  <optgroup key={group.slug} label={group.name}>
-                    {group.taxa.map((taxon) => (
-                      <option key={taxon.id} value={taxon.id}>
-                        {taxon.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </Select>
+              <Select
+                {...control}
+                name="taxon_listed"
+                defaultValue={values.taxonListed ?? ""}
+                placeholder={t.speciesListPlaceholder}
+                options={catalog.groups.map((group) => ({
+                  label: group.name,
+                  options: group.taxa.map((taxon) => ({ value: taxon.id, label: taxon.name })),
+                }))}
+              />
             )}
           </FormField>
         ) : null}
@@ -337,27 +333,21 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
                 {...control}
                 name="birth_precision"
                 defaultValue={precision}
-                onChange={(event) => setPrecision(event.currentTarget.value)}
-              >
-                {precisionOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
+                onValueChange={setPrecision}
+                options={precisionOptions}
+              />
             )}
           </FormField>
         )}
         {precision === "day" ? (
           <FormField id={id("birth_day")} label={t.birthDate} error={birthError} required>
             {(control) => (
-              <Input
+              <DatePicker
                 {...control}
                 name="birth_day"
-                type="date"
-                icon="calendar"
                 min="1900-01-01"
                 max={today}
+                today={today}
                 defaultValue={values.birthDay}
               />
             )}
@@ -368,16 +358,16 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
             {precision === "month" ? (
               <FormField id={id("birth_month")} label={t.birthMonth} error={monthError} required>
                 {(control) => (
-                  <Select {...control} name="birth_month" defaultValue={values.birthMonth ?? ""}>
-                    <option value="" disabled>
-                      {t.speciesListPlaceholder}
-                    </option>
-                    {t.months.map((month, index) => (
-                      <option key={month} value={String(index + 1)}>
-                        {month}
-                      </option>
-                    ))}
-                  </Select>
+                  <Select
+                    {...control}
+                    name="birth_month"
+                    defaultValue={values.birthMonth ?? ""}
+                    placeholder={t.speciesListPlaceholder}
+                    options={t.months.map((month, index) => ({
+                      value: String(index + 1),
+                      label: month.charAt(0).toUpperCase() + month.slice(1),
+                    }))}
+                  />
                 )}
               </FormField>
             ) : null}

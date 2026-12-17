@@ -1,0 +1,24 @@
+@layer components {
+  /* Tarjeta flotante: la colocación (arriba/abajo, izquierda/derecha) la calcula Popover.tsx */
+  .panel {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - var(--space-4));
+    max-block-size: var(--popover-available, none);
+    margin: 0;
+    padding: var(--space-2);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface-overlay);
+    color: var(--color-text-primary);
+    box-shadow: var(--shadow-popover);
+  }
+
+  /* Cerrado: oculto aunque quien lo use le dé otro display (más específico que .list, .calendar…) */
+  .panel:not(:popover-open) {
+    display: none;
+  }
+}

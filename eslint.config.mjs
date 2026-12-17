@@ -14,6 +14,28 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
+    // Controles propios (maqueta, sección 13): nada con el aspecto del navegador.
+    files: ["src/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXOpeningElement[name.name='select']",
+          message: "Usa Select del sistema de diseño: la lista del navegador no sigue el diseño de la app.",
+        },
+        {
+          selector: "JSXOpeningElement[name.name='datalist']",
+          message: "Usa Select del sistema de diseño: la lista del navegador no sigue el diseño de la app.",
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='type'][value.value=/^(date|datetime-local|month|week|time|color)$/]",
+          message: "Usa DatePicker del sistema de diseño: el calendario del navegador no sigue el diseño de la app.",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/design-system/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
