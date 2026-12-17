@@ -1,5 +1,6 @@
 "use client";
 
+import { useFormStatus } from "react-dom";
 import {
   type FormEvent,
   useActionState,
@@ -14,7 +15,6 @@ import { Stack } from "@/design-system/layout";
 import { Icon } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
@@ -127,6 +127,8 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
 
   const busy = pending || preparing;
   const editing = photo !== null;
+  /** Ya tiene foto: en vez de la zona de subida se ofrece una lista de acciones. */
+  const hasPhoto = Boolean(currentSource);
 
   const actions = (
     <>
@@ -160,21 +162,8 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
       <form ref={formRef} action={action} onSubmit={onSubmit} noValidate>
         <Stack gap="md">
           <FormMessage state={state} />
-          {currentSource && !editing ? (
-            <div>
-              <Button variant="secondary" onClick={onReframe} disabled={opening}>
-                <Icon name="crop" />
-                {t.reframe}
-              </Button>
-            </div>
-          ) : null}
-          {reframeFailed ? (
-            <p className={styles.note} role="status">
-              {t.reframeFailed}
-            </p>
-          ) : null}
           {/* Zona de subida: toda la tarjeta es la etiqueta del campo de archivo nativo. Con el editor abierto queda oculta y «Elegir otra» la usa. */}
-          <div className={styles.drop} data-error={state.fieldError ? true : undefined} hidden={editing}>
+          <div className={styles.drop} data-error={state.fieldError ? true : undefined} hidden={editing || hasPhoto}>
             <input
               ref={inputRef}
               id={id}
@@ -224,20 +213,81 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
               busy={busy || opening}
               footer={actions}
             />
-          ) : (
+          ) : hasPhoto && !notEditable ? null : (
             actions
           )}
         </Stack>
       </form>
 
-      {remove && !editing ? (
-        <form action={removeAction}>
+      {hasPhoto && !editing ? (
+        <section className={styles.choices} aria-labelledby={`${id}-actions`}>
+          <h2 id={`${id}-actions`} className={styles.choicesTitle}>
+            {t.actionsTitle}
+          </h2>
           <FormMessage state={removeState} />
-          <SubmitButton block pendingLabel={t.removing} variant="secondary">
-            {t.remove}
-          </SubmitButton>
-        </form>
+          <ul role="list" className={styles.choiceList}>
+            <li>
+              <button type="button" className={styles.choice} onClick={onReframe} disabled={opening}>
+                <span className={styles.choiceIcon} data-tone="violet">
+                  <Icon name="crop" />
+                </span>
+                <span className={styles.choiceText}>
+                  <span className={styles.choiceTitle}>{t.reframe}</span>
+                  <span className={styles.choiceHint}>{opening ? t.opening : t.reframeHint}</span>
+                </span>
+                <Icon name="arrowRight" className={styles.choiceArrow} />
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                className={styles.choice}
+                onClick={() => inputRef.current?.click()}
+                disabled={opening}
+              >
+                <span className={styles.choiceIcon} data-tone="teal">
+                  <Icon name="camera" />
+                </span>
+                <span className={styles.choiceText}>
+                  <span className={styles.choiceTitle}>{t.chooseOther}</span>
+                  <span className={styles.choiceHint}>{t.chooseOtherHint}</span>
+                </span>
+                <Icon name="arrowRight" className={styles.choiceArrow} />
+              </button>
+            </li>
+            {remove ? (
+              <li>
+                <form action={removeAction}>
+                  <RemoveChoice />
+                </form>
+              </li>
+            ) : null}
+          </ul>
+          {reframeFailed ? (
+            <p className={styles.note} role="status">
+              {t.reframeFailed}
+            </p>
+          ) : null}
+          <p className={styles.choicesNote}>{t.actionsNote}</p>
+        </section>
       ) : null}
     </Stack>
+  );
+}
+
+/** «Quitar foto» como fila de la lista; muestra «Quitando…» mientras se envía. */
+function RemoveChoice() {
+  const t = getMessages().animalPhoto;
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className={styles.choice} data-tone="danger" disabled={pending} aria-busy={pending || undefined}>
+      <span className={styles.choiceIcon} data-tone="danger">
+        <Icon name="x" />
+      </span>
+      <span className={styles.choiceText}>
+        <span className={styles.choiceTitle}>{pending ? t.removing : t.remove}</span>
+        <span className={styles.choiceHint}>{t.removeHint}</span>
+      </span>
+    </button>
   );
 }

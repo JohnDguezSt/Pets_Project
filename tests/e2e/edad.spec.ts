@@ -28,6 +28,14 @@ test.describe("edad aproximada", () => {
     });
   }
 
+  test("en versión corta (tarjetas de Inicio) solo se muestran los años", () => {
+    const corta = (fecha: string, precision: "day" | "month" | "year") =>
+      formatAge(ageFrom(parseCivilDate(fecha), precision, hoy), { short: true });
+    expect(corta("2024-08-15", "day")).toBe("2 años");
+    expect(corta("2024-08-01", "month")).toBe("Unos 2 años");
+    expect(corta("2026-05-01", "day")).toBe("6 meses");
+  });
+
   test("sin fecha, la edad queda sin registrar", () => {
     expect(formatAge(ageFrom(null, null, hoy))).toBe("Edad sin registrar");
   });
