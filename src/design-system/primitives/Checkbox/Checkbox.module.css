@@ -9,11 +9,36 @@
 
   .checkbox {
     flex: none;
-    inline-size: var(--size-icon-md);
-    block-size: var(--size-icon-md);
+    inline-size: var(--size-check);
+    block-size: var(--size-check);
     margin-block-start: var(--space-stack-xs);
-    accent-color: var(--color-action-primary-bg);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-2);
+    background-color: var(--color-surface-card);
+    appearance: none;
     cursor: pointer;
+  }
+
+  /* Marcada: caja violeta con ✓ blanca (maqueta, sección 13) */
+  .checkbox:checked {
+    border-color: var(--color-control-checked-bg);
+    background-color: var(--color-control-checked-bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 70%;
+  }
+
+  .checkbox:disabled {
+    background-color: var(--color-action-disabled-bg);
+    cursor: not-allowed;
+  }
+
+  /* Alto contraste: el sistema dibuja su propia casilla */
+  @media (forced-colors: active) {
+    .checkbox {
+      appearance: auto;
+    }
   }
 
   .label {

@@ -22,6 +22,19 @@ export const esMX = {
     loadingProfile: "Cargando el perfil",
     loadingForm: "Cargando el formulario",
     cancel: "Cancelar",
+    /** Calendario propio (maqueta, sección 13). */
+    datePicker: {
+      placeholder: "Elige una fecha",
+      dialog: "Elegir fecha",
+      previousMonth: "Mes anterior",
+      nextMonth: "Mes siguiente",
+      month: "Mes del calendario",
+      year: "Año del calendario",
+      today: "Hoy",
+      close: "Cerrar",
+      /** 0 = la semana empieza en domingo, como en los calendarios de México. */
+      weekStartsOn: 0,
+    },
     status: {
       info: "Información",
       success: "Hecho",

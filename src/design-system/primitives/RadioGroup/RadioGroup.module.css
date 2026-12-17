@@ -48,11 +48,30 @@
 
   .radio {
     flex: none;
-    inline-size: var(--size-icon-md);
-    block-size: var(--size-icon-md);
+    inline-size: var(--size-check);
+    block-size: var(--size-check);
     margin-block-start: var(--space-stack-xs);
-    accent-color: var(--color-action-primary-bg);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    appearance: none;
     cursor: pointer;
+  }
+
+  /* Elegida: aro violeta con punto (maqueta, sección 13) */
+  .radio:checked {
+    border: var(--border-width-thick) solid var(--color-control-checked-bg);
+    background-image: radial-gradient(
+      circle closest-side,
+      var(--color-control-checked-bg) 0 58%,
+      var(--color-surface-card) 62%
+    );
+  }
+
+  @media (forced-colors: active) {
+    .radio {
+      appearance: auto;
+    }
   }
 
   .label {

@@ -53,6 +53,22 @@
     --color-border-subtle: var(--color-ink-200);
     --color-border-strong: var(--color-ink-400);
 
+    /*
+     * Controles propios (maqueta, sección 13): listas, calendario y barras de
+     * scroll. Nada usa el aspecto del navegador.
+     */
+    --color-option-hover-bg: var(--color-ink-100);
+    --color-option-active-bg: var(--color-violet-100); /* opción resaltada con el teclado */
+    --color-option-selected-text: var(--color-violet-600);
+    --color-option-disabled-text: var(--color-ink-400);
+    --color-calendar-selected-bg: var(--color-violet-600);
+    --color-calendar-selected-text: var(--color-ink-0);
+    --color-calendar-today-mark: var(--color-amber-400);
+    --color-scrollbar-thumb: var(--color-ink-300);
+    --color-scrollbar-thumb-hover: var(--color-ink-400);
+    --color-control-checked-bg: var(--color-violet-600);
+    --color-control-checked-mark: var(--color-ink-0);
+
     /* Puntos de paginación (carrusel) */
     --color-indicator: var(--color-ink-300);
     --color-indicator-active: var(--color-brand-primary);
@@ -225,6 +241,11 @@
     --size-reading-max: 68ch;
     --size-thumb: var(--size-16);
     --size-round-button: var(--size-12);
+    --size-check: var(--size-6); /* casillas y opciones redondas */
+    --size-popover-list: var(--size-75); /* alto máximo de una lista abierta */
+    --size-calendar: var(--size-80);
+    --size-calendar-day: var(--size-10);
+    --size-scrollbar: var(--space-2-5);
     --size-profile-photo: var(--size-75);
     --size-profile-photo-lg: var(--size-130);
     --size-avatar-lg: var(--size-24);
@@ -241,6 +262,12 @@
     /* Elevación: sin sombras (decisión del responsable); se separa con color o borde sólido */
     --shadow-raised: none;
     --shadow-overlay: none;
+
+    /* Listas y calendario abiertos: «sombra» sólida desplazada, sin transparencia */
+    --shadow-popover: 0 var(--space-1-5) 0 var(--color-border-subtle);
+
+    /* Campo con su lista o calendario abierto: el borde pasa a 2 px sin mover el texto */
+    --shadow-field-open: inset 0 0 0 var(--border-width-0-5) var(--color-action-primary-bg);
 
     /* Movimiento */
     --duration-fast: var(--duration-100);
@@ -299,6 +326,12 @@
     --color-field-error-text: var(--color-red-300);
     --color-field-error-border: var(--color-red-300);
     --focus-ring-color: var(--color-blue-300);
+    --color-option-hover-bg: var(--color-night-750);
+    --color-option-active-bg: var(--color-night-700);
+    --color-option-selected-text: var(--color-violet-250);
+    --color-option-disabled-text: var(--color-night-500);
+    --color-scrollbar-thumb: var(--color-night-600);
+    --color-scrollbar-thumb-hover: var(--color-night-500);
 
     background-color: var(--color-surface-page);
     color: var(--color-text-primary);
@@ -336,6 +369,12 @@
       --color-field-error-text: var(--color-red-300);
       --color-field-error-border: var(--color-red-300);
       --focus-ring-color: var(--color-blue-300);
+      --color-option-hover-bg: var(--color-night-750);
+      --color-option-active-bg: var(--color-night-700);
+      --color-option-selected-text: var(--color-violet-250);
+      --color-option-disabled-text: var(--color-night-500);
+      --color-scrollbar-thumb: var(--color-night-600);
+      --color-scrollbar-thumb-hover: var(--color-night-500);
 
       background-color: var(--color-surface-page);
       color: var(--color-text-primary);

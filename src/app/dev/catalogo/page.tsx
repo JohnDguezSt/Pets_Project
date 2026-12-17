@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Cluster, Container, Grid, Stack } from "@/design-system/layout";
 import { Alert, EmptyState, FormField } from "@/design-system/patterns";
-import { Button, ButtonLink, Card, Checkbox, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { Button, ButtonLink, Card, Checkbox, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { AdBanner } from "@/features/ads/AdBanner";
 import { AdSlot } from "@/features/ads/AdSlot";
 import type { AdCampaign } from "@/features/ads/campaigns";
@@ -56,14 +56,14 @@ export default function CatalogPage() {
           )}
         </Specimen>
 
-        <Specimen title="FormField + Input + Select">
+        <Specimen title="FormField + Input + Select + DatePicker">
           {(theme) => (
             <Stack gap="lg">
               <FormField id={`name-${theme}`} label="Nombre" required hint="Como lo llamas en casa.">
                 {(control) => <Input {...control} name="name" autoComplete="off" />}
               </FormField>
               <FormField id={`chip-${theme}`} label="Fecha aproximada de nacimiento">
-                {(control) => <Input {...control} name="birth" type="date" />}
+                {(control) => <DatePicker {...control} name="birth" max="2026-12-31" defaultValue="2023-03-04" />}
               </FormField>
               <FormField
                 id={`weight-${theme}`}
@@ -74,15 +74,20 @@ export default function CatalogPage() {
               </FormField>
               <FormField id={`group-${theme}`} label="Grupo">
                 {(control) => (
-                  <Select {...control} name="group" defaultValue="">
-                    <option value="" disabled>
-                      Elige un grupo
-                    </option>
-                    <option value="dog">Perro</option>
-                    <option value="cat">Gato</option>
-                    <option value="small-mammal">Mamífero pequeño</option>
-                    <option value="bird">Ave</option>
-                  </Select>
+                  <Select
+                    {...control}
+                    name="group"
+                    placeholder="Elige un grupo"
+                    options={[
+                      { value: "dog", label: "Perro" },
+                      { value: "cat", label: "Gato" },
+                      { value: "small-mammal", label: "Mamífero pequeño" },
+                      { value: "bird", label: "Ave" },
+                      { value: "reptile", label: "Reptil" },
+                      { value: "fish", label: "Pez" },
+                      { value: "other", label: "Otro", disabled: true },
+                    ]}
+                  />
                 )}
               </FormField>
               <FormField id={`disabled-${theme}`} label="Campo deshabilitado">

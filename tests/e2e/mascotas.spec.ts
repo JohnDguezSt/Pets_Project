@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { elegir, elegirFecha, nombreDeMes, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Mis mascotas y registrar mascota (por pasos) contra Supabase LOCAL. Crean
@@ -88,13 +88,13 @@ test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opci
 
   await page.getByLabel("Nombre").filter({ visible: true }).fill("Toto");
   await page.getByRole("radio", { name: "Otra especie" }).check();
-  await page.getByLabel("Elige la especie").filter({ visible: true }).selectOption({ label: "Hurón" });
+  await elegir(page, "Elige la especie", "Hurón");
   await page.getByLabel("No estoy seguro de la especie exacta").filter({ visible: true }).check();
   await page.getByRole("button", { name: "Continuar" }).click();
 
   const hoy = hoyEnMazatlan();
   await page.getByRole("radio", { name: "El mes y el año" }).check();
-  await page.getByLabel("Mes", { exact: true }).filter({ visible: true }).selectOption(String(hoy.month));
+  await elegir(page, "Mes", nombreDeMes(hoy.month));
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill(String(hoy.year - 2));
   await page.getByRole("button", { name: "Continuar" }).click();
 
@@ -130,11 +130,17 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("radio", { name: "La fecha exacta" }).check();
   const hoy = hoyEnMazatlan();
-  await page.getByLabel("Fecha de nacimiento").filter({ visible: true }).fill(`${hoy.year + 1}-01-15`);
+  // El calendario no deja elegir días futuros…
+  await page.getByLabel("Fecha de nacimiento", { exact: true }).filter({ visible: true }).click();
+  await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  // …y si alguien manipula el envío, el servidor rechaza la fecha y vuelve al paso 2.
+  await elegirFecha(page, "Fecha de nacimiento", `${hoy.year - 1}-01-15`);
   await page.getByRole("button", { name: "Continuar" }).click();
+  await page.locator('input[name="birth_day"]').evaluate((input, futuro) => ((input as HTMLInputElement).value = futuro), `${hoy.year + 1}-01-15`);
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
 
-  const fecha = page.getByLabel("Fecha de nacimiento").filter({ visible: true });
+  const fecha = page.getByLabel("Fecha de nacimiento", { exact: true }).filter({ visible: true });
   await expect(fecha).toBeFocused();
   await expect(fecha).toHaveAccessibleDescription(/no puede ser posterior a hoy/);
   await expect(page.getByText("Paso 2 de 4").filter({ visible: true })).toBeVisible();

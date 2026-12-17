@@ -1,8 +1,15 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import type { HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode } from "react";
 import { Icon, type IconName } from "../../icons";
 import styles from "./Input.module.css";
 
-type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "style" | "size"> & {
+/**
+ * Tipos con control propio: fechas → DatePicker, casillas → Checkbox,
+ * opciones → RadioGroup. Así ningún campo usa el aspecto del navegador.
+ */
+type NativeLookTypes = "date" | "datetime-local" | "month" | "week" | "time" | "checkbox" | "radio" | "color" | "range";
+
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "style" | "size" | "type"> & {
+  type?: Exclude<HTMLInputTypeAttribute, NativeLookTypes>;
   /** Icono decorativo a la izquierda (correo, candado, calendario…). */
   icon?: IconName;
   /** Control a la derecha, dentro del campo (p. ej. mostrar la contraseña). */

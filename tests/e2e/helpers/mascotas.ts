@@ -45,3 +45,29 @@ export async function registrarMascota(page: Page, alta: Alta): Promise<string> 
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/foto\?alta=1$/);
   return new URL(page.url()).pathname.split("/")[2]!;
 }
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** Nombre del mes como lo muestran las listas: «Junio». */
+export function nombreDeMes(mes: number) {
+  const nombre = MESES[mes - 1]!;
+  return nombre.charAt(0).toUpperCase() + nombre.slice(1);
+}
+
+/** Elige una opción en una lista propia (Select): abre el campo y toca la opción. */
+export async function elegir(page: Page, etiqueta: string, opcion: string) {
+  await page.getByLabel(etiqueta, { exact: true }).filter({ visible: true }).click();
+  await page.getByRole("listbox").filter({ visible: true }).getByRole("option", { name: opcion, exact: true }).click();
+}
+
+/** Elige una fecha (AAAA-MM-DD) con el calendario propio: año, mes y día. */
+export async function elegirFecha(page: Page, etiqueta: string, fecha: string) {
+  const [anio, mes, dia] = fecha.split("-").map(Number) as [number, number, number];
+  await page.getByLabel(etiqueta, { exact: true }).filter({ visible: true }).click();
+  const calendario = page.getByRole("dialog", { name: "Elegir fecha" });
+  await expect(calendario).toBeVisible();
+  await elegir(page, "Año del calendario", String(anio));
+  await elegir(page, "Mes del calendario", nombreDeMes(mes));
+  await calendario.getByRole("button", { name: `${dia} de ${MESES[mes - 1]} de ${anio}`, exact: true }).click();
+  await expect(calendario).toBeHidden();
+}
