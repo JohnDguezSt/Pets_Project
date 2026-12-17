@@ -46,6 +46,10 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | Metadatos eliminados en el servidor con sharp (GPS, cámara, fecha, ICC, XMP); el navegador reduce la foto antes de enviarla (límite de Vercel ~4.5 MB) | Implementada | Precisión 6 |
 | Las fotos se muestran con enlaces firmados de 1 hora; cada foto nueva usa otra ruta (sin sobrescribir) y la anterior se borra después de guardar | Implementada | — |
 | Tipos de la base generados (`pnpm db:types` → `src/server/database.types.ts`) | Aplicada | — |
+| Hito 2: registros de salud (vacuna, peso, nota) en `health_records` + detalle por tipo; autor de la sesión, fuente «tutor», validación profesional siempre vacía | Implementada (PR A) | Docs. 7 §4–5, 17 §1 |
+| Escribir el expediente solo con `record_health()`, `correct_health()` y `void_health()` (tutor vigente, `SECURITY DEFINER`, `search_path` vacío); leer con cualquier vínculo vigente | Implementada (PR A) | Precisión 1 |
+| Nada se borra: corregir guarda la versión anterior en `health_record_versions`; anular pide motivo y conserva el registro | Implementada (PR A) | Doc. 7 §5, D4 |
+| La app no calcula fechas de vacunación: la próxima fecha solo existe si la persona la captura | Aprobada 17 dic 2026 | UX-9, D5 |
 
 ## Terminado
 
@@ -70,11 +74,14 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 - **Pantalla de foto ordenada (maqueta sección 11, aprobada 2026-12-17):** con foto guardada, la foto actual grande y cuadrada arriba (a la izquierda en escritorio) y una lista de acciones: Reencuadrar, Elegir otra foto y Quitar foto. «Guardar foto» solo aparece dentro del editor. En escritorio, la pantalla va en una tarjeta también fuera del alta.
 - **Menos texto repetido (2026-12-17):** las tarjetas de Mis mascotas en Inicio ya no muestran la especie y la edad va solo en años («8 años»); el perfil ya no repite «especie · edad» bajo el nombre (la edad está en su bloque).
 
+- **Hito 2, PR A — Base del expediente:** migración `20261218000000_expediente_salud.sql` (solo aditiva): tablas `health_records`, `health_record_vaccines`, `health_record_weights` y `health_record_versions` con RLS; funciones de registrar, corregir y anular; fechas parciales normalizadas y nunca futuras; peso con unidad original y en gramos. 41 pruebas pgTAP nuevas (119 en total): acceso cruzado, vínculo terminado, validaciones, escritura directa prohibida y versiones inmutables.
+
 ## Pendiente (en orden)
 
 1. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
-2. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
+2. **Hito 2:** PR B (registrar vacuna, peso y nota), PR C (Resumen, Historial, detalle, corregir y anular), PR D (Inicio, escritorio y cierre).
+3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 
 ## Fuera del primer hito
 
-Microchip e identificadores externos, tratamientos, comunidad, adopciones, publicidad, GPS, LunaPay, *service worker* y modo sin conexión.
+Microchip e identificadores externos, tratamientos (hito 3), documentos (hito 4), comunidad, adopciones, publicidad, GPS, LunaPay, *service worker* y modo sin conexión.

@@ -56,8 +56,8 @@ select is_empty(
 select bag_eq(
   $$ select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE') $$,
-  $$ values ('create_animal') $$,
-  'authenticated solo ejecuta create_animal en public'
+  $$ values ('create_animal'), ('record_health'), ('correct_health'), ('void_health') $$,
+  'authenticated solo ejecuta las funciones de escritura previstas en public'
 );
 
 select is_empty(
