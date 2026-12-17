@@ -20,6 +20,11 @@
     display: none;
   }
 
+  /* Esqueleto: tres tarjetas en móvil y tableta (la grande y dos), cinco en escritorio; el primer hijo es el texto oculto de «Cargando» */
+  .loadingGrid > :nth-child(n + 5) {
+    display: none;
+  }
+
   .empty {
     display: grid;
     flex: 1;
@@ -169,6 +174,10 @@
 
     .desktopOnly {
       display: inline;
+    }
+
+    .loadingGrid > :nth-child(n + 5) {
+      display: block;
     }
 
     .addTop {

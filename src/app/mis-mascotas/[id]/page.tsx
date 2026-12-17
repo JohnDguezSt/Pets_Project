@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Alert } from "@/design-system/patterns";
+import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
@@ -28,10 +28,69 @@ const LONG_NAME = 18;
 export default function AnimalProfilePage(props: PageProps<"/mis-mascotas/[id]">) {
   return (
     <AppShell current="pets" tabBar>
-      <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+      <Suspense fallback={<ProfileLoading />}>
         <Profile {...props} />
       </Suspense>
     </AppShell>
+  );
+}
+
+/** Lo que llega con módulos futuros: no depende de los datos, se ve desde el primer momento. */
+function Soon() {
+  return (
+    <div className={styles.soon}>
+      <h2 className={styles.soonTitle}>{t.soonTitle}</h2>
+      <ul role="list" className={styles.tiles}>
+        <li className={styles.tile} data-tone="soon">
+          <Icon name="calendar" className={styles.tileIcon} />
+          <span className={styles.soonLabel}>{t.soonItems.vaccines}</span>
+        </li>
+        <li className={styles.tile} data-tone="soon">
+          <Icon name="heart" className={styles.tileIcon} />
+          <span className={styles.soonLabel}>{t.soonItems.health}</span>
+        </li>
+        <li className={styles.tile} data-tone="soon">
+          <Icon name="pencil" className={styles.tileIcon} />
+          <span className={styles.soonLabel}>{t.soonItems.notes}</span>
+        </li>
+      </ul>
+      <FutureCard icon="calendar" {...t.nextCare} />
+    </div>
+  );
+}
+
+/** El perfil mientras llegan los datos (maqueta, sección 12). */
+function ProfileLoading() {
+  return (
+    <Loading label={getMessages().ui.loadingProfile} className={styles.profile}>
+      <div className={styles.hero}>
+        <Skeleton className={styles.photo} />
+        <div className={styles.heroBar}>
+          <Link href="/mis-mascotas" className={styles.round} aria-label={t.back}>
+            <Icon name="arrowLeft" />
+          </Link>
+        </div>
+      </div>
+      <div className={styles.info}>
+        <div className={styles.nameCard}>
+          <Skeleton className={styles.nameSkeleton} width="55%" />
+        </div>
+        <div className={styles.tiles}>
+          {(["60%", "55%", "70%"] as const).map((width) => (
+            <div key={width} className={styles.tile} data-tone="empty" data-loading="">
+              <Skeleton shape="circle" onCard className={styles.tileIconSkeleton} />
+              <Skeleton shape="line" onCard width={width} />
+              <Skeleton shape="line" onCard width="70%" />
+            </div>
+          ))}
+        </div>
+        <div className={styles.actions}>
+          <Skeleton shape="pill" className={styles.buttonSkeleton} />
+          <Skeleton shape="pill" className={styles.buttonSkeleton} />
+        </div>
+        <Soon />
+      </div>
+    </Loading>
   );
 }
 
@@ -80,7 +139,7 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
   ];
 
   return (
-    <div className={styles.profile}>
+    <div className={`${styles.profile} ${appear}`}>
       <div className={styles.hero}>
         <PetPhoto
           id={animal.id}
@@ -181,24 +240,7 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
           </div>
         ) : null}
 
-        <div className={styles.soon}>
-          <h2 className={styles.soonTitle}>{t.soonTitle}</h2>
-          <ul role="list" className={styles.tiles}>
-            <li className={styles.tile} data-tone="soon">
-              <Icon name="calendar" className={styles.tileIcon} />
-              <span className={styles.soonLabel}>{t.soonItems.vaccines}</span>
-            </li>
-            <li className={styles.tile} data-tone="soon">
-              <Icon name="heart" className={styles.tileIcon} />
-              <span className={styles.soonLabel}>{t.soonItems.health}</span>
-            </li>
-            <li className={styles.tile} data-tone="soon">
-              <Icon name="pencil" className={styles.tileIcon} />
-              <span className={styles.soonLabel}>{t.soonItems.notes}</span>
-            </li>
-          </ul>
-          <FutureCard icon="calendar" {...t.nextCare} />
-        </div>
+        <Soon />
 
         {/* Publicidad al final del perfil (solo banner; nunca dentro de los datos). */}
         <AdSlot slot="petProfile" today={toIsoDate(today)} />

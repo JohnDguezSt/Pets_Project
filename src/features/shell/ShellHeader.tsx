@@ -1,7 +1,7 @@
 import { type ReactNode, Suspense } from "react";
 import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
-import { AccountMenu, SignOutButton } from "./Account";
+import { AccountMenu, AccountMenuSkeleton, SignOutButton } from "./Account";
 import styles from "./ShellHeader.module.css";
 
 /**
@@ -22,7 +22,7 @@ export function ShellHeader({ title, subtitle }: { title: ReactNode; subtitle?: 
         <span>{t.nav.search}</span>
         <span className={styles.future}>{t.home.future}</span>
       </div>
-      <Suspense fallback={null}>
+      <Suspense fallback={<AccountMenuSkeleton />}>
         <AccountMenu />
       </Suspense>
       <SignOutButton />

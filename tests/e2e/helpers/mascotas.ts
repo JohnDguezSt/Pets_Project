@@ -7,6 +7,10 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 export async function sinViolaciones(page: Page) {
   // Next transmite el <title> después del contenido: se espera a que llegue para no revisar una página a medias.
   await expect(page).toHaveTitle(/\S/);
+  // Lo que llega del servidor entra con un fundido corto: a media animación los colores aún no son los finales.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+  );
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 }

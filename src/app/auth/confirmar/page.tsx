@@ -5,6 +5,7 @@ import { Alert } from "@/design-system/patterns";
 import { AuthPage } from "@/features/auth/AuthPage";
 import { ConfirmLinkForm } from "@/features/auth/ConfirmLinkForm";
 import { getMessages } from "@/i18n";
+import { FormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().auth.confirm;
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 export default function ConfirmPage({ searchParams }: PageProps<"/auth/confirmar">) {
   return (
     <AuthPage title={t.title}>
-      <Suspense fallback={<p>{getMessages().ui.loading}</p>}>
+      <Suspense fallback={<FormLoading />}>
         <ConfirmWithParams searchParams={searchParams} />
       </Suspense>
     </AuthPage>

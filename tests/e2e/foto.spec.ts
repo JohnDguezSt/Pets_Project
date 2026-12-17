@@ -74,7 +74,7 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
   const foto = page.getByRole("img", { name: "Foto de Luna" });
   await expect(foto).toBeVisible();
   const primera = (await foto.getAttribute("src"))!;
-  expect(primera).toContain("/storage/v1/object/sign/animal-photos/");
+  expect(primera).toMatch(/^\/fotos\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/grande\.webp$/);
   await imagenSinMetadatos(page, primera);
   await sinViolaciones(page);
 
@@ -137,7 +137,8 @@ test("otra cuenta no ve, no cambia y no obtiene la foto", async ({ browser }) =>
   await subir(a, await fotoConGps("#888888"));
   await expect(a.getByRole("status")).toHaveText(/Foto guardada\./);
   const src = (await a.getByRole("img", { name: "Foto de Privada" }).getAttribute("src"))!;
-  const ruta = decodeURIComponent(new URL(src).pathname.split("/animal-photos/")[1]!);
+  // /fotos/<animal>/<foto>/grande.webp → <animal>/<foto>/grande.webp en el bucket.
+  const ruta = src.replace(/^\/fotos\//, "");
 
   const contextoB = await browser.newContext({ timezoneId: "America/Mazatlan" });
   const b = await contextoB.newPage();
@@ -145,6 +146,9 @@ test("otra cuenta no ve, no cambia y no obtiene la foto", async ({ browser }) =>
   await crearCuentaConfirmada(b, correoB);
   await b.goto(`/mis-mascotas/${id}/foto`);
   await expect(b.getByRole("heading", { level: 1, name: "No encontramos este animal" })).toBeVisible();
+
+  // La dirección de la foto en la app no le sirve a B.
+  expect((await b.request.get(src)).status()).toBe(404);
 
   // Directo contra la API con la sesión de B: ni enlace firmado, ni descarga, ni borrado, ni subida.
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
