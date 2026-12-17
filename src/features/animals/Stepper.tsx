@@ -10,7 +10,18 @@ const icons: IconName[] = ["pawPrint", "cake", "venusAndMars", "camera"];
  * decorativos; el texto «Paso N de 4 · …» es lo que se anuncia y recibe el
  * foco al cambiar de paso.
  */
-export function Stepper({ current, label, labelRef }: { current: number; label?: string; labelRef?: Ref<HTMLParagraphElement> }) {
+export function Stepper({
+  current,
+  label,
+  labelRef,
+  currentIcon,
+}: {
+  current: number;
+  label?: string;
+  labelRef?: Ref<HTMLParagraphElement>;
+  /** Cambia el icono del paso actual (p. ej. «crop» al encuadrar la foto). */
+  currentIcon?: IconName;
+}) {
   const t = getMessages().animalForm;
   return (
     <div className={styles.stepper}>
@@ -22,7 +33,7 @@ export function Stepper({ current, label, labelRef }: { current: number; label?:
             <span key={icon} className={styles.item} data-status={status}>
               {index > 0 ? <span className={styles.line} /> : null}
               <span className={styles.dot}>
-                {status === "done" ? <Icon name="check" /> : status === "current" ? <Icon name={icon} /> : null}
+                {status === "done" ? <Icon name="check" /> : status === "current" ? <Icon name={currentIcon ?? icon} /> : null}
               </span>
             </span>
           );

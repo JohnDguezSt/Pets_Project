@@ -23,8 +23,17 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  /* Con el editor abierto, la foto actual se oculta: la vista previa ya muestra la nueva. */
+  .screen:has([data-cropper]) .current {
+    display: none;
+  }
+
   /* Escritorio: el paso 4 del alta va en la misma tarjeta centrada que los pasos 1–3. */
   @media (width >= 64rem) {
+    .screen:has([data-cropper]) {
+      max-inline-size: 60rem;
+    }
+
     .screen[data-card] {
       position: relative;
       inline-size: 100%;
