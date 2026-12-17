@@ -29,10 +29,19 @@ async function fotoConGps(color: string) {
 const registrar = (page: Page, nombre: string) => registrarMascota(page, { nombre, especie: "Gato" });
 
 async function subir(page: Page, buffer: Buffer, nombre = "foto.jpg", mimeType = "image/jpeg") {
-  await page
-    .getByLabel("Elige una foto")
-    .filter({ visible: true })
-    .setInputFiles({ name: nombre, mimeType, buffer });
+  const archivo = { name: nombre, mimeType, buffer };
+  const campo = page.getByLabel("Elige una foto").filter({ visible: true });
+  const otra = page.getByRole("button", { name: /Elegir otra foto/ });
+  // Espera a que la pantalla cargue (con o sin foto) antes de decidir.
+  await expect(campo.or(otra).first()).toBeVisible();
+  if ((await campo.count()) > 0) {
+    await campo.setInputFiles(archivo);
+  } else {
+    // Ya tiene foto: se elige desde la lista de acciones.
+    const selector = page.waitForEvent("filechooser");
+    await otra.click();
+    await (await selector).setFiles(archivo);
+  }
   await page.getByRole("button", { name: "Guardar foto" }).click();
 }
 
@@ -239,7 +248,7 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("foto-reencuadre"));
   const id = await registrar(page, "Canela");
   await page.goto(`/mis-mascotas/${id}/foto`);
-  await expect(page.getByRole("button", { name: "Reencuadrar la foto actual" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Reencuadrar/ })).toHaveCount(0);
   await subir(page, await fotoMitades(), "mitades.jpg");
   await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
   const primera = (await page.getByRole("img", { name: "Foto de Canela" }).getAttribute("src"))!;
@@ -247,7 +256,7 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
   await page.getByRole("link", { name: "Cambiar foto" }).click();
   // Se abre la original completa (no la grande recortada).
   const pedido = page.waitForRequest(/\/original\.webp/);
-  await page.getByRole("button", { name: "Reencuadrar la foto actual" }).click();
+  await page.getByRole("button", { name: /Reencuadrar/ }).click();
   await pedido;
   const marco = page.getByRole("group", { name: "Encuadre de la foto" });
   await expect(marco).toBeVisible();

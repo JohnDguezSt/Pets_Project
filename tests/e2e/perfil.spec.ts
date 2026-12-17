@@ -63,7 +63,8 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\?aviso=guardado$/);
   await expect(page.getByRole("status")).toHaveText(/Cambios guardados\./);
   await expect(page.getByRole("heading", { level: 1, name: "Toto Grande" })).toBeVisible();
-  await expect(page.getByText(/^Hurón · /).filter({ visible: true })).toBeVisible();
+  // Bajo el nombre ya no va «especie · edad» (la edad está en su bloque); la especie se comprueba al editar.
+  await expect(page.getByText(/^Hurón · /)).toHaveCount(0);
   await expect(datos(page)).toContainText("NacimientoNació el 15 de marzo de 2023");
   await expect(datos(page)).toContainText("SexoHembra");
   await expect(datos(page)).toContainText("EsterilizadaNo");

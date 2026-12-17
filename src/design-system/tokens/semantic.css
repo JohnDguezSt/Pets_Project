@@ -210,6 +210,8 @@
     --size-cropper-knob: 1.75rem;
     --size-cropper-track: 0.375rem;
     --border-width-cropper-frame: 3px;
+    --size-choice-row: 4.5rem;
+    --size-photo-current-lg: 26.25rem;
     --size-button: var(--size-13-5);
     --size-avatar-edit: var(--size-33);
     --size-target-min: var(--size-6);

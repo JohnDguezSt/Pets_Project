@@ -52,9 +52,6 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
     ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today))
     : null;
   const long = animal.name.length > LONG_NAME;
-  const species = animal.speciesUncertain
-    ? `${animal.speciesName}, ${getMessages().myPets.uncertainSpecies}`
-    : animal.speciesName;
 
   const pending: string[] = [
     birth ? null : t.pendingNames.birth,
@@ -109,10 +106,6 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
           <h1 className={styles.name} data-long={long || undefined} title={long ? animal.name : undefined}>
             {animal.name}
           </h1>
-          <p className={styles.sub}>
-            {species}
-            {age ? ` · ${age}` : null}
-          </p>
           {pending.length > 0 && animal.canEdit ? (
             <p className={styles.pending}>
               <Icon name="warning" className={styles.pendingIcon} />

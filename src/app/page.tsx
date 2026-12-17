@@ -134,10 +134,10 @@ async function Dashboard({ userId }: { userId: string }) {
                       <span className={styles.miniName} title={animal.name}>
                         {animal.name}
                       </span>
-                      <span className={styles.miniMeta}>
-                        {animal.speciesName}
-                        {age.kind === "unknown" ? null : ` · ${formatAge(age)}`}
-                      </span>
+                      {/* Sin especie: la foto ya lo dice. Edad solo en años para que quepa. */}
+                      {age.kind === "unknown" ? null : (
+                        <span className={styles.miniMeta}>{formatAge(age, { short: true })}</span>
+                      )}
                     </span>
                   </Link>
                 </li>

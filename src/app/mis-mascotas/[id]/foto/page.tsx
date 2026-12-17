@@ -7,6 +7,7 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ScreenBar } from "@/features/animals/ScreenBar";
 import { AppShell } from "@/features/shell/AppShell";
 import { CornerBlob } from "@/features/shell/CornerBlob";
+import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
 import { getMyAnimal } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -46,10 +47,11 @@ async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fot
   return (
     <>
       {registering ? <CornerBlob /> : null}
-      <div className={styles.screen} data-card={registering || undefined}>
+      <div className={styles.screen} data-card="">
         <ScreenBar back={registering ? undefined : { href: profileHref, label: t.back }}>
           {t.title(animal.name)}
         </ScreenBar>
+        <div className={styles.body} data-has-photo={animal.photoUrl ? "" : undefined}>
         {animal.photoUrl ? (
           <figure className={styles.current}>
             <PetPhoto
@@ -59,7 +61,10 @@ async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fot
               alt={getMessages().animalProfile.photoAlt(animal.name)}
               className={styles.currentPhoto}
             />
-            <figcaption className={styles.caption}>{t.current}</figcaption>
+            <figcaption className={styles.caption}>
+              <Icon name="image" size="sm" />
+              {t.current}
+            </figcaption>
           </figure>
         ) : null}
         <PhotoForm
@@ -79,6 +84,7 @@ async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fot
               : undefined
           }
         />
+        </div>
       </div>
     </>
   );

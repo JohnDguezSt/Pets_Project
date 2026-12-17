@@ -1,8 +1,11 @@
 import type { Age } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
 
-/** «2 años y 3 meses», «Unos 2 años», «Alrededor de 1 año»… */
-export function formatAge(age: Age): string {
+/**
+ * «2 años y 3 meses», «Unos 2 años», «Alrededor de 1 año»… Con `short`, solo
+ * los años («8 años» en vez de «8 años y 9 meses»), para tarjetas pequeñas.
+ */
+export function formatAge(age: Age, { short = false }: { short?: boolean } = {}): string {
   const t = getMessages().age;
   switch (age.kind) {
     case "unknown":
@@ -18,7 +21,7 @@ export function formatAge(age: Age): string {
     }
     case "years": {
       const text =
-        age.months > 0 ? t.yearsAndMonths(t.years(age.years), t.months(age.months)) : t.years(age.years);
+        age.months > 0 && !short ? t.yearsAndMonths(t.years(age.years), t.months(age.months)) : t.years(age.years);
       if (!age.approximate) return text;
       return age.years === 1 ? t.approximately(text) : t.about(text);
     }
