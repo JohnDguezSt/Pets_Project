@@ -160,3 +160,102 @@ test("otra cuenta no ve, no cambia y no obtiene la foto", async ({ browser }) =>
   await contextoA.close();
   await contextoB.close();
 });
+
+/** Foto apaisada: mitad izquierda roja y mitad derecha azul. */
+async function fotoMitades() {
+  const roja = await sharp({ create: { width: 1500, height: 1500, channels: 3, background: "#ff0000" } }).png().toBuffer();
+  return sharp({ create: { width: 3000, height: 1500, channels: 3, background: "#0000ff" } })
+    .composite([{ input: roja, left: 0, top: 0 }])
+    .jpeg()
+    .toBuffer();
+}
+
+test("el editor encuadra la foto: se guarda cuadrada con el recorte elegido", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("foto-editor"));
+  const id = await registrar(page, "Michi");
+
+  await page
+    .getByLabel("Elige una foto")
+    .filter({ visible: true })
+    .setInputFiles({ name: "mitades.jpg", mimeType: "image/jpeg", buffer: await fotoMitades() });
+  const marco = page.getByRole("group", { name: "Encuadre de la foto" });
+  await expect(marco).toBeVisible();
+  await expect(page.getByText("Paso 4 de 4 · Encuadra a Michi")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Así se verá" })).toBeVisible();
+  await expect(marco).toHaveAccessibleDescription(/flechas para mover/);
+  await sinViolaciones(page);
+
+  // Girar dos veces (180°): la mitad roja pasa a la derecha; con el teclado se lleva el encuadre allí.
+  await page.getByRole("button", { name: "Girar" }).click();
+  await page.getByRole("button", { name: "Girar" }).click();
+  await marco.focus();
+  for (let i = 0; i < 10; i++) await marco.press("Shift+ArrowLeft");
+
+  const zoom = page.getByRole("slider", { name: "Acercar" });
+  await expect(zoom).toHaveValue("1");
+  await expect(page.getByRole("button", { name: "Alejar" })).toBeDisabled();
+  await page.getByRole("button", { name: "Acercar más" }).click();
+  await expect(zoom).not.toHaveValue("1");
+
+  await page.getByRole("button", { name: "Guardar foto" }).click();
+  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}/listo$`));
+  await page.getByRole("link", { name: "Ver mi mascota" }).click();
+  const src = (await page.getByRole("img", { name: "Foto de Michi" }).getAttribute("src"))!;
+  await imagenSinMetadatos(page, src);
+
+  const bytes = await (await page.request.get(src)).body();
+  const meta = await sharp(bytes).metadata();
+  expect(meta.width).toBe(meta.height);
+  const { channels } = await sharp(bytes).stats();
+  expect(channels[0]!.mean).toBeGreaterThan(200);
+  expect(channels[2]!.mean).toBeLessThan(60);
+});
+
+test("restablecer vuelve al encuadre centrado y «Elegir otra» cambia la foto", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("foto-editor-2"));
+  const id = await registrar(page, "Bolita");
+  await page.goto(`/mis-mascotas/${id}/foto`);
+
+  await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles({
+    name: "mitades.jpg",
+    mimeType: "image/jpeg",
+    buffer: await fotoMitades(),
+  });
+  const zoom = page.getByRole("slider", { name: "Acercar" });
+  await zoom.fill("3");
+  await expect(zoom).toHaveAttribute("aria-valuetext", "3.0×");
+  await page.getByRole("button", { name: "Restablecer" }).click();
+  await expect(zoom).toHaveValue("1");
+
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Elegir otra" }).click();
+  await (await chooser).setFiles({ name: "otra.jpg", mimeType: "image/jpeg", buffer: await fotoConGps("#58a878") });
+  await expect(page.getByRole("group", { name: "Encuadre de la foto" })).toBeVisible();
+  await page.getByRole("button", { name: "Guardar foto" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
+});
+
+test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("foto-reencuadre"));
+  const id = await registrar(page, "Canela");
+  await page.goto(`/mis-mascotas/${id}/foto`);
+  await expect(page.getByRole("button", { name: "Reencuadrar la foto actual" })).toHaveCount(0);
+  await subir(page, await fotoMitades(), "mitades.jpg");
+  await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
+  const primera = (await page.getByRole("img", { name: "Foto de Canela" }).getAttribute("src"))!;
+
+  await page.getByRole("link", { name: "Cambiar foto" }).click();
+  // Se abre la original completa (no la grande recortada).
+  const pedido = page.waitForRequest(/\/original\.webp/);
+  await page.getByRole("button", { name: "Reencuadrar la foto actual" }).click();
+  await pedido;
+  const marco = page.getByRole("group", { name: "Encuadre de la foto" });
+  await expect(marco).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(0);
+  await page.getByRole("slider", { name: "Acercar" }).fill("2");
+  await page.getByRole("button", { name: "Guardar foto" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
+  const segunda = (await page.getByRole("img", { name: "Foto de Canela" }).getAttribute("src"))!;
+  expect(segunda).not.toBe(primera);
+  await imagenSinMetadatos(page, segunda);
+});

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getMessages } from "@/i18n";
 import { getMyAnimal } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
-import { processPhoto } from "@/server/photo-processing";
+import { parsePhotoCrop, processPhoto } from "@/server/photo-processing";
 import { removePhotoFiles, uploadPhoto } from "@/server/photos";
 import { createSupabaseServerClient } from "@/server/supabase";
 
@@ -39,7 +39,7 @@ async function setPhotoPath(animalId: string, photoPath: string | null): Promise
 }
 
 /**
- * Procesa la foto (sin metadatos, WebP, dos tamaños), la sube con la sesión
+ * Procesa la foto (sin metadatos, WebP; original y el recorte elegido en dos tamaños), la sube con la sesión
  * de la persona y apunta el animal a ella. La foto anterior se borra después,
  * para no quedarse nunca sin foto si algo falla a medias.
  */
@@ -56,7 +56,7 @@ export async function uploadAnimalPhoto(
   const file = formData.get("photo");
   if (!(file instanceof File) || file.size === 0) return fail(t.errors.required, t.errors.required);
 
-  const processed = await processPhoto(Buffer.from(await file.arrayBuffer()));
+  const processed = await processPhoto(Buffer.from(await file.arrayBuffer()), parsePhotoCrop(formData.get("crop")));
   if (processed === "empty") return fail(t.errors.required, t.errors.required);
   if (processed === "tooLarge") return fail(t.errors.tooLarge, t.errors.tooLarge);
   if (processed === "format") return fail(t.errors.format, t.errors.format);

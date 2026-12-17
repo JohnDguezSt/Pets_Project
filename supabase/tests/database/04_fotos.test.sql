@@ -2,7 +2,7 @@
 -- El borrado real lo hace la API de Storage (la base prohíbe DELETE directo);
 -- aquí se comprueba la política con la misma expresión que usa la API.
 begin;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-00000000000a', 'ana@example.test'),
@@ -32,7 +32,12 @@ select is(
   current_setting('tests.luna')::uuid,
   'La ruta <animal>/<foto>/grande.webp pertenece a ese animal'
 );
-select is(private.photo_animal_id(current_setting('tests.foto') || '/original.jpg'), null, 'Solo grande.webp o miniatura.webp');
+select is(
+  private.photo_animal_id(current_setting('tests.foto') || '/original.webp'),
+  current_setting('tests.luna')::uuid,
+  'La ruta <animal>/<foto>/original.webp (para reencuadrar) pertenece a ese animal'
+);
+select is(private.photo_animal_id(current_setting('tests.foto') || '/original.jpg'), null, 'Solo grande, miniatura u original en WebP');
 
 -- ---------------------------------------------------------------------------
 -- Ana sube la foto de Luna
@@ -43,7 +48,8 @@ select set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-000000
 select lives_ok(
   $$ insert into storage.objects (bucket_id, name)
      values ('animal-photos', current_setting('tests.foto') || '/grande.webp'),
-            ('animal-photos', current_setting('tests.foto') || '/miniatura.webp') $$,
+            ('animal-photos', current_setting('tests.foto') || '/miniatura.webp'),
+            ('animal-photos', current_setting('tests.foto') || '/original.webp') $$,
   'La tutora sube la foto de su animal'
 );
 
@@ -76,8 +82,8 @@ select throws_ok(
 
 select is(
   (select count(*)::int from storage.objects where bucket_id = 'animal-photos'),
-  2,
-  'La tutora ve los dos tamaños de su foto'
+  3,
+  'La tutora ve los tres archivos de su foto'
 );
 
 select ok(

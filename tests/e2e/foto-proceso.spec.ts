@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { processPhoto } from "../../src/server/photo-processing";
+import { parsePhotoCrop, processPhoto } from "../../src/server/photo-processing";
 
 /** Proceso de la foto en el servidor: no necesita navegador. */
 
@@ -23,7 +23,7 @@ test("la foto de entrada sí trae metadatos (control de la prueba)", async () =>
   expect(meta.orientation).toBe(6);
 });
 
-test("quita todos los metadatos y guarda WebP en dos tamaños", async () => {
+test("quita todos los metadatos y guarda WebP en tres tamaños", async () => {
   const result = await processPhoto(await fotoConMetadatos(3000, 2000));
   expect(typeof result).toBe("object");
   if (typeof result !== "object") return;
@@ -43,6 +43,44 @@ test("quita todos los metadatos y guarda WebP en dos tamaños", async () => {
   expect([grande.width, grande.height]).toEqual([800, 1200]);
   const miniatura = await sharp(result.miniatura).metadata();
   expect([miniatura.width, miniatura.height]).toEqual([320, 320]);
+  const original = await sharp(result.original).metadata();
+  expect([original.width, original.height]).toEqual([1365, 2048]);
+});
+
+test("recorta el cuadrado elegido sobre la foto ya orientada; la original queda completa", async () => {
+  // 3000×2000 con orientación 6: la persona la ve de 2000×3000 (vertical).
+  const derecha = await sharp({ create: { width: 2000, height: 3000, channels: 3, background: "#0000ff" } })
+    .composite([{ input: await sharp({ create: { width: 2000, height: 1500, channels: 3, background: "#ff0000" } }).png().toBuffer(), left: 0, top: 0 }])
+    .png()
+    .toBuffer();
+  // Se guarda girada y la orientación 6 la endereza al verla.
+  const arriba = await sharp(derecha)
+    .rotate(-90)
+    .jpeg()
+    .withMetadata({ orientation: 6 })
+    .toBuffer();
+  const result = await processPhoto(arriba, { left: 0, top: 0, size: 1500 });
+  if (typeof result !== "object") throw new Error(String(result));
+  const grande = await sharp(result.grande).metadata();
+  expect([grande.width, grande.height]).toEqual([1200, 1200]);
+  const { channels } = await sharp(result.grande).stats();
+  expect(channels[0]!.mean).toBeGreaterThan(200);
+  expect(channels[2]!.mean).toBeLessThan(60);
+  const original = await sharp(result.original).metadata();
+  expect([original.width, original.height]).toEqual([1365, 2048]);
+});
+
+test("un recorte que se sale de la foto se ajusta; uno inválido se ignora", async () => {
+  const foto = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#808080" } }).png().toBuffer();
+  const result = await processPhoto(foto, { left: 500, top: 500, size: 700 });
+  if (typeof result !== "object") throw new Error(String(result));
+  const meta = await sharp(result.grande).metadata();
+  expect([meta.width, meta.height]).toEqual([600, 600]);
+
+  expect(parsePhotoCrop("10,20,300")).toEqual({ left: 10, top: 20, size: 300 });
+  for (const malo of [null, "", "1,2", "1,2,0", "-1,2,3", "1.5,2,3", "a,b,c", "1,2,3,4"]) {
+    expect(parsePhotoCrop(malo), String(malo)).toBeNull();
+  }
 });
 
 test("no agranda fotos pequeñas", async () => {

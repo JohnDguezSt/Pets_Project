@@ -5,12 +5,12 @@ import { removeAnimalPhoto, uploadAnimalPhoto } from "@/features/animals/photo-a
 import { PhotoForm } from "@/features/animals/PhotoForm";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ScreenBar } from "@/features/animals/ScreenBar";
-import { Stepper } from "@/features/animals/Stepper";
 import { AppShell } from "@/features/shell/AppShell";
 import { CornerBlob } from "@/features/shell/CornerBlob";
 import { getMessages } from "@/i18n";
 import { getMyAnimal } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { signedPhotoUrls } from "@/server/photos";
 import styles from "./page.module.css";
 
 const t = getMessages().animalPhoto;
@@ -39,6 +39,8 @@ async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fot
   if (!animal || !animal.canEdit) notFound();
 
   const registering = query.alta === "1";
+  // Para reencuadrar: la original si existe (fotos guardadas desde el editor); si no, la grande.
+  const original = animal.photoPath ? (await signedPhotoUrls([animal.photoPath], "original")).get(animal.photoPath) : undefined;
   const profileHref = `/mis-mascotas/${animal.id}`;
 
   return (
@@ -48,7 +50,6 @@ async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fot
         <ScreenBar back={registering ? undefined : { href: profileHref, label: t.back }}>
           {t.title(animal.name)}
         </ScreenBar>
-        {registering ? <Stepper current={4} label={t.saved(animal.name, animal.sex === "female")} /> : null}
         {animal.photoUrl ? (
           <figure className={styles.current}>
             <PetPhoto
@@ -71,6 +72,12 @@ async function Photo({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fot
               : { href: profileHref, label: getMessages().ui.cancel }
           }
           note={registering ? t.changeLater : undefined}
+          currentSource={original ?? animal.photoUrl ?? undefined}
+          step={
+            registering
+              ? { saved: t.saved(animal.name, animal.sex === "female"), framing: t.framing(animal.name) }
+              : undefined
+          }
         />
       </div>
     </>

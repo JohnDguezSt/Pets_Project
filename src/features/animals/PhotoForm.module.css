@@ -67,12 +67,8 @@
     font-weight: var(--font-weight-medium);
   }
 
-  .preview {
-    display: block;
-    max-inline-size: 100%;
-    max-block-size: 20rem;
-    border-radius: var(--radius-card);
-    object-fit: contain;
+  .drop[hidden] {
+    display: none;
   }
 
   .actions {

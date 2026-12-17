@@ -10,7 +10,7 @@ const SIGNED_URL_SECONDS = 60 * 60;
 const objectPath = (photoPath: string, size: PhotoSize) => `${photoPath}/${size}.webp`;
 
 /**
- * Sube los dos tamaños con la sesión de la persona; las políticas del bucket
+ * Sube los tres archivos (grande, miniatura y original) con la sesión de la persona; las políticas del bucket
  * exigen que sea tutora del animal. Devuelve la carpeta nueva
  * ("<animal_id>/<foto_id>") o null si Storage la rechazó.
  */
@@ -34,7 +34,9 @@ export async function uploadPhoto(animalId: string, photo: ProcessedPhoto): Prom
 /** Borra los archivos de una foto. Si falla, quedan huérfanos pero privados. */
 export async function removePhotoFiles(photoPath: string): Promise<void> {
   const supabase = await createSupabaseServerClient();
-  await supabase.storage.from(PHOTO_BUCKET).remove([objectPath(photoPath, "grande"), objectPath(photoPath, "miniatura")]);
+  await supabase.storage
+    .from(PHOTO_BUCKET)
+    .remove([objectPath(photoPath, "grande"), objectPath(photoPath, "miniatura"), objectPath(photoPath, "original")]);
 }
 
 /**
