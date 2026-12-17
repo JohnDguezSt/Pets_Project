@@ -448,6 +448,14 @@
    * se desliza con el dedo y se recorre con Tab.
    */
   @media (width < 40rem) {
+    /* Móvil: Mis mascotas sin tarjeta alrededor, para ganar espacio (pedido 2026-12-17) */
+    .panel {
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background-color: transparent;
+    }
+
     .mini {
       grid-template-columns: none;
       grid-auto-columns: 42%;
