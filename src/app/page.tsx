@@ -10,6 +10,7 @@ import { slotShown } from "@/features/ads/campaigns";
 import { formatAge } from "@/features/animals/format-age";
 import { FutureCard } from "@/features/shell/FutureCard";
 import { AppShell } from "@/features/shell/AppShell";
+import { Carousel } from "@/features/shell/Carousel";
 import { Brand } from "@/features/shell/Brand";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
@@ -121,8 +122,8 @@ async function Dashboard({ userId }: { userId: string }) {
               <Icon name="arrowRight" />
             </Link>
           </div>
-          {/* Móvil: carrusel con las primeras 5. Tableta y escritorio: las primeras 3 y «Agregar». */}
-          <ul role="list" aria-label={t.carousel} className={styles.mini}>
+          {/* Móvil: carrusel con las primeras 5 y puntos. Tableta y escritorio: las primeras 3 y «Agregar». */}
+          <Carousel label={t.carousel} className={styles.mini}>
             {animals.slice(0, 5).map((animal, index) => {
               const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
               return (
@@ -160,7 +161,7 @@ async function Dashboard({ userId }: { userId: string }) {
                 {t.addPet}
               </Link>
             </li>
-          </ul>
+          </Carousel>
         </section>
 
         {/* Escritorio (maqueta, sección 9): acciones, próximos y un banner; abajo, un banner y consejos a lo ancho */}
