@@ -1,0 +1,25 @@
+@layer components {
+  .textarea {
+    inline-size: 100%;
+    min-block-size: calc(var(--size-field) * 2);
+    padding: var(--space-3-5) var(--space-5);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-size: var(--text-body-size); /* 16 px: evita el zoom automático en iOS */
+    font-weight: var(--text-field-weight);
+    line-height: var(--line-height-150);
+    resize: vertical;
+  }
+
+  .textarea::placeholder {
+    color: var(--color-text-secondary);
+    font-weight: var(--text-body-weight);
+  }
+
+  .textarea[aria-invalid="true"] {
+    border-color: var(--color-field-error-border);
+    border-width: var(--border-width-thick);
+  }
+}

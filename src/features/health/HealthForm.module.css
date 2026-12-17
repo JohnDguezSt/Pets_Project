@@ -1,0 +1,82 @@
+@layer components {
+  .screen,
+  .form {
+    display: grid;
+    gap: var(--space-5);
+    inline-size: 100%;
+  }
+
+  .optional {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Peso: número grande centrado (maqueta, sección 14) */
+  .bigNumber {
+    min-block-size: 4.75rem;
+    border-radius: var(--radius-card);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-38);
+    font-weight: var(--font-weight-extrabold);
+    text-align: center;
+  }
+
+  .unitSuffix {
+    padding-inline-end: var(--space-4);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .dateRow {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .dateParts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .info {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .info > svg {
+    flex: none;
+    margin-block-start: var(--space-0-5);
+  }
+
+  .actions {
+    display: grid;
+    margin-block-start: var(--space-2);
+  }
+
+  /* Escritorio: el formulario va en una tarjeta centrada, como editar */
+  @media (width >= 64rem) {
+    .screen {
+      max-inline-size: 37.5rem;
+      margin-inline: auto;
+      padding: 1.75rem var(--space-8);
+      border: var(--border-width-control) solid var(--color-border-subtle);
+      border-radius: var(--radius-hero);
+      background-color: var(--color-surface-card);
+    }
+
+    .dateRow {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+      align-items: start;
+    }
+
+    .actions {
+      justify-items: end;
+    }
+  }
+}

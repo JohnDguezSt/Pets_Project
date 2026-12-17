@@ -1,0 +1,39 @@
+@layer components {
+  .wrapper {
+    position: relative;
+    display: block;
+  }
+
+  .list {
+    display: grid;
+    gap: var(--space-0-5);
+    align-content: start;
+    max-block-size: min(var(--size-popover-list), var(--popover-available, var(--size-popover-list)));
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    padding-inline: var(--space-3-5);
+    border-radius: var(--radius-3);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+  }
+
+  .wrapper[data-navigation="pointer"] .option[data-active] {
+    background-color: var(--color-option-hover-bg);
+  }
+
+  .wrapper[data-navigation="keyboard"] .option[data-active] {
+    background-color: var(--color-option-active-bg);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  @media (forced-colors: active) {
+    .option[data-active] {
+      outline: var(--focus-ring-width) solid Highlight;
+    }
+  }
+}
