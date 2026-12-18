@@ -11,7 +11,11 @@ import { ScreenBar } from "@/features/animals/ScreenBar";
 import { formValuesFrom } from "@/features/animals/form-values";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
-import { getMyAnimal, getMyTimeZone, getSpeciesCatalog } from "@/server/animals";
+import {
+  getMyAnimal,
+  getMyTimeZone,
+  getSpeciesCatalog,
+} from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./page.module.css";
 import { FormLoading } from "@/features/forms/FormLoading";
@@ -21,7 +25,9 @@ const t = getMessages().animalProfile;
 export const metadata: Metadata = { title: t.edit, robots: { index: false } };
 
 /** Editar el perfil básico (M-15): una sola pantalla con los datos cargados. */
-export default function EditAnimalPage(props: PageProps<"/mis-mascotas/[id]/editar">) {
+export default function EditAnimalPage(
+  props: PageProps<"/mis-mascotas/[id]/editar">,
+) {
   return (
     <AppShell current="pets">
       <Suspense fallback={<FormLoading card />}>
@@ -34,7 +40,11 @@ export default function EditAnimalPage(props: PageProps<"/mis-mascotas/[id]/edit
 async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/editar`);
-  const [animal, catalog, timeZone] = await Promise.all([getMyAnimal(id), getSpeciesCatalog(), getMyTimeZone(user.id)]);
+  const [animal, catalog, timeZone] = await Promise.all([
+    getMyAnimal(id),
+    getSpeciesCatalog(),
+    getMyTimeZone(user.id),
+  ]);
   // Sin vínculo de tutor tampoco se ofrece editar; la base lo impediría de todos modos.
   if (!animal || !animal.canEdit) notFound();
 
@@ -50,11 +60,21 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
       initialValues={formValuesFrom(animal, catalog)}
       header={
         <>
-          <ScreenBar back={{ href: profileHref, label: getMessages().animalForm.backToProfile }}>
+          <ScreenBar
+            back={{
+              href: profileHref,
+              label: getMessages().animalForm.backToProfile,
+            }}
+          >
             {t.editTitle(animal.name)}
           </ScreenBar>
           <div className={styles.avatar}>
-            <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={styles.avatarPhoto} />
+            <PetPhoto
+              id={animal.id}
+              name={animal.name}
+              url={animal.photoUrl}
+              className={styles.avatarPhoto}
+            />
             <Link
               href={`/mis-mascotas/${animal.id}/foto`}
               className={styles.camera}

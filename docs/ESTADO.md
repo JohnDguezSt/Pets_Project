@@ -76,11 +76,12 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 
 - **Hito 2, PR A — Base del expediente:** migración `20261218000000_expediente_salud.sql` (solo aditiva): tablas `health_records`, `health_record_vaccines`, `health_record_weights` y `health_record_versions` con RLS; funciones de registrar, corregir y anular; fechas parciales normalizadas y nunca futuras; peso con unidad original y en gramos. 41 pruebas pgTAP nuevas (119 en total): acceso cruzado, vínculo terminado, validaciones, escritura directa prohibida y versiones inmutables.
 - **Hito 2, PR B — Registrar:** botón «Registrar» en el perfil con hoja «¿Qué quieres registrar?» (Tratamiento y Documento marcados «Pronto»); formularios de vacuna (nombre libre con sugerencias por especie, fecha exacta, mes o año, próxima fecha solo si la indicó el veterinario), peso (kg, g o lb, fecha de hoy por defecto, cómo se pesó) y nota. Nuevos controles propios `Combobox` y `Textarea`. 3 pruebas de navegador nuevas (guardado, errores que conservan lo escrito, otra cuenta sin acceso).
+- **Hito 2, PR C — Consultar:** el perfil muestra el Resumen de salud (próxima vacuna indicada por el veterinario, última vacuna, último peso y última nota; lo anulado no cuenta) con pestañas Resumen/Historial que cambian el contenido en el mismo perfil (sin otra página); Historial por mes con filtros; lápiz y cámara sobre la foto (sin botones Editar/Foto abajo); detalle con procedencia y versiones anteriores; corregir (versión nueva) y anular con motivo; peso con gráfica desde 3 pesos y tabla. 3 pruebas de navegador nuevas, con acceso cruzado.
 
 ## Pendiente (en orden)
 
 1. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
-2. **Hito 2:** PR C (Resumen, Historial, detalle, corregir y anular), PR D (Inicio, escritorio y cierre).
+2. **Hito 2:** PR D (Inicio, escritorio y cierre).
 3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 
 ## Fuera del primer hito

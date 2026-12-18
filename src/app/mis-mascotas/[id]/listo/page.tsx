@@ -20,7 +20,9 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
  * Final de «Registrar mascota»: confirma que se guardó y ofrece ver su perfil.
  * Móvil: pantalla completa de tinta. Escritorio: barra lateral y tarjeta de tinta centrada.
  */
-export default function AnimalDonePage(props: PageProps<"/mis-mascotas/[id]/listo">) {
+export default function AnimalDonePage(
+  props: PageProps<"/mis-mascotas/[id]/listo">,
+) {
   return (
     <AppShell current="pets" bleed>
       <div className={styles.wrap}>

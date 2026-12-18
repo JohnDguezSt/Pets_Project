@@ -1,4 +1,8 @@
-import { type CivilDate, parseCivilDate, toIsoDate } from "@/domain/animals/age";
+import {
+  type CivilDate,
+  parseCivilDate,
+  toIsoDate,
+} from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
 import type { HealthField, HealthFormValues, HealthKind } from "./form-state";
 
@@ -24,7 +28,9 @@ export type HealthParse =
 
 /** Sin caracteres de control; en notas se permiten saltos de línea y tabuladores. */
 const hasControl = (text: string, multiline: boolean) =>
-  multiline ? /[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text) : /\p{Cc}/u.test(text);
+  multiline
+    ? /[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)
+    : /\p{Cc}/u.test(text);
 
 function text(
   raw: string | undefined,
@@ -33,28 +39,38 @@ function text(
 ): { value: string | null; error?: string } {
   // Los formularios envían los saltos de línea como \r\n; se guardan como \n.
   const value = (raw ?? "").replace(/\r\n?/g, "\n").trim();
-  if (!value) return required ? { value: null, error: required } : { value: null };
+  if (!value)
+    return required ? { value: null, error: required } : { value: null };
   if (value.length > max) return { value: null, error: v.tooLong(max) };
-  if (hasControl(value, multiline)) return { value: null, error: v.invalidText };
+  if (hasControl(value, multiline))
+    return { value: null, error: v.invalidText };
   return { value };
 }
 
 /** Fecha con precisión, normalizada como en la base (mes → día 1; año → 1 de enero). */
-function partialDate(values: HealthFormValues, today: string): { date?: string; precision: Precision; error?: string } {
+function partialDate(
+  values: HealthFormValues,
+  today: string,
+): { date?: string; precision: Precision; error?: string } {
   const precision: Precision =
-    values.datePrecision === "month" || values.datePrecision === "year" ? values.datePrecision : "day";
+    values.datePrecision === "month" || values.datePrecision === "year"
+      ? values.datePrecision
+      : "day";
   let date: string | undefined;
   if (precision === "day") {
-    if (!parseCivilDate(values.dateDay)) return { precision, error: v.dateRequired };
+    if (!parseCivilDate(values.dateDay))
+      return { precision, error: v.dateRequired };
     date = values.dateDay!;
   } else {
     const year = values.dateYear?.trim() ?? "";
     const month = values.dateMonth ?? "";
     if (!/^\d{4}$/.test(year)) return { precision, error: v.yearRequired };
-    if (precision === "month" && !/^(0?[1-9]|1[0-2])$/.test(month)) return { precision, error: v.monthRequired };
+    if (precision === "month" && !/^(0?[1-9]|1[0-2])$/.test(month))
+      return { precision, error: v.monthRequired };
     date = `${year}-${precision === "month" ? month.padStart(2, "0") : "01"}-01`;
   }
-  if (Number(date.slice(0, 4)) < MIN_YEAR) return { precision, error: v.dateTooOld };
+  if (Number(date.slice(0, 4)) < MIN_YEAR)
+    return { precision, error: v.dateTooOld };
   if (date > today) return { precision, error: v.dateFuture };
   return { date, precision };
 }
@@ -70,20 +86,29 @@ function parseWeight(raw: string | undefined): number | null {
  * Convierte lo enviado en los datos de record_health(). `today` es la fecha
  * civil de la persona en su zona horaria; la base vuelve a validar todo.
  */
-export function parseHealthForm(kind: HealthKind, values: HealthFormValues, today: CivilDate): HealthParse {
+export function parseHealthForm(
+  kind: HealthKind,
+  values: HealthFormValues,
+  today: CivilDate,
+): HealthParse {
   const errors: Partial<Record<HealthField, string>> = {};
   const todayIso = toIsoDate(today);
 
   const when = partialDate(values, todayIso);
   if (when.error) errors.date = when.error;
 
-  const note = text(values.note, 2000, { required: kind === "note" ? v.noteRequired : undefined, multiline: true });
+  const note = text(values.note, 2000, {
+    required: kind === "note" ? v.noteRequired : undefined,
+    multiline: true,
+  });
   if (note.error) errors.note = note.error;
 
   const details: HealthInput["details"] = {};
 
   if (kind === "vaccine") {
-    const name = text(values.vaccineName, 80, { required: v.vaccineNameRequired });
+    const name = text(values.vaccineName, 80, {
+      required: v.vaccineNameRequired,
+    });
     if (name.error) errors.vaccineName = name.error;
     const by = text(values.administeredBy, 120, {});
     if (by.error) errors.administeredBy = by.error;
@@ -91,7 +116,8 @@ export function parseHealthForm(kind: HealthKind, values: HealthFormValues, toda
     let next: string | null = null;
     if (values.hasNext) {
       if (!parseCivilDate(values.nextDue)) errors.nextDue = v.nextDueRequired;
-      else if (when.date && values.nextDue! <= when.date) errors.nextDue = v.nextDueBefore;
+      else if (when.date && values.nextDue! <= when.date)
+        errors.nextDue = v.nextDueBefore;
       else next = values.nextDue!;
     }
     details.vaccine_name = name.value;
@@ -104,14 +130,24 @@ export function parseHealthForm(kind: HealthKind, values: HealthFormValues, toda
     const method = METHODS.find((item) => item === values.method) ?? "scale";
     const value = parseWeight(values.value);
     if (value === null) errors.value = v.valueRequired;
-    else if (value <= 0 || value > MAX_WEIGHT[unit]) errors.value = v.valueRange;
+    else if (value <= 0 || value > MAX_WEIGHT[unit])
+      errors.value = v.valueRange;
     details.value = value;
     details.unit = unit;
     details.method = method;
   }
 
-  if (Object.keys(errors).length > 0 || !when.date) return { ok: false, fieldErrors: errors };
-  return { ok: true, input: { occurredOn: when.date, precision: when.precision, note: note.value, details } };
+  if (Object.keys(errors).length > 0 || !when.date)
+    return { ok: false, fieldErrors: errors };
+  return {
+    ok: true,
+    input: {
+      occurredOn: when.date,
+      precision: when.precision,
+      note: note.value,
+      details,
+    },
+  };
 }
 
 /** Lee el formulario tal como llegó, sin interpretarlo. */

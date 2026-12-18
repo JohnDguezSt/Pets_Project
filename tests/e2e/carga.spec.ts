@@ -41,7 +41,6 @@ test("las pantallas principales muestran la estructura y el esqueleto antes que 
   enOrden(inicio, "Cargando tus mascotas", "Canela");
 
   const perfil = await html(page, `/mis-mascotas/${id}`);
-  enOrden(perfil, "Próximamente", "Canela");
   enOrden(perfil, "Cargando el perfil", "Canela");
 
   // Al terminar de cargar no queda ningún aviso de carga.

@@ -40,6 +40,19 @@
     color: var(--color-on-photo-text);
   }
 
+  .heroActions {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .historyEmpty {
+    padding: var(--space-4);
+    border: var(--border-width-control) dashed var(--color-border-strong);
+    border-radius: var(--radius-card);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
   .round:only-child {
     margin-inline-end: auto;
   }
@@ -146,14 +159,6 @@
     background-color: var(--color-surface-card);
   }
 
-  .tile[data-tone="soon"] {
-    grid-template-rows: auto auto;
-    border-style: dashed;
-    border-color: var(--color-future-border);
-    background-color: var(--color-surface-page);
-    color: var(--color-future-text);
-  }
-
   .tileIcon {
     --icon-size: 1.625rem;
   }
@@ -205,33 +210,12 @@
     overflow-wrap: anywhere;
   }
 
-  .actions {
-    display: flex;
-    gap: var(--space-3);
-  }
-
-  .actions > * {
-    padding-inline: var(--space-4);
-  }
-
-  .long {
-    display: none;
-  }
-
-  .soon {
+  /* Resumen de salud (maqueta, sección 14) */
+  .health {
     display: grid;
     gap: var(--space-3);
   }
 
-  .soonTitle {
-    font-size: var(--font-size-19);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .soonLabel {
-    font-size: var(--text-caption-size);
-    font-weight: var(--font-weight-bold);
-  }
 
   /* Esqueletos de carga: mismos tamaños que el contenido real */
   .nameSkeleton {
@@ -250,6 +234,11 @@
   .buttonSkeleton {
     flex: 1;
     block-size: var(--size-button);
+  }
+
+  .cardSkeleton {
+    block-size: 4.5rem;
+    border-radius: var(--radius-card);
   }
 
   /* Escritorio: foto grande a la izquierda y datos a la derecha. */
@@ -283,18 +272,6 @@
 
     .name[data-long] {
       font-size: var(--font-size-38);
-    }
-
-    .short {
-      display: none;
-    }
-
-    .long {
-      display: inline;
-    }
-
-    .soon {
-      display: none;
     }
   }
 }
