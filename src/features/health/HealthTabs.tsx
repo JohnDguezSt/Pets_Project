@@ -1,7 +1,8 @@
 "use client";
 
-import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
+import { Activity, type KeyboardEvent, type ReactNode, startTransition, useId, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
+import { SwapMotion } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import styles from "./Health.module.css";
 
@@ -21,6 +22,10 @@ type View = "summary" | "history";
  * cambian el contenido ahí mismo, sin ir a otra página. Pestañas ARIA con
  * flechas; la vista se guarda en la dirección (?vista=historial) para que
  * «volver» desde un registro regrese al Historial.
+ *
+ * Movimiento (maqueta, sección 15): la pastilla violeta se desliza a la
+ * pestaña elegida y el contenido entra desde el lado mientras el anterior se
+ * desvanece (cambios dentro de startTransition para que se animen).
  */
 export function HealthTabs({
   initial,
@@ -44,7 +49,7 @@ export function HealthTabs({
   const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, history: null });
 
   const choose = (next: View, focus = false) => {
-    setView(next);
+    startTransition(() => setView(next));
     if (focus) tabs.current[next]?.focus();
     const url = new URL(window.location.href);
     url.searchParams.delete("aviso");
@@ -86,47 +91,55 @@ export function HealthTabs({
     <div className={styles.tabsBlock}>
       <div className={styles.tabsRow}>
         {action ? <div className={styles.tabsAction}>{action}</div> : null}
-        <div role="tablist" aria-label={t.sections} className={styles.tabs}>
+        <div role="tablist" aria-label={t.sections} className={styles.tabs} data-view={view}>
           {tab("summary", t.summaryTab)}
           {tab("history", t.historyTab, "history")}
         </div>
       </div>
 
-      <div
-        role="tabpanel"
-        id={`${uid}summary-panel`}
-        aria-labelledby={`${uid}summary-tab`}
-        hidden={view !== "summary"}
-        className={styles.panel}
-      >
-        {summary}
-      </div>
-
-      <div
-        role="tabpanel"
-        id={`${uid}history-panel`}
-        aria-labelledby={`${uid}history-tab`}
-        hidden={view !== "history"}
-        className={styles.panel}
-      >
-        {hasRecords ? (
-          <div role="group" aria-label={t.history.filterLabel} className={styles.filters}>
-            {filters.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                className={styles.filter}
-                aria-pressed={filter === option.value}
-                onClick={() => setFilter(option.value)}
-              >
-                {option.icon ? <Icon name={option.icon} /> : null}
-                {t.history.filters[option.value]}
-              </button>
-            ))}
+      <Activity mode={view === "summary" ? "visible" : "hidden"}>
+        <SwapMotion>
+          <div
+            role="tabpanel"
+            id={`${uid}summary-panel`}
+            aria-labelledby={`${uid}summary-tab`}
+            className={styles.panel}
+          >
+            {summary}
           </div>
-        ) : null}
-        {history[filter]}
-      </div>
+        </SwapMotion>
+      </Activity>
+
+      <Activity mode={view === "history" ? "visible" : "hidden"}>
+        <SwapMotion>
+          <div
+            role="tabpanel"
+            id={`${uid}history-panel`}
+            aria-labelledby={`${uid}history-tab`}
+            className={styles.panel}
+          >
+            {hasRecords ? (
+              <div role="group" aria-label={t.history.filterLabel} className={styles.filters}>
+                {filters.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={styles.filter}
+                    aria-pressed={filter === option.value}
+                    onClick={() => startTransition(() => setFilter(option.value))}
+                  >
+                    {option.icon ? <Icon name={option.icon} /> : null}
+                    {t.history.filters[option.value]}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            <SwapMotion key={filter}>
+              {history[filter]}
+            </SwapMotion>
+          </div>
+        </SwapMotion>
+      </Activity>
     </div>
   );
 }

@@ -144,9 +144,15 @@
 
     /* Movimiento */
     --duration-0: 0ms;
+    --duration-40: 40ms;
     --duration-100: 100ms;
+    --duration-120: 120ms;
     --duration-150: 150ms;
+    --duration-160: 160ms;
+    --duration-200: 200ms;
+    --duration-220: 220ms;
     --duration-250: 250ms;
+    --duration-300: 300ms;
     --duration-800: 800ms;
     --duration-1500: 1500ms;
     --easing-out: cubic-bezier(0.2, 0, 0, 1);

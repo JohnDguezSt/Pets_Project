@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
+import { ButtonLink } from "@/design-system/primitives";
 import {
   ageFrom,
   parseCivilDate,
@@ -13,6 +14,7 @@ import {
 import { AdSlot } from "@/features/ads/AdSlot";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
+import { formatRecordDate } from "@/features/health/format";
 import { HealthTabs } from "@/features/health/HealthTabs";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { summarize } from "@/features/health/summary";
@@ -58,6 +60,7 @@ function History({ records, kind }: { records: HealthRecord[]; kind?: HealthReco
 function ProfileLoading() {
   return (
     <Loading label={getMessages().ui.loadingProfile} className={styles.profile}>
+      <div className={styles.side}>
       <div className={styles.hero}>
         <Skeleton className={styles.photo} />
         <div className={styles.heroBar}>
@@ -69,6 +72,7 @@ function ProfileLoading() {
             <Icon name="arrowLeft" />
           </Link>
         </div>
+      </div>
       </div>
       <div className={styles.info}>
         <div className={styles.nameCard}>
@@ -106,7 +110,7 @@ type Tile = {
   icon: IconName;
   label: string;
   value: string | null;
-  addLabel: string;
+  addLabel?: string;
   tone: string;
 };
 
@@ -181,9 +185,20 @@ async function Profile({
       tone: "violet",
     },
   ];
+  // En escritorio el nacimiento es un cuarto dato en la fila (maqueta, sección 15).
+  if (animal.birthDate && animal.birthDatePrecision) {
+    tiles.push({
+      key: "birth",
+      icon: "calendar",
+      label: t.birth,
+      value: formatRecordDate(animal.birthDate, animal.birthDatePrecision, "short"),
+      tone: "plain",
+    });
+  }
 
   return (
     <div className={`${styles.profile} ${appear}`}>
+      <div className={styles.side}>
       <div className={styles.hero}>
         <PetPhoto
           id={animal.id}
@@ -217,15 +232,38 @@ async function Profile({
         </div>
       </div>
 
+        {/* Publicidad: bajo la foto en escritorio (chica, del ancho de la foto); al final en móvil. */}
+        <AdSlot slot="petProfile" today={todayIso} className={styles.ad} />
+      </div>
+
       <div className={styles.info}>
         <div className={styles.nameCard}>
-          <h1
-            className={styles.name}
-            data-long={long || undefined}
-            title={long ? animal.name : undefined}
-          >
-            {animal.name}
-          </h1>
+          <div className={styles.nameRow}>
+            <h1
+              className={styles.name}
+              data-long={long || undefined}
+              title={long ? animal.name : undefined}
+            >
+              {animal.name}
+            </h1>
+            {animal.canEdit ? (
+              <span className={styles.nameActions}>
+                <ButtonLink href={editHref} variant="secondary" size="sm" aria-label={t.edit}>
+                  <Icon name="pencil" />
+                  {t.editShort}
+                </ButtonLink>
+                <ButtonLink
+                  href={photoHref}
+                  variant="secondary"
+                  size="sm"
+                  aria-label={animal.photoUrl ? t.photoChange : t.photoAdd}
+                >
+                  <Icon name="camera" />
+                  {t.photoShort}
+                </ButtonLink>
+              </span>
+            ) : null}
+          </div>
           {pending.length > 0 && animal.canEdit ? (
             <p className={styles.pending}>
               <Icon name="warning" className={styles.pendingIcon} />
@@ -256,6 +294,7 @@ async function Profile({
                 key={tile.key}
                 className={styles.tile}
                 data-tone={tile.value ? tile.tone : "empty"}
+                data-desktop-only={tile.key === "birth" || undefined}
               >
                 <Icon name={tile.icon} className={styles.tileIcon} />
                 <dt className={styles.tileLabel}>{tile.label}</dt>
@@ -284,7 +323,7 @@ async function Profile({
               </div>
             ) : null}
             {birth ? (
-              <div className={styles.row}>
+              <div className={styles.row} data-mobile-only="">
                 <dt>{t.birth}</dt>
                 <dd>{birth}</dd>
               </div>
@@ -316,9 +355,6 @@ async function Profile({
             }}
           />
         </section>
-
-        {/* Publicidad al final del perfil (solo banner; nunca dentro de los datos). */}
-        <AdSlot slot="petProfile" today={todayIso} />
       </div>
     </div>
   );

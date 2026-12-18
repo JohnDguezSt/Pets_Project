@@ -47,11 +47,9 @@
     gap: var(--space-3);
   }
 
-  .panel[hidden] {
-    display: none;
-  }
-
   .tabs {
+    position: relative;
+    isolation: isolate;
     display: flex;
     gap: var(--space-1);
     padding: 0.3125rem;
@@ -61,6 +59,7 @@
   }
 
   .tab {
+    position: relative;
     display: flex;
     padding: 0;
     border: 0;
@@ -77,6 +76,9 @@
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
     text-decoration: none;
+    transition:
+      color var(--motion-indicator) var(--easing-standard),
+      scale var(--motion-press) var(--easing-standard);
   }
 
   .tab > svg {
@@ -84,8 +86,27 @@
   }
 
   .tab[aria-selected="true"] {
-    background-color: var(--color-action-primary-bg);
     color: var(--color-action-primary-text);
+  }
+
+  /*
+   * Pastilla violeta de la pestaña activa: se desliza de una a otra · 250 ms
+   * (maqueta, sección 15). Las dos pestañas miden lo mismo (flex: 1), así que
+   * basta con moverla un ancho completo.
+   */
+  .tabs::before {
+    position: absolute;
+    inset-block: 0.3125rem;
+    inset-inline-start: 0.3125rem;
+    inline-size: calc((100% - 0.625rem - var(--space-1)) / 2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    content: "";
+    transition: translate var(--motion-indicator) var(--easing-standard);
+  }
+
+  .tabs[data-view="history"]::before {
+    translate: calc(100% + var(--space-1)) 0;
   }
 
   /* Resumen */
@@ -334,11 +355,10 @@
     gap: var(--space-4);
   }
 
-  /* Escritorio: pestañas con «Registrar» a la derecha y el resumen en dos columnas (maqueta, sección 14) */
+  /* Escritorio: «Registrar» a la izquierda de las pestañas y el resumen en dos columnas (maqueta, sección 15) */
   @media (width >= 64rem) {
     .tabsRow {
       display: flex;
-      flex-direction: row-reverse;
       gap: var(--space-3);
       align-items: center;
     }

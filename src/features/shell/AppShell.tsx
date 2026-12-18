@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
+import { ScreenMotion } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import { AccountBox, AccountBoxSkeleton } from "./Account";
 import { Brand } from "./Brand";
@@ -69,9 +70,11 @@ export function AppShell({ current, tabBar = false, bleed = false, children }: A
         </Suspense>
       </nav>
 
-      <main className={styles.main} data-tab-bar={tabBar || undefined} data-bleed={bleed || undefined}>
-        {children}
-      </main>
+      <ScreenMotion>
+        <main className={styles.main} data-tab-bar={tabBar || undefined} data-bleed={bleed || undefined}>
+          {children}
+        </main>
+      </ScreenMotion>
 
       {tabBar ? (
         <nav className={styles.tabBar} aria-label={t.label}>

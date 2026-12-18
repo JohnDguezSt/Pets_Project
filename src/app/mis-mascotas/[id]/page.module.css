@@ -241,28 +241,93 @@
     border-radius: var(--radius-card);
   }
 
-  /* Escritorio: foto grande a la izquierda y datos a la derecha. */
+  /* Móvil: la columna de la foto no existe; el banner va al final del perfil. */
+  .side {
+    display: contents;
+  }
+
+  .ad {
+    order: 1;
+  }
+
+  .nameRow {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .nameRow > .name {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .nameActions,
+  .tile[data-desktop-only] {
+    display: none;
+  }
+
+  .tile[data-tone="plain"] {
+    border-color: var(--color-border-subtle);
+    background-color: var(--color-surface-card);
+  }
+
+  /*
+   * Escritorio (maqueta, sección 15): columna fija con la foto cuadrada y el
+   * banner chico debajo; a la derecha, nombre con Editar y Foto, cuatro datos
+   * en fila y el expediente.
+   */
   @media (width >= 64rem) {
     .profile {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: 22.5rem minmax(0, 1fr);
       gap: var(--space-8);
       align-items: start;
     }
 
+    .side {
+      position: sticky;
+      inset-block-start: var(--space-8);
+      display: grid;
+      gap: var(--space-3-5);
+    }
+
+    .ad {
+      order: 0;
+    }
+
     .hero {
       margin: 0;
-      block-size: var(--size-profile-photo-lg);
+      block-size: auto;
+      aspect-ratio: 1;
       border-radius: var(--radius-hero);
       clip-path: none;
+    }
+
+    /* Editar y Foto pasan junto al nombre. */
+    .heroActions,
+    .row[data-mobile-only],
+    .rows:not(:has(> :not([data-mobile-only]))) {
+      display: none;
+    }
+
+    .nameActions {
+      display: flex;
+      flex: none;
+      gap: var(--space-2-5);
+    }
+
+    .tile[data-desktop-only] {
+      display: grid;
+    }
+
+    .tiles {
+      grid-template-columns: none;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
     }
 
     .nameCard {
       gap: var(--space-2);
       margin: 0;
-      padding: var(--space-4) var(--space-5);
-      border: var(--border-width-control) solid var(--color-border-subtle);
-      border-radius: var(--radius-card);
-      background-color: var(--color-surface-card);
     }
 
     .name {

@@ -181,7 +181,7 @@ async function Dashboard() {
         <section className={styles.panel} aria-labelledby="pets-title">
           <PetsHead />
           {/* Móvil: carrusel con las primeras 5 y puntos. Tableta y escritorio: las primeras 3 y «Agregar». */}
-          <Carousel label={t.carousel} className={styles.mini}>
+          <Carousel label={t.carousel} className={`${styles.mini} enterList`}>
             {animals.slice(0, 5).map((animal, index) => {
               const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
               return (

@@ -278,6 +278,35 @@
     --easing-standard: var(--easing-out);
     --easing-exit: var(--easing-in);
 
+    /*
+     * Entrada y salida (regla de Johnatan, 2026-12-18; maqueta, sección 15):
+     * todo entra y sale con animación. Con «reducir movimiento» las
+     * distancias y escalas se anulan y solo quedan los fundidos.
+     */
+    --motion-screen-in: var(--duration-250);
+    --motion-screen-out: var(--duration-150);
+    --motion-card-in: var(--duration-250);
+    --motion-card-out: var(--duration-160);
+    --motion-stagger: var(--duration-40);
+    --motion-sheet-in: var(--duration-300);
+    --motion-sheet-out: var(--duration-200);
+    --motion-dialog-in: var(--duration-220);
+    --motion-dialog-out: var(--duration-150);
+    --motion-tab-in: var(--duration-200);
+    --motion-tab-out: var(--duration-120);
+    --motion-indicator: var(--duration-250);
+    --motion-popover-in: var(--duration-150);
+    --motion-popover-out: var(--duration-100);
+    --motion-toast-in: var(--duration-220);
+    --motion-toast-out: var(--duration-160);
+    --motion-press: var(--duration-100);
+    --motion-rise: 0.75rem;
+    --motion-drop: 0.5rem;
+    --motion-shift: 0.625rem;
+    --motion-sheet-from: 100%;
+    --motion-scale-from: 0.96;
+    --motion-press-scale: 0.97;
+
     /* Capas (z-index con nombre; prohibidos los números sueltos) */
     --layer-base: 0;
     --layer-sticky: 100;
@@ -396,6 +425,13 @@
       --duration-fast: var(--duration-0);
       --duration-base: var(--duration-0);
       --duration-slow: var(--duration-0);
+      --motion-indicator: var(--duration-0);
+      --motion-rise: 0;
+      --motion-drop: 0;
+      --motion-shift: 0;
+      --motion-sheet-from: 0;
+      --motion-scale-from: 1;
+      --motion-press-scale: 1;
     }
   }
 }

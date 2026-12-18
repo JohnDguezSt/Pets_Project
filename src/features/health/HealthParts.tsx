@@ -118,7 +118,7 @@ export function HealthSummaryCards({
     formatRecordDate(record.occurredOn, record.precision, "short");
 
   return (
-    <ul role="list" className={styles.summary}>
+    <ul role="list" className={`${styles.summary} enterList`}>
       {nextVaccine?.vaccine?.nextDueOn ? (
         <SummaryCard
           href={recordHref(nextVaccine)}
@@ -227,7 +227,7 @@ export function HistoryList({ records }: { records: readonly HealthRecord[] }) {
   }
 
   return (
-    <div className={styles.history}>
+    <div className={`${styles.history} enterList`}>
       {groups.map((group) => (
         <section
           key={group.key}

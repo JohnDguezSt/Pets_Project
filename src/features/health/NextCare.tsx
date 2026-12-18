@@ -42,7 +42,7 @@ export function NextCare({
         </h2>
       </div>
       {shown.length > 0 ? (
-        <ul role="list" className={styles.list}>
+        <ul role="list" className={`${styles.list} enterList`}>
           {shown.map((record) => {
             const animal = byId.get(record.animalId)!;
             const due = record.vaccine!.nextDueOn!;
