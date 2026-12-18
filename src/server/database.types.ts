@@ -83,6 +83,116 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"health_record_vaccines": {
+                  Row: {
+                    "administered_by": string | null,"next_due_on": string | null,"record_id": string,"vaccine_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "administered_by"?: string | null,"next_due_on"?: string | null,"record_id": string,"vaccine_name": string
+                  }
+                  Update: {
+                    "administered_by"?: string | null,"next_due_on"?: string | null,"record_id"?: string,"vaccine_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_record_vaccines_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: true
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"health_record_versions": {
+                  Row: {
+                    "data": NonNullable<Json>,"id": string,"record_id": string,"replaced_at": string,"replaced_by": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "data": NonNullable<Json>,"id"?: string,"record_id": string,"replaced_at"?: string,"replaced_by": string,"version": number
+                  }
+                  Update: {
+                    "data"?: NonNullable<Json>,"id"?: string,"record_id"?: string,"replaced_at"?: string,"replaced_by"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_record_versions_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: false
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "health_record_versions_replaced_by_fkey"
+      columns: ["replaced_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"health_record_weights": {
+                  Row: {
+                    "grams": number | null,"method": Database["public"]['Enums']["weight_method"],"record_id": string,"unit": Database["public"]['Enums']["weight_unit"],"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "grams"?: never,"method": Database["public"]['Enums']["weight_method"],"record_id": string,"unit": Database["public"]['Enums']["weight_unit"],"value": number
+                  }
+                  Update: {
+                    "grams"?: never,"method"?: Database["public"]['Enums']["weight_method"],"record_id"?: string,"unit"?: Database["public"]['Enums']["weight_unit"],"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_record_weights_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: true
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"health_records": {
+                  Row: {
+                    "animal_id": string,"created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["health_record_kind"],"note": string | null,"occurred_on": string,"occurred_precision": Database["public"]['Enums']["date_precision"],"schema_version": number,"source": Database["public"]['Enums']["record_source"],"status": Database["public"]['Enums']["record_status"],"updated_at": string,"updated_by": string | null,"validated_by": string | null,"version": number,"void_note": string | null,"void_reason": Database["public"]['Enums']["void_reason"] | null,"voided_at": string | null,"voided_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"created_at"?: string,"created_by": string,"id"?: string,"kind": Database["public"]['Enums']["health_record_kind"],"note"?: string | null,"occurred_on": string,"occurred_precision": Database["public"]['Enums']["date_precision"],"schema_version"?: number,"source"?: Database["public"]['Enums']["record_source"],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"updated_by"?: string | null,"validated_by"?: string | null,"version"?: number,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Update: {
+                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["health_record_kind"],"note"?: string | null,"occurred_on"?: string,"occurred_precision"?: Database["public"]['Enums']["date_precision"],"schema_version"?: number,"source"?: Database["public"]['Enums']["record_source"],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"updated_by"?: string | null,"validated_by"?: string | null,"version"?: number,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_records_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "health_records_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "health_records_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "health_records_validated_by_fkey"
+      columns: ["validated_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "health_records_voided_by_fkey"
+      columns: ["voided_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"parties": {
                   Row: {
                     "created_at": string,"display_name": string | null,"id": string,"kind": Database["public"]['Enums']["party_kind"],"locale": string,"time_zone": string | null,"updated_at": string,"user_id": string | null
@@ -129,12 +239,21 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "create_animal":
+            "correct_health":
+{ Args: { "p_details"?: Json,"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"],"p_record_id": string }; Returns: undefined
+                           },
+"create_animal":
 { Args: { "p_birth_date"?: string,"p_birth_date_precision"?: Database["public"]['Enums']["date_precision"],"p_name": string,"p_sex"?: Database["public"]['Enums']["animal_sex"],"p_sterilized"?: Database["public"]['Enums']["tri_state"],"p_taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"p_taxon_id": string }; Returns: string
+                           },
+"record_health":
+{ Args: { "p_animal_id": string,"p_details"?: Json,"p_kind": Database["public"]['Enums']["health_record_kind"],"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"] }; Returns: string
+                           },
+"void_health":
+{ Args: { "p_note"?: string,"p_reason": Database["public"]['Enums']["void_reason"],"p_record_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","date_precision": "day"|"month"|"year","party_kind": "person"|"organization","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","tri_state": "yes"|"no"|"unknown"
+            "animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","date_precision": "day"|"month"|"year","health_record_kind": "vaccine"|"weight"|"note","party_kind": "person"|"organization","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","tri_state": "yes"|"no"|"unknown","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -250,7 +369,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"date_precision": ["day", "month", "year"],"party_kind": ["person", "organization"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"tri_state": ["yes", "no", "unknown"]
+            "animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"date_precision": ["day", "month", "year"],"health_record_kind": ["vaccine", "weight", "note"],"party_kind": ["person", "organization"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"tri_state": ["yes", "no", "unknown"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
           }
         }
 } as const
