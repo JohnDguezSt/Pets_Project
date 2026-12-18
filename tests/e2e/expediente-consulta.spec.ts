@@ -51,7 +51,7 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   // Sin registros: el Resumen lo dice y no inventa datos.
   await page.goto(`/mis-mascotas/${id}`);
   await expect(page.getByText("Aún no hay registros")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Secciones del perfil" })).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Secciones del perfil" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
   await registrar(supabase, id, "vaccine", "2024-01-01", { precision: "year", details: { vaccine_name: "Múltiple" } });
@@ -73,18 +73,27 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   await expect(resumen.getByRole("link", { name: /Última nota.*uñas/ })).toBeVisible();
   await sinViolaciones(page);
 
-  // Historial: por mes, con filtros.
-  await page.getByRole("link", { name: "Historial", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Historial de Max" })).toBeVisible();
+  // Historial: en el mismo perfil (sin cambiar de página), por mes y con filtros.
+  const url = page.url();
+  await page.getByRole("tab", { name: "Historial" }).click();
+  await expect(page.getByRole("tab", { name: "Historial" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("heading", { level: 1, name: "Max" })).toBeVisible();
+  expect(page.url().split("?")[0]).toBe(url.split("?")[0]);
   await expect(page.getByRole("heading", { level: 2, name: "Diciembre de 2026" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "2024" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Múltiple.*En 2024 · fecha aproximada/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Rabia.*Próxima: 12 mar 2027/ })).toBeVisible();
   await sinViolaciones(page);
-  await page.getByRole("link", { name: "Peso", exact: true }).click();
-  await expect(page).toHaveURL(/tipo=peso/);
-  await expect(page.getByRole("link", { name: /Rabia/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /24\.5 kg/ })).toBeVisible();
+  await page.getByRole("button", { name: "Peso", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Peso", exact: true })).toHaveAttribute("aria-pressed", "true");
+  const panel = page.getByRole("tabpanel", { name: "Historial" });
+  await expect(panel.getByRole("link", { name: /Rabia/ })).toHaveCount(0);
+  await expect(panel.getByRole("link", { name: /24\.5 kg/ })).toBeVisible();
+  // Con el teclado: flechas entre pestañas.
+  await page.getByRole("tab", { name: "Historial" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("tab", { name: "Resumen" })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Resumen" })).toBeVisible();
 
   // Detalle y corrección: la versión anterior queda guardada.
   await page.goto(`/mis-mascotas/${id}/registros/${peso}`);
@@ -121,7 +130,11 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
 
   await page.goto(`/mis-mascotas/${id}`);
   await expect(page.getByRole("link", { name: /Última vacuna.*Rabia/ })).toBeVisible();
-  await page.goto(`/mis-mascotas/${id}/historial?tipo=vacunas`);
+  // «Volver» desde un registro abre el perfil en el Historial.
+  await page.goto(`/mis-mascotas/${id}/registros/${parvo}`);
+  await page.getByRole("link", { name: "Volver al historial" }).click();
+  await expect(page.getByRole("tab", { name: "Historial" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Vacunas" }).click();
   await expect(page.getByRole("link", { name: /Parvovirus.*era de otra mascota.*Anulado/ })).toBeVisible();
 
   // Un registro anulado ya no se puede corregir, ni con el enlace.
@@ -157,7 +170,7 @@ test("corregir: la vacuna llega con lo guardado y valida igual que al registrar"
   await expect(page.getByRole("combobox", { name: "Próxima fecha" })).toHaveAccessibleDescription(/posterior a la aplicación/);
 });
 
-test("otra cuenta no ve el historial ni el detalle, aunque tenga el enlace", async ({ browser }) => {
+test("otra cuenta no ve el peso ni el detalle, aunque tenga el enlace", async ({ browser }) => {
   const contextoA = await browser.newContext({ timezoneId: "America/Mazatlan" });
   const a = await contextoA.newPage();
   const correoA = correoDePrueba("consulta-a");
@@ -170,7 +183,7 @@ test("otra cuenta no ve el historial ni el detalle, aunque tenga el enlace", asy
   const correoB = correoDePrueba("consulta-b");
   await crearCuentaConfirmada(b, correoB);
 
-  for (const ruta of ["historial", "peso", `registros/${registro}`, `registros/${registro}/corregir`]) {
+  for (const ruta of ["peso", `registros/${registro}`, `registros/${registro}/corregir`]) {
     await b.goto(`/mis-mascotas/${id}/${ruta}`);
     await expect(b.getByRole("heading", { level: 1, name: "No encontramos este animal" })).toBeVisible();
   }

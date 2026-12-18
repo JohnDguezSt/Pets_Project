@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
-import { ButtonLink } from "@/design-system/primitives";
 import {
   ageFrom,
   parseCivilDate,
@@ -13,7 +12,8 @@ import {
 } from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-import { HealthSummaryCards, SectionTabs } from "@/features/health/HealthParts";
+import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
+import { HealthTabs } from "@/features/health/HealthTabs";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { summarize } from "@/features/health/summary";
 import { formatAge } from "@/features/animals/format-age";
@@ -22,7 +22,7 @@ import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
-import { listHealthRecords } from "@/server/health";
+import { type HealthRecord, listHealthRecords } from "@/server/health";
 import styles from "./page.module.css";
 
 const t = getMessages().animalProfile;
@@ -45,6 +45,13 @@ export default function AnimalProfilePage(
       </Suspense>
     </AppShell>
   );
+}
+
+/** Historial filtrado por tipo, o un aviso si no hay nada de ese tipo. */
+function History({ records, kind }: { records: HealthRecord[]; kind?: HealthRecord["kind"] }) {
+  const shown = kind ? records.filter((record) => record.kind === kind) : records;
+  if (shown.length > 0) return <HistoryList records={shown} />;
+  return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : health.history.empty}</p>;
 }
 
 /** El perfil mientras llegan los datos (maqueta, sección 12). */
@@ -86,10 +93,6 @@ function ProfileLoading() {
           ))}
         </div>
         <Skeleton shape="pill" className={styles.buttonSkeleton} />
-        <div className={styles.actions}>
-          <Skeleton shape="pill" className={styles.buttonSkeleton} />
-          <Skeleton shape="pill" className={styles.buttonSkeleton} />
-        </div>
         <Skeleton shape="pill" className={styles.buttonSkeleton} />
         <Skeleton className={styles.cardSkeleton} />
         <Skeleton className={styles.cardSkeleton} />
@@ -198,9 +201,18 @@ async function Profile({
             <Icon name="arrowLeft" />
           </Link>
           {animal.canEdit ? (
-            <Link href={editHref} className={styles.round} aria-label={t.edit}>
-              <Icon name="pencil" />
-            </Link>
+            <span className={styles.heroActions}>
+              <Link href={editHref} className={styles.round} aria-label={t.edit}>
+                <Icon name="pencil" />
+              </Link>
+              <Link
+                href={photoHref}
+                className={styles.round}
+                aria-label={animal.photoUrl ? t.photoChange : t.photoAdd}
+              >
+                <Icon name="camera" />
+              </Link>
+            </span>
           ) : null}
         </div>
       </div>
@@ -282,53 +294,28 @@ async function Profile({
 
         {animal.canEdit ? <RegisterMenu animalId={animal.id} /> : null}
 
-        {animal.canEdit ? (
-          <div className={styles.actions}>
-            <ButtonLink
-              href={editHref}
-              variant="secondary"
-              block
-              aria-label={t.edit}
-            >
-              <Icon name="pencil" />
-              <span className={styles.short}>{t.editShort}</span>
-              <span className={styles.long}>{t.edit}</span>
-            </ButtonLink>
-            <ButtonLink
-              href={photoHref}
-              variant="secondary"
-              block
-              aria-label={animal.photoUrl ? t.photoChange : t.photoAdd}
-            >
-              <Icon name="camera" />
-              <span className={styles.short}>{t.photoShort}</span>
-              <span className={styles.long}>
-                {animal.photoUrl ? t.photoChange : t.photoAdd}
-              </span>
-            </ButtonLink>
-          </div>
-        ) : null}
-
         <section aria-labelledby="health-title" className={styles.health}>
           <h2 id="health-title" className="visuallyHidden">
             {health.summary.title}
           </h2>
-          <SectionTabs animalId={animal.id} current="summary" />
-          <HealthSummaryCards
-            animalId={animal.id}
-            summary={summary}
-            today={todayIso}
-            canEdit={animal.canEdit}
+          <HealthTabs
+            initial={query.vista === "historial" ? "history" : "summary"}
+            hasRecords={records.length > 0}
+            summary={
+              <HealthSummaryCards
+                animalId={animal.id}
+                summary={summary}
+                today={todayIso}
+                canEdit={animal.canEdit}
+              />
+            }
+            history={{
+              todo: <History records={records} />,
+              vacunas: <History records={records} kind="vaccine" />,
+              peso: <History records={records} kind="weight" />,
+              notas: <History records={records} kind="note" />,
+            }}
           />
-          {records.length > 0 ? (
-            <Link
-              href={`/mis-mascotas/${animal.id}/historial`}
-              className={styles.seeAll}
-            >
-              {health.summary.seeAll}
-              <Icon name="arrowRight" />
-            </Link>
-          ) : null}
         </section>
 
         {/* Publicidad al final del perfil (solo banner; nunca dentro de los datos). */}

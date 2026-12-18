@@ -44,36 +44,6 @@ export function KindDot({
   );
 }
 
-/** Pestañas Resumen / Historial del perfil (enlaces entre páginas). */
-export function SectionTabs({
-  animalId,
-  current,
-}: {
-  animalId: string;
-  current: "summary" | "history";
-}) {
-  const t = getMessages().health;
-  return (
-    <nav aria-label={t.sections} className={styles.tabs}>
-      <Link
-        href={`/mis-mascotas/${animalId}`}
-        className={styles.tab}
-        aria-current={current === "summary" ? "page" : undefined}
-      >
-        {t.summaryTab}
-      </Link>
-      <Link
-        href={`/mis-mascotas/${animalId}/historial`}
-        className={styles.tab}
-        aria-current={current === "history" ? "page" : undefined}
-      >
-        <Icon name="history" />
-        {t.historyTab}
-      </Link>
-    </nav>
-  );
-}
-
 type CardProps = {
   href: string;
   kind: HealthRecord["kind"];

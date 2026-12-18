@@ -477,10 +477,8 @@ export const esMX = {
       emptyTitle: "Aún no hay registros",
       emptyText: "Registra una vacuna, un peso o una nota. Aquí verás lo más reciente.",
       emptyReadOnly: "Aún no hay registros de salud.",
-      seeAll: "Ver todo el historial",
     },
     history: {
-      title: (name: string) => `Historial de ${name}`,
       filterLabel: "Filtrar por tipo",
       filters: { todo: "Todo", vacunas: "Vacunas", peso: "Peso", notas: "Notas" },
       corrected: "Corregido",
