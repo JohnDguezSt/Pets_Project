@@ -65,7 +65,11 @@ export const esMX = {
       title: "Acciones rápidas",
       text: "Agendar cita, registrar salud y ver expediente llegan con los módulos de cuidados y expediente.",
     },
-    nextCare: { title: "Próximos cuidados", text: "Vacunas y recordatorios: módulo de cuidados. Sin datos de ejemplo." },
+    nextCare: {
+      title: "Próximos cuidados",
+      empty: "Cuando registres una vacuna con la próxima fecha que indicó tu veterinario, la verás aquí.",
+      more: (n: number) => (n === 1 ? "1 más en sus perfiles" : `${n} más en sus perfiles`),
+    },
     tips: { title: "Consejos para ti", text: "Contenido editorial revisado; se define más adelante." },
   },
   nav: {
@@ -459,6 +463,7 @@ export const esMX = {
       today: "hoy",
       tomorrow: "mañana",
       inDays: (n: number) => `en ${n} días`,
+      inWeeks: (n: number) => `en ${n} semanas`,
       inMonths: (n: number) => (n === 1 ? "en 1 mes" : `en ${n} meses`),
       inYears: (n: number) => (n === 1 ? "en 1 año" : `en ${n} años`),
     },

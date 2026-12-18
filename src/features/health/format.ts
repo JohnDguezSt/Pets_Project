@@ -94,7 +94,8 @@ export function formatUntil(iso: string, today: string): string {
   );
   if (days === 0) return t.today;
   if (days === 1) return t.tomorrow;
-  if (days < 45) return t.inDays(days);
+  if (days < 14) return t.inDays(days);
+  if (days < 45) return t.inWeeks(Math.round(days / 7));
   const months = Math.round(days / 30.44);
   return months < 12
     ? t.inMonths(months)

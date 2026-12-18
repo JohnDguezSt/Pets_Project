@@ -216,3 +216,20 @@ function toVersion(
         : null,
   };
 }
+
+/**
+ * Vacunas vigentes de todos los animales de la persona (RLS limita a los
+ * suyos), lo más reciente arriba. Para «Próximos cuidados» en Inicio.
+ */
+export async function listMyActiveVaccines(): Promise<HealthRecord[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("health_records")
+    .select(columns)
+    .eq("kind", "vaccine")
+    .eq("status", "active")
+    .order("occurred_on", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`No se pudieron leer las vacunas: ${error.code}`);
+  return (data as unknown as Row[]).map(toRecord);
+}

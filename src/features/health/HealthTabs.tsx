@@ -27,12 +27,15 @@ export function HealthTabs({
   summary,
   history,
   hasRecords,
+  action,
 }: {
   initial: View;
   summary: ReactNode;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor). */
   history: Record<HistoryFilter, ReactNode>;
   hasRecords: boolean;
+  /** «Registrar»: arriba de las pestañas en móvil, a su derecha en escritorio. */
+  action?: ReactNode;
 }) {
   const t = getMessages().health;
   const uid = useId();
@@ -81,9 +84,12 @@ export function HealthTabs({
 
   return (
     <div className={styles.tabsBlock}>
-      <div role="tablist" aria-label={t.sections} className={styles.tabs}>
-        {tab("summary", t.summaryTab)}
-        {tab("history", t.historyTab, "history")}
+      <div className={styles.tabsRow}>
+        {action ? <div className={styles.tabsAction}>{action}</div> : null}
+        <div role="tablist" aria-label={t.sections} className={styles.tabs}>
+          {tab("summary", t.summaryTab)}
+          {tab("history", t.historyTab, "history")}
+        </div>
       </div>
 
       <div

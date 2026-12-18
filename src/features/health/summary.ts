@@ -34,18 +34,7 @@ export function summarize(
     (record) => record.kind === "vaccine" && record.vaccine,
   );
 
-  const latestByVaccine = new Map<string, HealthRecord>();
-  for (const record of vaccines) {
-    const key = vaccineKey(record.vaccine!.name);
-    if (!latestByVaccine.has(key)) latestByVaccine.set(key, record);
-  }
-  const upcoming = [...latestByVaccine.values()]
-    .filter(
-      (record) =>
-        record.vaccine!.nextDueOn !== null &&
-        record.vaccine!.nextDueOn >= today,
-    )
-    .sort((a, b) => a.vaccine!.nextDueOn!.localeCompare(b.vaccine!.nextDueOn!));
+  const upcoming = upcomingVaccines(vaccines, today);
 
   const weights = active.filter(
     (record) => record.kind === "weight" && record.weight,
@@ -58,4 +47,22 @@ export function summarize(
     lastNote: active.find((record) => record.kind === "note") ?? null,
     weights,
   };
+}
+
+/**
+ * Próximas fechas indicadas por el veterinario, de la más cercana a la más
+ * lejana: de cada vacuna de cada animal cuenta solo la aplicación más
+ * reciente, y solo fechas de hoy en adelante. `records` llega de lo más
+ * reciente a lo más antiguo.
+ */
+export function upcomingVaccines(records: readonly HealthRecord[], today: string): HealthRecord[] {
+  const latest = new Map<string, HealthRecord>();
+  for (const record of records) {
+    if (record.status !== "active" || !record.vaccine) continue;
+    const key = `${record.animalId}:${vaccineKey(record.vaccine.name)}`;
+    if (!latest.has(key)) latest.set(key, record);
+  }
+  return [...latest.values()]
+    .filter((record) => record.vaccine!.nextDueOn !== null && record.vaccine!.nextDueOn >= today)
+    .sort((a, b) => a.vaccine!.nextDueOn!.localeCompare(b.vaccine!.nextDueOn!));
 }

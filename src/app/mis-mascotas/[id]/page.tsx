@@ -292,8 +292,6 @@ async function Profile({
           </dl>
         </section>
 
-        {animal.canEdit ? <RegisterMenu animalId={animal.id} /> : null}
-
         <section aria-labelledby="health-title" className={styles.health}>
           <h2 id="health-title" className="visuallyHidden">
             {health.summary.title}
@@ -301,6 +299,7 @@ async function Profile({
           <HealthTabs
             initial={query.vista === "historial" ? "history" : "summary"}
             hasRecords={records.length > 0}
+            action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
             summary={
               <HealthSummaryCards
                 animalId={animal.id}

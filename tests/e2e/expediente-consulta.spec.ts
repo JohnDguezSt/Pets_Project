@@ -196,3 +196,33 @@ test("otra cuenta no ve el peso ni el detalle, aunque tenga el enlace", async ({
   await contextoA.close();
   await contextoB.close();
 });
+
+test("Inicio: próximos cuidados con las fechas que indicó el veterinario, de todas las mascotas", async ({ page }) => {
+  const correo = correoDePrueba("consulta-inicio");
+  await crearCuentaConfirmada(page, correo);
+  const max = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  const luna = await registrarMascota(page, { nombre: "Luna", especie: "Gato" });
+
+  await page.goto("/");
+  const tarjeta = page.getByRole("region", { name: "Próximos cuidados" });
+  await expect(tarjeta.getByText(/la verás aquí/)).toBeVisible();
+
+  const supabase = await comoPersona(correo);
+  await registrar(supabase, max, "vaccine", "2026-03-12", { details: { vaccine_name: "Rabia", next_due_on: "2099-03-12" } });
+  await registrar(supabase, luna, "vaccine", "2026-01-08", { details: { vaccine_name: "Triple felina", next_due_on: "2098-01-08" } });
+  // Una dosis nueva sin próxima fecha reemplaza la indicación anterior de la misma vacuna.
+  await registrar(supabase, luna, "vaccine", "2025-01-08", { details: { vaccine_name: "Leucemia felina", next_due_on: "2097-01-08" } });
+  await registrar(supabase, luna, "vaccine", "2026-02-01", { details: { vaccine_name: "leucemia felina" } });
+  // Lo anulado no cuenta.
+  const anulada = await registrar(supabase, max, "vaccine", "2026-04-01", { details: { vaccine_name: "Bordetella", next_due_on: "2096-04-01" } });
+  expect((await supabase.rpc("void_health", { p_record_id: anulada, p_reason: "mistake" })).error).toBeNull();
+
+  await page.reload();
+  const enlaces = tarjeta.getByRole("link");
+  await expect(enlaces).toHaveCount(2);
+  await expect(enlaces.nth(0)).toHaveAccessibleName(/Triple felina.*Luna · 8 ene 2098/);
+  await expect(enlaces.nth(1)).toHaveAccessibleName(/Rabia.*Max · 12 mar 2099/);
+  await sinViolaciones(page);
+  await enlaces.nth(1).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Rabia" })).toBeVisible();
+});

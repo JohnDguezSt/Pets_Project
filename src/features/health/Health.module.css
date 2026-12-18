@@ -328,8 +328,25 @@
     text-decoration: line-through;
   }
 
-  /* Escritorio: el resumen en dos columnas (maqueta, sección 14) */
+  .tabsRow,
+  .tabsAction {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* Escritorio: pestañas con «Registrar» a la derecha y el resumen en dos columnas (maqueta, sección 14) */
   @media (width >= 64rem) {
+    .tabsRow {
+      display: flex;
+      flex-direction: row-reverse;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    .tabs {
+      flex: 1;
+    }
+
     .summary {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
