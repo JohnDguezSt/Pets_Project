@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { redirect } from "next/navigation";
 import { todayIn } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
@@ -8,7 +9,11 @@ import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import type { Json } from "@/server/database.types";
 import { createSupabaseServerClient } from "@/server/supabase";
-import { type HealthFormState, type HealthKind, slugByKind } from "./form-state";
+import {
+  type HealthFormState,
+  type HealthKind,
+  slugByKind,
+} from "./form-state";
 import { parseHealthForm, readHealthForm } from "./schemas";
 
 const t = getMessages().health;
@@ -33,7 +38,12 @@ export async function recordHealth(
 
   const today = todayIn(await getMyTimeZone(user.id));
   const parsed = parseHealthForm(kind, values, today);
-  if (!parsed.ok) return { ...base, message: t.validation.formTitle, fieldErrors: parsed.fieldErrors };
+  if (!parsed.ok)
+    return {
+      ...base,
+      message: t.validation.formTitle,
+      fieldErrors: parsed.fieldErrors,
+    };
 
   const { input } = parsed;
   const supabase = await createSupabaseServerClient();
@@ -45,18 +55,136 @@ export async function recordHealth(
     p_note: input.note ?? undefined,
     p_details: input.details as Json,
   });
-
-  if (error) {
-    switch (error.code) {
-      case "22008": // fecha futura según la base (zona más adelantada del planeta)
-        return { ...base, message: t.validation.formTitle, fieldErrors: { date: t.validation.dateFuture } };
-      case "42501":
-        return { ...base, message: t.errors.notAllowed };
-      default:
-        return { ...base, message: t.errors.unexpected };
-    }
-  }
+  if (error) return { ...base, ...writeError(error.code, t.errors.notAllowed) };
 
   revalidatePath("/mis-mascotas", "layout");
-  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${slugByKind[kind]}`);
+  redirect(
+    `/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${slugByKind[kind]}`,
+  );
+}
+
+/** Traduce el código de error de la base a un mensaje en el formulario. */
+function writeError(
+  code: string | undefined,
+  notAllowed: string,
+): Pick<HealthFormState, "message" | "fieldErrors"> {
+  switch (code) {
+    case "22008": // fecha futura según la base (zona más adelantada del planeta)
+      return {
+        message: t.validation.formTitle,
+        fieldErrors: { date: t.validation.dateFuture },
+      };
+    case "42501":
+      return { message: notAllowed };
+    case "55000":
+      return { message: t.recordErrors.voided };
+    default:
+      return { message: t.errors.unexpected };
+  }
+}
+
+/**
+ * Corrige un registro con correct_health(): la base guarda la versión
+ * anterior y sube el número de versión. Nada se sobrescribe sin rastro.
+ */
+export async function correctHealth(
+  animalId: string,
+  recordId: string,
+  kind: HealthKind,
+  prev: HealthFormState,
+  formData: FormData,
+): Promise<HealthFormState> {
+  const values = readHealthForm(formData);
+  const attempt = prev.attempt + 1;
+  const base = { status: "error" as const, values, attempt };
+
+  const user = await getCurrentUser();
+  if (!user) return { ...base, message: t.errors.session };
+
+  const today = todayIn(await getMyTimeZone(user.id));
+  const parsed = parseHealthForm(kind, values, today);
+  if (!parsed.ok)
+    return {
+      ...base,
+      message: t.validation.formTitle,
+      fieldErrors: parsed.fieldErrors,
+    };
+
+  const { input } = parsed;
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("correct_health", {
+    p_record_id: recordId,
+    p_occurred_on: input.occurredOn,
+    p_occurred_precision: input.precision,
+    p_note: input.note ?? undefined,
+    p_details: input.details as Json,
+  });
+  if (error) return { ...base, ...writeError(error.code, t.recordErrors.gone) };
+
+  revalidatePath("/mis-mascotas", "layout");
+  redirect(recordPath(animalId, recordId, "corregido"));
+}
+
+export type VoidFormState = {
+  status: "idle" | "error";
+  message?: string;
+  fieldErrors?: { reason?: string; note?: string };
+  attempt: number;
+};
+
+const voidInput = z.object({
+  reason: z.enum(["wrong_animal", "mistake", "other"], {
+    error: () => t.voidDialog.reasonRequired,
+  }),
+  note: z
+    .string()
+    .transform((value) => value.replace(/\s+/g, " ").trim())
+    .pipe(z.string().max(200, t.voidDialog.noteTooLong))
+    .transform((value) => value || undefined),
+});
+
+/** Anula un registro con un motivo (void_health). Sale del Resumen y queda en el Historial. */
+export async function voidHealth(
+  animalId: string,
+  recordId: string,
+  prev: VoidFormState,
+  formData: FormData,
+): Promise<VoidFormState> {
+  const attempt = prev.attempt + 1;
+  const base = { status: "error" as const, attempt };
+
+  const user = await getCurrentUser();
+  if (!user) return { ...base, message: t.errors.session };
+
+  const parsed = voidInput.safeParse({
+    reason: formData.get("reason") ?? undefined,
+    note: String(formData.get("void_note") ?? ""),
+  });
+  if (!parsed.success) {
+    const fieldErrors: VoidFormState["fieldErrors"] = {};
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0] === "note" ? "note" : "reason";
+      fieldErrors[field] ??= issue.message;
+    }
+    return { ...base, message: t.validation.formTitle, fieldErrors };
+  }
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("void_health", {
+    p_record_id: recordId,
+    p_reason: parsed.data.reason,
+    p_note: parsed.data.note,
+  });
+  if (error)
+    return {
+      ...base,
+      message: writeError(error.code, t.recordErrors.gone).message,
+    };
+
+  revalidatePath("/mis-mascotas", "layout");
+  redirect(recordPath(animalId, recordId, "anulado"));
+}
+
+function recordPath(animalId: string, recordId: string, notice: string) {
+  return `/mis-mascotas/${encodeURIComponent(animalId)}/registros/${encodeURIComponent(recordId)}?aviso=${notice}`;
 }

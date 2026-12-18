@@ -5,21 +5,29 @@ import { Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
-import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
+import {
+  ageFrom,
+  parseCivilDate,
+  todayIn,
+  toIsoDate,
+} from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { PetPhoto } from "@/features/animals/PetPhoto";
+import { HealthSummaryCards, SectionTabs } from "@/features/health/HealthParts";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
+import { summarize } from "@/features/health/summary";
 import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
 import { AppShell } from "@/features/shell/AppShell";
-import { FutureCard } from "@/features/shell/FutureCard";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listHealthRecords } from "@/server/health";
 import styles from "./page.module.css";
 
 const t = getMessages().animalProfile;
-const saved = getMessages().health.saved;
+const health = getMessages().health;
+const saved = health.saved;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
@@ -27,37 +35,15 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
 const LONG_NAME = 18;
 
 /** Perfil básico de un animal (M-03). */
-export default function AnimalProfilePage(props: PageProps<"/mis-mascotas/[id]">) {
+export default function AnimalProfilePage(
+  props: PageProps<"/mis-mascotas/[id]">,
+) {
   return (
     <AppShell current="pets" tabBar>
       <Suspense fallback={<ProfileLoading />}>
         <Profile {...props} />
       </Suspense>
     </AppShell>
-  );
-}
-
-/** Lo que llega con módulos futuros: no depende de los datos, se ve desde el primer momento. */
-function Soon() {
-  return (
-    <div className={styles.soon}>
-      <h2 className={styles.soonTitle}>{t.soonTitle}</h2>
-      <ul role="list" className={styles.tiles}>
-        <li className={styles.tile} data-tone="soon">
-          <Icon name="calendar" className={styles.tileIcon} />
-          <span className={styles.soonLabel}>{t.soonItems.vaccines}</span>
-        </li>
-        <li className={styles.tile} data-tone="soon">
-          <Icon name="heart" className={styles.tileIcon} />
-          <span className={styles.soonLabel}>{t.soonItems.health}</span>
-        </li>
-        <li className={styles.tile} data-tone="soon">
-          <Icon name="pencil" className={styles.tileIcon} />
-          <span className={styles.soonLabel}>{t.soonItems.notes}</span>
-        </li>
-      </ul>
-      <FutureCard icon="calendar" {...t.nextCare} />
-    </div>
   );
 }
 
@@ -68,7 +54,11 @@ function ProfileLoading() {
       <div className={styles.hero}>
         <Skeleton className={styles.photo} />
         <div className={styles.heroBar}>
-          <Link href="/mis-mascotas" className={styles.round} aria-label={t.back}>
+          <Link
+            href="/mis-mascotas"
+            className={styles.round}
+            aria-label={t.back}
+          >
             <Icon name="arrowLeft" />
           </Link>
         </div>
@@ -79,8 +69,17 @@ function ProfileLoading() {
         </div>
         <div className={styles.tiles}>
           {(["60%", "55%", "70%"] as const).map((width) => (
-            <div key={width} className={styles.tile} data-tone="empty" data-loading="">
-              <Skeleton shape="circle" onCard className={styles.tileIconSkeleton} />
+            <div
+              key={width}
+              className={styles.tile}
+              data-tone="empty"
+              data-loading=""
+            >
+              <Skeleton
+                shape="circle"
+                onCard
+                className={styles.tileIconSkeleton}
+              />
               <Skeleton shape="line" onCard width={width} />
               <Skeleton shape="line" onCard width="70%" />
             </div>
@@ -91,18 +90,35 @@ function ProfileLoading() {
           <Skeleton shape="pill" className={styles.buttonSkeleton} />
           <Skeleton shape="pill" className={styles.buttonSkeleton} />
         </div>
-        <Soon />
+        <Skeleton shape="pill" className={styles.buttonSkeleton} />
+        <Skeleton className={styles.cardSkeleton} />
+        <Skeleton className={styles.cardSkeleton} />
       </div>
     </Loading>
   );
 }
 
-type Tile = { key: string; icon: IconName; label: string; value: string | null; addLabel: string; tone: string };
+type Tile = {
+  key: string;
+  icon: IconName;
+  label: string;
+  value: string | null;
+  addLabel: string;
+  tone: string;
+};
 
-async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">) {
+async function Profile({
+  params,
+  searchParams,
+}: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query] = await Promise.all([getMyAnimal(id), getMyTimeZone(user.id), searchParams]);
+  const [animal, timeZone, query, records] = await Promise.all([
+    getMyAnimal(id),
+    getMyTimeZone(user.id),
+    searchParams,
+    listHealthRecords(id),
+  ]);
   if (!animal) notFound();
 
   const editHref = `/mis-mascotas/${animal.id}/editar` as const;
@@ -117,8 +133,16 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
   }[String(query.aviso)];
   const birth = formatBirth(animal.birthDate, animal.birthDatePrecision);
   const today = todayIn(timeZone);
+  const todayIso = toIsoDate(today);
+  const summary = summarize(records, todayIso);
   const age = birth
-    ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today))
+    ? formatAge(
+        ageFrom(
+          parseCivilDate(animal.birthDate),
+          animal.birthDatePrecision,
+          today,
+        ),
+      )
     : null;
   const long = animal.name.length > LONG_NAME;
 
@@ -129,7 +153,14 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
   ].filter((item) => item !== null);
 
   const tiles: Tile[] = [
-    { key: "age", icon: "cake", label: t.age, value: age, addLabel: t.addBirth, tone: "amber" },
+    {
+      key: "age",
+      icon: "cake",
+      label: t.age,
+      value: age,
+      addLabel: t.addBirth,
+      tone: "amber",
+    },
     {
       key: "sex",
       icon: "venusAndMars",
@@ -159,7 +190,11 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
           className={styles.photo}
         />
         <div className={styles.heroBar}>
-          <Link href="/mis-mascotas" className={styles.round} aria-label={t.back}>
+          <Link
+            href="/mis-mascotas"
+            className={styles.round}
+            aria-label={t.back}
+          >
             <Icon name="arrowLeft" />
           </Link>
           {animal.canEdit ? (
@@ -172,14 +207,21 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
 
       <div className={styles.info}>
         <div className={styles.nameCard}>
-          <h1 className={styles.name} data-long={long || undefined} title={long ? animal.name : undefined}>
+          <h1
+            className={styles.name}
+            data-long={long || undefined}
+            title={long ? animal.name : undefined}
+          >
             {animal.name}
           </h1>
           {pending.length > 0 && animal.canEdit ? (
             <p className={styles.pending}>
               <Icon name="warning" className={styles.pendingIcon} />
               <span>
-                {t.pending(pending.length, pending.join(" y ").replace(/ y (?=.* y )/g, ", "))}{" "}
+                {t.pending(
+                  pending.length,
+                  pending.join(" y ").replace(/ y (?=.* y )/g, ", "),
+                )}{" "}
                 <Link href={editHref}>{t.complete}</Link>
               </span>
             </p>
@@ -198,13 +240,21 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
           </h2>
           <dl className={styles.tiles}>
             {tiles.map((tile) => (
-              <div key={tile.key} className={styles.tile} data-tone={tile.value ? tile.tone : "empty"}>
+              <div
+                key={tile.key}
+                className={styles.tile}
+                data-tone={tile.value ? tile.tone : "empty"}
+              >
                 <Icon name={tile.icon} className={styles.tileIcon} />
                 <dt className={styles.tileLabel}>{tile.label}</dt>
                 <dd className={styles.tileValue}>
                   {tile.value ??
                     (animal.canEdit ? (
-                      <Link href={editHref} aria-label={tile.addLabel} className={styles.tileAdd}>
+                      <Link
+                        href={editHref}
+                        aria-label={tile.addLabel}
+                        className={styles.tileAdd}
+                      >
                         {t.add}
                       </Link>
                     ) : (
@@ -234,7 +284,12 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
 
         {animal.canEdit ? (
           <div className={styles.actions}>
-            <ButtonLink href={editHref} variant="secondary" block aria-label={t.edit}>
+            <ButtonLink
+              href={editHref}
+              variant="secondary"
+              block
+              aria-label={t.edit}
+            >
               <Icon name="pencil" />
               <span className={styles.short}>{t.editShort}</span>
               <span className={styles.long}>{t.edit}</span>
@@ -247,15 +302,37 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
             >
               <Icon name="camera" />
               <span className={styles.short}>{t.photoShort}</span>
-              <span className={styles.long}>{animal.photoUrl ? t.photoChange : t.photoAdd}</span>
+              <span className={styles.long}>
+                {animal.photoUrl ? t.photoChange : t.photoAdd}
+              </span>
             </ButtonLink>
           </div>
         ) : null}
 
-        <Soon />
+        <section aria-labelledby="health-title" className={styles.health}>
+          <h2 id="health-title" className="visuallyHidden">
+            {health.summary.title}
+          </h2>
+          <SectionTabs animalId={animal.id} current="summary" />
+          <HealthSummaryCards
+            animalId={animal.id}
+            summary={summary}
+            today={todayIso}
+            canEdit={animal.canEdit}
+          />
+          {records.length > 0 ? (
+            <Link
+              href={`/mis-mascotas/${animal.id}/historial`}
+              className={styles.seeAll}
+            >
+              {health.summary.seeAll}
+              <Icon name="arrowRight" />
+            </Link>
+          ) : null}
+        </section>
 
         {/* Publicidad al final del perfil (solo banner; nunca dentro de los datos). */}
-        <AdSlot slot="petProfile" today={toIsoDate(today)} />
+        <AdSlot slot="petProfile" today={todayIso} />
       </div>
     </div>
   );

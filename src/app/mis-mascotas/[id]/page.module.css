@@ -146,14 +146,6 @@
     background-color: var(--color-surface-card);
   }
 
-  .tile[data-tone="soon"] {
-    grid-template-rows: auto auto;
-    border-style: dashed;
-    border-color: var(--color-future-border);
-    background-color: var(--color-surface-page);
-    color: var(--color-future-text);
-  }
-
   .tileIcon {
     --icon-size: 1.625rem;
   }
@@ -218,19 +210,22 @@
     display: none;
   }
 
-  .soon {
+  /* Resumen de salud (maqueta, sección 14) */
+  .health {
     display: grid;
     gap: var(--space-3);
   }
 
-  .soonTitle {
-    font-size: var(--font-size-19);
+  .seeAll {
+    display: inline-flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-self: start;
     font-weight: var(--font-weight-bold);
   }
 
-  .soonLabel {
-    font-size: var(--text-caption-size);
-    font-weight: var(--font-weight-bold);
+  .seeAll > svg {
+    --icon-size: 1.125rem;
   }
 
   /* Esqueletos de carga: mismos tamaños que el contenido real */
@@ -250,6 +245,11 @@
   .buttonSkeleton {
     flex: 1;
     block-size: var(--size-button);
+  }
+
+  .cardSkeleton {
+    block-size: 4.5rem;
+    border-radius: var(--radius-card);
   }
 
   /* Escritorio: foto grande a la izquierda y datos a la derecha. */
@@ -291,10 +291,6 @@
 
     .long {
       display: inline;
-    }
-
-    .soon {
-      display: none;
     }
   }
 }

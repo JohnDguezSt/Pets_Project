@@ -7,7 +7,11 @@ import { Button } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
 import styles from "./RegisterMenu.module.css";
 
-type Option = { slug: string; kind: "vaccine" | "weight" | "note"; icon: IconName };
+type Option = {
+  slug: string;
+  kind: "vaccine" | "weight" | "note";
+  icon: IconName;
+};
 
 const options: readonly Option[] = [
   { slug: "vacuna", kind: "vaccine", icon: "syringe" },
@@ -32,7 +36,11 @@ export function RegisterMenu({ animalId }: { animalId: string }) {
 
   return (
     <>
-      <Button block aria-haspopup="dialog" onClick={() => dialogRef.current?.showModal()}>
+      <Button
+        block
+        aria-haspopup="dialog"
+        onClick={() => dialogRef.current?.showModal()}
+      >
         <Icon name="plus" />
         {t.register}
       </Button>
@@ -51,7 +59,12 @@ export function RegisterMenu({ animalId }: { animalId: string }) {
             <h2 id={`${animalId}-register-title`} className={styles.title}>
               {t.registerTitle}
             </h2>
-            <button type="button" className={styles.close} onClick={close} aria-label={t.close}>
+            <button
+              type="button"
+              className={styles.close}
+              onClick={close}
+              aria-label={t.close}
+            >
               <Icon name="x" />
             </button>
           </div>
@@ -67,8 +80,12 @@ export function RegisterMenu({ animalId }: { animalId: string }) {
                     <Icon name={option.icon} />
                   </span>
                   <span className={styles.text}>
-                    <span className={styles.label}>{t.kinds[option.kind].label}</span>
-                    <span className={styles.hint}>{t.kinds[option.kind].hint}</span>
+                    <span className={styles.label}>
+                      {t.kinds[option.kind].label}
+                    </span>
+                    <span className={styles.hint}>
+                      {t.kinds[option.kind].hint}
+                    </span>
                   </span>
                   <Icon name="chevronRight" className={styles.chevron} />
                 </Link>
@@ -80,8 +97,12 @@ export function RegisterMenu({ animalId }: { animalId: string }) {
                   <Icon name={option.icon} />
                 </span>
                 <span className={styles.text}>
-                  <span className={styles.label}>{t.kinds[option.kind].label}</span>
-                  <span className={styles.hint}>{t.kinds[option.kind].hint}</span>
+                  <span className={styles.label}>
+                    {t.kinds[option.kind].label}
+                  </span>
+                  <span className={styles.hint}>
+                    {t.kinds[option.kind].hint}
+                  </span>
                 </span>
                 <span className={styles.tag}>{t.soonTag}</span>
               </li>
