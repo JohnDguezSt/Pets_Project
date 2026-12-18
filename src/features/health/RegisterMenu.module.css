@@ -1,0 +1,161 @@
+@layer components {
+  /* Hoja que sube desde abajo en móvil; ventana centrada en escritorio. */
+  .sheet {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 90dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  /* Fondo oscurecido con filtro, sin transparencias (regla del diseño). */
+  .sheet::backdrop {
+    backdrop-filter: brightness(0.42) saturate(0.7);
+  }
+
+  .content {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-2-5) var(--space-5) var(--space-6);
+  }
+
+  .grab {
+    justify-self: center;
+    inline-size: 2.75rem;
+    block-size: 0.3125rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border-subtle);
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .title {
+    flex: 1;
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    padding: 0;
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .list {
+    display: grid;
+    gap: var(--space-2-5);
+  }
+
+  .option {
+    display: flex;
+    gap: var(--space-3-5);
+    align-items: center;
+    min-block-size: var(--size-16);
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .option[data-soon] {
+    border-style: dashed;
+    border-color: var(--color-future-border);
+    background-color: var(--color-surface-page);
+    color: var(--color-future-text);
+  }
+
+  .dot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
+    border-radius: var(--radius-pill);
+  }
+
+  .dot[data-kind="vaccine"] {
+    background-color: var(--color-accent-amber);
+    color: var(--color-text-on-accent);
+  }
+
+  .dot[data-kind="weight"] {
+    background-color: var(--color-accent-teal);
+    color: var(--color-text-on-accent);
+  }
+
+  .dot[data-kind="note"] {
+    background-color: var(--color-tile-violet);
+    color: var(--color-text-link);
+  }
+
+  .dot[data-kind="soon"] {
+    border: var(--border-width-control) dashed var(--color-future-border);
+    background-color: var(--color-surface-page);
+  }
+
+  .text {
+    display: grid;
+    flex: 1;
+  }
+
+  .label {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .hint {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .option[data-soon] .hint {
+    color: var(--color-future-text);
+  }
+
+  .chevron {
+    color: var(--color-text-secondary);
+  }
+
+  .tag {
+    padding: 0 var(--space-2);
+    border: var(--border-width-1) solid var(--color-future-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-future-bg);
+    color: var(--color-future-text);
+    font-size: var(--font-size-11);
+    font-weight: var(--font-weight-extrabold);
+    text-transform: uppercase;
+  }
+
+  @media (width >= 64rem) {
+    .sheet {
+      max-inline-size: 30rem;
+      margin: auto;
+      border-radius: var(--radius-hero);
+    }
+
+    .grab {
+      display: none;
+    }
+  }
+}

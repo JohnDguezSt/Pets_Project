@@ -1,4 +1,4 @@
-import type { HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode } from "react";
+import type { HTMLInputTypeAttribute, InputHTMLAttributes, ReactNode, Ref } from "react";
 import { Icon, type IconName } from "../../icons";
 import styles from "./Input.module.css";
 
@@ -14,6 +14,7 @@ type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "style" | "size" |
   icon?: IconName;
   /** Control a la derecha, dentro del campo (p. ej. mostrar la contraseña). */
   end?: ReactNode;
+  ref?: Ref<HTMLInputElement>;
 };
 
 /**

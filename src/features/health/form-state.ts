@@ -1,0 +1,35 @@
+/** Tipos de registro de salud que se capturan en este hito. */
+export type HealthKind = "vaccine" | "weight" | "note";
+
+/** Campos que pueden mostrar un error. */
+export type HealthField = "vaccineName" | "date" | "nextDue" | "administeredBy" | "note" | "value";
+
+/** Lo que la persona escribió, para volver a mostrarlo si hay errores. */
+export type HealthFormValues = {
+  vaccineName?: string;
+  datePrecision?: string;
+  dateDay?: string;
+  dateMonth?: string;
+  dateYear?: string;
+  hasNext?: boolean;
+  nextDue?: string;
+  administeredBy?: string;
+  note?: string;
+  value?: string;
+  unit?: string;
+  method?: string;
+};
+
+export type HealthFormState = {
+  status: "idle" | "error";
+  message?: string;
+  fieldErrors?: Partial<Record<HealthField, string>>;
+  values?: HealthFormValues;
+  /** Cambia en cada envío con error para volver a montar los campos con `values`. */
+  attempt: number;
+};
+
+/** Segmento de la URL de cada tipo. */
+export const kindBySlug = { vacuna: "vaccine", peso: "weight", nota: "note" } as const satisfies Record<string, HealthKind>;
+export type HealthSlug = keyof typeof kindBySlug;
+export const slugByKind = { vaccine: "vacuna", weight: "peso", note: "nota" } as const satisfies Record<HealthKind, HealthSlug>;

@@ -75,11 +75,12 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 - **Menos texto repetido (2026-12-17):** las tarjetas de Mis mascotas en Inicio ya no muestran la especie y la edad va solo en años («8 años»); el perfil ya no repite «especie · edad» bajo el nombre (la edad está en su bloque).
 
 - **Hito 2, PR A — Base del expediente:** migración `20261218000000_expediente_salud.sql` (solo aditiva): tablas `health_records`, `health_record_vaccines`, `health_record_weights` y `health_record_versions` con RLS; funciones de registrar, corregir y anular; fechas parciales normalizadas y nunca futuras; peso con unidad original y en gramos. 41 pruebas pgTAP nuevas (119 en total): acceso cruzado, vínculo terminado, validaciones, escritura directa prohibida y versiones inmutables.
+- **Hito 2, PR B — Registrar:** botón «Registrar» en el perfil con hoja «¿Qué quieres registrar?» (Tratamiento y Documento marcados «Pronto»); formularios de vacuna (nombre libre con sugerencias por especie, fecha exacta, mes o año, próxima fecha solo si la indicó el veterinario), peso (kg, g o lb, fecha de hoy por defecto, cómo se pesó) y nota. Nuevos controles propios `Combobox` y `Textarea`. 3 pruebas de navegador nuevas (guardado, errores que conservan lo escrito, otra cuenta sin acceso).
 
 ## Pendiente (en orden)
 
 1. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
-2. **Hito 2:** PR B (registrar vacuna, peso y nota), PR C (Resumen, Historial, detalle, corregir y anular), PR D (Inicio, escritorio y cierre).
+2. **Hito 2:** PR C (Resumen, Historial, detalle, corregir y anular), PR D (Inicio, escritorio y cierre).
 3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 
 ## Fuera del primer hito

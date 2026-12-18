@@ -8,6 +8,7 @@ import { ButtonLink } from "@/design-system/primitives";
 import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { PetPhoto } from "@/features/animals/PetPhoto";
+import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
 import { AppShell } from "@/features/shell/AppShell";
@@ -18,6 +19,7 @@ import { requireUser } from "@/server/auth";
 import styles from "./page.module.css";
 
 const t = getMessages().animalProfile;
+const saved = getMessages().health.saved;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
@@ -84,6 +86,7 @@ function ProfileLoading() {
             </div>
           ))}
         </div>
+        <Skeleton shape="pill" className={styles.buttonSkeleton} />
         <div className={styles.actions}>
           <Skeleton shape="pill" className={styles.buttonSkeleton} />
           <Skeleton shape="pill" className={styles.buttonSkeleton} />
@@ -104,7 +107,14 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
 
   const editHref = `/mis-mascotas/${animal.id}/editar` as const;
   const photoHref = `/mis-mascotas/${animal.id}/foto` as const;
-  const notice = { guardado: t.saved, foto: t.photoSaved, "sin-foto": t.photoRemoved }[String(query.aviso)];
+  const notice = {
+    guardado: t.saved,
+    foto: t.photoSaved,
+    "sin-foto": t.photoRemoved,
+    vacuna: saved.vaccine,
+    peso: saved.weight,
+    nota: saved.note,
+  }[String(query.aviso)];
   const birth = formatBirth(animal.birthDate, animal.birthDatePrecision);
   const today = todayIn(timeZone);
   const age = birth
@@ -220,9 +230,11 @@ async function Profile({ params, searchParams }: PageProps<"/mis-mascotas/[id]">
           </dl>
         </section>
 
+        {animal.canEdit ? <RegisterMenu animalId={animal.id} /> : null}
+
         {animal.canEdit ? (
           <div className={styles.actions}>
-            <ButtonLink href={editHref} block aria-label={t.edit}>
+            <ButtonLink href={editHref} variant="secondary" block aria-label={t.edit}>
               <Icon name="pencil" />
               <span className={styles.short}>{t.editShort}</span>
               <span className={styles.long}>{t.edit}</span>

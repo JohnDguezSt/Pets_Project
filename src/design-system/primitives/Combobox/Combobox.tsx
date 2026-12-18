@@ -1,0 +1,163 @@
+"use client";
+
+import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { Input } from "../Input/Input";
+import { Popover } from "../Popover/Popover";
+import styles from "./Combobox.module.css";
+
+type ComboboxProps = {
+  /** id del campo (lo da FormField). */
+  id: string;
+  name: string;
+  /** Sugerencias; la persona puede escribir cualquier otro texto. */
+  suggestions: readonly string[];
+  defaultValue?: string;
+  maxLength?: number;
+  required?: boolean;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean | "true" | "false";
+};
+
+/** Sin acentos y en minúsculas: «Múltiple» se encuentra escribiendo «mul». */
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+
+/**
+ * Campo de texto con sugerencias (maqueta, sección 14): patrón «combobox
+ * editable con lista» de las WAI-ARIA APG. Lo escrito es el valor; la lista
+ * solo ayuda a completarlo. El foco se queda en el campo; ↑ ↓ recorren las
+ * sugerencias, Enter elige la resaltada y Esc cierra la lista.
+ */
+export function Combobox({
+  id,
+  name,
+  suggestions,
+  defaultValue = "",
+  maxLength,
+  required,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
+}: ComboboxProps) {
+  const listId = `${id}-list`;
+  const optionPrefix = `${useId()}-option`;
+  const [value, setValue] = useState(defaultValue);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [navigation, setNavigation] = useState<"keyboard" | "pointer">("keyboard");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const query = fold(value);
+  const matches = suggestions.filter((item) => fold(item).includes(query) && fold(item) !== query);
+  const visible = open && matches.length > 0;
+
+  const close = () => {
+    setOpen(false);
+    setActive(-1);
+  };
+
+  const choose = (index: number) => {
+    const item = matches[index];
+    if (item !== undefined) setValue(item);
+    close();
+    inputRef.current?.focus();
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    setNavigation("keyboard");
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        if (!open) setOpen(true);
+        setActive((current) => Math.min(matches.length - 1, current + 1));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        setActive((current) => Math.max(-1, current - 1));
+        break;
+      case "Enter":
+        // Con una sugerencia resaltada, Enter la elige en vez de enviar el formulario.
+        if (visible && active >= 0) {
+          event.preventDefault();
+          choose(active);
+        }
+        break;
+      case "Escape":
+        if (visible) {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+        }
+        break;
+      case "Tab":
+        close();
+        break;
+    }
+  };
+
+  return (
+    <span className={styles.wrapper} data-navigation={navigation}>
+      <Input
+        ref={inputRef}
+        id={id}
+        name={name}
+        value={value}
+        maxLength={maxLength}
+        required={required}
+        autoComplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={visible}
+        aria-controls={listId}
+        aria-activedescendant={visible && active >= 0 ? `${optionPrefix}-${active}` : undefined}
+        aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
+        onChange={(event) => {
+          setValue(event.target.value);
+          setActive(-1);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onKeyDown={onKeyDown}
+        onBlur={(event) => {
+          if (!listRef.current?.contains(event.relatedTarget as Node | null)) close();
+        }}
+      />
+      <Popover
+        id={listId}
+        open={visible}
+        anchorRef={inputRef}
+        onDismiss={close}
+        matchWidth
+        panelRef={listRef}
+        role="listbox"
+        aria-label={visible ? (document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent ?? undefined) : undefined}
+        className={styles.list}
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        {matches.map((item, index) => (
+          <div
+            key={item}
+            id={`${optionPrefix}-${index}`}
+            role="option"
+            aria-selected={index === active}
+            className={styles.option}
+            data-active={index === active || undefined}
+            onPointerMove={() => {
+              setNavigation("pointer");
+              setActive(index);
+            }}
+            onClick={() => choose(index)}
+          >
+            {item}
+          </div>
+        ))}
+      </Popover>
+    </span>
+  );
+}
