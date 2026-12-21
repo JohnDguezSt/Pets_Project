@@ -50,6 +50,10 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | Escribir el expediente solo con `record_health()`, `correct_health()` y `void_health()` (tutor vigente, `SECURITY DEFINER`, `search_path` vacío); leer con cualquier vínculo vigente | Implementada (PR A) | Precisión 1 |
 | Nada se borra: corregir guarda la versión anterior en `health_record_versions`; anular pide motivo y conserva el registro | Implementada (PR A) | Doc. 7 §5, D4 |
 | La app no calcula fechas de vacunación: la próxima fecha solo existe si la persona la captura | Aprobada 17 dic 2026 | UX-9, D5 |
+| Hito 3: tratamientos con pauta simple (horas fijas al día, cada N horas con N que divide el día, cada 2 o 3 días, días de la semana); siempre con fin, máximo 180 días | Aprobada 21 dic 2026 (D2) | Docs. 13 §1, 21 §2 |
+| Horas locales en la zona del tratamiento; cada toma se guarda como instante UTC y se crea al activar (`treatment_doses`); «atrasada» se calcula | Implementada (hito 3, PR A) | Precisión 3, doc. 21 H5 |
+| Escribir tratamientos solo con `preview_treatment()`, `create_treatment()`, `mark_dose()`, `correct_dose()`, `finish_treatment()` y `void_treatment()` (tutor vigente, `SECURITY DEFINER`, `search_path` vacío); leer con cualquier vínculo vigente | Implementada (hito 3, PR A) | Precisión 1 |
+| Una toma ya registrada no se vuelve a marcar en silencio: error `PT409` y dosis extra solo con confirmación; corregir guarda la versión anterior; terminar cancela las tomas futuras | Implementada (hito 3, PR A) | Doc. 17 §2 |
 
 ## Terminado
 
@@ -79,12 +83,14 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 - **Hito 2, PR C — Consultar:** el perfil muestra el Resumen de salud (próxima vacuna indicada por el veterinario, última vacuna, último peso y última nota; lo anulado no cuenta) con pestañas Resumen/Historial que cambian el contenido en el mismo perfil (sin otra página); Historial por mes con filtros; lápiz y cámara sobre la foto (sin botones Editar/Foto abajo); detalle con procedencia y versiones anteriores; corregir (versión nueva) y anular con motivo; peso con gráfica desde 3 pesos y tabla. 3 pruebas de navegador nuevas, con acceso cruzado.
 - **Hito 2, PR D — Inicio y escritorio:** «Próximos cuidados» de Inicio deja de ser FUTURO y muestra las próximas vacunas que indicó el veterinario, de todas las mascotas (máximo 3, solo dentro de la app, sin avisos por correo); en móvil va justo debajo de Mis mascotas. Perfil en escritorio rediseñado (foto cuadrada en una columna fija, banner chico de 360 × 150 debajo, Editar y Foto junto al nombre, cuatro datos en fila, «Registrar» junto a las pestañas y el Resumen en dos columnas). Regla nueva: todo entra y sale con animación (pantallas, tarjetas en cascada, hojas, ventanas, listas, avisos, esqueletos, botones; la pestaña activa se desliza); tokens `--motion-*` y `styles/motion.css`; con «reducir movimiento», solo fundidos. Hito 2 terminado.
 
+- **Hito 3, PR A — Base de tratamientos:** migración `20261221000000_tratamientos.sql` (solo aditiva): tablas `treatments`, `treatment_doses` y `treatment_dose_versions` con RLS; cálculo de la pauta en la base (vista previa sin guardar y activación con todas sus tomas); marcar administrada u omitida, dosis extra con confirmación, corregir y deshacer con versiones, terminar y anular. 51 pruebas pgTAP nuevas (170 en total): pautas, horario de verano, validaciones, acceso cruzado, vínculo terminado y escritura directa prohibida. Sin pantallas.
+
 ## Pendiente (en orden)
 
 1. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
-2. **Hito 3:** proponer (tratamientos con horario, «Hoy», Agenda, ICS) antes de programar.
+2. **Hito 3 (aprobado 21 dic 2026):** PR B crear y consultar tratamientos + archivo .ics, PR C Agenda (Hoy y Próximos, filtro por mascota) y marcar tomas, PR D Inicio, escritorio y cierre.
 3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 
 ## Fuera del primer hito
 
-Microchip e identificadores externos, tratamientos (hito 3), documentos (hito 4), comunidad, adopciones, publicidad, GPS, LunaPay, *service worker* y modo sin conexión.
+Microchip e identificadores externos, documentos (hito 4), comunidad, adopciones, publicidad, GPS, LunaPay, *service worker* y modo sin conexión.
