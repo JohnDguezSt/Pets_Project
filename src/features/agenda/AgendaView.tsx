@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type KeyboardEvent, startTransition, useEffect, useId, useRef, useState, useTransition } from "react";
+import { type KeyboardEvent, type ReactNode, startTransition, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, FormField, NoticeMotion, SwapMotion } from "@/design-system/patterns";
 import { Button, Input, RadioGroup, Select } from "@/design-system/primitives";
@@ -35,7 +35,18 @@ type Sheet = { kind: "skip" | "correct" | "already"; dose: TodayDose; givenTime?
  * se desliza (en escritorio se ven las dos columnas) y filtro «Todas / una
  * mascota» que se conserva al cambiar de pestaña y queda en la dirección.
  */
-export function AgendaView({ data, initialView, initialPet }: { data: AgendaData; initialView: View; initialPet: string }) {
+export function AgendaView({
+  data,
+  initialView,
+  initialPet,
+  aside,
+}: {
+  data: AgendaData;
+  initialView: View;
+  initialPet: string;
+  /** Solo en escritorio, bajo Próximos: tratamientos activos de todas las mascotas. */
+  aside?: ReactNode;
+}) {
   const t = getMessages().agenda;
   const uid = useId();
   const [view, setView] = useState<View>(initialView);
@@ -157,6 +168,7 @@ export function AgendaView({ data, initialView, initialPet }: { data: AgendaData
           <SwapMotion key={`upcoming-${pet}`}>
             <UpcomingList days={data.upcoming} animals={animals} shown={shown} petName={petName} />
           </SwapMotion>
+          {aside ? <div className={styles.aside}>{aside}</div> : null}
         </div>
       </div>
 

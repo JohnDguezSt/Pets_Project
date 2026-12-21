@@ -207,7 +207,7 @@ test("Inicio: próximos cuidados con las fechas que indicó el veterinario, de t
 
   await page.goto("/");
   const tarjeta = page.getByRole("region", { name: "Próximos cuidados" });
-  await expect(tarjeta.getByText(/la verás aquí/)).toBeVisible();
+  await expect(tarjeta.getByText(/Aquí verás las tomas de hoy/)).toBeVisible();
 
   const supabase = await comoPersona(correo);
   await registrar(supabase, max, "vaccine", "2026-03-12", { details: { vaccine_name: "Rabia", next_due_on: "2099-03-12" } });
@@ -220,7 +220,7 @@ test("Inicio: próximos cuidados con las fechas que indicó el veterinario, de t
   expect((await supabase.rpc("void_health", { p_record_id: anulada, p_reason: "mistake" })).error).toBeNull();
 
   await page.reload();
-  const enlaces = tarjeta.getByRole("link");
+  const enlaces = tarjeta.getByRole("listitem").getByRole("link");
   await expect(enlaces).toHaveCount(2);
   await expect(enlaces.nth(0)).toHaveAccessibleName(/Triple felina.*Luna · 8 ene 2098/);
   await expect(enlaces.nth(1)).toHaveAccessibleName(/Rabia.*Max · 12 mar 2099/);

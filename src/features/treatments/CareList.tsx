@@ -31,7 +31,7 @@ export function Progress({ item, today }: { item: Treatment; today: string }) {
   );
 }
 
-function TreatmentCard({ item, today }: { item: Treatment; today: string }) {
+function TreatmentCard({ item, today, animalName }: { item: Treatment; today: string; animalName?: string }) {
   const finished = item.status !== "active";
   return (
     <li>
@@ -39,7 +39,10 @@ function TreatmentCard({ item, today }: { item: Treatment; today: string }) {
         <span className={styles.head}>
           <TreatmentDot finished={finished} />
           <span className={styles.text}>
-            <span className={styles.title}>{item.medication}</span>
+            <span className={styles.title}>
+              {item.medication}
+              {animalName ? ` · ${animalName}` : ""}
+            </span>
             <span className={styles.sub}>{formatSchedule(item)}</span>
           </span>
           <Icon name="chevronRight" className={styles.chevron} />
@@ -111,19 +114,30 @@ export function CareList({
   );
 }
 
-/** Tarjeta del Resumen: solo si hay tratamientos activos. */
-export function ActiveTreatmentsCard({ treatments, today }: { treatments: readonly Treatment[]; today: string }) {
+/** Tratamientos activos (Resumen del perfil o Agenda en escritorio): solo si hay alguno. */
+export function ActiveTreatmentsCard({
+  treatments,
+  today,
+  names,
+  className,
+}: {
+  treatments: readonly Treatment[];
+  today: string;
+  /** Nombre de cada mascota, cuando se mezclan varias (Agenda). */
+  names?: ReadonlyMap<string, string>;
+  className?: string;
+}) {
   const t = getMessages().treatments;
   const active = treatments.filter((item) => item.status === "active");
   if (active.length === 0) return null;
   return (
-    <section className={`${styles.group} enter`} aria-labelledby="summary-treatments-title">
+    <section className={`${styles.group} enter ${className ?? ""}`} aria-labelledby="summary-treatments-title">
       <h3 id="summary-treatments-title" className={styles.groupTitle}>
         {t.summaryActive}
       </h3>
       <ul role="list" className={styles.list}>
         {active.map((item) => (
-          <TreatmentCard key={item.id} item={item} today={today} />
+          <TreatmentCard key={item.id} item={item} today={today} animalName={names?.get(item.animalId)} />
         ))}
       </ul>
     </section>

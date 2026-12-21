@@ -507,8 +507,17 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  .aside {
+    display: none;
+  }
+
   /* Escritorio: Hoy a la izquierda y Próximos a la derecha, sin pestañas. */
   @media (width >= 64rem) {
+    .aside {
+      display: grid;
+      margin-block-start: var(--space-4);
+    }
+
     .tabs {
       display: none;
     }

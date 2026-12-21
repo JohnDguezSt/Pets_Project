@@ -86,6 +86,25 @@
     white-space: nowrap;
   }
 
+  .when[data-kind="dose"] {
+    background-color: var(--color-tile-teal);
+  }
+
+  .when[data-kind="late"] {
+    background-color: var(--color-pending-bg);
+    color: var(--color-pending-text);
+  }
+
+  .seeAgenda {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    margin-inline-start: auto;
+    color: var(--color-text-link);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
   .itemSkeleton {
     block-size: 4.25rem;
     border-radius: var(--radius-card);

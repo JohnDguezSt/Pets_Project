@@ -67,8 +67,11 @@ export const esMX = {
     },
     nextCare: {
       title: "Próximos cuidados",
-      empty: "Cuando registres una vacuna con la próxima fecha que indicó tu veterinario, la verás aquí.",
+      empty: "Aquí verás las tomas de hoy y las próximas vacunas que indicó tu veterinario.",
       more: (n: number) => (n === 1 ? "1 más en sus perfiles" : `${n} más en sus perfiles`),
+      seeAgenda: "Ver agenda",
+      todayAt: (time: string) => `Hoy ${time}`,
+      pendingSince: (time: string) => `Pendiente desde ${time}`,
     },
     tips: { title: "Consejos para ti", text: "Contenido editorial revisado; se define más adelante." },
   },

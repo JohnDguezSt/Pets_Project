@@ -130,4 +130,14 @@ test("hoy, próximos, filtro, administrada, deshacer, omitir, corregir y ya regi
   await expect(page.getByRole("tablist", { name: "Agenda" })).toBeHidden();
   await expect(page.getByRole("heading", { level: 2, name: "Hoy" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Próximos" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Amoxicilina · Max/ })).toBeVisible();
+  await sinViolaciones(page);
+
+  // Inicio: «Próximos cuidados» empieza por las tomas pendientes de hoy y lleva a la Agenda.
+  await page.goto("/");
+  const cuidados = page.getByRole("region", { name: "Próximos cuidados" });
+  await expect(cuidados.getByRole("link", { name: /Amoxicilina · Max.*Pendiente desde/ }).first()).toBeVisible();
+  await expect(cuidados.getByRole("listitem")).toHaveCount(2);
+  await cuidados.getByRole("link", { name: "Ver agenda" }).click();
+  await expect(page).toHaveURL(/\/agenda$/);
 });

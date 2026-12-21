@@ -13,6 +13,8 @@ import { listAgendaDoses, listMyTutorAnimalIds } from "@/server/agenda";
 import { getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { listMyActiveVaccines } from "@/server/health";
+import { listMyActiveTreatments } from "@/server/treatments";
+import { ActiveTreatmentsCard } from "@/features/treatments/CareList";
 import styles from "./page.module.css";
 
 const t = getMessages().agenda;
@@ -50,11 +52,12 @@ async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const today = toIsoDate(todayIn(timeZone));
   const from = zonedToUtc(today, "00:00", timeZone);
   const to = zonedToUtc(addDays(today, 15), "00:00", timeZone);
-  const [animals, tutorOf, doses, vaccines] = await Promise.all([
+  const [animals, tutorOf, doses, vaccines, treatments] = await Promise.all([
     listMyAnimals(),
     listMyTutorAnimalIds(),
     listAgendaDoses(from, to),
     listMyActiveVaccines(),
+    listMyActiveTreatments(),
   ]);
 
   const data = buildAgenda({
@@ -69,5 +72,18 @@ async function Agenda({ searchParams }: PageProps<"/agenda">) {
   });
   const pet = typeof query.mascota === "string" && data.animals.some((animal) => animal.id === query.mascota) ? query.mascota : "all";
 
-  return <AgendaView data={data} initialView={query.vista === "proximos" ? "upcoming" : "today"} initialPet={pet} />;
+  return (
+    <AgendaView
+      data={data}
+      initialView={query.vista === "proximos" ? "upcoming" : "today"}
+      initialPet={pet}
+      aside={
+        <ActiveTreatmentsCard
+          treatments={treatments}
+          today={today}
+          names={new Map(animals.map((animal) => [animal.id, animal.name]))}
+        />
+      }
+    />
+  );
 }
