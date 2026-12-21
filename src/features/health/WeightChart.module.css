@@ -1,0 +1,51 @@
+@layer components {
+  .box {
+    margin: 0;
+    padding: var(--space-3-5) var(--space-3) var(--space-2);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+  }
+
+  .chart {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--color-surface-sunken);
+    stroke-width: 1.5;
+  }
+
+  .base {
+    stroke: var(--color-border-subtle);
+    stroke-width: 1.5;
+  }
+
+  .text {
+    fill: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--color-brand-primary);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+  }
+
+  .point {
+    fill: var(--color-brand-primary);
+  }
+
+  .lastPoint {
+    fill: var(--color-surface-card);
+    stroke: var(--color-brand-primary);
+    stroke-width: 3;
+  }
+}

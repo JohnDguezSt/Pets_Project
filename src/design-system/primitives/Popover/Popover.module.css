@@ -15,10 +15,37 @@
     background-color: var(--color-surface-overlay);
     color: var(--color-text-primary);
     box-shadow: var(--shadow-popover);
+    opacity: 0;
+    scale: var(--motion-scale-from);
+    transform-origin: top center;
+    transition:
+      opacity var(--motion-popover-out) var(--easing-exit),
+      scale var(--motion-popover-out) var(--easing-exit),
+      overlay var(--motion-popover-out) allow-discrete,
+      display var(--motion-popover-out) allow-discrete;
   }
 
   /* Cerrado: oculto aunque quien lo use le dé otro display (más específico que .list, .calendar…) */
   .panel:not(:popover-open) {
     display: none;
+  }
+
+  /* Crece desde el campo · 150 ms y se encoge · 100 ms (maqueta, sección 15). */
+  .panel[data-placement="top"] {
+    transform-origin: bottom center;
+  }
+
+  .panel:popover-open {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--motion-popover-in);
+    transition-timing-function: var(--easing-standard);
+  }
+
+  @starting-style {
+    .panel:popover-open {
+      opacity: 0;
+      scale: var(--motion-scale-from);
+    }
   }
 }

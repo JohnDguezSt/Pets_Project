@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/design-system/icons";
-import { Blob } from "@/design-system/patterns";
+import { Blob, ScreenMotion } from "@/design-system/patterns";
 import { Brand } from "@/features/shell/Brand";
 import { getMessages } from "@/i18n";
 import styles from "./AuthPage.module.css";
@@ -32,45 +32,47 @@ export function AuthPage({ title, intro, centered = false, back, footer, panel, 
   const introOnPanel = typeof intro === "string" && intro === side.text;
 
   return (
-    <main className={styles.page}>
-      <aside className={`${styles.panel} toneInk`}>
-        <Blob tone="teal" shape={2} className={styles.panelBlobTeal} />
-        <Blob tone="amber" shape={1} className={styles.panelBlobAmber} />
-        <Brand href="/" className={styles.panelBrand} />
-        <p className={styles.panelTitle}>{side.title}</p>
-        <p className={styles.panelText}>{side.text}</p>
-        <div className={styles.panelArt} aria-hidden="true">
-          <span className={`${styles.artCircle} ${styles.artLg}`}>
-            <Icon name="dog" />
-          </span>
-          <span className={`${styles.artCircle} ${styles.artSm}`}>
-            <Icon name="cat" />
-          </span>
-        </div>
-      </aside>
+    <ScreenMotion>
+      <main className={styles.page}>
+        <aside className={`${styles.panel} toneInk`}>
+          <Blob tone="teal" shape={2} className={styles.panelBlobTeal} />
+          <Blob tone="amber" shape={1} className={styles.panelBlobAmber} />
+          <Brand href="/" className={styles.panelBrand} />
+          <p className={styles.panelTitle}>{side.title}</p>
+          <p className={styles.panelText}>{side.text}</p>
+          <div className={styles.panelArt} aria-hidden="true">
+            <span className={`${styles.artCircle} ${styles.artLg}`}>
+              <Icon name="dog" />
+            </span>
+            <span className={`${styles.artCircle} ${styles.artSm}`}>
+              <Icon name="cat" />
+            </span>
+          </div>
+        </aside>
 
-      <div className={`${styles.formSide} toneInkCompact`}>
-        <Blob tone="teal" shape={2} className={styles.blobTop} />
-        <Blob tone="amber" shape={1} className={styles.blobBottom} />
-        <div className={styles.inner}>
-          {back ? (
-            <Link href={back.href} className={styles.back} aria-label={back.label}>
-              <Icon name="arrowLeft" />
-            </Link>
-          ) : null}
-          {centered ? <Brand href="/" className={styles.brand} /> : null}
-          <header className={styles.header} data-centered={centered || undefined}>
-            <h1 className={styles.title}>{title}</h1>
-            {intro ? (
-              <p className={styles.intro} data-on-panel={introOnPanel || undefined}>
-                {intro}
-              </p>
+        <div className={`${styles.formSide} toneInkCompact`}>
+          <Blob tone="teal" shape={2} className={styles.blobTop} />
+          <Blob tone="amber" shape={1} className={styles.blobBottom} />
+          <div className={styles.inner}>
+            {back ? (
+              <Link href={back.href} className={styles.back} aria-label={back.label}>
+                <Icon name="arrowLeft" />
+              </Link>
             ) : null}
-          </header>
-          <div className={styles.body}>{children}</div>
-          {footer ? <p className={styles.footer}>{footer}</p> : null}
+            {centered ? <Brand href="/" className={styles.brand} /> : null}
+            <header className={styles.header} data-centered={centered || undefined}>
+              <h1 className={styles.title}>{title}</h1>
+              {intro ? (
+                <p className={styles.intro} data-on-panel={introOnPanel || undefined}>
+                  {intro}
+                </p>
+              ) : null}
+            </header>
+            <div className={styles.body}>{children}</div>
+            {footer ? <p className={styles.footer}>{footer}</p> : null}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </ScreenMotion>
   );
 }

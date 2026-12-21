@@ -8,6 +8,8 @@ import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/ag
 import { AdSlot } from "@/features/ads/AdSlot";
 import { SHOW_HOUSE_AD, slotShown } from "@/features/ads/campaigns";
 import { formatAge } from "@/features/animals/format-age";
+import { NextCare, NextCareLoading } from "@/features/health/NextCare";
+import { upcomingVaccines } from "@/features/health/summary";
 import { FutureCard } from "@/features/shell/FutureCard";
 import { AppShell } from "@/features/shell/AppShell";
 import { Carousel } from "@/features/shell/Carousel";
@@ -15,6 +17,7 @@ import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
 import { getMyDisplayName, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listMyActiveVaccines } from "@/server/health";
 import styles from "./page.module.css";
 
 /**
@@ -93,7 +96,6 @@ function AddPetItem({ desktopOnly }: { desktopOnly: boolean }) {
 }
 
 const quickActions = { icon: "zap" as const, ...getMessages().home.quickActions };
-const nextCare = { icon: "calendar" as const, ...getMessages().home.nextCare };
 const tips = { icon: "lightbulb" as const, ...getMessages().home.tips };
 
 /**
@@ -134,7 +136,7 @@ function DashboardLoading() {
           </Loading>
         </section>
         <FutureCard {...quickActions} className={styles.future} />
-        <FutureCard {...nextCare} className={styles.future} />
+        <NextCareLoading className={styles.nextCare} />
         {banners ? (
           <div className={styles.sideBanner}>
             <Skeleton className={styles.bannerSkeleton} />
@@ -154,13 +156,15 @@ function DashboardLoading() {
 async function Dashboard() {
   const t = getMessages().home;
   const user = await requireUser("/");
-  const [name, animals, timeZone] = await Promise.all([
+  const [name, animals, timeZone, vaccines] = await Promise.all([
     getMyDisplayName(user.id),
     listMyAnimals(),
     getMyTimeZone(user.id),
+    listMyActiveVaccines(),
   ]);
   const today = todayIn(timeZone);
   const date = toIsoDate(today);
+  const upcoming = upcomingVaccines(vaccines, date);
   // Banners (maqueta, sección 9): en móvil, uno arriba en lugar de la bienvenida;
   // en escritorio vuelve la bienvenida y van dos: a la derecha y abajo a la izquierda.
   const top = slotShown("homeTop", date);
@@ -177,7 +181,7 @@ async function Dashboard() {
         <section className={styles.panel} aria-labelledby="pets-title">
           <PetsHead />
           {/* Móvil: carrusel con las primeras 5 y puntos. Tableta y escritorio: las primeras 3 y «Agregar». */}
-          <Carousel label={t.carousel} className={styles.mini}>
+          <Carousel label={t.carousel} className={`${styles.mini} enterList`}>
             {animals.slice(0, 5).map((animal, index) => {
               const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
               return (
@@ -213,7 +217,7 @@ async function Dashboard() {
 
         {/* Escritorio (maqueta, sección 9): acciones, próximos y un banner; abajo, un banner y consejos a lo ancho */}
         <FutureCard {...quickActions} className={styles.future} />
-        <FutureCard {...nextCare} className={styles.future} />
+        <NextCare upcoming={upcoming} animals={animals} today={date} className={styles.nextCare} />
         {side1 ? <AdSlot slot="homeSide1" today={date} className={styles.sideBanner} /> : null}
         {side2 ? <AdSlot slot="homeSide2" today={date} className={styles.sideBanner} /> : null}
         <FutureCard {...tips} className={side2 ? `${styles.future} ${styles.futureWide}` : styles.future} />

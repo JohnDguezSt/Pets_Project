@@ -20,7 +20,9 @@
     line-height: var(--text-label-line-height);
     text-align: center;
     cursor: pointer;
-    transition: background-color var(--duration-fast) var(--easing-standard);
+    transition:
+      background-color var(--duration-fast) var(--easing-standard),
+      scale var(--motion-press) var(--easing-standard);
   }
 
   /* ButtonLink: un enlace con aspecto de botón, sin subrayado. */
@@ -106,5 +108,10 @@
     to {
       transform: rotate(1turn);
     }
+  }
+
+  /* Al tocar se hunde un poco (maqueta, sección 15). */
+  .button:active:not(:disabled, [aria-disabled="true"]) {
+    scale: var(--motion-press-scale);
   }
 }

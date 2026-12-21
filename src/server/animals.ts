@@ -140,7 +140,7 @@ const getMyParty = cache(async (userId: string) => {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("parties")
-    .select("display_name, time_zone")
+    .select("id, display_name, time_zone")
     .eq("user_id", userId)
     .maybeSingle();
   return data;
@@ -152,6 +152,11 @@ const getMyParty = cache(async (userId: string) => {
  */
 export async function getMyTimeZone(userId: string): Promise<string> {
   return (await getMyParty(userId))?.time_zone ?? "America/Mexico_City";
+}
+
+/** Identificador de la persona en `parties` (para decir «registrado por ti»). */
+export async function getMyPartyId(userId: string): Promise<string | null> {
+  return (await getMyParty(userId))?.id ?? null;
 }
 
 /** Nombre con el que la persona quiere que la saludemos, si lo dio. */

@@ -38,6 +38,8 @@ type HealthFormProps = {
   initialValues?: HealthFormValues;
   /** Barra de la pantalla (volver y título). */
   header: ReactNode;
+  /** Texto del botón; por defecto «Guardar vacuna/peso/nota». */
+  submitLabel?: string;
 };
 
 /** Registrar vacuna, peso o nota (maqueta, sección 14): una sola pantalla. */
@@ -48,6 +50,7 @@ export function HealthForm({
   suggestions = [],
   initialValues,
   header,
+  submitLabel,
 }: HealthFormProps) {
   const t = getMessages().health;
   const [state, action] = useActionState(submit, {
@@ -79,7 +82,7 @@ export function HealthForm({
         ) : null}
         <div className={styles.actions}>
           <SubmitButton block="mobile" pendingLabel={t.saving}>
-            {t.save[kind]}
+            {submitLabel ?? t.save[kind]}
           </SubmitButton>
         </div>
       </form>

@@ -111,7 +111,7 @@ async function MyPets() {
       <div className={styles.addTop}>
         <AddButton />
       </div>
-      <ul role="list" aria-label={t.listLabel} className={`${styles.grid} ${appear}`}>
+      <ul role="list" aria-label={t.listLabel} className={`${styles.grid} enterList`}>
         {animals.map((animal, index) => {
           const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
           return (

@@ -12,7 +12,7 @@ export function SubmitButton({
 }: {
   children: string;
   pendingLabel: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "danger";
   /** Ocupa todo el ancho (formularios de cuenta y pasos en móvil); "mobile": solo en móvil. */
   block?: boolean | "mobile";
 }) {

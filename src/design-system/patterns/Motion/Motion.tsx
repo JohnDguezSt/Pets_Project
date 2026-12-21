@@ -1,0 +1,46 @@
+import { type ReactNode, ViewTransition } from "react";
+
+/**
+ * Entrada y salida de una pantalla (regla de Johnatan, 2026-12-18; maqueta,
+ * sección 15): al navegar, la anterior se desvanece (150 ms) y la nueva sube y
+ * aparece (250 ms). Los estilos están en styles/motion.css. Sin soporte del
+ * navegador, simplemente no se anima.
+ */
+export function ScreenMotion({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition enter="screenIn" exit="screenOut" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+/**
+ * Contenido que cambia en el mismo lugar (pestañas, filtros): el nuevo entra
+ * desde el lado y el anterior se desvanece. Cambia `key` para que se anime, y
+ * haz el cambio dentro de `startTransition`.
+ */
+export function SwapMotion({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition enter="tabIn" exit="tabOut" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+/** Avisos: bajan y aparecen (220 ms); al irse, se desvanecen (160 ms). */
+export function NoticeMotion({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition enter="toastIn" exit="toastOut" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+/** Esqueletos: se desvanecen cuando llegan los datos. */
+export function SkeletonMotion({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition exit="skeletonOut" default="none">
+      {children}
+    </ViewTransition>
+  );
+}

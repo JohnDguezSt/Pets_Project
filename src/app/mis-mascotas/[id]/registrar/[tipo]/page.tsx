@@ -14,10 +14,15 @@ import { requireUser } from "@/server/auth";
 
 const t = getMessages().health;
 
-export const metadata: Metadata = { title: t.register, robots: { index: false } };
+export const metadata: Metadata = {
+  title: t.register,
+  robots: { index: false },
+};
 
 /** Registrar vacuna, peso o nota (M-10 y selector M-09). */
-export default function RegisterHealthPage(props: PageProps<"/mis-mascotas/[id]/registrar/[tipo]">) {
+export default function RegisterHealthPage(
+  props: PageProps<"/mis-mascotas/[id]/registrar/[tipo]">,
+) {
   return (
     <AppShell current="pets">
       <Suspense fallback={<FormLoading card />}>
@@ -27,13 +32,20 @@ export default function RegisterHealthPage(props: PageProps<"/mis-mascotas/[id]/
   );
 }
 
-async function Register({ params }: PageProps<"/mis-mascotas/[id]/registrar/[tipo]">) {
+async function Register({
+  params,
+}: PageProps<"/mis-mascotas/[id]/registrar/[tipo]">) {
   const { id, tipo } = await params;
-  const kind = Object.hasOwn(kindBySlug, tipo) ? kindBySlug[tipo as keyof typeof kindBySlug] : null;
+  const kind = Object.hasOwn(kindBySlug, tipo)
+    ? kindBySlug[tipo as keyof typeof kindBySlug]
+    : null;
   if (!kind) notFound();
 
   const user = await requireUser(`/mis-mascotas/${id}/registrar/${tipo}`);
-  const [animal, timeZone] = await Promise.all([getMyAnimal(id), getMyTimeZone(user.id)]);
+  const [animal, timeZone] = await Promise.all([
+    getMyAnimal(id),
+    getMyTimeZone(user.id),
+  ]);
   // Sin vínculo de tutor no se ofrece registrar; la base lo impediría de todos modos.
   if (!animal || !animal.canEdit) notFound();
 
@@ -42,9 +54,13 @@ async function Register({ params }: PageProps<"/mis-mascotas/[id]/registrar/[tip
       kind={kind}
       action={recordHealth.bind(null, animal.id, kind)}
       today={toIsoDate(todayIn(timeZone))}
-      suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
+      suggestions={
+        t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros
+      }
       header={
-        <ScreenBar back={{ href: `/mis-mascotas/${animal.id}`, label: t.backToProfile }}>
+        <ScreenBar
+          back={{ href: `/mis-mascotas/${animal.id}`, label: t.backToProfile }}
+        >
           {t.titles[kind](animal.name)}
         </ScreenBar>
       }

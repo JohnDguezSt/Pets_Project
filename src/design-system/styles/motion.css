@@ -1,0 +1,167 @@
+/*
+ * Entrada y salida de todo (regla de Johnatan, 2026-12-18; maqueta, sección 15).
+ * Tiempos y distancias: tokens --motion-* (semantic.css). Con «reducir
+ * movimiento» las distancias valen 0 y solo quedan los fundidos.
+ */
+@layer base {
+  @keyframes motion-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes motion-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes motion-rise-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-rise);
+    }
+  }
+
+  @keyframes motion-drop-out {
+    to {
+      opacity: 0;
+      translate: 0 var(--motion-drop);
+    }
+  }
+
+  @keyframes motion-drop-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--motion-drop));
+    }
+  }
+
+  @keyframes motion-shift-in {
+    from {
+      opacity: 0;
+      translate: var(--motion-shift) 0;
+    }
+  }
+
+  /* Pantallas: la nueva sube y aparece; la anterior se desvanece (<ViewTransition> en AppShell). */
+  ::view-transition-new(.screenIn) {
+    animation: motion-rise-in var(--motion-screen-in) var(--easing-standard) both;
+  }
+
+  ::view-transition-old(.screenOut) {
+    animation: motion-fade-out var(--motion-screen-out) var(--easing-exit) both;
+  }
+
+  /* Pestañas y filtros: el contenido nuevo entra desde el lado; el anterior se desvanece. */
+  ::view-transition-new(.tabIn) {
+    animation: motion-shift-in var(--motion-tab-in) var(--easing-standard) both;
+  }
+
+  ::view-transition-old(.tabOut) {
+    animation: motion-fade-out var(--motion-tab-out) var(--easing-exit) both;
+  }
+
+  /* Avisos: bajan y aparecen; al irse, se desvanecen. */
+  ::view-transition-new(.toastIn) {
+    animation: motion-drop-in var(--motion-toast-in) var(--easing-standard) both;
+  }
+
+  ::view-transition-old(.toastOut) {
+    animation: motion-fade-out var(--motion-toast-out) var(--easing-exit) both;
+  }
+
+  /* Esqueleto → datos: el esqueleto se desvanece mientras los datos aparecen. */
+  ::view-transition-old(.skeletonOut) {
+    animation: motion-fade-out var(--motion-screen-out) var(--easing-exit) both;
+  }
+
+  /* Botones: al tocar se hunden un poco (97 %) y vuelven · 100 ms. */
+  :where(button) {
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  :where(button:not(:disabled)):active {
+    scale: var(--motion-press-scale);
+  }
+
+  /*
+   * Ventanas (<dialog>): fundido y crecen de 96 % a 100 %; al cerrar, al revés.
+   * El fondo se oscurece poco a poco con filtro (sin transparencias).
+   */
+  dialog {
+    opacity: 0;
+    scale: var(--motion-scale-from);
+    transition:
+      opacity var(--motion-dialog-out) var(--easing-exit),
+      scale var(--motion-dialog-out) var(--easing-exit),
+      translate var(--motion-dialog-out) var(--easing-exit),
+      overlay var(--motion-dialog-out) allow-discrete,
+      display var(--motion-dialog-out) allow-discrete;
+  }
+
+  dialog[open] {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--motion-dialog-in);
+    transition-timing-function: var(--easing-standard);
+  }
+
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      scale: var(--motion-scale-from);
+    }
+  }
+
+  dialog::backdrop {
+    backdrop-filter: brightness(1) saturate(1);
+    transition:
+      backdrop-filter var(--motion-dialog-out) var(--easing-exit),
+      overlay var(--motion-dialog-out) allow-discrete,
+      display var(--motion-dialog-out) allow-discrete;
+  }
+
+  dialog[open]::backdrop {
+    backdrop-filter: brightness(0.42) saturate(0.7);
+    transition-duration: var(--motion-dialog-in);
+  }
+
+  @starting-style {
+    dialog[open]::backdrop {
+      backdrop-filter: brightness(1) saturate(1);
+    }
+  }
+}
+
+@layer utilities {
+  /* Algo que aparece solo (aviso, bloque nuevo): sube y aparece. */
+  .enter {
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+  }
+
+  /* Tarjetas y listas: cada hijo entra en cascada (40 ms entre uno y otro, máx. 6). */
+  .enterList > * {
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+  }
+
+  .enterList > :nth-child(2) {
+    animation-delay: var(--motion-stagger);
+  }
+
+  .enterList > :nth-child(3) {
+    animation-delay: calc(2 * var(--motion-stagger));
+  }
+
+  .enterList > :nth-child(4) {
+    animation-delay: calc(3 * var(--motion-stagger));
+  }
+
+  .enterList > :nth-child(5) {
+    animation-delay: calc(4 * var(--motion-stagger));
+  }
+
+  .enterList > :nth-child(n + 6) {
+    animation-delay: calc(5 * var(--motion-stagger));
+  }
+}

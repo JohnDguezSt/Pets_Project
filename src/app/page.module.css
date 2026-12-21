@@ -228,6 +228,13 @@
     block-size: 0.625rem;
   }
 
+  /* Móvil y tableta: lo que llega después (FUTURO) va debajo de los datos reales (maqueta, sección 14) */
+  @media (width < 64rem) {
+    .future {
+      order: 1;
+    }
+  }
+
   /* Banners de la cuadrícula: solo en escritorio */
   .sideBanner {
     display: none;
@@ -304,6 +311,7 @@
     }
 
     .future,
+    .nextCare,
     .sideBanner {
       grid-column: span 4;
     }

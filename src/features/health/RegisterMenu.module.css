@@ -12,9 +12,28 @@
     color: var(--color-text-primary);
   }
 
-  /* Fondo oscurecido con filtro, sin transparencias (regla del diseño). */
-  .sheet::backdrop {
-    backdrop-filter: brightness(0.42) saturate(0.7);
+  /*
+   * Hoja (móvil): sube desde abajo · 300 ms y baja · 200 ms. El fondo se
+   * oscurece con filtro (motion.css). En escritorio es ventana: crece y aparece.
+   */
+  @media (width < 64rem) {
+    .sheet {
+      scale: 1;
+      translate: 0 var(--motion-sheet-from);
+      transition-duration: var(--motion-sheet-out);
+    }
+
+    .sheet[open] {
+      translate: 0;
+      transition-duration: var(--motion-sheet-in);
+    }
+
+    @starting-style {
+      .sheet[open] {
+        scale: 1;
+        translate: 0 var(--motion-sheet-from);
+      }
+    }
   }
 
   .content {

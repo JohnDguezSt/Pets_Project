@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { SkeletonMotion } from "../Motion/Motion";
 import styles from "./Skeleton.module.css";
 
 type SkeletonProps = {
@@ -42,12 +43,14 @@ export function Loading({
   children: ReactNode;
 } & { [key: `data-${string}`]: string | boolean | undefined }) {
   return (
-    <div className={className} {...data}>
-      <span role="status" className="visuallyHidden">
-        {label}
-      </span>
-      {children}
-    </div>
+    <SkeletonMotion>
+      <div className={className} {...data}>
+        <span role="status" className="visuallyHidden">
+          {label}
+        </span>
+        {children}
+      </div>
+    </SkeletonMotion>
   );
 }
 
