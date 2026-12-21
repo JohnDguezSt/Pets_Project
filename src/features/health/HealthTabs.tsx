@@ -15,13 +15,16 @@ const filters: readonly { value: HistoryFilter; icon: IconName | null }[] = [
   { value: "notas", icon: "stickyNote" },
 ];
 
-type View = "summary" | "history";
+export type View = "summary" | "care" | "history";
+
+const VIEWS: readonly View[] = ["summary", "care", "history"];
+const SLUG: Record<View, string | null> = { summary: null, care: "cuidados", history: "historial" };
 
 /**
- * Resumen / Historial dentro del perfil (pedido de Johnatan, 2026-12-18):
+ * Resumen / Cuidados / Historial dentro del perfil (pedido de Johnatan, 2026-12-18):
  * cambian el contenido ahí mismo, sin ir a otra página. Pestañas ARIA con
- * flechas; la vista se guarda en la dirección (?vista=historial) para que
- * «volver» desde un registro regrese al Historial.
+ * flechas; la vista se guarda en la dirección (?vista=cuidados|historial)
+ * para que «volver» desde un registro o tratamiento regrese a ella.
  *
  * Movimiento (maqueta, sección 15): la pastilla violeta se desliza a la
  * pestaña elegida y el contenido entra desde el lado mientras el anterior se
@@ -30,12 +33,15 @@ type View = "summary" | "history";
 export function HealthTabs({
   initial,
   summary,
+  care,
   history,
   hasRecords,
   action,
 }: {
   initial: View;
   summary: ReactNode;
+  /** Tratamientos activos y terminados (hito 3). */
+  care: ReactNode;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor). */
   history: Record<HistoryFilter, ReactNode>;
   hasRecords: boolean;
@@ -46,14 +52,15 @@ export function HealthTabs({
   const uid = useId();
   const [view, setView] = useState<View>(initial);
   const [filter, setFilter] = useState<HistoryFilter>("todo");
-  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, history: null });
+  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, care: null, history: null });
 
   const choose = (next: View, focus = false) => {
     startTransition(() => setView(next));
     if (focus) tabs.current[next]?.focus();
     const url = new URL(window.location.href);
     url.searchParams.delete("aviso");
-    if (next === "history") url.searchParams.set("vista", "historial");
+    const slug = SLUG[next];
+    if (slug) url.searchParams.set("vista", slug);
     else url.searchParams.delete("vista");
     window.history.replaceState(null, "", url);
   };
@@ -61,9 +68,17 @@ export function HealthTabs({
   const onKeyDown = (event: KeyboardEvent) => {
     if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
       event.preventDefault();
-      const next =
-        event.key === "Home" ? "summary" : event.key === "End" ? "history" : view === "summary" ? "history" : "summary";
-      choose(next, true);
+      const index = VIEWS.indexOf(view);
+      const last = VIEWS.length - 1;
+      const target =
+        event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? last
+            : event.key === "ArrowRight"
+              ? (index + 1) % VIEWS.length
+              : (index + last) % VIEWS.length;
+      choose(VIEWS[target] ?? "summary", true);
     }
   };
 
@@ -93,6 +108,7 @@ export function HealthTabs({
         {action ? <div className={styles.tabsAction}>{action}</div> : null}
         <div role="tablist" aria-label={t.sections} className={styles.tabs} data-view={view}>
           {tab("summary", t.summaryTab)}
+          {tab("care", t.careTab, "pill")}
           {tab("history", t.historyTab, "history")}
         </div>
       </div>
@@ -106,6 +122,14 @@ export function HealthTabs({
             className={styles.panel}
           >
             {summary}
+          </div>
+        </SwapMotion>
+      </Activity>
+
+      <Activity mode={view === "care" ? "visible" : "hidden"}>
+        <SwapMotion>
+          <div role="tabpanel" id={`${uid}care-panel`} aria-labelledby={`${uid}care-tab`} className={styles.panel}>
+            {care}
           </div>
         </SwapMotion>
       </Activity>

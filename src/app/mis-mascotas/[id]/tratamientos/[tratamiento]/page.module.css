@@ -1,0 +1,127 @@
+@layer components {
+  .page {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    margin-inline: auto;
+  }
+
+  .titleSkeleton {
+    block-size: var(--size-10);
+  }
+
+  .rowSkeleton {
+    block-size: 4.5rem;
+    border-radius: var(--radius-card);
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .sub,
+  .note {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .note {
+    font-size: var(--font-size-13);
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-2-5);
+    margin: 0;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-0-5);
+    padding: var(--space-3-5) var(--space-4);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+  }
+
+  .row dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .row dd {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .doses,
+  .doseList {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .dosesHead {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    justify-content: space-between;
+    margin-block-start: var(--space-2);
+  }
+
+  .dosesTitle {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .link {
+    color: var(--color-text-link);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .dose {
+    display: flex;
+    gap: var(--space-2-5);
+    align-items: center;
+    padding: var(--space-2-5) var(--space-3);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .dose[data-status="cancelled"] {
+    border-style: dashed;
+    background-color: var(--color-surface-page);
+    color: var(--color-text-secondary);
+  }
+
+  .doseDay {
+    flex: none;
+    min-inline-size: 5.5rem;
+    font-family: var(--font-family-display);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .doseText {
+    flex: 1;
+  }
+
+  .doseIcon {
+    flex: none;
+    color: var(--color-text-secondary);
+  }
+
+  .dose[data-status="given"] .doseIcon {
+    color: var(--color-action-primary-bg);
+  }
+}

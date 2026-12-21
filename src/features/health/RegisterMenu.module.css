@@ -115,6 +115,11 @@
     color: var(--color-text-on-accent);
   }
 
+  .dot[data-kind="treatment"] {
+    background-color: var(--color-tile-teal);
+    color: var(--color-text-on-accent);
+  }
+
   .dot[data-kind="weight"] {
     background-color: var(--color-accent-teal);
     color: var(--color-text-on-accent);

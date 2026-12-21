@@ -9,25 +9,23 @@ import styles from "./RegisterMenu.module.css";
 
 type Option = {
   slug: string;
-  kind: "vaccine" | "weight" | "note";
+  kind: "vaccine" | "treatment" | "weight" | "note";
   icon: IconName;
 };
 
 const options: readonly Option[] = [
   { slug: "vacuna", kind: "vaccine", icon: "syringe" },
+  { slug: "tratamiento", kind: "treatment", icon: "pill" },
   { slug: "peso", kind: "weight", icon: "weight" },
   { slug: "nota", kind: "note", icon: "stickyNote" },
 ];
 
-const soon = [
-  { kind: "treatment", icon: "pill" },
-  { kind: "document", icon: "fileText" },
-] as const;
+const soon = [{ kind: "document", icon: "fileText" }] as const;
 
 /**
  * Botón «Registrar» del perfil (UX-5) y su hoja «¿Qué quieres registrar?»
  * (maqueta, sección 14). Es un `<dialog>` modal: el navegador atrapa el foco,
- * Esc lo cierra y el foco vuelve al botón. Tratamiento y Documento llegan después.
+ * Esc lo cierra y el foco vuelve al botón. Documento llega después (hito 4).
  */
 export function RegisterMenu({ animalId }: { animalId: string }) {
   const t = getMessages().health;

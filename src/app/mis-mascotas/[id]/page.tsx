@@ -16,6 +16,7 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
 import { formatRecordDate } from "@/features/health/format";
 import { HealthTabs } from "@/features/health/HealthTabs";
+import { ActiveTreatmentsCard, CareList } from "@/features/treatments/CareList";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { summarize } from "@/features/health/summary";
 import { formatAge } from "@/features/animals/format-age";
@@ -25,6 +26,7 @@ import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
+import { listTreatments } from "@/server/treatments";
 import styles from "./page.module.css";
 
 const t = getMessages().animalProfile;
@@ -120,11 +122,12 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records] = await Promise.all([
+  const [animal, timeZone, query, records, treatments] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
     listHealthRecords(id),
+    listTreatments(id),
   ]);
   if (!animal) notFound();
 
@@ -336,16 +339,23 @@ async function Profile({
             {health.summary.title}
           </h2>
           <HealthTabs
-            initial={query.vista === "historial" ? "history" : "summary"}
+            initial={query.vista === "historial" ? "history" : query.vista === "cuidados" ? "care" : "summary"}
             hasRecords={records.length > 0}
             action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
+            care={
+              <CareList animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
+            }
             summary={
+              <>
+              <ActiveTreatmentsCard treatments={treatments} today={todayIso} />
               <HealthSummaryCards
                 animalId={animal.id}
                 summary={summary}
                 today={todayIso}
                 canEdit={animal.canEdit}
+                hideEmpty={treatments.some((item) => item.status === "active")}
               />
+              </>
             }
             history={{
               todo: <History records={records} />,

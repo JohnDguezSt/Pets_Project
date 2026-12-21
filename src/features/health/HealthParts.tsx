@@ -94,16 +94,20 @@ export function HealthSummaryCards({
   summary,
   today,
   canEdit,
+  hideEmpty = false,
 }: {
   animalId: string;
   summary: HealthSummary;
   today: string;
   canEdit: boolean;
+  /** Sin registros pero con otra tarjeta arriba (p. ej. tratamientos): no decir «Aún no hay registros». */
+  hideEmpty?: boolean;
 }) {
   const t = getMessages().health;
   const { nextVaccine, lastVaccine, lastWeight, lastNote } = summary;
 
   if (!nextVaccine && !lastVaccine && !lastWeight && !lastNote) {
+    if (hideEmpty) return null;
     return (
       <div className={styles.empty}>
         <p className={styles.emptyTitle}>{t.summary.emptyTitle}</p>

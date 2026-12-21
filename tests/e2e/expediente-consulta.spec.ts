@@ -92,6 +92,8 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   // Con el teclado: flechas entre pestañas.
   await page.getByRole("tab", { name: "Historial" }).focus();
   await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("tab", { name: "Cuidados" })).toBeFocused();
+  await page.keyboard.press("Home");
   await expect(page.getByRole("tab", { name: "Resumen" })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: "Resumen" })).toBeVisible();
 

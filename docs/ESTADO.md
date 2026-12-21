@@ -84,11 +84,12 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 - **Hito 2, PR D — Inicio y escritorio:** «Próximos cuidados» de Inicio deja de ser FUTURO y muestra las próximas vacunas que indicó el veterinario, de todas las mascotas (máximo 3, solo dentro de la app, sin avisos por correo); en móvil va justo debajo de Mis mascotas. Perfil en escritorio rediseñado (foto cuadrada en una columna fija, banner chico de 360 × 150 debajo, Editar y Foto junto al nombre, cuatro datos en fila, «Registrar» junto a las pestañas y el Resumen en dos columnas). Regla nueva: todo entra y sale con animación (pantallas, tarjetas en cascada, hojas, ventanas, listas, avisos, esqueletos, botones; la pestaña activa se desliza); tokens `--motion-*` y `styles/motion.css`; con «reducir movimiento», solo fundidos. Hito 2 terminado.
 
 - **Hito 3, PR A — Base de tratamientos:** migración `20261221000000_tratamientos.sql` (solo aditiva): tablas `treatments`, `treatment_doses` y `treatment_dose_versions` con RLS; cálculo de la pauta en la base (vista previa sin guardar y activación con todas sus tomas); marcar administrada u omitida, dosis extra con confirmación, corregir y deshacer con versiones, terminar y anular. 51 pruebas pgTAP nuevas (170 en total): pautas, horario de verano, validaciones, acceso cruzado, vínculo terminado y escritura directa prohibida. Sin pantallas.
+- **Hito 3, PR B — Crear y consultar tratamientos:** «Registrar → Tratamiento» en 5 pasos (medicamento con aviso si ya hay uno activo igual; dosis y vía; cada N horas, varias veces al día o ciertos días con horas editables; inicio y fin por días o fecha; revisión calculada por la base antes de activar). Perfil con 3 pestañas (Resumen, Cuidados, Historial; la pastilla se desliza) y tarjeta de tratamientos activos en el Resumen. Detalle con avance y tomas, «Cambiar horario» (termina el actual y crea uno nuevo con los datos llenos), «Terminar» con confirmación y archivo .ics con las tomas que faltan (alerta a la hora, UID por toma). Sin migraciones. Prueba e2e `tratamientos.spec.ts`.
 
 ## Pendiente (en orden)
 
 1. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
-2. **Hito 3 (aprobado 21 dic 2026):** PR B crear y consultar tratamientos + archivo .ics, PR C Agenda (Hoy y Próximos, filtro por mascota) y marcar tomas, PR D Inicio, escritorio y cierre.
+2. **Hito 3 (aprobado 21 dic 2026):** PR C Agenda (Hoy y Próximos, filtro por mascota) y marcar tomas, PR D Inicio, escritorio y cierre.
 3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 
 ## Fuera del primer hito
