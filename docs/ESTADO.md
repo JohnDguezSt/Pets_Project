@@ -85,11 +85,12 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 
 - **Hito 3, PR A — Base de tratamientos:** migración `20261221000000_tratamientos.sql` (solo aditiva): tablas `treatments`, `treatment_doses` y `treatment_dose_versions` con RLS; cálculo de la pauta en la base (vista previa sin guardar y activación con todas sus tomas); marcar administrada u omitida, dosis extra con confirmación, corregir y deshacer con versiones, terminar y anular. 51 pruebas pgTAP nuevas (170 en total): pautas, horario de verano, validaciones, acceso cruzado, vínculo terminado y escritura directa prohibida. Sin pantallas.
 - **Hito 3, PR B — Crear y consultar tratamientos:** «Registrar → Tratamiento» en 5 pasos (medicamento con aviso si ya hay uno activo igual; dosis y vía; cada N horas, varias veces al día o ciertos días con horas editables; inicio y fin por días o fecha; revisión calculada por la base antes de activar). Perfil con 3 pestañas (Resumen, Cuidados, Historial; la pastilla se desliza) y tarjeta de tratamientos activos en el Resumen. Detalle con avance y tomas, «Cambiar horario» (termina el actual y crea uno nuevo con los datos llenos), «Terminar» con confirmación y archivo .ics con las tomas que faltan (alerta a la hora, UID por toma). Sin migraciones. Prueba e2e `tratamientos.spec.ts`.
+- **Hito 3, PR C — Agenda:** pestaña «Agenda» de la barra (ya no «Pronto»). Hoy por mañana, tarde y noche (vacunas indicadas para hoy arriba) y Próximos 14 días agrupados por día y tratamiento, con «último día de…». Filtro «Todas / una mascota» que se conserva entre pestañas y queda en la dirección. Marcar «Administrada» (con Deshacer), «Omitir» con motivo y nota, «Corregir» (guarda versión) y aviso «ya registrada» con opción de dosis extra. En escritorio, Hoy y Próximos lado a lado. Sin migraciones. Prueba e2e `agenda.spec.ts`.
 
 ## Pendiente (en orden)
 
 1. **Antes de la alfa:** SMTP propio con Resend (requiere dominio verificado), activar las plantillas en español en local y en el proyecto remoto.
-2. **Hito 3 (aprobado 21 dic 2026):** PR C Agenda (Hoy y Próximos, filtro por mascota) y marcar tomas, PR D Inicio, escritorio y cierre.
+2. **Hito 3 (aprobado 21 dic 2026):** PR D Inicio, escritorio y cierre.
 3. **Paso 8:** cierre (accesibilidad manual, lista del doc. 20 §19).
 
 ## Fuera del primer hito

@@ -7,7 +7,7 @@ import { AccountBox, AccountBoxSkeleton } from "./Account";
 import { Brand } from "./Brand";
 import styles from "./AppShell.module.css";
 
-type Section = "home" | "pets";
+type Section = "home" | "pets" | "agenda";
 
 type AppShellProps = {
   /** Sección activa en la navegación. */
@@ -19,15 +19,21 @@ type AppShellProps = {
   children: ReactNode;
 };
 
-const real: { section: Section; href: "/" | "/mis-mascotas"; icon: IconName; label: "home" | "myPets" }[] = [
+const real: {
+  section: Section;
+  href: "/" | "/mis-mascotas" | "/agenda";
+  icon: IconName;
+  label: "home" | "myPets" | "agenda";
+}[] = [
   { section: "home", href: "/", icon: "house", label: "home" },
   { section: "pets", href: "/mis-mascotas", icon: "pawPrint", label: "myPets" },
+  { section: "agenda", href: "/agenda", icon: "calendar", label: "agenda" },
 ];
 
 /**
  * Estructura de las pantallas con sesión: barra lateral de tinta en
- * escritorio y barra inferior en móvil. Lo que aún no existe (Agenda,
- * Comunidad, Perfil, Configuración) se ve marcado «Pronto» y no es un
+ * escritorio y barra inferior en móvil. Lo que aún no existe (Comunidad,
+ * Perfil, Configuración) se ve marcado «Pronto» y no es un
  * enlace: no lleva a ninguna parte (decisión del responsable, opción B).
  */
 export function AppShell({ current, tabBar = false, bleed = false, children }: AppShellProps) {
@@ -51,7 +57,6 @@ export function AppShell({ current, tabBar = false, bleed = false, children }: A
           ))}
           {(
             [
-              ["calendar", t.agenda],
               ["users", t.community],
               ["user", t.profile],
               ["settings", t.settings],
@@ -92,10 +97,7 @@ export function AppShell({ current, tabBar = false, bleed = false, children }: A
               </li>
             ))}
             {(
-              [
-                ["calendar", t.agenda],
-                ["user", t.profile],
-              ] as const
+              [["user", t.profile]] as const
             ).map(([icon, label]) => (
               <li key={label} className={`${styles.tab} ${styles.tabSoon}`}>
                 <Icon name={icon} />
