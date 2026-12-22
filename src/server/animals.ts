@@ -6,6 +6,8 @@ import type { Database } from "./database.types";
 import { photoUrl } from "./photos";
 import { createSupabaseServerClient } from "./supabase";
 
+type Enums = Database["public"]["Enums"];
+
 export type AnimalSummary = {
   id: string;
   name: string;
@@ -17,13 +19,11 @@ export type AnimalSummary = {
   birthDatePrecision: DatePrecision | null;
   /** Dirección de la foto (miniatura en la lista, grande en el perfil), o null. */
   photoUrl: string | null;
+  sex: Enums["animal_sex"] | null;
 };
-
-type Enums = Database["public"]["Enums"];
 
 export type AnimalDetail = AnimalSummary & {
   taxonId: string;
-  sex: Enums["animal_sex"] | null;
   sterilized: Enums["tri_state"] | null;
   /** Carpeta de la foto en el bucket, o null. */
   photoPath: string | null;
@@ -32,6 +32,9 @@ export type AnimalDetail = AnimalSummary & {
   /** La persona tiene un vínculo de tutor activo: puede editar. */
   canEdit: boolean;
 };
+
+/** Animal de la lista: su foto en miniatura y también en grande, para las tarjetas grandes. */
+export type AnimalListItem = AnimalSummary & { photoLargeUrl: string | null };
 
 export type TaxonOption = { id: string; slug: string; name: string };
 
@@ -46,11 +49,11 @@ export type SpeciesCatalog = {
  * Animales activos de la persona. No filtra por persona aquí: RLS solo
  * devuelve animales con un vínculo activo suyo (política animals_select_bonded).
  */
-export async function listMyAnimals(): Promise<AnimalSummary[]> {
+export async function listMyAnimals(): Promise<AnimalListItem[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, taxon_certainty, photo_path, taxon:taxa(common_name_es, care_group)")
+    .select("id, name, birth_date, birth_date_precision, taxon_certainty, sex, photo_path, taxon:taxa(common_name_es, care_group)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
@@ -63,6 +66,8 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
     photoUrl: row.photo_path ? photoUrl(row.photo_path, "miniatura") : null,
+    photoLargeUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
+    sex: row.sex,
   }));
 }
 
