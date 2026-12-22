@@ -21,6 +21,7 @@ import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
 import { PhotoCropper } from "./PhotoCropper";
 import type { PhotoFormState } from "./photo-actions";
+import { readTakenOn } from "./photo-date";
 import { type EditablePhoto, openPhoto, prepareUpload, reducePhoto, rotatePhoto } from "./reduce-photo";
 import { Stepper } from "./Stepper";
 import styles from "./PhotoForm.module.css";
@@ -56,6 +57,8 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
   const [notEditable, setNotEditable] = useState(false);
   /** Se está reencuadrando la foto guardada (la nueva la reemplaza), no agregando otra. */
   const [reframing, setReframing] = useState(false);
+  /** Día que traía la foto elegida; se lee antes de que el editor borre sus metadatos. */
+  const takenOn = useRef<string | null>(null);
   const removeRef = useRef<HTMLDialogElement>(null);
   const [reframeFailed, setReframeFailed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -79,13 +82,15 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
   }
 
   function onFileChange(file: File | undefined) {
+    takenOn.current = null;
     if (!file) {
       setPhoto(null);
       setNotEditable(false);
       return;
     }
     startOpening(async () => {
-      const opened = await openPhoto(file);
+      const [opened, day] = await Promise.all([openPhoto(file), readTakenOn(file)]);
+      takenOn.current = day;
       setReframing(false);
       show(opened);
     });
@@ -144,6 +149,7 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const file = formData.get("photo");
+    if (takenOn.current) formData.set("takenOn", takenOn.current);
     startPreparing(async () => {
       const prepared = photo ? await prepareUpload(photo, crop) : null;
       if (prepared) {

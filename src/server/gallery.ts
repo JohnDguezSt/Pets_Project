@@ -11,7 +11,7 @@ export type GalleryPhoto = {
   /** Carpeta en el bucket: "<animal_id>/<id>". */
   path: string;
   milestone: Milestone | null;
-  /** Día del festejo en que se tomó (AAAA-MM-DD), o null. */
+  /** Día en que se tomó (AAAA-MM-DD), o null si no se sabe. */
   takenOn: string | null;
   /** Día en que se agregó, en la zona de la persona. */
   addedOn: string;
@@ -73,7 +73,7 @@ export async function listCelebratedMilestones(animalIds: string[]): Promise<Set
 
 export type NewPhoto = {
   milestone?: Milestone | null;
-  /** Día del festejo (AAAA-MM-DD) si se tomó ese día. */
+  /** Día en que se tomó (AAAA-MM-DD), si se sabe. */
   takenOn?: string | null;
   /** Dejarla como principal. */
   main?: boolean;
@@ -101,6 +101,29 @@ export async function addPhotoRow(photoPath: string, options: NewPhoto): Promise
 export async function deletePhotoRow(animalId: string, photoId: string): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("delete_animal_photo", { p_animal_id: animalId, p_photo_id: photoId });
+  return !error;
+}
+
+/** Corrige el día en que se tomó una foto. La base exige ser tutor. */
+export async function setPhotoDateRow(animalId: string, photoId: string, takenOn: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("set_photo_date", {
+    p_animal_id: animalId,
+    p_photo_id: photoId,
+    p_taken_on: takenOn,
+  });
+  return !error;
+}
+
+/** Pone una foto de la galería en un festejo; la que estaba se queda en la galería. La base exige ser tutor. */
+export async function setPhotoMilestoneRow(animalId: string, photoId: string, milestone: Milestone): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("set_photo_milestone", {
+    p_animal_id: animalId,
+    p_photo_id: photoId,
+    p_milestone: milestone.kind,
+    p_milestone_number: milestone.number,
+  });
   return !error;
 }
 

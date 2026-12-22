@@ -274,6 +274,7 @@ async function Profile({
       canEdit={animal.canEdit}
       photos={views}
       mainId={animal.photoPath?.split("/")[1] ?? null}
+      today={todayIso}
       initialId={typeof query.foto === "string" ? query.foto : undefined}
     >
     <div className={`${styles.profile} ${appear}`}>
@@ -420,6 +421,8 @@ async function Profile({
                 animalId={animal.id}
                 sections={gallerySections(photos, facts, today)}
                 views={views}
+                start={views.find((view) => view.id === query.foto)?.milestone ? "events" : "all"}
+                arrival={String(query.foto)}
                 canEdit={animal.canEdit}
               />
             }

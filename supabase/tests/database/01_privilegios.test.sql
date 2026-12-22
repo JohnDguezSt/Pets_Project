@@ -61,7 +61,8 @@ select bag_eq(
   $$ values ('create_animal'), ('record_health'), ('correct_health'), ('void_health'),
             ('preview_treatment'), ('create_treatment'), ('mark_dose'), ('correct_dose'),
             ('finish_treatment'), ('void_treatment'),
-            ('add_animal_photo'), ('delete_animal_photo') $$,
+            ('add_animal_photo'), ('delete_animal_photo'),
+            ('set_photo_date'), ('set_photo_milestone') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );
 

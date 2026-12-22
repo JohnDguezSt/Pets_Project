@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { type KeyboardEvent, type TouchEvent, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
-import { Button } from "@/design-system/primitives";
-import { deleteGalleryPhoto } from "@/features/animals/photo-actions";
+import { Button, DatePicker } from "@/design-system/primitives";
+import { changePhotoDate, deleteGalleryPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
 import type { PhotoView } from "./Gallery";
+import type { PickTarget } from "./PhotoPicker";
 import styles from "./PhotoViewer.module.css";
 
 /** Distancia (px) a partir de la cual deslizar el dedo cambia de foto. */
@@ -23,7 +24,11 @@ type PhotoViewerProps = {
   choosing: boolean;
   /** No se pudo cambiar la principal. */
   failed: boolean;
+  /** Hoy en la zona de la persona (AAAA-MM-DD). */
+  today: string;
   onShow: (id: string) => void;
+  /** Elegir otra foto para su festejo. */
+  onSwap: (target: PickTarget) => void;
   onChoose: (id: string) => void;
   onClose: () => void;
 };
@@ -41,7 +46,9 @@ export function PhotoViewer({
   canEdit,
   choosing,
   failed,
+  today,
   onShow,
+  onSwap,
   onChoose,
   onClose,
 }: PhotoViewerProps) {
@@ -50,11 +57,13 @@ export function PhotoViewer({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const stripRef = useRef<HTMLUListElement>(null);
   const askRef = useRef<HTMLHeadingElement>(null);
-  const deleteRef = useRef<HTMLButtonElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const touch = useRef<number | null>(null);
-  const [asking, setAsking] = useState(false);
+  /** Dentro de la foto: preguntar antes de eliminar, o corregir su fecha. */
+  const [panel, setPanel] = useState<"delete" | "date" | null>(null);
+  const [date, setDate] = useState("");
   const [error, setError] = useState(false);
-  const [deleting, startDeleting] = useTransition();
+  const [saving, startSaving] = useTransition();
   // La última foto se conserva mientras la ventana se desvanece al cerrar.
   const [last, setLast] = useState<PhotoView | null>(null);
 
@@ -85,17 +94,17 @@ export function PhotoViewer({
   }, [open, openId]);
 
   useEffect(() => {
-    if (asking) askRef.current?.focus();
-  }, [asking]);
+    if (panel) askRef.current?.focus();
+  }, [panel]);
 
   const show = (id: string | undefined) => {
-    if (!id || deleting) return;
-    setAsking(false);
+    if (!id || saving) return;
+    setPanel(null);
     setError(false);
     onShow(id);
   };
   const step = (by: number) => {
-    if (many && !asking) show(photos[(index + by + photos.length) % photos.length]?.id);
+    if (many && !panel) show(photos[(index + by + photos.length) % photos.length]?.id);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -108,25 +117,36 @@ export function PhotoViewer({
     if (Math.abs(moved) > SWIPE) step(moved < 0 ? 1 : -1);
   };
 
-  const cancelDelete = () => {
-    setAsking(false);
+  const cancelPanel = () => {
+    const from = panel;
+    setPanel(null);
     setError(false);
-    requestAnimationFrame(() => deleteRef.current?.focus());
+    requestAnimationFrame(() => actionsRef.current?.querySelector<HTMLElement>(`[data-opens="${from}"]`)?.focus());
   };
   const confirmDelete = () => {
     if (!photo) return;
     // La siguiente; si era la última, la anterior.
     const next = photos[index + 1] ?? photos[index - 1];
     setError(false);
-    startDeleting(async () => {
+    startSaving(async () => {
       const deleted = await deleteGalleryPhoto(animalId, photo.id).catch(() => false);
       if (!deleted) {
         setError(true);
         return;
       }
-      setAsking(false);
+      setPanel(null);
       if (next) onShow(next.id);
       else onClose();
+    });
+  };
+
+  const saveDate = () => {
+    if (!photo || !date) return;
+    setError(false);
+    startSaving(async () => {
+      const saved = date === photo.iso && photo.ownDate ? true : await changePhotoDate(animalId, photo.id, date).catch(() => false);
+      if (saved) cancelPanel();
+      else setError(true);
     });
   };
 
@@ -138,13 +158,13 @@ export function PhotoViewer({
       onKeyDown={onKeyDown}
       onCancel={(event) => {
         // Escape cancela primero la pregunta.
-        if (asking || deleting) {
+        if (panel || saving) {
           event.preventDefault();
-          if (!deleting) cancelDelete();
+          if (!saving) cancelPanel();
         }
       }}
       onClose={() => {
-        setAsking(false);
+        setPanel(null);
         setError(false);
         onClose();
       }}
@@ -153,7 +173,7 @@ export function PhotoViewer({
         <div className={styles.content}>
           <div className={styles.bar}>
             <span className={styles.barTitle}>{t.carousel(name)}</span>
-            <button type="button" className={styles.round} aria-label={t.close} disabled={deleting} onClick={() => dialogRef.current?.close()}>
+            <button type="button" className={styles.round} aria-label={t.close} disabled={saving} onClick={() => dialogRef.current?.close()}>
               <Icon name="x" />
             </button>
           </div>
@@ -168,7 +188,7 @@ export function PhotoViewer({
             {/* Foto privada: no pasa por la optimización de Next. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img key={photo.id} src={photo.large} alt={photo.alt} className={styles.photo} />
-            {many && !asking ? (
+            {many && !panel ? (
               <>
                 <button type="button" className={styles.arrow} data-side="previous" aria-label={t.previous} onClick={() => step(-1)}>
                   <Icon name="chevronLeft" />
@@ -180,7 +200,7 @@ export function PhotoViewer({
             ) : null}
           </div>
 
-          {asking ? (
+          {panel === "delete" ? (
             <div key="ask" className={styles.side} role="group" aria-labelledby={`${uid}ask`}>
               <h2 id={`${uid}ask`} ref={askRef} tabIndex={-1} className={styles.askTitle}>
                 {t.deleteTitle}
@@ -195,11 +215,35 @@ export function PhotoViewer({
                 </p>
               ) : null}
               <div className={styles.actions}>
-                <Button block className={styles.confirm} loading={deleting} loadingLabel={t.deleting} onClick={confirmDelete}>
+                <Button block className={styles.confirm} loading={saving} loadingLabel={t.deleting} onClick={confirmDelete}>
                   <Icon name="trash" />
                   {t.deleteConfirm}
                 </Button>
-                <Button block variant="ghost" disabled={deleting} onClick={cancelDelete}>
+                <Button block variant="ghost" disabled={saving} onClick={cancelPanel}>
+                  {getMessages().ui.cancel}
+                </Button>
+              </div>
+            </div>
+          ) : panel === "date" ? (
+            <div key="date" className={styles.side} role="group" aria-labelledby={`${uid}date-title`}>
+              <h2 id={`${uid}date-title`} ref={askRef} tabIndex={-1} className={styles.askTitle}>
+                {t.dateTitle}
+              </h2>
+              <p className={styles.detail}>{t.dateText}</p>
+              <label htmlFor={`${uid}date`} className="visuallyHidden">
+                {t.dateField}
+              </label>
+              <DatePicker id={`${uid}date`} defaultValue={photo.iso} max={today} today={today} disabled={saving} onValueChange={setDate} />
+              {error ? (
+                <p role="alert" className={styles.error}>
+                  {t.dateFailed}
+                </p>
+              ) : null}
+              <div className={styles.actions}>
+                <Button block loading={saving} loadingLabel={t.dateSaving} onClick={saveDate}>
+                  {t.dateSave}
+                </Button>
+                <Button block variant="ghost" disabled={saving} onClick={cancelPanel}>
                   {getMessages().ui.cancel}
                 </Button>
               </div>
@@ -218,6 +262,7 @@ export function PhotoViewer({
                   {photo.detail ? `${photo.detail} · ` : null}
                   {t.position(Math.max(0, index) + 1, photos.length)}
                 </p>
+                {photo.ownDate ? null : <p className={styles.source}>{t.noOwnDate}</p>}
               </div>
               {failed ? (
                 <p role="alert" className={styles.error}>
@@ -225,18 +270,41 @@ export function PhotoViewer({
                 </p>
               ) : null}
               {canEdit ? (
-                <div className={styles.actions}>
+                <div ref={actionsRef} className={styles.actions}>
                   <Link href={`/mis-mascotas/${animalId}/foto?foto=${photo.id}&encuadrar=1`} className={styles.action}>
                     <Icon name="crop" />
                     {t.reframe}
                   </Link>
+                  <button
+                    type="button"
+                    className={styles.action}
+                    data-opens="date"
+                    onClick={() => {
+                      setDate(photo.iso);
+                      setPanel("date");
+                    }}
+                  >
+                    <Icon name="calendar" />
+                    {t.change}
+                  </button>
                   {photo.id === mainId ? null : (
                     <button type="button" className={styles.action} disabled={choosing} onClick={() => onChoose(photo.id)}>
                       <Icon name="check" />
                       {t.useAsMain}
                     </button>
                   )}
-                  <button ref={deleteRef} type="button" className={styles.action} data-tone="danger" onClick={() => setAsking(true)}>
+                  {photo.milestone ? (
+                    <button
+                      type="button"
+                      className={styles.action}
+                      aria-haspopup="dialog"
+                      onClick={() => onSwap({ milestone: photo.milestone!, label: photo.title })}
+                    >
+                      <Icon name="images" />
+                      {t.swap(photo.title)}
+                    </button>
+                  ) : null}
+                  <button type="button" className={styles.action} data-tone="danger" data-opens="delete" onClick={() => setPanel("delete")}>
                     <Icon name="trash" />
                     {t.delete}
                   </button>
@@ -246,7 +314,7 @@ export function PhotoViewer({
           )}
 
           {many ? (
-            <ul ref={stripRef} role="list" className={styles.strip} data-hidden={asking || undefined} inert={asking}>
+            <ul ref={stripRef} role="list" className={styles.strip} data-hidden={panel ? true : undefined} inert={panel !== null}>
               {photos.map((entry) => (
                 <li key={entry.id}>
                   <button

@@ -3,12 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { todayIn, toIsoDate } from "@/domain/animals/age";
+import { parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
 import { parseMilestone } from "@/domain/celebrations/celebrations";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
-import { addPhotoRow, deletePhotoRow, type NewPhoto, setMainPhoto } from "@/server/gallery";
+import {
+  addPhotoRow,
+  deletePhotoRow,
+  type NewPhoto,
+  setMainPhoto,
+  setPhotoDateRow,
+  setPhotoMilestoneRow,
+} from "@/server/gallery";
 import { parsePhotoCrop, processPhoto } from "@/server/photo-processing";
 import { removePhotoFiles, uploadPhoto } from "@/server/photos";
 
@@ -36,6 +43,18 @@ export type PhotoTarget = {
 const fail = (message: string, fieldError?: string): PhotoFormState => ({ status: "error", message, fieldError });
 
 const profile = (animalId: string) => `/mis-mascotas/${encodeURIComponent(animalId)}`;
+
+/** Primera fecha que acepta la base. */
+const FIRST_DAY = "1900-01-01";
+
+/** Día en que se tomó, ya validado: una fecha imposible o futura (cámara mal puesta) no cuenta. */
+async function takenOnOf(value: unknown): Promise<string | null> {
+  const date = typeof value === "string" ? parseCivilDate(value) : null;
+  const user = date ? await getCurrentUser() : null;
+  if (!date || !user) return null;
+  const iso = toIsoDate(date);
+  return iso >= FIRST_DAY && iso <= toIsoDate(todayIn(await getMyTimeZone(user.id))) ? iso : null;
+}
 
 /** Animal que la persona puede editar, o null. */
 async function editableAnimal(animalId: string) {
@@ -85,7 +104,11 @@ export async function uploadAnimalPhoto(
     formData,
     reframing
       ? { replaces: target.current }
-      : { milestone: parseMilestone(target.milestone), main: target.mode !== "gallery" },
+      : {
+          milestone: parseMilestone(target.milestone),
+          takenOn: await takenOnOf(formData.get("takenOn")),
+          main: target.mode !== "gallery",
+        },
   );
   if (typeof stored !== "string") return stored;
 
@@ -129,9 +152,28 @@ export async function chooseMainPhoto(animalId: string, photoId: string): Promis
   return saved;
 }
 
+/** «Cambiar fecha» en la foto en grande. */
+export async function changePhotoDate(animalId: string, photoId: string, takenOn: string): Promise<boolean> {
+  const [animal, date] = await Promise.all([editableAnimal(animalId), takenOnOf(takenOn)]);
+  if (!animal || !date || !z.uuid().safeParse(photoId).success) return false;
+  const saved = await setPhotoDateRow(animal.id, photoId, date);
+  if (saved) revalidatePath("/", "layout");
+  return saved;
+}
+
+/** Elige una foto de la galería para un festejo («birthday-2»). */
+export async function assignPhoto(animalId: string, photoId: string, milestoneSlug: string): Promise<boolean> {
+  const animal = await editableAnimal(animalId);
+  const milestone = parseMilestone(milestoneSlug);
+  if (!animal || !milestone || !z.uuid().safeParse(photoId).success) return false;
+  const saved = await setPhotoMilestoneRow(animal.id, photoId, milestone);
+  if (saved) revalidatePath("/", "layout");
+  return saved;
+}
+
 export type CelebrationResult = { ok: true; photoId: string } | { ok: false; message: string };
 
-/** Guarda la foto tomada en la celebración, con el festejo y el día de hoy. */
+/** Guarda la foto de la celebración con su festejo y el día en que se tomó (hoy, si no lo trae). */
 export async function saveCelebrationPhoto(
   animalId: string,
   milestoneSlug: string,
@@ -144,7 +186,7 @@ export async function saveCelebrationPhoto(
 
   const stored = await storePhoto(animal.id, formData, {
     milestone,
-    takenOn: toIsoDate(todayIn(await getMyTimeZone(user.id))),
+    takenOn: (await takenOnOf(formData.get("takenOn"))) ?? toIsoDate(todayIn(await getMyTimeZone(user.id))),
     main: formData.get("main") === "1",
   });
   if (typeof stored !== "string") return { ok: false, message: stored.message ?? t.errors.unexpected };

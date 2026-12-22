@@ -4,27 +4,33 @@ import { milestoneSlug } from "@/domain/celebrations/celebrations";
 import { milestoneLabel } from "@/features/celebrations/labels";
 import { getMessages } from "@/i18n";
 import { AddPhoto } from "./AddPhoto";
-import { type PhotoView, PhotoThumb } from "./Gallery";
+import { PhotoThumb, type PhotoView, PickTile } from "./Gallery";
+import { PhotoFilter, type PhotoFilterValue } from "./PhotoFilter";
 import type { GallerySections } from "./views";
 import styles from "./Gallery.module.css";
 
-/** Pestaña «Fotos» del perfil: sus cumpleaños, su primer año y las demás (maqueta de cumpleaños). */
+/** Pestaña «Fotos» del perfil: todas por fecha, o solo sus cumpleaños y su primer año (maqueta de la galería). */
 export function PhotosTab({
   animalId,
   sections,
   views,
+  start,
+  arrival,
   canEdit,
 }: {
   animalId: string;
   sections: GallerySections;
   views: PhotoView[];
+  /** Con qué se abre: «Festejos» si se llega a la foto de uno. */
+  start: PhotoFilterValue;
+  arrival: string;
   canEdit: boolean;
 }) {
   const t = getMessages().gallery;
-  const { years, months, more, needsDate, freshId } = sections;
-  const titleOf = (id: string) => views.find((view) => view.id === id)?.title ?? "";
+  const { all, years, months, needsDate, freshId } = sections;
 
   if (!canEdit && views.length === 0) return <p className={styles.empty}>{t.emptyReadOnly}</p>;
+  const dateOf = (id: string) => views.find((view) => view.id === id)?.date;
   return (
     <div className={styles.sections}>
       <div className={styles.head}>
@@ -35,95 +41,99 @@ export function PhotosTab({
         {canEdit ? <AddPhoto animalId={animalId} look="tab" /> : null}
       </div>
 
-      {needsDate && canEdit ? (
-        <section className={styles.invite}>
-          <Icon name="cake" />
-          <div>
-            <h3 className={styles.sectionTitle}>{t.noDateTitle}</h3>
-            <p>{t.noDateText}</p>
-          </div>
-          <ButtonLink href={`/mis-mascotas/${animalId}/editar`} variant="secondary" size="sm">
-            {t.noDateAction}
-          </ButtonLink>
-        </section>
-      ) : null}
-
-      {years ? (
-        <section>
-          <h3 className={styles.sectionTitle}>{years.kind === "home" ? t.homeYears : t.birthdays}</h3>
-          <ul role="list" className={styles.years}>
-            {years.tiles.map((tile) => (
-              <li key={tile.milestone.number}>
-                {tile.photoId ? (
-                  <PhotoThumb id={tile.photoId} label={milestoneLabel(tile.milestone)} fresh={tile.photoId === freshId} />
-                ) : canEdit ? (
-                  <AddPhoto
-                    animalId={animalId}
-                    milestone={milestoneSlug(tile.milestone)}
-                    look="tile"
-                    label={t.addFor(milestoneLabel(tile.milestone))}
-                  >
-                    <Icon name="camera" />
-                    {t.add}
-                  </AddPhoto>
-                ) : (
-                  <span className={styles.blank} />
-                )}
+      <PhotoFilter
+        initial={start}
+        arrival={arrival}
+        all={
+          all.length > 0 ? (
+            all.map((group) => (
+              <section key={group.year}>
+                <h3 className={styles.sectionTitle}>{group.year}</h3>
+                <ul role="list" className={styles.grid}>
+                  {group.tiles.map((tile) => (
+                    <li key={tile.photoId}>
+                      <PhotoThumb id={tile.photoId} label={tile.label} event={tile.event} fresh={tile.photoId === freshId} />
+                      <span className={styles.day}>{tile.day}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          ) : (
+            <div className={styles.none}>
+              <h3 className={styles.noneTitle}>{t.emptyTitle}</h3>
+              <p>{t.emptyText}</p>
+            </div>
+          )
+        }
+        events={
+          <>
+            {needsDate && canEdit ? (
+              <section className={styles.invite}>
+                <Icon name="cake" />
                 <div>
-                  <b className={styles.yearLabel}>{tile.label}</b>
-                  <span className={styles.yearDay}>{tile.photoId || !canEdit ? tile.day : t.missing}</span>
+                  <h3 className={styles.sectionTitle}>{t.noDateTitle}</h3>
+                  <p>{t.noDateText}</p>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {months ? (
-        <section>
-          <h3 className={styles.sectionTitle}>{t.firstYear}</h3>
-          <ul role="list" className={styles.months}>
-            {months.map((tile) => {
-              const label = milestoneLabel(tile.milestone);
-              return (
-                <li key={tile.number}>
-                  {tile.photoId ? (
-                    <PhotoThumb id={tile.photoId} label={label} fresh={tile.photoId === freshId} />
-                  ) : tile.reached && canEdit ? (
-                    <AddPhoto animalId={animalId} milestone={milestoneSlug(tile.milestone)} look="tile" label={t.addFor(label)}>
-                      <Icon name="camera" />
-                    </AddPhoto>
-                  ) : (
-                    <span className={styles.blank} />
-                  )}
-                  <span className={styles.monthLabel}>{tile.number === 12 ? label : t.monthTile(tile.number)}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ) : null}
-
-      {more.length > 0 || canEdit ? (
-        <section>
-          <h3 className={styles.sectionTitle}>{t.more}</h3>
-          <ul role="list" className={styles.grid}>
-            {more.map((photo) => (
-              <li key={photo.id}>
-                <PhotoThumb id={photo.id} label={titleOf(photo.id)} fresh={photo.id === freshId} />
-              </li>
-            ))}
-            {canEdit ? (
-              <li>
-                <AddPhoto animalId={animalId} look="tile" label={t.addOther}>
-                  <Icon name="plus" />
-                  {t.add}
-                </AddPhoto>
-              </li>
+                <ButtonLink href={`/mis-mascotas/${animalId}/editar`} variant="secondary" size="sm">
+                  {t.noDateAction}
+                </ButtonLink>
+              </section>
             ) : null}
-          </ul>
-        </section>
-      ) : null}
+
+            {years ? (
+              <section>
+                <h3 className={styles.sectionTitle}>{years.kind === "home" ? t.homeYears : t.birthdays}</h3>
+                <ul role="list" className={styles.years}>
+                  {years.tiles.map((tile) => (
+                    <li key={tile.milestone.number}>
+                      {tile.photoId ? (
+                        <PhotoThumb id={tile.photoId} label={milestoneLabel(tile.milestone)} fresh={tile.photoId === freshId} />
+                      ) : canEdit ? (
+                        <PickTile milestone={milestoneSlug(tile.milestone)} label={milestoneLabel(tile.milestone)}>
+                          <Icon name="camera" />
+                          {t.add}
+                        </PickTile>
+                      ) : (
+                        <span className={styles.blank} />
+                      )}
+                      <div>
+                        <b className={styles.yearLabel}>{tile.label}</b>
+                        <span className={styles.yearDay}>{tile.photoId ? dateOf(tile.photoId) : canEdit ? t.missing : null}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {months ? (
+              <section>
+                <h3 className={styles.sectionTitle}>{t.firstYear}</h3>
+                <ul role="list" className={styles.months}>
+                  {months.map((tile) => {
+                    const label = milestoneLabel(tile.milestone);
+                    return (
+                      <li key={tile.number}>
+                        {tile.photoId ? (
+                          <PhotoThumb id={tile.photoId} label={label} fresh={tile.photoId === freshId} />
+                        ) : tile.reached && canEdit ? (
+                          <PickTile milestone={milestoneSlug(tile.milestone)} label={label}>
+                            <Icon name="camera" />
+                          </PickTile>
+                        ) : (
+                          <span className={styles.blank} />
+                        )}
+                        <span className={styles.monthLabel}>{tile.number === 12 ? label : t.monthTile(tile.number)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+          </>
+        }
+      />
     </div>
   );
 }

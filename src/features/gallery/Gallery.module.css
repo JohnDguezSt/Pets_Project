@@ -293,6 +293,67 @@
     gap: var(--space-2);
   }
 
+  .day {
+    display: block;
+    margin-block-start: 0.1875rem;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .filter {
+    display: inline-flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0 var(--space-4);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-tab-in) var(--easing-standard),
+      color var(--motion-tab-in) var(--easing-standard);
+  }
+
+  .filter > svg {
+    --icon-size: 1.1875rem;
+  }
+
+  .filter[aria-pressed="true"] {
+    border-color: var(--color-brand-primary);
+    background-color: var(--color-accent-violet);
+    color: var(--color-text-link);
+  }
+
+  .none {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+    padding: var(--space-6) var(--space-5);
+    border-radius: var(--radius-card);
+    background-color: var(--color-tile-amber);
+    color: var(--color-text-on-accent);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+  }
+
+  .noneTitle {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+  }
+
   .thumb,
   .add,
   .blank {
@@ -350,6 +411,17 @@
     color: var(--color-on-photo-text);
     font-size: var(--font-size-13);
     font-weight: var(--font-weight-bold);
+  }
+
+  /* En «Todas» las fotos son más chicas: la etiqueta también. */
+  .grid .fresh {
+    inset-block-start: var(--space-1-5);
+    inset-inline-start: var(--space-1-5);
+    gap: var(--space-1);
+    max-inline-size: calc(100% - 2 * var(--space-1-5));
+    min-block-size: 1.5rem;
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-12);
   }
 
   .add {

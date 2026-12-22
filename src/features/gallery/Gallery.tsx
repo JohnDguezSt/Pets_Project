@@ -16,6 +16,8 @@ import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
+import { AddPhoto } from "./AddPhoto";
+import { PhotoPicker, type PickTarget } from "./PhotoPicker";
 import { PhotoViewer } from "./PhotoViewer";
 import styles from "./Gallery.module.css";
 
@@ -24,10 +26,18 @@ export type PhotoView = {
   id: string;
   large: string;
   thumbnail: string;
-  /** «3 años», «5 meses» o el día en que se agregó. */
+  /** «3 años», «5 meses» o su fecha. */
   title: string;
-  /** Día del festejo («22 dic 2026»), o null. */
+  /** Su fecha («22 dic 2026») si el título es un festejo; si no, null. */
   detail: string | null;
+  /** Festejo al que pertenece («birthday-3»), o null. */
+  milestone: string | null;
+  /** «22 dic 2026», o «Diciembre de 2026». */
+  date: string;
+  /** La misma fecha, AAAA-MM-DD. */
+  iso: string;
+  /** false: no traía fecha y se usa el día en que se subió. */
+  ownDate: boolean;
   alt: string;
 };
 
@@ -42,6 +52,8 @@ type GalleryContext = {
   go: (index: number) => void;
   /** Abre una foto en grande. */
   view: (id: string) => void;
+  /** Elige la foto de un festejo. */
+  pick: (target: PickTarget) => void;
   setTrack: (element: HTMLDivElement | null) => void;
   choose: (id: string) => void;
   choosing: boolean;
@@ -71,6 +83,7 @@ export function GalleryProvider({
   photos: incoming,
   mainId: savedMainId,
   initialId,
+  today,
   children,
 }: {
   animalId: string;
@@ -81,6 +94,8 @@ export function GalleryProvider({
   mainId: string | null;
   /** Foto con la que se abre (?foto=). */
   initialId?: string;
+  /** Hoy en la zona de la persona (AAAA-MM-DD). */
+  today: string;
   children: ReactNode;
 }) {
   const track = useRef<HTMLDivElement | null>(null);
@@ -89,6 +104,7 @@ export function GalleryProvider({
   const [shown, setShown] = useState(() => Math.max(0, incoming.findIndex((photo) => photo.id === initialId)));
   const [chosen, setChosen] = useState<{ id: string; over: string | null } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [picking, setPicking] = useState<PickTarget | null>(null);
   const [failed, setFailed] = useState(false);
   const [choosing, startChoosing] = useTransition();
 
@@ -136,6 +152,7 @@ export function GalleryProvider({
       setFailed(false);
       setViewing(id);
     },
+    pick: setPicking,
     setTrack: (element) => {
       track.current = element;
     },
@@ -166,7 +183,9 @@ export function GalleryProvider({
         canEdit={canEdit}
         choosing={choosing}
         failed={failed}
+        today={today}
         onShow={value.view}
+        onSwap={setPicking}
         onChoose={value.choose}
         onClose={() => {
           // El carrusel del perfil se queda en la última que se vio.
@@ -175,6 +194,18 @@ export function GalleryProvider({
           setViewing(null);
         }}
       />
+      {canEdit ? (
+        <PhotoPicker
+          animalId={animalId}
+          photos={photos}
+          target={picking}
+          onPicked={(id) => {
+            // Si se cambió desde la foto en grande, se ve la nueva.
+            if (viewing) setViewing(id);
+          }}
+          onClose={() => setPicking(null)}
+        />
+      ) : null}
     </Context>
   );
 }
@@ -289,7 +320,18 @@ export function PhotoCaption({ placement }: { placement: "wide" | "compact" }) {
 }
 
 /** Miniatura de la pestaña Fotos: al tocarla se abre en grande. */
-export function PhotoThumb({ id, label, fresh = false }: { id: string; label: string; fresh?: boolean }) {
+export function PhotoThumb({
+  id,
+  label,
+  fresh = false,
+  event,
+}: {
+  id: string;
+  label: string;
+  fresh?: boolean;
+  /** Festejo que se marca con un pastel («3 años»). */
+  event?: string | null;
+}) {
   const t = getMessages().gallery;
   const { photos, view } = useGallery();
   const photo = photos.find((entry) => entry.id === id);
@@ -311,7 +353,30 @@ export function PhotoThumb({ id, label, fresh = false }: { id: string; label: st
           <Icon name="sparkles" size="sm" />
           {t.fresh}
         </span>
+      ) : event ? (
+        <span className={styles.fresh}>
+          <Icon name="cake" size="sm" />
+          {event}
+        </span>
       ) : null}
+    </button>
+  );
+}
+
+/** Festejo sin foto: subir una o elegirla de su galería. Con la galería vacía, abre directo la cámara o las fotos. */
+export function PickTile({ milestone, label, children }: PickTarget & { children: ReactNode }) {
+  const { animalId, photos, pick } = useGallery();
+  const name = getMessages().gallery.addFor(label);
+  if (photos.length === 0) {
+    return (
+      <AddPhoto animalId={animalId} milestone={milestone} look="tile" label={name}>
+        {children}
+      </AddPhoto>
+    );
+  }
+  return (
+    <button type="button" className={styles.add} aria-label={name} aria-haspopup="dialog" onClick={() => pick({ milestone, label })}>
+      {children}
     </button>
   );
 }

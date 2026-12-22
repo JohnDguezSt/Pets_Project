@@ -10,10 +10,10 @@ import styles from "./Gallery.module.css";
 
 type AddPhotoProps = {
   animalId: string;
-  /** Festejo al que pertenece («birthday-2»); sin él, va a «Más fotos». */
+  /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
   milestone?: string;
-  /** `photo`: sobre el borde de la foto del perfil. `tab`: arriba en la pestaña. `tile`: cuadro de la galería. */
-  look: "photo" | "tab" | "tile";
+  /** `photo`: sobre el borde de la foto del perfil. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. */
+  look: "photo" | "tab" | "tile" | "sheet";
   /** Nombre completo cuando el texto visible no basta. */
   label?: string;
   children?: ReactNode;
@@ -37,7 +37,7 @@ export function AddPhoto({ animalId, milestone, look, label, children }: AddPhot
         type="file"
         accept="image/jpeg,image/png,image/webp"
         hidden
-        data-testid={`add-photo-${milestone ?? look}`}
+        data-testid={`add-photo-${look === "sheet" ? look : (milestone ?? look)}`}
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           // Permite elegir otra vez la misma foto.
@@ -47,8 +47,8 @@ export function AddPhoto({ animalId, milestone, look, label, children }: AddPhot
           router.push(`/mis-mascotas/${animalId}/foto?${milestone ? `festejo=${milestone}` : "nueva=1"}`);
         }}
       />
-      {look === "tab" ? (
-        <Button onClick={open}>{content}</Button>
+      {look === "tab" || look === "sheet" ? (
+        <Button block={look === "sheet"} onClick={open}>{content}</Button>
       ) : (
         <button type="button" className={look === "photo" ? styles.addOnPhoto : styles.add} aria-label={label} onClick={open}>
           {content}
