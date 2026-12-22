@@ -28,6 +28,13 @@ export type AnimalSummary = {
 
 export type AnimalDetail = AnimalSummary & {
   taxonId: string;
+  /** Identificador de la especie en el catálogo («perro», «ave»…). */
+  speciesSlug: string;
+  breed: string | null;
+  /** Señas particulares. */
+  marks: string | null;
+  /** Número de microchip normalizado (sin espacios). */
+  microchip: string | null;
   sterilized: Enums["tri_state"] | null;
   /** Carpeta de la foto en el bucket, o null. */
   photoPath: string | null;
@@ -88,7 +95,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     supabase
       .from("animals")
       .select(
-        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, taxon:taxa(common_name_es, care_group)",
+        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, distinguishing_marks, microchip, taxon:taxa(slug, common_name_es, care_group)",
       )
       .eq("id", id)
       .eq("status", "active")
@@ -109,6 +116,10 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     id: row.id,
     name: row.name,
     taxonId: row.taxon_id,
+    speciesSlug: row.taxon.slug,
+    breed: row.breed,
+    marks: row.distinguishing_marks,
+    microchip: row.microchip,
     speciesName: row.taxon.common_name_es,
     careGroup: row.taxon.care_group,
     speciesUncertain: row.taxon_certainty === "uncertain",
@@ -123,6 +134,18 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     updatedAt: row.updated_at,
     canEdit: (bond.data?.length ?? 0) > 0,
   };
+}
+
+/**
+ * Nombre de otro animal de la persona con ese microchip, o null. RLS limita la
+ * búsqueda a los suyos: nunca revela si otra cuenta ya registró el número.
+ */
+export async function findMyAnimalByMicrochip(microchip: string, exceptId?: string): Promise<string | null> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase.from("animals").select("name").eq("microchip", microchip).eq("status", "active");
+  if (exceptId) query = query.neq("id", exceptId);
+  const { data } = await query.limit(1);
+  return data?.[0]?.name ?? null;
 }
 
 /** Catálogo de especies para el formulario de alta. */

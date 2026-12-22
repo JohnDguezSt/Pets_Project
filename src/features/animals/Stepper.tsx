@@ -3,7 +3,7 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
 import styles from "./Stepper.module.css";
 
-const animalIcons: IconName[] = ["pawPrint", "cake", "venusAndMars", "camera"];
+const animalIcons: IconName[] = ["pawPrint", "cake", "venusAndMars", "search", "camera"];
 
 /**
  * Indicador de pasos («Registrar mascota» por defecto, o los que se pasen).

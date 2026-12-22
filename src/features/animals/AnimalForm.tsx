@@ -4,13 +4,15 @@ import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { Blob, FormField } from "@/design-system/patterns";
-import { Button, Checkbox, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { Button, Checkbox, Combobox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
+import { breedKind } from "@/domain/animals/breed";
+import { formatMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
-import { type AnimalField, type AnimalFormState, type AnimalFormValues, OTHER_SPECIES } from "./form-state";
+import { type AnimalField, type AnimalFormState, type AnimalFormValues, BREED_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { quickPickIcon } from "./species-icon";
 import { Stepper } from "./Stepper";
 import styles from "./AnimalForm.module.css";
@@ -25,8 +27,9 @@ type AnimalFormProps = FieldsProps & {
   /** Server Action: createAnimal para el alta o updateAnimal ligada al animal. */
   action: (state: AnimalFormState, formData: FormData) => Promise<AnimalFormState>;
   /**
-   * `create`: «Registrar mascota» por pasos (entrada, 1 nombre y especie,
-   * 2 nacimiento, 3 sexo y esterilización; se guarda al terminar el 3).
+   * `create`: «Registrar mascota» por pasos (entrada, 1 nombre, especie y raza,
+   * 2 nacimiento, 3 sexo y esterilización, 4 señas y microchip; se guarda al
+   * terminar el 4).
    * `edit`: una sola pantalla con los datos cargados.
    */
   mode: "create" | "edit";
@@ -37,7 +40,10 @@ type AnimalFormProps = FieldsProps & {
 };
 
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
-const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, birth: 2, arrived: 2 };
+const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, microchip: 4 };
+
+/** Último paso del formulario: ahí se guarda. La foto (paso 5) va en otra pantalla. */
+const LAST_STEP = 4;
 
 export function AnimalForm({ catalog, today, action: submit, mode, initialValues, header }: AnimalFormProps) {
   const t = getMessages().animalForm;
@@ -46,7 +52,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   const stepLabelRef = useRef<HTMLParagraphElement>(null);
   const introTitleRef = useRef<HTMLHeadingElement>(null);
   const wizard = mode === "create";
-  // 0 = entrada «¿Nueva mascota?»; 1–3 = pasos del formulario.
+  // 0 = entrada «¿Nueva mascota?»; 1–4 = pasos del formulario.
   const [step, setStep] = useState(wizard ? 0 : 1);
   const [moved, setMoved] = useState(false);
   const [clientErrors, setClientErrors] = useState<Partial<Record<AnimalField, string>>>({});
@@ -61,13 +67,13 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
     setMoved(false);
     if (wizard) {
       const fields = Object.keys(state.fieldErrors ?? {}) as AnimalField[];
-      setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field])) : 3);
+      setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field])) : LAST_STEP);
     }
   }
 
   useFocusResult(formRef, state);
 
-  // Al cambiar de paso a mano, el foco va al texto «Paso N de 4» (o al título de la entrada).
+  // Al cambiar de paso a mano, el foco va al texto «Paso N de 5» (o al título de la entrada).
   useEffect(() => {
     if (!moved) return;
     (step === 0 ? introTitleRef.current : stepLabelRef.current)?.focus();
@@ -100,19 +106,21 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
     go(step + 1);
   };
 
-  // Enter en un campo de los pasos 1 y 2 avanza en vez de guardar a medias.
+  // Enter en un campo antes del último paso avanza en vez de guardar a medias.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
-    if (wizard && step < 3) {
+    if (wizard && step < LAST_STEP) {
       event.preventDefault();
       next();
     }
   };
 
-  // Enter en un campo de texto de los pasos 1 y 2 equivale a «Continuar»
+  // Enter en un campo de texto antes del último paso equivale a «Continuar»
   // (sin botón de envío visible, el navegador no siempre envía el formulario).
   const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     const target = event.target as HTMLElement;
-    if (!wizard || step >= 3 || event.key !== "Enter" || target.tagName !== "INPUT") return;
+    if (!wizard || step >= LAST_STEP || event.key !== "Enter" || target.tagName !== "INPUT") return;
+    // Enter ya eligió una sugerencia de la lista: no avanza.
+    if (event.defaultPrevented) return;
     if ((target as HTMLInputElement).type === "checkbox" || (target as HTMLInputElement).type === "radio") return;
     event.preventDefault();
     next();
@@ -167,6 +175,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
           key={state.attempt}
           values={state.values ?? {}}
           errors={errors}
+          repeatedMicrochip={state.repeatedMicrochip}
           catalog={catalog}
           today={today}
           wizard={wizard}
@@ -177,21 +186,26 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
             <SubmitButton block="mobile" pendingLabel={t.submitting}>
               {t.saveChanges}
             </SubmitButton>
-          ) : step < 3 ? (
+          ) : step < LAST_STEP ? (
             <>
-              <Button block onClick={next}>
+              <Button block="mobile" onClick={next}>
                 {t.continue}
               </Button>
               {step === 2 ? (
-                <Button block variant="ghost" onClick={skipBirth}>
+                <Button block="mobile" variant="ghost" onClick={skipBirth}>
                   {t.skipStep}
                 </Button>
               ) : null}
             </>
           ) : (
-            <SubmitButton block pendingLabel={t.submitting}>
-              {t.saveAndContinue}
-            </SubmitButton>
+            <>
+              <SubmitButton block="mobile" pendingLabel={t.submitting}>
+                {t.saveAndContinue}
+              </SubmitButton>
+              <SubmitButton block="mobile" variant="ghost" name="skip_identity" pendingLabel={t.submitting}>
+                {t.skipStep}
+              </SubmitButton>
+            </>
           )}
         </div>
       </form>
@@ -202,16 +216,17 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
 type FieldsState = {
   values: AnimalFormValues;
   errors: Partial<Record<AnimalField, string>>;
+  repeatedMicrochip?: string;
   wizard: boolean;
   step: number;
 };
 
 /**
  * Todos los campos quedan montados aunque su paso esté oculto: así el
- * formulario envía todo junto en el paso 3 y lo escrito no se pierde al ir y
+ * formulario envía todo junto en el paso 4 y lo escrito no se pierde al ir y
  * volver entre pasos.
  */
-function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & FieldsProps) {
+function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step }: FieldsState & FieldsProps) {
   const t = getMessages().animalForm;
   // Ids únicos por formulario: Next conserva ocultas las páginas visitadas y
   // dos formularios con los mismos ids romperían la asociación de etiquetas.
@@ -236,6 +251,11 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
       : []),
     { value: OTHER_SPECIES, label: t.otherSpecies, hint: t.otherSpeciesHint },
   ];
+
+  // Al cambiar de especie la raza se vacía; si se vuelve a la guardada, reaparece.
+  const speciesSlug = catalog.quickPicks.find((taxon) => taxon.id === species)?.slug ?? "";
+  const breed = species ? breedKind(speciesSlug) : "none";
+  const breedSuggestions = t.breedSuggestions[speciesSlug] ?? [];
 
   const birthError = errors.birth;
   const monthError = birthError === t.validation.birthMonthRequired ? birthError : undefined;
@@ -305,6 +325,26 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
           </FormField>
         ) : null}
         <Checkbox id={id("taxon_uncertain")} name="taxon_uncertain" label={t.uncertain} defaultChecked={values.uncertain} />
+        {breed === "none" ? null : (
+          <div key={species} className="enter">
+            <FormField
+              id={id("breed")}
+              label={<OptionalLabel>{t.breedLabels[breed]}</OptionalLabel>}
+              hint={breedSuggestions.length > 0 ? t.breedHint : t.varietyHint}
+              error={errors.breed}
+            >
+              {(control) => (
+                <Combobox
+                  {...control}
+                  name="breed"
+                  maxLength={BREED_MAX}
+                  suggestions={breedSuggestions}
+                  defaultValue={species === values.taxonChoice ? values.breed : undefined}
+                />
+              )}
+            </FormField>
+          </div>
+        )}
       </div>
 
       {/* Al editar, el orden sigue la maqueta de escritorio: sexo y esterilización antes del nacimiento. */}
@@ -427,7 +467,78 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
           {sterilizedField}
         </div>
       ) : null}
+
+      <div className={styles.step} hidden={hiddenUnless(4)}>
+        <MarksField id={id("marks")} defaultValue={values.marks} error={errors.marks} />
+        <FormField
+          id={id("microchip")}
+          label={<OptionalLabel>{t.microchip}</OptionalLabel>}
+          hint={t.microchipHint}
+          error={errors.microchip}
+        >
+          {(control) => (
+            <Input
+              {...control}
+              name="microchip"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              maxLength={24}
+              defaultValue={values.microchip}
+              onBlur={(event) => {
+                event.target.value = formatMicrochip(normalizeMicrochip(event.target.value));
+              }}
+            />
+          )}
+        </FormField>
+        {repeatedMicrochip ? (
+          <div className={`${styles.repeated} enter`} role="status" data-form-message tabIndex={-1}>
+            <Icon name="info" />
+            <p>{t.microchipRepeated(repeatedMicrochip)}</p>
+            <input type="hidden" name="microchip_seen" value={values.microchipSeen} />
+          </div>
+        ) : null}
+      </div>
     </>
+  );
+}
+
+/** «Raza (opcional)»: la marca va dentro de la etiqueta, en peso normal. */
+function OptionalLabel({ children }: { children: string }) {
+  return (
+    <>
+      {children} <span className={styles.optional}>({getMessages().ui.optional})</span>
+    </>
+  );
+}
+
+function MarksField({ id, defaultValue = "", error }: { id: string; defaultValue?: string; error?: string }) {
+  const t = getMessages().animalForm;
+  const [length, setLength] = useState(defaultValue.replace(/\r\n?/g, "\n").length);
+  return (
+    <FormField
+      id={id}
+      label={<OptionalLabel>{t.marks}</OptionalLabel>}
+      hint={
+        <span className={styles.counted}>
+          <span>{t.marksHint}</span>
+          <span>
+            {length}/{MARKS_MAX}
+          </span>
+        </span>
+      }
+      error={error}
+    >
+      {(control) => (
+        <Textarea
+          {...control}
+          name="marks"
+          maxLength={MARKS_MAX}
+          defaultValue={defaultValue}
+          onChange={(event) => setLength(event.target.value.length)}
+        />
+      )}
+    </FormField>
   );
 }
 

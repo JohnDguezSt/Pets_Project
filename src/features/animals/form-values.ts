@@ -1,4 +1,5 @@
 import type { CivilDate } from "@/domain/animals/age";
+import { formatMicrochip } from "@/domain/animals/microchip";
 import { hasMonthlyCelebrations, monthsReached } from "@/domain/celebrations/celebrations";
 import { factsOf } from "@/features/celebrations/model";
 import type { AnimalDetail, SpeciesCatalog } from "@/server/animals";
@@ -25,5 +26,8 @@ export function formValuesFrom(animal: AnimalDetail, catalog: SpeciesCatalog, to
     birthYear: animal.birthDatePrecision === "year" || animal.birthDatePrecision === "month" ? year : undefined,
     arrivedOn: animal.arrivedOn ?? undefined,
     celebrateMonths: asksMonths ? animal.celebrateMonths : undefined,
+    breed: animal.breed ?? undefined,
+    marks: animal.marks ?? undefined,
+    microchip: animal.microchip ? formatMicrochip(animal.microchip) : undefined,
   };
 }

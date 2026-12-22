@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { CivilDate } from "@/domain/animals/age";
 import { parseCivilDate, toIsoDate } from "@/domain/animals/age";
+import { isValidMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { getMessages } from "@/i18n";
-import { type AnimalFormValues, OTHER_SPECIES } from "./form-state";
+import { type AnimalFormValues, BREED_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 
 const v = getMessages().animalForm.validation;
 
@@ -27,6 +28,24 @@ const nameSchema = z
   // Sin caracteres de control (la base también lo exige).
   .refine((value) => !/\p{Cc}/u.test(value), v.nameInvalid);
 
+const breedSchema = z
+  .string()
+  .trim()
+  .max(BREED_MAX, v.breedTooLong)
+  .refine((value) => !/\p{Cc}/u.test(value), v.textInvalid);
+
+// Los formularios envían los saltos de línea como \r\n; se guardan como \n.
+const marksSchema = z
+  .string()
+  .transform((value) => value.replace(/\r\n?/g, "\n").trim())
+  .refine((value) => value.length <= MARKS_MAX, v.marksTooLong)
+  .refine((value) => !/\p{Cc}/u.test(value.replaceAll("\n", "")), v.textInvalid);
+
+const microchipSchema = z
+  .string()
+  .transform(normalizeMicrochip)
+  .refine((value) => !value || isValidMicrochip(value), v.microchipInvalid);
+
 export function animalSchema(today: CivilDate) {
   const todayIso = toIsoDate(today);
 
@@ -45,6 +64,9 @@ export function animalSchema(today: CivilDate) {
       birthYear: z.string().optional(),
       arrivedOn: z.string().optional(),
       celebrateMonths: z.boolean().optional(),
+      breed: z.string().optional(),
+      marks: z.string().optional(),
+      microchip: z.string().optional(),
     })
     .transform((input, ctx) => {
       const name = nameSchema.safeParse(input.name);
@@ -95,6 +117,15 @@ export function animalSchema(today: CivilDate) {
         }
       }
 
+      const breed = breedSchema.safeParse(input.breed ?? "");
+      const marks = marksSchema.safeParse(input.marks ?? "");
+      const microchip = microchipSchema.safeParse(input.microchip ?? "");
+      for (const [path, result] of Object.entries({ breed, marks, microchip })) {
+        if (!result.success) {
+          ctx.addIssue({ code: "custom", path: [path], message: result.error.issues[0]!.message });
+        }
+      }
+
       return {
         name: name.data ?? "",
         taxonId: taxonId.data ?? "",
@@ -106,6 +137,9 @@ export function animalSchema(today: CivilDate) {
         /** undefined = el formulario no lo preguntó (alta): no se cambia. */
         arrivedOn: input.arrivedOn === undefined ? undefined : arrivedOn,
         celebrateMonths: input.celebrateMonths,
+        breed: breed.data || null,
+        marks: marks.data || null,
+        microchip: microchip.data || null,
       };
     });
 }
@@ -118,6 +152,8 @@ export function readAnimalForm(formData: FormData): AnimalFormValues {
     const value = formData.get(name);
     return typeof value === "string" ? value : undefined;
   };
+  // «Omitir este paso» guarda sin señas ni microchip.
+  const skipped = formData.has("skip_identity");
   return {
     name: text("name"),
     taxonChoice: text("taxon"),
@@ -131,5 +167,9 @@ export function readAnimalForm(formData: FormData): AnimalFormValues {
     sterilized: text("sterilized"),
     arrivedOn: text("arrived_on"),
     celebrateMonths: formData.has("celebrate_months_asked") ? formData.get("celebrate_months") === "on" : undefined,
+    breed: text("breed"),
+    marks: skipped ? undefined : text("marks"),
+    microchip: skipped ? undefined : text("microchip"),
+    microchipSeen: text("microchip_seen"),
   };
 }

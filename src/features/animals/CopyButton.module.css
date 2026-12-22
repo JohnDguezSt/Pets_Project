@@ -1,0 +1,8 @@
+@layer components {
+  /* En móvil no cabe junto al número: solo el texto. */
+  @media (width < 64rem) {
+    .icon {
+      display: none;
+    }
+  }
+}
