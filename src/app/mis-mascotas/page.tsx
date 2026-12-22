@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { Icon } from "@/design-system/icons";
 import { appear, Blob, Loading, Skeleton } from "@/design-system/patterns";
@@ -6,11 +7,14 @@ import { ButtonLink } from "@/design-system/primitives";
 import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { formatAge } from "@/features/animals/format-age";
-import { PetCard, PetCardSkeleton } from "@/features/animals/PetCard";
+import { PetList, PetListSkeleton } from "@/features/animals/PetList";
+import { PetMosaic, PetMosaicSkeleton } from "@/features/animals/PetMosaic";
+import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/animals/pets-view";
+import { PetsViews } from "@/features/animals/PetsViews";
 import { AppShell } from "@/features/shell/AppShell";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
-import { getMyTimeZone, listMyAnimals } from "@/server/animals";
+import { type AnimalSummary, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./page.module.css";
 
@@ -22,10 +26,20 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
 export default function MyPetsPage() {
   return (
     <AppShell current="pets" tabBar>
-      <Suspense fallback={<MyPetsLoading />}>
-        <MyPets />
+      <Suspense fallback={<MyPetsLoading view="mosaic" />}>
+        <MyPetsInChosenView />
       </Suspense>
     </AppShell>
+  );
+}
+
+/** Lee la vista elegida antes que los datos, para que el esqueleto ya sea el de esa vista. */
+async function MyPetsInChosenView() {
+  const view = parsePetsView((await cookies()).get(PETS_VIEW_COOKIE)?.value);
+  return (
+    <Suspense fallback={<MyPetsLoading view={view} />}>
+      <MyPets view={view} />
+    </Suspense>
   );
 }
 
@@ -35,45 +49,40 @@ const title = (
   </>
 );
 
-function AddButton({ block = false }: { block?: boolean }) {
+/** «Registrar mascota»; junto al selector, en móvil queda solo el +. */
+function AddButton({ compact = false }: { compact?: boolean }) {
   return (
-    <ButtonLink href="/mis-mascotas/nueva" block={block}>
+    <ButtonLink href="/mis-mascotas/nueva" className={compact ? styles.addCompact : undefined}>
       <Icon name="plus" />
-      {t.add}
+      <span className={compact ? styles.addLabel : undefined}>{t.add}</span>
     </ButtonLink>
   );
 }
 
 /** Mientras llegan las mascotas (maqueta, sección 12): todo lo demás ya está. */
-function MyPetsLoading() {
+function MyPetsLoading({ view }: { view: PetsView }) {
   return (
     <>
-      <ShellHeader
-        title={title}
-        subtitle={
-          <span className={styles.desktopOnly}>
-            <Skeleton shape="line" width="11rem" />
-          </span>
+      <ShellHeader title={title} subtitle={<Skeleton shape="line" width="11rem" />} />
+      <PetsViews
+        initial={view}
+        action={<AddButton compact />}
+        mosaic={
+          <Loading label={getMessages().ui.loadingPets}>
+            <PetMosaicSkeleton />
+          </Loading>
+        }
+        list={
+          <Loading label={getMessages().ui.loadingPets}>
+            <PetListSkeleton />
+          </Loading>
         }
       />
-      <div className={styles.addTop}>
-        <AddButton />
-      </div>
-      <Loading label={getMessages().ui.loadingPets} className={`${styles.grid} ${styles.loadingGrid}`}>
-        <PetCardSkeleton featured widths={["45%", "25%"]} />
-        <PetCardSkeleton widths={["70%", "40%"]} />
-        <PetCardSkeleton widths={["60%", "45%"]} />
-        <PetCardSkeleton widths={["55%", "45%"]} />
-        <PetCardSkeleton widths={["65%", "30%"]} />
-      </Loading>
-      <div className={styles.addBottom}>
-        <AddButton block />
-      </div>
     </>
   );
 }
 
-async function MyPets() {
+async function MyPets({ view }: { view: PetsView }) {
   const user = await requireUser("/mis-mascotas");
   const [animals, timeZone] = await Promise.all([listMyAnimals(), getMyTimeZone(user.id)]);
   const today = todayIn(timeZone);
@@ -105,28 +114,20 @@ async function MyPets() {
     );
   }
 
+  const ageOf = (animal: AnimalSummary) => {
+    const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
+    return age.kind === "unknown" ? null : formatAge(age, { short: true });
+  };
+
   return (
     <>
-      <ShellHeader title={title} subtitle={<span className={styles.desktopOnly}>{t.count(animals.length)}</span>} />
-      <div className={styles.addTop}>
-        <AddButton />
-      </div>
-      <ul role="list" aria-label={t.listLabel} className={`${styles.grid} enterList`}>
-        {animals.map((animal, index) => {
-          const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
-          return (
-            <PetCard
-              key={animal.id}
-              animal={animal}
-              age={age.kind === "unknown" ? null : formatAge(age)}
-              featured={index === 0}
-            />
-          );
-        })}
-      </ul>
-      <div className={styles.addBottom}>
-        <AddButton block />
-      </div>
+      <ShellHeader title={title} subtitle={t.count(animals.length)} />
+      <PetsViews
+        initial={view}
+        action={<AddButton compact />}
+        mosaic={<PetMosaic animals={animals} ageOf={ageOf} />}
+        list={<PetList animals={animals} ageOf={ageOf} />}
+      />
     </>
   );
 }
