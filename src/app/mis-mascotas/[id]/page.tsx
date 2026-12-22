@@ -11,7 +11,10 @@ import {
   todayIn,
   toIsoDate,
 } from "@/domain/animals/age";
+import { breedKind } from "@/domain/animals/breed";
+import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
+import { CopyButton } from "@/features/animals/CopyButton";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
 import { formatRecordDate } from "@/features/health/format";
@@ -22,7 +25,7 @@ import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
-import { getMyAnimal, getMyTimeZone } from "@/server/animals";
+import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
 import styles from "./page.module.css";
@@ -54,6 +57,52 @@ function History({ records, kind }: { records: HealthRecord[]; kind?: HealthReco
   const shown = kind ? records.filter((record) => record.kind === kind) : records;
   if (shown.length > 0) return <HistoryList records={shown} />;
   return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : health.history.empty}</p>;
+}
+
+/** Raza, microchip y señas; si no hay nada, una sola invitación a agregarlos. */
+function Identity({ animal, editHref }: { animal: AnimalDetail; editHref: `/mis-mascotas/${string}/editar` }) {
+  const breed = breedKind(animal.speciesSlug);
+  if (!animal.breed && !animal.microchip && !animal.marks) {
+    if (!animal.canEdit) return null;
+    return (
+      <Link href={editHref} className={styles.identityAdd}>
+        <Icon name="plus" />
+        <span>
+          <b>{breed === "none" ? t.addIdentityNoBreed : t.addIdentity}</b>
+          <span className={styles.identityHint}>{t.addIdentityHint(animal.name)}</span>
+        </span>
+        <Icon name="chevronRight" />
+      </Link>
+    );
+  }
+  return (
+    <dl className={styles.identity}>
+      {animal.breed ? (
+        <div className={styles.identityItem}>
+          <Icon name="pawPrint" />
+          <dt>{getMessages().animalForm.breedLabels[breed === "none" ? "either" : breed]}</dt>
+          <dd>{animal.breed}</dd>
+        </div>
+      ) : null}
+      {animal.microchip ? (
+        <div className={styles.identityItem}>
+          <Icon name="shieldCheck" />
+          <dt>{t.microchip}</dt>
+          <dd className={styles.microchip}>{formatMicrochip(animal.microchip)}</dd>
+          <dd className={styles.copy}>
+            <CopyButton text={animal.microchip} />
+          </dd>
+        </div>
+      ) : null}
+      {animal.marks ? (
+        <div className={styles.identityItem} data-wide="">
+          <Icon name="search" />
+          <dt>{t.marks}</dt>
+          <dd className={styles.marks}>{animal.marks}</dd>
+        </div>
+      ) : null}
+    </dl>
+  );
 }
 
 /** El perfil mientras llegan los datos (maqueta, sección 12). */
@@ -315,6 +364,7 @@ async function Profile({
               </div>
             ))}
           </dl>
+          <Identity animal={animal} editHref={editHref} />
           <dl className={styles.rows}>
             {long ? (
               <div className={styles.row}>

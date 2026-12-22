@@ -3,11 +3,11 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
 import styles from "./Stepper.module.css";
 
-const icons: IconName[] = ["pawPrint", "cake", "venusAndMars", "camera"];
+const icons: IconName[] = ["pawPrint", "cake", "venusAndMars", "search", "camera"];
 
 /**
- * Indicador de los 4 pasos de «Registrar mascota». Los puntos son
- * decorativos; el texto «Paso N de 4 · …» es lo que se anuncia y recibe el
+ * Indicador de los 5 pasos de «Registrar mascota». Los puntos son
+ * decorativos; el texto «Paso N de 5 · …» es lo que se anuncia y recibe el
  * foco al cambiar de paso.
  */
 export function Stepper({

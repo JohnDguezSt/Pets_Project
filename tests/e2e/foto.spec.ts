@@ -193,7 +193,7 @@ test("el editor encuadra la foto: se guarda cuadrada con el recorte elegido", as
     .setInputFiles({ name: "mitades.jpg", mimeType: "image/jpeg", buffer: await fotoMitades() });
   const marco = page.getByRole("group", { name: "Encuadre de la foto" });
   await expect(marco).toBeVisible();
-  await expect(page.getByText("Paso 4 de 4 · Encuadra a Michi")).toBeVisible();
+  await expect(page.getByText("Paso 5 de 5 · Encuadra a Michi")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Así se verá" })).toBeVisible();
   await expect(marco).toHaveAccessibleDescription(/flechas para mover/);
   await sinViolaciones(page);

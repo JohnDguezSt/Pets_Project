@@ -35,14 +35,14 @@ test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!�
 
   await page.getByRole("button", { name: "Empezar" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Registrar mascota" })).toBeVisible();
-  await expect(page.getByText("Paso 1 de 4").filter({ visible: true })).toBeFocused();
+  await expect(page.getByText("Paso 1 de 5").filter({ visible: true })).toBeFocused();
   await sinViolaciones(page);
 
   // Enter en el nombre avanza (con validación), no guarda a medias.
   await page.getByLabel("Nombre").filter({ visible: true }).fill("  Luna  ");
   await page.getByRole("radio", { name: "Gato", exact: true }).check();
   await page.getByLabel("Nombre").filter({ visible: true }).press("Enter");
-  await expect(page.getByText("Paso 2 de 4").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 2 de 5").filter({ visible: true })).toBeVisible();
   await expect(page).toHaveURL(/\/mis-mascotas\/nueva$/);
   await sinViolaciones(page);
 
@@ -51,13 +51,14 @@ test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!�
   await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("  Luna  ");
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Omitir este paso" }).click();
-  await expect(page.getByText("Paso 3 de 4").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 3 de 5").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
+  await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
 
-  // Paso 4: la mascota ya está guardada; la foto se puede omitir.
+  // Paso 5: la mascota ya está guardada; la foto se puede omitir.
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/foto\?alta=1$/);
-  await expect(page.getByText("Paso 4 de 4 · Luna ya está guardado").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 5 de 5 · Luna ya está guardado").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
   await page.getByRole("link", { name: "Omitir por ahora" }).click();
 
@@ -101,6 +102,7 @@ test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opci
   await page.getByRole("radio", { name: "Macho" }).check();
   await page.getByRole("group", { name: "¿Está esterilizado?" }).getByRole("radio", { name: "Sí" }).check();
   await sinViolaciones(page);
+  await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
 
   await expect(page).toHaveURL(/\/foto\?alta=1$/);
@@ -121,7 +123,7 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
   await expect(nombre).toHaveAttribute("aria-invalid", "true");
   await expect(nombre).toHaveAccessibleDescription(/Escribe su nombre\./);
   await expect(page.getByRole("group", { name: "Especie" })).toHaveAccessibleDescription(/Elige una especie/);
-  await expect(page.getByText("Paso 1 de 4").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 1 de 5").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
 
   // Fecha futura: la rechaza el servidor al guardar y vuelve al paso 2 con lo escrito.
@@ -137,17 +139,19 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
   // …y si alguien manipula el envío, el servidor rechaza la fecha y vuelve al paso 2.
   await elegirFecha(page, "Fecha de nacimiento", `${hoy.year - 1}-01-15`);
   await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
   await page.locator('input[name="birth_day"]').evaluate((input, futuro) => ((input as HTMLInputElement).value = futuro), `${hoy.year + 1}-01-15`);
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
 
   const fecha = page.getByLabel("Fecha de nacimiento", { exact: true }).filter({ visible: true });
   await expect(fecha).toBeFocused();
   await expect(fecha).toHaveAccessibleDescription(/no puede ser posterior a hoy/);
-  await expect(page.getByText("Paso 2 de 4").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 2 de 5").filter({ visible: true })).toBeVisible();
 
   // Año incompleto.
   await page.getByRole("radio", { name: "Solo el año" }).check();
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("21");
+  await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
   const anio = page.getByLabel("Año", { exact: true }).filter({ visible: true });
@@ -162,6 +166,7 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
 
   // Corregido, se guarda.
   await anio.fill(String(hoy.year - 3));
+  await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
   await expect(page).toHaveURL(/\/foto\?alta=1$/);

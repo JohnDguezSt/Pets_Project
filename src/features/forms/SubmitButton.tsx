@@ -9,16 +9,19 @@ export function SubmitButton({
   pendingLabel,
   variant,
   block = false,
+  name,
 }: {
   children: string;
   pendingLabel: string;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "ghost" | "danger";
   /** Ocupa todo el ancho (formularios de cuenta y pasos en móvil); "mobile": solo en móvil. */
   block?: boolean | "mobile";
+  /** Llega en el envío solo si se usó este botón (formularios con dos). */
+  name?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant={variant} block={block} loading={pending} loadingLabel={pendingLabel}>
+    <Button type="submit" name={name} value={name ? "1" : undefined} variant={variant} block={block} loading={pending} loadingLabel={pendingLabel}>
       {children}
     </Button>
   );

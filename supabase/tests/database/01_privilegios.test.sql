@@ -33,7 +33,8 @@ select bag_eq(
        ('parties', 'display_name'), ('parties', 'time_zone'), ('parties', 'locale'),
        ('animals', 'name'), ('animals', 'taxon_id'), ('animals', 'taxon_certainty'),
        ('animals', 'sex'), ('animals', 'birth_date'), ('animals', 'birth_date_precision'),
-       ('animals', 'sterilized'), ('animals', 'photo_path') $$,
+       ('animals', 'sterilized'), ('animals', 'photo_path'),
+       ('animals', 'breed'), ('animals', 'distinguishing_marks'), ('animals', 'microchip') $$,
   'authenticated solo puede editar las columnas de perfil previstas'
 );
 

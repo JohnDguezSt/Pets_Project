@@ -1,3 +1,4 @@
+import { formatMicrochip } from "@/domain/animals/microchip";
 import type { AnimalDetail, SpeciesCatalog } from "@/server/animals";
 import { type AnimalFormValues, OTHER_SPECIES } from "./form-state";
 
@@ -16,5 +17,8 @@ export function formValuesFrom(animal: AnimalDetail, catalog: SpeciesCatalog): A
     birthDay: animal.birthDatePrecision === "day" ? (animal.birthDate ?? undefined) : undefined,
     birthMonth: animal.birthDatePrecision === "month" && month ? String(Number(month)) : undefined,
     birthYear: animal.birthDatePrecision === "year" || animal.birthDatePrecision === "month" ? year : undefined,
+    breed: animal.breed ?? undefined,
+    marks: animal.marks ?? undefined,
+    microchip: animal.microchip ? formatMicrochip(animal.microchip) : undefined,
   };
 }

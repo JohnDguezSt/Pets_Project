@@ -154,7 +154,7 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
     <Stack gap="lg">
       {step ? (
         <Stepper
-          current={4}
+          current={5}
           label={editing ? step.framing : step.saved}
           currentIcon={editing ? "crop" : undefined}
         />
