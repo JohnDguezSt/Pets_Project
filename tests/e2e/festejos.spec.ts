@@ -124,10 +124,14 @@ test("carrusel: ver otra foto no cambia la principal; «Usar como principal» s�
   await expect(page.getByRole("button", { name: "Nueva. Ver foto: 3 meses" })).toBeVisible();
   await sinViolaciones(page);
 
-  // Flecha y miniatura mueven el carrusel.
+  // La flecha mueve el carrusel; la miniatura abre la foto en grande y, al cerrar, el carrusel se queda en ella.
   await page.getByRole("button", { name: "Foto siguiente" }).click();
   await expect(pie).toContainText("Foto 2 de 3");
   await page.getByRole("button", { name: "Ver foto: 2 años" }).click();
+  const visor = page.getByRole("dialog", { name: "Fotos de Kira" });
+  await expect(visor.getByRole("heading", { name: "2 años" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(visor).toBeHidden();
   await expect(pie).toContainText("2 años");
   const original = await page.getByRole("img", { name: "Foto de Kira", exact: true }).getAttribute("src");
   const elegida = await pista.getByRole("img", { name: "Kira, 2 años" }).getAttribute("src");
@@ -146,15 +150,86 @@ test("carrusel: ver otra foto no cambia la principal; «Usar como principal» s�
 
   // Borrar la que se ve (no la principal), con confirmación.
   await page.goto(`/mis-mascotas/${id}?foto=${original!.split("/")[3]}`);
-  await page.getByRole("link", { name: "Ajustar foto" }).filter({ visible: true }).click();
-  await page.getByRole("button", { name: "Quitar foto" }).click();
-  const confirmar = page.getByRole("dialog", { name: "¿Borrar esta foto?" });
-  await sinViolaciones(page);
-  await confirmar.getByRole("button", { name: "Borrar foto" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Quitaste la foto\./);
+  await page.getByRole("button", { name: "Ajustar foto" }).filter({ visible: true }).click();
+  await visor.getByRole("button", { name: "Eliminar" }).click();
+  await visor.getByRole("button", { name: "Sí, eliminar" }).click();
+  await expect(visor.getByText("Foto 2 de 2")).toBeVisible();
+  await visor.getByRole("button", { name: "Cerrar" }).click();
   await expect(carrusel(page, "Kira").getByRole("img")).toHaveCount(2);
   expect(await page.getByRole("img", { name: "Foto de Kira", exact: true }).getAttribute("src")).toBe(elegida);
   await expect.poll(async () => (await page.request.get(original!)).ok()).toBe(false);
+});
+
+test("foto en grande: recorrer, principal, encuadre que conserva su festejo y eliminar", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await crearCuentaConfirmada(page, correoDePrueba("visor"));
+  const id = await registrar(page, "Lola", "Perro", fecha({ anios: -2, dias: -60 }));
+  for (const [ruta, color] of [["?nueva=1", "#c87828"], ["?festejo=birthday-2", "#2878c8"], ["?festejo=month-3", "#58a878"]] as const) {
+    await page.goto(`/mis-mascotas/${id}/foto${ruta}`);
+    await page
+      .getByLabel("Elige una foto")
+      .filter({ visible: true })
+      .setInputFiles({ name: "f.jpg", mimeType: "image/jpeg", buffer: await foto(color) });
+    await page.getByRole("button", { name: "Guardar foto" }).click();
+    await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
+  }
+
+  const visor = page.getByRole("dialog", { name: "Fotos de Lola" });
+  const grande = visor.locator("img[alt^='Lola']");
+  await page.goto(`/mis-mascotas/${id}?vista=fotos`);
+  const abrir = page.getByRole("button", { name: "Ver foto: 2 años" });
+  await abrir.click();
+  await expect(visor.getByRole("heading", { name: "2 años" })).toBeVisible();
+  await expect(visor.getByText("Foto 3 de 3")).toBeVisible();
+  await sinViolaciones(page);
+
+  // Flechas del teclado, tira y vuelta al inicio.
+  await page.keyboard.press("ArrowRight");
+  await expect(visor.getByText("Foto 1 de 3")).toBeVisible();
+  await expect(visor.getByText("Principal", { exact: true })).toBeVisible();
+  await expect(visor.getByRole("button", { name: "Usar como principal" })).toHaveCount(0);
+  await visor.getByRole("button", { name: "Ver foto: 2 años" }).click();
+  const antes = (await grande.getAttribute("src"))!;
+
+  // Reencuadrar: directo al editor; vuelve a la galería con la foto en su mismo festejo y la misma principal.
+  await visor.getByRole("link", { name: "Ajustar encuadre" }).click();
+  await expect(page.getByRole("group", { name: "Encuadre de la foto" })).toBeVisible();
+  await expect(visor).toHaveCount(0);
+  await page.getByRole("slider", { name: "Acercar" }).fill("2");
+  await page.getByRole("button", { name: "Guardar foto" }).click();
+  await expect(page).toHaveURL(/vista=fotos&foto=[0-9a-f-]{36}&aviso=foto$/);
+  await expect(visor).toHaveCount(0);
+  await page.getByRole("button", { name: /Ver foto: 2 años/ }).click();
+  await expect(visor.getByText(/ de 3$/)).toBeVisible();
+  expect(await grande.getAttribute("src")).not.toBe(antes);
+  await expect(visor.getByText("Principal", { exact: true })).toHaveCount(0);
+
+  // Principal, y eliminarla con confirmación (Escape solo cancela la pregunta).
+  await visor.getByRole("button", { name: "Usar como principal" }).click();
+  await expect(visor.getByText("Principal", { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visor.getByRole("button", { name: "Eliminar" }).click();
+  await expect(visor.getByRole("heading", { name: "¿Eliminar esta foto?" })).toBeFocused();
+  await expect(visor.getByText(/la más reciente toma su lugar/)).toBeVisible();
+  await sinViolaciones(page);
+  await page.keyboard.press("Escape");
+  await expect(visor.getByRole("button", { name: "Eliminar" })).toBeFocused();
+  await sinViolaciones(page);
+  const borrada = (await grande.getAttribute("src"))!;
+  await visor.getByRole("button", { name: "Eliminar" }).click();
+  await visor.getByRole("button", { name: "Sí, eliminar" }).click();
+  await expect(visor.getByText(/ de 2$/)).toBeVisible();
+  await expect.poll(async () => (await page.request.get(borrada)).ok()).toBe(false);
+
+  // Al eliminar la última se cierra y queda la invitación a agregar.
+  for (const queda of [true, false]) {
+    await visor.getByRole("button", { name: "Eliminar" }).click();
+    await visor.getByRole("button", { name: "Sí, eliminar" }).click();
+    if (queda) await expect(visor.getByText(/ de 1$/)).toBeVisible();
+  }
+  await expect(visor).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Agregar foto" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ajustar foto" })).toHaveCount(0);
 });
 
 test("sin nacimiento: la fecha de llegada da el aniversario en casa", async ({ page }) => {

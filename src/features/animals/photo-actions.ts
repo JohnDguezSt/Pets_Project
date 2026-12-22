@@ -98,15 +98,26 @@ export async function uploadAnimalPhoto(
   );
 }
 
-/** Borra la foto que se está viendo: primero de la galería y luego sus archivos. */
-export async function removeAnimalPhoto(animalId: string, photoId: string): Promise<PhotoFormState> {
+/** Primero de la galería y luego sus archivos. Devuelve el error que ve la persona, o null. */
+async function deletePhoto(animalId: string, photoId: string): Promise<string | null> {
   const animal = await editableAnimal(animalId);
-  if (!animal) return fail(t.errors.notAllowed);
-  if (!(await deletePhotoRow(animal.id, photoId))) return fail(t.errors.unexpected);
+  if (!animal || !z.uuid().safeParse(photoId).success) return t.errors.notAllowed;
+  if (!(await deletePhotoRow(animal.id, photoId))) return t.errors.unexpected;
   await removePhotoFiles(`${animal.id}/${photoId}`);
-
   revalidatePath("/", "layout");
-  redirect(`${profile(animal.id)}?aviso=sin-foto`);
+  return null;
+}
+
+/** «Eliminar» en la foto en grande: se queda en la galería. */
+export async function deleteGalleryPhoto(animalId: string, photoId: string): Promise<boolean> {
+  return (await deletePhoto(animalId, photoId)) === null;
+}
+
+/** «Quitar foto» en la pantalla de foto. */
+export async function removeAnimalPhoto(animalId: string, photoId: string): Promise<PhotoFormState> {
+  const error = await deletePhoto(animalId, photoId);
+  if (error) return fail(error);
+  redirect(`${profile(animalId)}?aviso=sin-foto`);
 }
 
 /** «Usar como principal» en el carrusel del perfil. */

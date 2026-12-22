@@ -39,11 +39,13 @@ type PhotoFormProps = {
   step?: { saved: string; framing: string };
   /** Enlace (firmado) de la foto guardada, para volver a encuadrarla. */
   currentSource?: string;
+  /** Abre de una vez el editor con la foto guardada. */
+  startReframing?: boolean;
 };
 
 const idle: PhotoFormState = { status: "idle" };
 
-export function PhotoForm({ upload, remove, secondary, note, step, currentSource }: PhotoFormProps) {
+export function PhotoForm({ upload, remove, secondary, note, step, currentSource, startReframing = false }: PhotoFormProps) {
   const t = getMessages().animalPhoto;
   const [state, action, pending] = useActionState(upload, idle);
   const [removeState, removeAction] = useActionState(remove ?? (async () => idle), idle);
@@ -118,6 +120,14 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
       } else setReframeFailed(true);
     });
   }
+
+  // Solo al llegar; si no se puede abrir, quedan las opciones de siempre.
+  useEffect(() => {
+    if (!startReframing) return;
+    const timeout = setTimeout(onReframe);
+    return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una vez por visita.
+  }, []);
 
   function onRotate() {
     if (!photo) return;

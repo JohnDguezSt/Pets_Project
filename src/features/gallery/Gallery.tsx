@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   createContext,
   type ReactNode,
@@ -13,10 +12,11 @@ import {
   useTransition,
 } from "react";
 import { Icon } from "@/design-system/icons";
-import { ButtonLink } from "@/design-system/primitives";
+import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
+import { PhotoViewer } from "./PhotoViewer";
 import styles from "./Gallery.module.css";
 
 /** Una foto con sus textos ya listos. */
@@ -39,9 +39,11 @@ type GalleryContext = {
   shown: number;
   mainId: string | null;
   setShown: (index: number) => void;
-  go: (index: number, options?: { reveal?: boolean }) => void;
+  go: (index: number) => void;
+  /** Abre una foto en grande. */
+  view: (id: string) => void;
   setTrack: (element: HTMLDivElement | null) => void;
-  choose: () => void;
+  choose: (id: string) => void;
   choosing: boolean;
   failed: boolean;
 };
@@ -86,6 +88,7 @@ export function GalleryProvider({
   const [order, setOrder] = useState(() => incoming.map((photo) => photo.id));
   const [shown, setShown] = useState(() => Math.max(0, incoming.findIndex((photo) => photo.id === initialId)));
   const [chosen, setChosen] = useState<{ id: string; over: string | null } | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [choosing, startChoosing] = useTransition();
 
@@ -128,24 +131,19 @@ export function GalleryProvider({
       setFailed(false);
       setShown(index);
     },
-    go: (index, { reveal = false } = {}) => {
-      scrollTo(index, true);
-      if (photos.length < 2) setShown(0);
-      if (reveal) {
-        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        track.current?.scrollIntoView({ block: "nearest", behavior: calm ? "instant" : "smooth" });
-      }
+    go: (index) => scrollTo(index, true),
+    view: (id) => {
+      setFailed(false);
+      setViewing(id);
     },
     setTrack: (element) => {
       track.current = element;
     },
-    choose: () => {
-      const photo = photos[shown];
-      if (!photo) return;
+    choose: (id) => {
       setFailed(false);
-      setChosen({ id: photo.id, over: savedMainId });
+      setChosen({ id, over: savedMainId });
       startChoosing(async () => {
-        const saved = await chooseMainPhoto(animalId, photo.id).catch(() => false);
+        const saved = await chooseMainPhoto(animalId, id).catch(() => false);
         if (!saved) {
           setChosen(null);
           setFailed(true);
@@ -156,7 +154,29 @@ export function GalleryProvider({
     failed,
   };
 
-  return <Context value={value}>{children}</Context>;
+  return (
+    <Context value={value}>
+      {children}
+      <PhotoViewer
+        animalId={animalId}
+        name={name}
+        photos={photos}
+        openId={viewing}
+        mainId={mainId}
+        canEdit={canEdit}
+        choosing={choosing}
+        failed={failed}
+        onShow={value.view}
+        onChoose={value.choose}
+        onClose={() => {
+          // El carrusel del perfil se queda en la última que se vio.
+          const index = photos.findIndex((photo) => photo.id === viewing);
+          if (index >= 0) scrollTo(index, false);
+          setViewing(null);
+        }}
+      />
+    </Context>
+  );
 }
 
 /** La foto grande del perfil; con más de una, un carrusel que se desliza. */
@@ -260,7 +280,7 @@ export function PhotoCaption({ placement }: { placement: "wide" | "compact" }) {
           {t.main}
         </span>
       ) : canEdit ? (
-        <button type="button" className={styles.useAsMain} disabled={choosing} onClick={choose}>
+        <button type="button" className={styles.useAsMain} disabled={choosing} onClick={() => choose(photo.id)}>
           {t.useAsMain}
         </button>
       ) : null}
@@ -268,12 +288,11 @@ export function PhotoCaption({ placement }: { placement: "wide" | "compact" }) {
   );
 }
 
-/** Miniatura de la pestaña Fotos: al tocarla, el carrusel va a esa foto. */
+/** Miniatura de la pestaña Fotos: al tocarla se abre en grande. */
 export function PhotoThumb({ id, label, fresh = false }: { id: string; label: string; fresh?: boolean }) {
   const t = getMessages().gallery;
-  const { photos, go } = useGallery();
-  const index = photos.findIndex((photo) => photo.id === id);
-  const photo = photos[index];
+  const { photos, view } = useGallery();
+  const photo = photos.find((entry) => entry.id === id);
   if (!photo) return null;
   return (
     <button
@@ -281,7 +300,8 @@ export function PhotoThumb({ id, label, fresh = false }: { id: string; label: st
       className={styles.thumb}
       data-fresh={fresh || undefined}
       aria-label={fresh ? `${t.fresh}. ${t.see(label)}` : t.see(label)}
-      onClick={() => go(index, { reveal: true })}
+      aria-haspopup="dialog"
+      onClick={() => view(photo.id)}
     >
       {/* Foto privada: no pasa por la optimización de Next. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -296,22 +316,21 @@ export function PhotoThumb({ id, label, fresh = false }: { id: string; label: st
   );
 }
 
-/** «Ajustar foto»: reencuadrar o quitar la foto que se está viendo. Sin fotos no hay nada que ajustar. */
-export function PhotoLink({ round, className }: { round?: boolean; className?: string }) {
-  const t = getMessages().animalProfile;
-  const { animalId, photos, shown, mainId } = useGallery();
+/** «Ajustar foto»: abre en grande la foto que se está viendo, con sus opciones. Sin fotos no hay nada que ajustar. */
+export function AdjustPhoto({ round, className }: { round?: boolean; className?: string }) {
+  const label = getMessages().animalProfile.photoAdjust;
+  const { photos, shown, view } = useGallery();
   const photo = photos[shown];
   if (!photo) return null;
-  const base = `/mis-mascotas/${animalId}/foto`;
-  const href = photo.id !== mainId ? `${base}?foto=${photo.id}` : base;
+  const open = () => view(photo.id);
   return round ? (
-    <Link href={href} className={className} aria-label={t.photoAdjust}>
+    <button type="button" className={className} aria-label={label} aria-haspopup="dialog" onClick={open}>
       <Icon name="crop" />
-    </Link>
+    </button>
   ) : (
-    <ButtonLink href={href} variant="secondary" size="sm" className={className}>
+    <Button variant="secondary" size="sm" aria-haspopup="dialog" className={className} onClick={open}>
       <Icon name="crop" />
-      {t.photoAdjust}
-    </ButtonLink>
+      {label}
+    </Button>
   );
 }

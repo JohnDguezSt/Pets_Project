@@ -64,7 +64,7 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
   await page.goto(`/mis-mascotas/${id}`);
   // Sin fotos se ofrece agregar, no ajustar.
   await expect(page.getByRole("button", { name: "Agregar foto" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Ajustar foto" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Ajustar foto" })).toHaveCount(0);
   await page.goto(`/mis-mascotas/${id}/foto`);
   await expect(page.getByRole("heading", { level: 1, name: "Foto de Luna" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(0);
@@ -101,7 +101,7 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
 
   // Quitar la principal: la anterior toma su lugar.
   const quitar = async () => {
-    await page.getByRole("link", { name: "Ajustar foto" }).click();
+    await page.goto(`/mis-mascotas/${id}/foto`);
     await page.getByRole("button", { name: "Quitar foto" }).click();
     await page.getByRole("dialog", { name: "¿Borrar esta foto?" }).getByRole("button", { name: "Borrar foto" }).click();
     await expect(page.getByRole("status")).toHaveText(/Quitaste la foto\./);
@@ -271,10 +271,10 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
   const primera = (await page.getByRole("img", { name: "Foto de Canela" }).getAttribute("src"))!;
 
-  await page.getByRole("link", { name: "Ajustar foto" }).click();
-  // Se abre la original completa (no la grande recortada).
+  // Se abre la original completa (no la grande recortada), directo en el editor.
   const pedido = page.waitForRequest(/\/original\.webp/);
-  await page.getByRole("button", { name: /Reencuadrar/ }).click();
+  await page.getByRole("button", { name: "Ajustar foto" }).click();
+  await page.getByRole("dialog", { name: "Fotos de Canela" }).getByRole("link", { name: "Ajustar encuadre" }).click();
   await pedido;
   const marco = page.getByRole("group", { name: "Encuadre de la foto" });
   await expect(marco).toBeVisible();

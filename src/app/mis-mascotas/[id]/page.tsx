@@ -17,7 +17,7 @@ import { AdSlot } from "@/features/ads/AdSlot";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
-import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoLink } from "@/features/gallery/Gallery";
+import { AdjustPhoto, GalleryProvider, PhotoCaption, PhotoCarousel } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
@@ -294,7 +294,7 @@ async function Profile({
               <Link href={editHref} className={styles.round} aria-label={t.edit}>
                 <Icon name="pencil" />
               </Link>
-              <PhotoLink round className={styles.round} />
+              <AdjustPhoto round className={styles.round} />
             </span>
           ) : null}
         </div>
@@ -330,7 +330,7 @@ async function Profile({
                   <Icon name="pencil" />
                   {t.editShort}
                 </ButtonLink>
-                <PhotoLink />
+                <AdjustPhoto />
               </span>
             ) : null}
           </div>
