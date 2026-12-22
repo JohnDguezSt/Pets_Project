@@ -208,7 +208,19 @@ test("Inicio: próximos cuidados con las fechas que indicó el veterinario, de t
   await page.goto("/");
   const tarjeta = page.getByRole("region", { name: "Próximos cuidados" });
   await expect(tarjeta.getByText("Agrega el siguiente cuidado")).toBeVisible();
-  await expect(tarjeta.getByRole("button", { name: "Registrar" })).toBeVisible();
+  await tarjeta.getByRole("button", { name: "Registrar" }).click();
+  // En escritorio la ventana queda al centro de la pantalla (en móvil sube desde abajo).
+  const hoja = page.getByRole("dialog", { name: /¿Para qué mascota\?|¿Qué quieres registrar\?/ });
+  await expect(hoja).toBeVisible();
+  await expect
+    .poll(async () => {
+      const caja = (await hoja.boundingBox())!;
+      const alto = page.viewportSize()!.height;
+      return Math.abs(caja.y - (alto - caja.y - caja.height));
+    })
+    .toBeLessThan(4);
+  await page.keyboard.press("Escape");
+  await expect(hoja).toBeHidden();
 
   const supabase = await comoPersona(correo);
   await registrar(supabase, max, "vaccine", "2026-03-12", { details: { vaccine_name: "Rabia", next_due_on: "2099-03-12" } });

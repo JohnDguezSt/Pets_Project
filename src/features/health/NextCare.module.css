@@ -116,7 +116,8 @@
     justify-items: start;
   }
 
-  .emptyBox > :last-child {
+  /* Envuelve el botón: el <dialog> de «Registrar» no debe heredar márgenes. */
+  .emptyAction {
     margin-block-start: var(--space-2);
   }
 
