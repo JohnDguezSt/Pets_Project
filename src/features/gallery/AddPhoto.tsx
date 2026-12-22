@@ -1,0 +1,59 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type ReactNode, useRef } from "react";
+import { Icon } from "@/design-system/icons";
+import { Button } from "@/design-system/primitives";
+import { getMessages } from "@/i18n";
+import { leavePendingPhoto } from "./pending-photo";
+import styles from "./Gallery.module.css";
+
+type AddPhotoProps = {
+  animalId: string;
+  /** Festejo al que pertenece («birthday-2»); sin él, va a «Más fotos». */
+  milestone?: string;
+  /** `photo`: sobre el borde de la foto del perfil. `tab`: arriba en la pestaña. `tile`: cuadro de la galería. */
+  look: "photo" | "tab" | "tile";
+  /** Nombre completo cuando el texto visible no basta. */
+  label?: string;
+  children?: ReactNode;
+};
+
+/** Abre directo la cámara o las fotos del dispositivo y lleva la elegida al editor. */
+export function AddPhoto({ animalId, milestone, look, label, children }: AddPhotoProps) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const open = () => input.current?.click();
+  const content = children ?? (
+    <>
+      <Icon name="camera" />
+      {getMessages().gallery.addPhoto}
+    </>
+  );
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        data-testid={`add-photo-${milestone ?? look}`}
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          // Permite elegir otra vez la misma foto.
+          event.currentTarget.value = "";
+          if (!file) return;
+          leavePendingPhoto(file);
+          router.push(`/mis-mascotas/${animalId}/foto?${milestone ? `festejo=${milestone}` : "nueva=1"}`);
+        }}
+      />
+      {look === "tab" ? (
+        <Button onClick={open}>{content}</Button>
+      ) : (
+        <button type="button" className={look === "photo" ? styles.addOnPhoto : styles.add} aria-label={label} onClick={open}>
+          {content}
+        </button>
+      )}
+    </>
+  );
+}

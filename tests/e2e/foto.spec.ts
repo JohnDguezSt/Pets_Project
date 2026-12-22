@@ -62,7 +62,10 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
   const id = await registrar(page, "Luna");
 
   await page.goto(`/mis-mascotas/${id}`);
-  await page.getByRole("link", { name: "Agregar foto" }).click();
+  // Sin fotos se ofrece agregar, no ajustar.
+  await expect(page.getByRole("button", { name: "Agregar foto" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ajustar foto" })).toHaveCount(0);
+  await page.goto(`/mis-mascotas/${id}/foto`);
   await expect(page.getByRole("heading", { level: 1, name: "Foto de Luna" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(0);
   await sinViolaciones(page);
@@ -98,7 +101,7 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
 
   // Quitar la principal: la anterior toma su lugar.
   const quitar = async () => {
-    await page.getByRole("link", { name: "Cambiar foto" }).click();
+    await page.getByRole("link", { name: "Ajustar foto" }).click();
     await page.getByRole("button", { name: "Quitar foto" }).click();
     await page.getByRole("dialog", { name: "¿Borrar esta foto?" }).getByRole("button", { name: "Borrar foto" }).click();
     await expect(page.getByRole("status")).toHaveText(/Quitaste la foto\./);
@@ -110,7 +113,7 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
   // Quitar la última: vuelve a su inicial.
   await quitar();
   await expect(page.getByRole("img", { name: "Foto de Luna" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Agregar foto" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Agregar foto" })).toBeVisible();
   await expect.poll(async () => (await page.request.get(primera)).ok()).toBe(false);
 });
 
@@ -268,7 +271,7 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
   const primera = (await page.getByRole("img", { name: "Foto de Canela" }).getAttribute("src"))!;
 
-  await page.getByRole("link", { name: "Cambiar foto" }).click();
+  await page.getByRole("link", { name: "Ajustar foto" }).click();
   // Se abre la original completa (no la grande recortada).
   const pedido = page.waitForRequest(/\/original\.webp/);
   await page.getByRole("button", { name: /Reencuadrar/ }).click();
@@ -285,4 +288,38 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Fotos de Canela" })).toHaveCount(0);
   await expect.poll(async () => (await page.request.get(primera)).ok()).toBe(false);
   await imagenSinMetadatos(page, segunda);
+});
+
+test("desde el perfil: elegir la foto abre el editor y vuelve a la galería con «Nueva»", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("agregar"));
+  const id = await registrar(page, "Luna");
+  const elegir = async (boton: ReturnType<Page["getByRole"]>, color: string) => {
+    const selector = page.waitForEvent("filechooser");
+    await boton.click();
+    await (await selector).setFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: await fotoConGps(color) });
+    // Directo al editor, sin volver a pedir la foto.
+    await expect(page.getByRole("heading", { level: 1, name: "Otra foto de Luna" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Encuadre de la foto" })).toBeVisible();
+    await page.getByRole("button", { name: "Guardar foto" }).click();
+    await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?vista=fotos&foto=[0-9a-f-]{36}&aviso=foto$`));
+  };
+
+  // Junto a la foto, desde cualquier pestaña.
+  await page.goto(`/mis-mascotas/${id}`);
+  await elegir(page.getByRole("button", { name: "Agregar foto" }), "#c87828");
+  await expect(page.getByText("1 foto", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Foto de Luna", exact: true })).toBeVisible();
+
+  // Arriba en la pestaña, en el teléfono.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("button", { name: "Agregar foto" })).toHaveCount(2);
+  await elegir(page.getByRole("button", { name: "Agregar foto" }).last(), "#2878c8");
+  await expect(page.getByText("2 fotos", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Nueva\. Ver foto/ })).toHaveCount(1);
+  await sinViolaciones(page);
+
+  // Otra vez desde Resumen: también regresa a la galería.
+  await page.getByRole("tab", { name: "Resumen" }).click();
+  await elegir(page.getByRole("button", { name: "Agregar foto" }).first(), "#58a878");
+  await expect(page.getByText("3 fotos", { exact: true })).toBeVisible();
 });

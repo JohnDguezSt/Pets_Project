@@ -162,7 +162,7 @@ export function GalleryProvider({
 /** La foto grande del perfil; con más de una, un carrusel que se desliza. */
 export function PhotoCarousel({ className }: { className?: string }) {
   const t = getMessages().gallery;
-  const { animalId, name, photos, shown, mainId, setShown, go, setTrack } = useGallery();
+  const { animalId, name, photos, shown, mainId, canEdit, setShown, go, setTrack } = useGallery();
   const mainAlt = getMessages().animalProfile.photoAlt(name);
   const track = useRef<HTMLDivElement>(null);
   const many = photos.length > 1;
@@ -225,7 +225,7 @@ export function PhotoCarousel({ className }: { className?: string }) {
       >
         <Icon name="chevronRight" />
       </button>
-      <div className={styles.dots} aria-hidden="true" data-testid="photo-dots">
+      <div className={styles.dots} data-raised={canEdit || undefined} aria-hidden="true" data-testid="photo-dots">
         {photos.length > MAX_DOTS
           ? t.short(shown + 1, photos.length)
           : photos.map((photo, index) => <span key={photo.id} className={styles.dot} data-active={index === shown || undefined} />)}
@@ -296,21 +296,22 @@ export function PhotoThumb({ id, label, fresh = false }: { id: string; label: st
   );
 }
 
-/** «Foto» (texto) o la cámara sobre la foto: abre las opciones de la foto que se está viendo. */
-export function PhotoLink({ round, className, children }: { round?: boolean; className?: string; children: ReactNode }) {
+/** «Ajustar foto»: reencuadrar o quitar la foto que se está viendo. Sin fotos no hay nada que ajustar. */
+export function PhotoLink({ round, className }: { round?: boolean; className?: string }) {
   const t = getMessages().animalProfile;
   const { animalId, photos, shown, mainId } = useGallery();
   const photo = photos[shown];
+  if (!photo) return null;
   const base = `/mis-mascotas/${animalId}/foto`;
-  const href = photo && photo.id !== mainId ? `${base}?foto=${photo.id}` : base;
-  const label = photo ? t.photoChange : t.photoAdd;
+  const href = photo.id !== mainId ? `${base}?foto=${photo.id}` : base;
   return round ? (
-    <Link href={href} className={className} aria-label={label}>
-      {children}
+    <Link href={href} className={className} aria-label={t.photoAdjust}>
+      <Icon name="crop" />
     </Link>
   ) : (
-    <ButtonLink href={href} variant="secondary" size="sm" aria-label={label} className={className}>
-      {children}
+    <ButtonLink href={href} variant="secondary" size="sm" className={className}>
+      <Icon name="crop" />
+      {t.photoAdjust}
     </ButtonLink>
   );
 }

@@ -16,6 +16,7 @@ import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
+import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoLink } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
@@ -277,6 +278,7 @@ async function Profile({
     >
     <div className={`${styles.profile} ${appear}`}>
       <div className={styles.side}>
+      <div>
       <div className={styles.hero}>
         <PhotoCarousel className={styles.photo} />
         <div className={styles.heroBar}>
@@ -292,12 +294,17 @@ async function Profile({
               <Link href={editHref} className={styles.round} aria-label={t.edit}>
                 <Icon name="pencil" />
               </Link>
-              <PhotoLink round className={styles.round}>
-                <Icon name="camera" />
-              </PhotoLink>
+              <PhotoLink round className={styles.round} />
             </span>
           ) : null}
         </div>
+      </div>
+
+        {animal.canEdit ? (
+          <div className={styles.addPhoto}>
+            <AddPhoto animalId={animal.id} look="photo" />
+          </div>
+        ) : null}
       </div>
 
         {/* Qué foto se ve: bajo la foto en escritorio; bajo el nombre en móvil. */}
@@ -323,10 +330,7 @@ async function Profile({
                   <Icon name="pencil" />
                   {t.editShort}
                 </ButtonLink>
-                <PhotoLink>
-                  <Icon name="camera" />
-                  {t.photoShort}
-                </PhotoLink>
+                <PhotoLink />
               </span>
             ) : null}
           </div>
@@ -405,6 +409,7 @@ async function Profile({
           </h2>
           <HealthTabs
             initial={initialView(query.vista)}
+            arrival={`${String(query.vista)}:${String(query.foto)}`}
             hasRecords={records.length > 0}
             action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
             care={

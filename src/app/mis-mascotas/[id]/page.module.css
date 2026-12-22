@@ -21,6 +21,14 @@
     inset: 0;
   }
 
+  /* «Agregar foto» sobre el borde inferior de la foto (maqueta de fotos). */
+  .addPhoto {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-block-start: calc(-1 * var(--space-10));
+  }
+
   .heroBar {
     position: absolute;
     inset-block-start: var(--space-4);

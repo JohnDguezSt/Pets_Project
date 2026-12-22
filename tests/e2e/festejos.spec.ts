@@ -83,7 +83,7 @@ test("cumpleaños: se abre sola una vez, guarda la foto y queda en su galería",
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Sus cumpleaños" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Nueva. Ver foto: 3 años" })).toContainText("Nueva");
-  await expect(page.getByRole("link", { name: "Agregar foto de 2 años" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Agregar foto de 2 años" })).toBeVisible();
   // Sin otra foto, la primera es la principal y no hay carrusel.
   await expect(page.getByRole("img", { name: "Foto de Max" })).toBeVisible();
   await expect(carrusel(page, "Max")).toHaveCount(0);
@@ -109,7 +109,9 @@ test("carrusel: ver otra foto no cambia la principal; «Usar como principal» s�
   };
   await subir("?nueva=1", "#c87828");
   await page.goto(`/mis-mascotas/${id}?vista=fotos`);
-  await page.getByRole("link", { name: "Agregar foto de 2 años" }).click();
+  const selector = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Agregar foto de 2 años" }).click();
+  await (await selector).setFiles({ name: "f.jpg", mimeType: "image/jpeg", buffer: await foto("#c87828") });
   await expect(page.getByRole("heading", { level: 1, name: "Kira a los 2 años" })).toBeVisible();
   await subir("?festejo=birthday-2", "#2878c8");
   await subir("?festejo=month-3", "#58a878");
@@ -119,7 +121,7 @@ test("carrusel: ver otra foto no cambia la principal; «Usar como principal» s�
   const pie = page.locator('[aria-live="polite"]').filter({ hasText: /Foto \d de 3/, visible: true });
   await expect(pie).toContainText("Foto 1 de 3");
   await expect(page.getByText("Principal", { exact: true }).filter({ visible: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Ver foto: 3 meses" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nueva. Ver foto: 3 meses" })).toBeVisible();
   await sinViolaciones(page);
 
   // Flecha y miniatura mueven el carrusel.
@@ -144,7 +146,7 @@ test("carrusel: ver otra foto no cambia la principal; «Usar como principal» s�
 
   // Borrar la que se ve (no la principal), con confirmación.
   await page.goto(`/mis-mascotas/${id}?foto=${original!.split("/")[3]}`);
-  await page.getByRole("link", { name: "Cambiar foto" }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: "Ajustar foto" }).filter({ visible: true }).click();
   await page.getByRole("button", { name: "Quitar foto" }).click();
   const confirmar = page.getByRole("dialog", { name: "¿Borrar esta foto?" });
   await sinViolaciones(page);

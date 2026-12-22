@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { Icon } from "@/design-system/icons";
 import { ButtonLink } from "@/design-system/primitives";
 import { milestoneSlug } from "@/domain/celebrations/celebrations";
 import { milestoneLabel } from "@/features/celebrations/labels";
 import { getMessages } from "@/i18n";
+import { AddPhoto } from "./AddPhoto";
 import { type PhotoView, PhotoThumb } from "./Gallery";
 import type { GallerySections } from "./views";
 import styles from "./Gallery.module.css";
@@ -21,13 +21,20 @@ export function PhotosTab({
   canEdit: boolean;
 }) {
   const t = getMessages().gallery;
-  const { years, months, more, needsDate } = sections;
-  const addHref = (slug: string) => `/mis-mascotas/${animalId}/foto?festejo=${slug}`;
+  const { years, months, more, needsDate, freshId } = sections;
   const titleOf = (id: string) => views.find((view) => view.id === id)?.title ?? "";
 
   if (!canEdit && views.length === 0) return <p className={styles.empty}>{t.emptyReadOnly}</p>;
   return (
     <div className={styles.sections}>
+      <div className={styles.head}>
+        <div>
+          <h3 className={styles.headTitle}>{t.title}</h3>
+          <p className={styles.headCount}>{t.count(views.length)}</p>
+        </div>
+        {canEdit ? <AddPhoto animalId={animalId} look="tab" /> : null}
+      </div>
+
       {needsDate && canEdit ? (
         <section className={styles.invite}>
           <Icon name="cake" />
@@ -48,16 +55,17 @@ export function PhotosTab({
             {years.tiles.map((tile) => (
               <li key={tile.milestone.number}>
                 {tile.photoId ? (
-                  <PhotoThumb id={tile.photoId} label={milestoneLabel(tile.milestone)} fresh={tile.fresh} />
+                  <PhotoThumb id={tile.photoId} label={milestoneLabel(tile.milestone)} fresh={tile.photoId === freshId} />
                 ) : canEdit ? (
-                  <Link
-                    href={addHref(milestoneSlug(tile.milestone))}
-                    className={styles.add}
-                    aria-label={t.addFor(milestoneLabel(tile.milestone))}
+                  <AddPhoto
+                    animalId={animalId}
+                    milestone={milestoneSlug(tile.milestone)}
+                    look="tile"
+                    label={t.addFor(milestoneLabel(tile.milestone))}
                   >
                     <Icon name="camera" />
                     {t.add}
-                  </Link>
+                  </AddPhoto>
                 ) : (
                   <span className={styles.blank} />
                 )}
@@ -80,11 +88,11 @@ export function PhotosTab({
               return (
                 <li key={tile.number}>
                   {tile.photoId ? (
-                    <PhotoThumb id={tile.photoId} label={label} />
+                    <PhotoThumb id={tile.photoId} label={label} fresh={tile.photoId === freshId} />
                   ) : tile.reached && canEdit ? (
-                    <Link href={addHref(milestoneSlug(tile.milestone))} className={styles.add} aria-label={t.addFor(label)}>
+                    <AddPhoto animalId={animalId} milestone={milestoneSlug(tile.milestone)} look="tile" label={t.addFor(label)}>
                       <Icon name="camera" />
-                    </Link>
+                    </AddPhoto>
                   ) : (
                     <span className={styles.blank} />
                   )}
@@ -102,14 +110,15 @@ export function PhotosTab({
           <ul role="list" className={styles.grid}>
             {more.map((photo) => (
               <li key={photo.id}>
-                <PhotoThumb id={photo.id} label={titleOf(photo.id)} />
+                <PhotoThumb id={photo.id} label={titleOf(photo.id)} fresh={photo.id === freshId} />
               </li>
             ))}
             {canEdit ? (
               <li>
-                <Link href={`/mis-mascotas/${animalId}/foto?nueva=1`} className={styles.add} aria-label={t.addPhoto}>
+                <AddPhoto animalId={animalId} look="tile" label={t.addOther}>
                   <Icon name="plus" />
-                </Link>
+                  {t.add}
+                </AddPhoto>
               </li>
             ) : null}
           </ul>

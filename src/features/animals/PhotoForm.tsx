@@ -16,6 +16,7 @@ import { Button, ButtonLink } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { takePendingPhoto } from "@/features/gallery/pending-photo";
 import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
 import { PhotoCropper } from "./PhotoCropper";
@@ -87,6 +88,17 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
       show(opened);
     });
   }
+
+  // La foto que se eligió en el perfil entra por el mismo campo, como si se hubiera elegido aquí.
+  useEffect(() => {
+    const file = takePendingPhoto();
+    const input = inputRef.current;
+    if (!file || !input) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, []);
 
   /** Abre en el editor la foto ya guardada. */
   function onReframe() {

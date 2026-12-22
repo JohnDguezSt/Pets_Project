@@ -56,6 +56,11 @@
     translate: -50%;
   }
 
+  /* Deja lugar al botón «Agregar foto», que monta sobre el borde. */
+  .dots[data-raised] {
+    inset-block-end: var(--space-12);
+  }
+
   .dot {
     inline-size: 0.5625rem;
     block-size: 0.5625rem;
@@ -69,6 +74,27 @@
   .dot[data-active] {
     inline-size: 1.5rem;
     background-color: var(--color-indicator-active);
+  }
+
+  .addOnPhoto {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--size-round-button);
+    padding-inline: var(--space-5);
+    border: var(--border-width-thick) solid var(--color-brand-primary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-text-link);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  .addOnPhoto:active {
+    scale: var(--motion-press-scale);
   }
 
   /* ---------- Pie de la foto ---------- */
@@ -166,7 +192,7 @@
       inset-inline-end: var(--space-3-5);
     }
 
-    .dots {
+    .dots:not([data-raised]) {
       inset-block-end: var(--space-4);
     }
   }
@@ -179,6 +205,24 @@
 
   .sections > section {
     min-inline-size: 0;
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .headTitle {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .headCount {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
   }
 
   .sectionTitle {
@@ -313,9 +357,12 @@
     place-content: center;
     justify-items: center;
     border: var(--border-width-thick) dashed var(--color-border-strong);
+    background-color: transparent;
     color: var(--color-text-link);
+    font-family: inherit;
+    font-size: inherit;
     font-weight: var(--font-weight-bold);
-    text-decoration: none;
+    cursor: pointer;
   }
 
   .blank {
@@ -364,6 +411,10 @@
   }
 
   @media (width >= 64rem) {
+    .headTitle {
+      font-size: var(--font-size-28);
+    }
+
     .sectionTitle {
       font-size: var(--font-size-24);
     }

@@ -44,7 +44,7 @@ export function photoViews(photos: GalleryPhoto[], mainPath: string | null, name
   });
 }
 
-export type YearTile = { milestone: Milestone; label: string; day: string | null; photoId: string | null; fresh: boolean };
+export type YearTile = { milestone: Milestone; label: string; day: string | null; photoId: string | null };
 export type MonthTile = { number: number; milestone: Milestone; photoId: string | null; reached: boolean };
 export type GallerySections = {
   years: { kind: "birthday" | "home"; tiles: YearTile[] } | null;
@@ -53,11 +53,13 @@ export type GallerySections = {
   more: GalleryPhoto[];
   /** No hay fecha con la que festejar. */
   needsDate: boolean;
+  /** La última que se agregó, si es reciente: lleva la etiqueta «Nueva». */
+  freshId: string | null;
 };
 
 /** Años sin foto que se ofrecen completar (los más recientes). */
 const RECENT_YEARS = 5;
-/** Días que una foto de festejo lleva la etiqueta «Nueva». */
+/** Días que la última foto lleva la etiqueta «Nueva». */
 const FRESH_DAYS = 7;
 
 /** Reparte las fotos entre sus cumpleaños, su primer año y «Más fotos». */
@@ -83,7 +85,6 @@ export function gallerySections(photos: GalleryPhoto[], facts: CelebrationFacts,
     const withPhoto = photos.flatMap((p) => (p.milestone?.kind === basis.kind ? [p.milestone.number] : []));
     const recent = Array.from({ length: Math.min(reached, RECENT_YEARS) }, (_, index) => reached - index);
     const numbers = [...new Set([...recent, ...withPhoto])].sort((a, b) => b - a);
-    const newest = photos.find((photo) => photo.milestone !== null);
     const tiles = numbers.map((number): YearTile => {
       const milestone: Milestone = { kind: basis.kind, number };
       const photo = take(milestone);
@@ -92,7 +93,6 @@ export function gallerySections(photos: GalleryPhoto[], facts: CelebrationFacts,
         label: getMessages().celebrations.years(number),
         day: milestoneDay(facts, milestone),
         photoId: photo?.id ?? null,
-        fresh: photo !== undefined && photo === newest && photo.addedOn >= freshFrom,
       };
     });
     if (tiles.length > 0) years = { kind: basis.kind, tiles };
@@ -110,5 +110,12 @@ export function gallerySections(photos: GalleryPhoto[], facts: CelebrationFacts,
         })
       : null;
 
-  return { years, months, more: photos.filter((photo) => !used.has(photo.id)), needsDate: basis === null };
+  const newest = photos[0];
+  return {
+    years,
+    months,
+    more: photos.filter((photo) => !used.has(photo.id)),
+    needsDate: basis === null,
+    freshId: newest && newest.addedOn >= freshFrom ? newest.id : null,
+  };
 }
