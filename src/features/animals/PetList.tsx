@@ -2,13 +2,13 @@ import Link from "next/link";
 import { Icon } from "@/design-system/icons";
 import { Skeleton } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
-import type { AnimalSummary } from "@/server/animals";
+import type { AnimalListItem } from "@/server/animals";
+import { PetKind } from "./PetKind";
 import { PetPhoto } from "./PetPhoto";
-import { speciesIcon, speciesLabel } from "./species-icon";
 import styles from "./PetList.module.css";
 
 /** Mis mascotas en lista: foto y datos básicos; dos columnas en pantallas anchas. */
-export function PetList({ animals, ageOf }: { animals: AnimalSummary[]; ageOf: (animal: AnimalSummary) => string | null }) {
+export function PetList({ animals, ageOf }: { animals: AnimalListItem[]; ageOf: (animal: AnimalListItem) => string | null }) {
   const t = getMessages();
   return (
     <ul role="list" aria-label={t.myPets.listLabel} className={`${styles.list} enterList`}>
@@ -24,8 +24,7 @@ export function PetList({ animals, ageOf }: { animals: AnimalSummary[]; ageOf: (
                 </h2>
                 <span className={styles.facts}>
                   <span className={styles.fact}>
-                    <Icon name={speciesIcon(animal.careGroup)} />
-                    {speciesLabel(animal, t.myPets.uncertainSpecies)}
+                    <PetKind animal={animal} />
                   </span>
                   {age ? (
                     <span className={styles.fact}>

@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Icon } from "@/design-system/icons";
-import { getMessages } from "@/i18n";
 import type { AnimalListItem } from "@/server/animals";
+import { PetKind } from "./PetKind";
 import { PetPhoto } from "./PetPhoto";
-import { speciesIcon, speciesLabel } from "./species-icon";
 import styles from "./PetCard.module.css";
 
 type PetCardProps = {
@@ -15,7 +14,7 @@ type PetCardProps = {
 };
 
 /**
- * Tarjeta de mascota: foto a toda la tarjeta, especie en un chip blanco y
+ * Tarjeta de mascota: foto a toda la tarjeta, raza (o especie) en un chip blanco y
  * un panel difuminado con el nombre (cortado a 2 líneas) y la flecha.
  * Toda la tarjeta es un enlace al perfil. El tamaño lo da quien la contiene.
  */
@@ -42,8 +41,7 @@ export function PetCard({ animal, age, photoSizes }: PetCardProps) {
         </span>
       </span>
       <span className={styles.species}>
-        <Icon name={speciesIcon(animal.careGroup)} />
-        {speciesLabel(animal, getMessages().myPets.uncertainSpecies)}
+        <PetKind animal={animal} />
       </span>
     </Link>
   );
