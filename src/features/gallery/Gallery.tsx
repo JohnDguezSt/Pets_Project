@@ -351,7 +351,7 @@ export function PhotoThumb({
       {fresh ? (
         <span className={styles.fresh}>
           <Icon name="sparkles" size="sm" />
-          {t.fresh}
+          <span className={styles.freshText}>{t.fresh}</span>
         </span>
       ) : event ? (
         <span className={styles.fresh}>

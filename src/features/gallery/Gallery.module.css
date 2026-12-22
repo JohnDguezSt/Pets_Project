@@ -424,6 +424,20 @@
     font-size: var(--font-size-12);
   }
 
+  /* En los meses la tarjeta es muy chica: solo el icono (el contorno ya la distingue y el nombre lo dice). */
+  .months .fresh {
+    inset-block-start: var(--space-1-5);
+    inset-inline-start: var(--space-1-5);
+    justify-content: center;
+    inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    padding: 0;
+  }
+
+  .months .freshText {
+    display: none;
+  }
+
   .add {
     gap: var(--space-1-5);
     place-content: center;
