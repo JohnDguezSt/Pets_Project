@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   createContext,
   type ReactNode,
@@ -13,10 +12,13 @@ import {
   useTransition,
 } from "react";
 import { Icon } from "@/design-system/icons";
-import { ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
+import { AddPhoto } from "./AddPhoto";
+import { PhotoPicker, type PickTarget } from "./PhotoPicker";
+import { PhotoViewer } from "./PhotoViewer";
+import type { EventPhotos } from "./views";
 import styles from "./Gallery.module.css";
 
 /** Una foto con sus textos ya listos. */
@@ -24,10 +26,22 @@ export type PhotoView = {
   id: string;
   large: string;
   thumbnail: string;
-  /** «3 años», «5 meses» o el día en que se agregó. */
+  /** «3 años», «5 meses» o su fecha. */
   title: string;
-  /** Día del festejo («22 dic 2026»), o null. */
+  /** Su fecha («22 dic 2026») si el título es un festejo; si no, null. */
   detail: string | null;
+  /** Festejo al que pertenece («birthday-3»), o null. */
+  milestone: string | null;
+  /** Es la portada de su festejo. */
+  cover: boolean;
+  /** «22 dic 2026», o «Diciembre de 2026». */
+  date: string;
+  /** La misma fecha, AAAA-MM-DD. */
+  iso: string;
+  /** false: no traía fecha y se usa el día en que se subió. */
+  ownDate: boolean;
+  /** Edad que tenía ese día, o null si no se sabe. */
+  age: string | null;
   alt: string;
 };
 
@@ -39,9 +53,13 @@ type GalleryContext = {
   shown: number;
   mainId: string | null;
   setShown: (index: number) => void;
-  go: (index: number, options?: { reveal?: boolean }) => void;
+  go: (index: number) => void;
+  /** Abre una foto en grande. */
+  view: (id: string) => void;
+  /** Abre las fotos de un festejo. */
+  pick: (target: PickTarget) => void;
   setTrack: (element: HTMLDivElement | null) => void;
-  choose: () => void;
+  choose: (id: string) => void;
   choosing: boolean;
   failed: boolean;
 };
@@ -69,6 +87,7 @@ export function GalleryProvider({
   photos: incoming,
   mainId: savedMainId,
   initialId,
+  today,
   children,
 }: {
   animalId: string;
@@ -79,6 +98,8 @@ export function GalleryProvider({
   mainId: string | null;
   /** Foto con la que se abre (?foto=). */
   initialId?: string;
+  /** Hoy en la zona de la persona (AAAA-MM-DD). */
+  today: string;
   children: ReactNode;
 }) {
   const track = useRef<HTMLDivElement | null>(null);
@@ -86,6 +107,8 @@ export function GalleryProvider({
   const [order, setOrder] = useState(() => incoming.map((photo) => photo.id));
   const [shown, setShown] = useState(() => Math.max(0, incoming.findIndex((photo) => photo.id === initialId)));
   const [chosen, setChosen] = useState<{ id: string; over: string | null } | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [picking, setPicking] = useState<PickTarget | null>(null);
   const [failed, setFailed] = useState(false);
   const [choosing, startChoosing] = useTransition();
 
@@ -128,24 +151,20 @@ export function GalleryProvider({
       setFailed(false);
       setShown(index);
     },
-    go: (index, { reveal = false } = {}) => {
-      scrollTo(index, true);
-      if (photos.length < 2) setShown(0);
-      if (reveal) {
-        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        track.current?.scrollIntoView({ block: "nearest", behavior: calm ? "instant" : "smooth" });
-      }
+    go: (index) => scrollTo(index, true),
+    view: (id) => {
+      setFailed(false);
+      setViewing(id);
     },
+    pick: setPicking,
     setTrack: (element) => {
       track.current = element;
     },
-    choose: () => {
-      const photo = photos[shown];
-      if (!photo) return;
+    choose: (id) => {
       setFailed(false);
-      setChosen({ id: photo.id, over: savedMainId });
+      setChosen({ id, over: savedMainId });
       startChoosing(async () => {
-        const saved = await chooseMainPhoto(animalId, photo.id).catch(() => false);
+        const saved = await chooseMainPhoto(animalId, id).catch(() => false);
         if (!saved) {
           setChosen(null);
           setFailed(true);
@@ -156,13 +175,48 @@ export function GalleryProvider({
     failed,
   };
 
-  return <Context value={value}>{children}</Context>;
+  return (
+    <Context value={value}>
+      {children}
+      <PhotoViewer
+        animalId={animalId}
+        name={name}
+        photos={photos}
+        openId={viewing}
+        mainId={mainId}
+        canEdit={canEdit}
+        choosing={choosing}
+        failed={failed}
+        today={today}
+        onShow={value.view}
+        onSwap={setPicking}
+        onChoose={value.choose}
+        onClose={() => {
+          // El carrusel del perfil se queda en la última que se vio.
+          const index = photos.findIndex((photo) => photo.id === viewing);
+          if (index >= 0) scrollTo(index, false);
+          setViewing(null);
+        }}
+      />
+      <PhotoPicker
+        animalId={animalId}
+        photos={photos}
+        target={picking}
+        canEdit={canEdit}
+        onView={(id) => {
+          setPicking(null);
+          value.view(id);
+        }}
+        onClose={() => setPicking(null)}
+      />
+    </Context>
+  );
 }
 
 /** La foto grande del perfil; con más de una, un carrusel que se desliza. */
 export function PhotoCarousel({ className }: { className?: string }) {
   const t = getMessages().gallery;
-  const { animalId, name, photos, shown, mainId, setShown, go, setTrack } = useGallery();
+  const { animalId, name, photos, shown, mainId, setShown, go, view, setTrack } = useGallery();
   const mainAlt = getMessages().animalProfile.photoAlt(name);
   const track = useRef<HTMLDivElement>(null);
   const many = photos.length > 1;
@@ -178,9 +232,25 @@ export function PhotoCarousel({ className }: { className?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setShown solo usa funciones de estado.
   }, [many]);
 
+  const age = photos[shown]?.age;
+  // Con clave: al cambiar de foto, la edad entra de nuevo.
+  const legend = age ? (
+    <span key={`${shown}${age}`} className={styles.age}>
+      {age}
+    </span>
+  ) : null;
+
   if (!many) {
+    const only = photos[0];
+    const picture = <PetPhoto id={animalId} name={name} url={only?.large ?? null} alt={mainAlt} className={className} />;
+    if (!only) return picture;
     return (
-      <PetPhoto id={animalId} name={name} url={photos[0]?.large ?? null} alt={mainAlt} className={className} />
+      <>
+        <button type="button" className={styles.single} aria-label={t.open(mainAlt)} aria-haspopup="dialog" onClick={() => view(only.id)}>
+          {picture}
+        </button>
+        {legend}
+      </>
     );
   }
   return (
@@ -193,18 +263,22 @@ export function PhotoCarousel({ className }: { className?: string }) {
         className={styles.track}
         role="region"
         aria-label={t.carousel(name)}
-        tabIndex={0}
       >
         {photos.map((photo, index) => (
-          // Foto privada: no pasa por la optimización de Next.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <button
             key={photo.id}
-            src={photo.large}
-            alt={photo.id === mainId ? mainAlt : photo.alt}
-            loading={index === shown ? "eager" : "lazy"}
+            type="button"
             className={styles.slide}
-          />
+            aria-label={t.open(photo.id === mainId ? mainAlt : photo.alt)}
+            aria-haspopup="dialog"
+            // Con el teclado solo se llega a la que se ve.
+            tabIndex={index === shown ? 0 : -1}
+            onClick={() => view(photo.id)}
+          >
+            {/* Foto privada: no pasa por la optimización de Next. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo.large} alt={photo.id === mainId ? mainAlt : photo.alt} loading={index === shown ? "eager" : "lazy"} />
+          </button>
         ))}
       </div>
       <button
@@ -225,12 +299,21 @@ export function PhotoCarousel({ className }: { className?: string }) {
       >
         <Icon name="chevronRight" />
       </button>
-      <div className={styles.dots} aria-hidden="true" data-testid="photo-dots">
-        {photos.length > MAX_DOTS
-          ? t.short(shown + 1, photos.length)
-          : photos.map((photo, index) => <span key={photo.id} className={styles.dot} data-active={index === shown || undefined} />)}
-      </div>
+      {legend}
     </>
+  );
+}
+
+/** Puntos bajo la foto: cuál se está viendo, sin taparla. */
+export function PhotoDots() {
+  const { photos, shown } = useGallery();
+  if (photos.length < 2) return null;
+  return (
+    <div className={styles.dots} aria-hidden="true" data-testid="photo-dots">
+      {photos.length > MAX_DOTS
+        ? getMessages().gallery.short(shown + 1, photos.length)
+        : photos.map((photo, index) => <span key={photo.id} className={styles.dot} data-active={index === shown || undefined} />)}
+    </div>
   );
 }
 
@@ -260,7 +343,7 @@ export function PhotoCaption({ placement }: { placement: "wide" | "compact" }) {
           {t.main}
         </span>
       ) : canEdit ? (
-        <button type="button" className={styles.useAsMain} disabled={choosing} onClick={choose}>
+        <button type="button" className={styles.useAsMain} disabled={choosing} onClick={() => choose(photo.id)}>
           {t.useAsMain}
         </button>
       ) : null}
@@ -268,12 +351,19 @@ export function PhotoCaption({ placement }: { placement: "wide" | "compact" }) {
   );
 }
 
-/** Miniatura de la pestaña Fotos: al tocarla, el carrusel va a esa foto. */
-export function PhotoThumb({ id, label, fresh = false }: { id: string; label: string; fresh?: boolean }) {
+/** Miniatura de la pestaña Fotos: al tocarla se abre en grande. */
+export function PhotoThumb({
+  id,
+  label,
+  fresh = false,
+}: {
+  id: string;
+  label: string;
+  fresh?: boolean;
+}) {
   const t = getMessages().gallery;
-  const { photos, go } = useGallery();
-  const index = photos.findIndex((photo) => photo.id === id);
-  const photo = photos[index];
+  const { photos, view } = useGallery();
+  const photo = photos.find((entry) => entry.id === id);
   if (!photo) return null;
   return (
     <button
@@ -281,36 +371,55 @@ export function PhotoThumb({ id, label, fresh = false }: { id: string; label: st
       className={styles.thumb}
       data-fresh={fresh || undefined}
       aria-label={fresh ? `${t.fresh}. ${t.see(label)}` : t.see(label)}
-      onClick={() => go(index, { reveal: true })}
+      aria-haspopup="dialog"
+      onClick={() => view(photo.id)}
     >
       {/* Foto privada: no pasa por la optimización de Next. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={photo.thumbnail} alt="" loading="lazy" />
-      {fresh ? (
-        <span className={styles.fresh}>
-          <Icon name="sparkles" size="sm" />
-          {t.fresh}
-        </span>
-      ) : null}
     </button>
   );
 }
 
-/** «Foto» (texto) o la cámara sobre la foto: abre las opciones de la foto que se está viendo. */
-export function PhotoLink({ round, className, children }: { round?: boolean; className?: string; children: ReactNode }) {
-  const t = getMessages().animalProfile;
-  const { animalId, photos, shown, mainId } = useGallery();
-  const photo = photos[shown];
-  const base = `/mis-mascotas/${animalId}/foto`;
-  const href = photo && photo.id !== mainId ? `${base}?foto=${photo.id}` : base;
-  const label = photo ? t.photoChange : t.photoAdd;
-  return round ? (
-    <Link href={href} className={className} aria-label={label}>
+/** Festejo con fotos: su portada, sobre un montoncito si hay más. Al tocarla se ven todas. */
+export function EventThumb({ milestone, label, event }: PickTarget & { event: NonNullable<EventPhotos> }) {
+  const t = getMessages().gallery;
+  const { photos, pick } = useGallery();
+  const cover = photos.find((photo) => photo.id === event.coverId);
+  if (!cover) return null;
+  const name = t.eventOpen(label, event.count);
+  return (
+    <div className={styles.stack} data-many={event.count > 1 || undefined}>
+      <button
+        type="button"
+        className={styles.thumb}
+        data-fresh={event.fresh || undefined}
+        aria-label={event.fresh ? `${t.fresh}. ${name}` : name}
+        aria-haspopup="dialog"
+        onClick={() => pick({ milestone, label })}
+      >
+        {/* Foto privada: no pasa por la optimización de Next. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cover.thumbnail} alt="" loading="lazy" />
+      </button>
+    </div>
+  );
+}
+
+/** Festejo sin foto: subir una o elegirla de su galería. Con la galería vacía, abre directo la cámara o las fotos. */
+export function PickTile({ milestone, label, children }: PickTarget & { children: ReactNode }) {
+  const { animalId, photos, pick } = useGallery();
+  const name = getMessages().gallery.addFor(label);
+  if (photos.length === 0) {
+    return (
+      <AddPhoto animalId={animalId} milestone={milestone} look="tile" label={name}>
+        {children}
+      </AddPhoto>
+    );
+  }
+  return (
+    <button type="button" className={styles.add} aria-label={name} aria-haspopup="dialog" onClick={() => pick({ milestone, label })}>
       {children}
-    </Link>
-  ) : (
-    <ButtonLink href={href} variant="secondary" size="sm" aria-label={label} className={className}>
-      {children}
-    </ButtonLink>
+    </button>
   );
 }

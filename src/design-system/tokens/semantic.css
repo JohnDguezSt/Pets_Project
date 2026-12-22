@@ -385,6 +385,7 @@
     --color-option-disabled-text: var(--color-night-500);
     --color-scrollbar-thumb: var(--color-night-600);
     --color-scrollbar-thumb-hover: var(--color-night-500);
+    --shadow-popover: 0 var(--space-1-5) 0 var(--color-border-subtle);
 
     background-color: var(--color-surface-page);
     color: var(--color-text-primary);
@@ -428,6 +429,7 @@
       --color-option-disabled-text: var(--color-night-500);
       --color-scrollbar-thumb: var(--color-night-600);
       --color-scrollbar-thumb-hover: var(--color-night-500);
+      --shadow-popover: 0 var(--space-1-5) 0 var(--color-border-subtle);
 
       background-color: var(--color-surface-page);
       color: var(--color-text-primary);

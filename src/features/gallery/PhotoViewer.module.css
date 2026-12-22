@@ -1,0 +1,292 @@
+@layer components {
+  /* Pantalla completa de tinta, como la celebración. */
+  .viewer {
+    --viewer-photo: min(100%, 40dvh);
+
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    border: 0;
+    scale: 1;
+  }
+
+  .content {
+    display: grid;
+    grid-template-areas:
+      "bar"
+      "stage"
+      "strip"
+      "side";
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-content: start;
+    min-block-size: 100%;
+    padding: var(--space-4) var(--space-5) var(--space-6);
+  }
+
+  .bar {
+    display: flex;
+    grid-area: bar;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .barTitle {
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .round,
+  .arrow {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-disabled-bg);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .stage {
+    position: relative;
+    grid-area: stage;
+    justify-self: center;
+    inline-size: var(--viewer-photo);
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .photo {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    border-radius: 2.25rem;
+    background-color: var(--color-skeleton);
+    object-fit: cover;
+    animation: viewer-in var(--motion-card-in) var(--easing-standard) both;
+  }
+
+  .arrow {
+    position: absolute;
+    inset-block-start: calc(50% - var(--size-round-button) / 2);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+  }
+
+  .arrow[data-side="previous"] {
+    inset-inline-start: var(--space-2-5);
+  }
+
+  .arrow[data-side="next"] {
+    inset-inline-end: var(--space-2-5);
+  }
+
+  .side {
+    display: grid;
+    grid-area: side;
+    gap: var(--space-3);
+    align-content: start;
+    animation: viewer-in var(--motion-tab-in) var(--easing-standard) both;
+  }
+
+  .info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    align-items: center;
+  }
+
+  .title,
+  .askTitle {
+    font-size: 1.625rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  .main {
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-self: start;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-violet);
+    color: var(--color-text-on-accent);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .detail {
+    grid-column: 1 / -1;
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .source {
+    grid-column: 1 / -1;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .error {
+    color: var(--color-field-error-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .actions {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .action {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-block-size: 3.25rem;
+    padding-inline: var(--space-5);
+    border: 0;
+    border-radius: 1.125rem;
+    background-color: var(--color-action-disabled-bg);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    cursor: pointer;
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  .action:active {
+    scale: var(--motion-press-scale);
+  }
+
+  .action[data-tone="danger"] {
+    color: var(--color-field-error-text);
+  }
+
+  .actions .confirm {
+    --button-bg: var(--color-field-error-text);
+    --button-bg-hover: var(--color-field-error-text);
+    --button-text: var(--color-on-photo-text);
+  }
+
+  .strip {
+    display: flex;
+    grid-area: strip;
+    gap: var(--space-2-5);
+    margin: 0 calc(-1 * var(--space-5));
+    padding: var(--space-1-5) var(--space-5);
+    overflow-x: auto;
+    list-style: none;
+    scroll-padding-inline: var(--space-5);
+    scrollbar-width: none;
+    transition: opacity var(--motion-tab-in) var(--easing-standard);
+  }
+
+  /* Conserva su lugar para que la foto no brinque al preguntar. */
+  .strip[data-hidden] {
+    opacity: 0;
+  }
+
+  .thumb {
+    display: block;
+    inline-size: 3.75rem;
+    block-size: 3.75rem;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1rem;
+    background-color: var(--color-skeleton);
+    cursor: pointer;
+  }
+
+  .thumb > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .thumb[aria-current="true"] {
+    outline: var(--border-width-thick) solid var(--color-text-link);
+    outline-offset: var(--border-width-thick);
+  }
+
+  @media (width >= 64rem) {
+    .viewer {
+      --viewer-photo: min(32.5rem, 100dvh - 16rem);
+    }
+
+    .content {
+      grid-template:
+        "bar bar" auto
+        "stage side" minmax(0, 1fr)
+        "strip strip" auto / auto minmax(0, 24rem);
+      gap: var(--space-5) var(--space-10);
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6) var(--space-12);
+    }
+
+    .stage {
+      inline-size: calc(var(--viewer-photo) + 2 * (var(--size-round-button) + var(--space-5)));
+      padding-inline: calc(var(--size-round-button) + var(--space-5));
+    }
+
+    .arrow {
+      background-color: var(--color-action-disabled-bg);
+      color: var(--color-text-primary);
+    }
+
+    .arrow[data-side="previous"] {
+      inset-inline-start: 0;
+    }
+
+    .arrow[data-side="next"] {
+      inset-inline-end: 0;
+    }
+
+    .side {
+      gap: var(--space-5);
+      align-content: center;
+    }
+
+    .info {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .title {
+      font-size: var(--font-size-38);
+    }
+
+    .strip {
+      justify-content: safe center;
+      margin: 0;
+      padding-inline: var(--space-1-5);
+    }
+
+    .thumb {
+      inline-size: 4.75rem;
+      block-size: 4.75rem;
+      border-radius: 1.125rem;
+    }
+  }
+
+  @keyframes viewer-in {
+    from {
+      opacity: 0;
+      scale: var(--motion-scale-from);
+    }
+  }
+}

@@ -36,8 +36,10 @@
     block-size: var(--size-round-button);
     border: var(--border-width-control) solid var(--color-on-photo-bg);
     border-radius: var(--radius-pill);
+    padding: 0;
     background-color: var(--color-on-photo-bg);
     color: var(--color-on-photo-text);
+    cursor: pointer;
   }
 
   .heroActions {
@@ -373,7 +375,7 @@
       clip-path: none;
     }
 
-    /* Editar y Foto pasan junto al nombre. */
+    /* Editar y «Agregar foto» pasan junto al nombre. */
     .heroActions,
     .row[data-mobile-only],
     .rows:not(:has(> :not([data-mobile-only]))) {

@@ -16,7 +16,8 @@ import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
-import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoLink } from "@/features/gallery/Gallery";
+import { AddPhoto } from "@/features/gallery/AddPhoto";
+import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoDots } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
@@ -273,10 +274,12 @@ async function Profile({
       canEdit={animal.canEdit}
       photos={views}
       mainId={animal.photoPath?.split("/")[1] ?? null}
+      today={todayIso}
       initialId={typeof query.foto === "string" ? query.foto : undefined}
     >
     <div className={`${styles.profile} ${appear}`}>
       <div className={styles.side}>
+      <div>
       <div className={styles.hero}>
         <PhotoCarousel className={styles.photo} />
         <div className={styles.heroBar}>
@@ -292,12 +295,12 @@ async function Profile({
               <Link href={editHref} className={styles.round} aria-label={t.edit}>
                 <Icon name="pencil" />
               </Link>
-              <PhotoLink round className={styles.round}>
-                <Icon name="camera" />
-              </PhotoLink>
+              <AddPhoto animalId={animal.id} look="icon" className={styles.round} />
             </span>
           ) : null}
         </div>
+      </div>
+      <PhotoDots />
       </div>
 
         {/* Qué foto se ve: bajo la foto en escritorio; bajo el nombre en móvil. */}
@@ -323,10 +326,7 @@ async function Profile({
                   <Icon name="pencil" />
                   {t.editShort}
                 </ButtonLink>
-                <PhotoLink>
-                  <Icon name="camera" />
-                  {t.photoShort}
-                </PhotoLink>
+                <AddPhoto animalId={animal.id} look="name" />
               </span>
             ) : null}
           </div>
@@ -405,6 +405,7 @@ async function Profile({
           </h2>
           <HealthTabs
             initial={initialView(query.vista)}
+            arrival={`${String(query.vista)}:${String(query.foto)}`}
             hasRecords={records.length > 0}
             action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
             care={
@@ -415,6 +416,8 @@ async function Profile({
                 animalId={animal.id}
                 sections={gallerySections(photos, facts, today)}
                 views={views}
+                start={views.find((view) => view.id === query.foto)?.milestone ? "events" : "all"}
+                arrival={String(query.foto)}
                 canEdit={animal.canEdit}
               />
             }

@@ -1,0 +1,75 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { type ReactNode, useRef } from "react";
+import { Icon } from "@/design-system/icons";
+import { Button } from "@/design-system/primitives";
+import { getMessages } from "@/i18n";
+import { leavePendingPhoto } from "./pending-photo";
+import styles from "./Gallery.module.css";
+
+type AddPhotoProps = {
+  animalId: string;
+  /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
+  milestone?: string;
+  /** `icon`: sobre la foto, en el teléfono. `name`: junto al nombre, en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. */
+  look: "icon" | "name" | "tab" | "tile" | "sheet";
+  /** Nombre completo cuando el texto visible no basta. */
+  label?: string;
+  className?: string;
+  children?: ReactNode;
+};
+
+/** Abre directo la cámara o las fotos del dispositivo y lleva la elegida al editor. */
+export function AddPhoto({ animalId, milestone, look, label, className, children }: AddPhotoProps) {
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const open = () => input.current?.click();
+  const t = getMessages().gallery;
+  const badge = (
+    <span className={styles.addIcon}>
+      <Icon name="camera" />
+      <span className={styles.addBadge}>
+        <Icon name="plus" size="sm" />
+      </span>
+    </span>
+  );
+  const content = children ?? (
+    <>
+      <Icon name="camera" />
+      {t.addPhoto}
+    </>
+  );
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+        data-testid={`add-photo-${look === "sheet" ? look : (milestone ?? look)}`}
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          // Permite elegir otra vez la misma foto.
+          event.currentTarget.value = "";
+          if (!file) return;
+          leavePendingPhoto(file);
+          router.push(`/mis-mascotas/${animalId}/foto?${milestone ? `festejo=${milestone}` : "nueva=1"}`);
+        }}
+      />
+      {look === "icon" ? (
+        <button type="button" className={className} aria-label={t.addPhoto} onClick={open}>
+          {badge}
+        </button>
+      ) : look === "tile" ? (
+        <button type="button" className={styles.add} aria-label={label} onClick={open}>
+          {content}
+        </button>
+      ) : (
+        <Button size={look === "name" ? "sm" : undefined} block={look === "sheet"} className={className} onClick={open}>
+          {content}
+        </Button>
+      )}
+    </>
+  );
+}

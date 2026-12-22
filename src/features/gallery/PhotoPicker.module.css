@@ -1,0 +1,201 @@
+@layer components {
+  .sheet {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 90dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  /* Hoja en móvil: sube desde abajo y baja. En escritorio es ventana centrada (motion.css). */
+  @media (width < 64rem) {
+    .sheet {
+      scale: 1;
+      translate: 0 var(--motion-sheet-from);
+      transition-duration: var(--motion-sheet-out);
+    }
+
+    .sheet[open] {
+      translate: 0;
+      transition-duration: var(--motion-sheet-in);
+    }
+
+    @starting-style {
+      .sheet[open] {
+        scale: 1;
+        translate: 0 var(--motion-sheet-from);
+      }
+    }
+  }
+
+  .content {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-5) var(--space-6);
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .title {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .text {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .item {
+    animation: item-in var(--motion-card-in) var(--easing-standard) both;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    animation: item-in var(--motion-tab-in) var(--easing-standard) both;
+  }
+
+  .action {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    padding-inline: var(--space-4);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  .full {
+    padding: var(--space-3) var(--space-4);
+    border-radius: 1.125rem;
+    background-color: var(--color-tile-amber);
+    color: var(--color-text-on-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .subtitle {
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .error {
+    color: var(--color-field-error-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .option {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1.25rem;
+    background-color: var(--color-skeleton);
+    cursor: pointer;
+  }
+
+  .option > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* La elegida para verla, hacerla portada o quitarla. */
+  .option[aria-pressed="true"]::after {
+    position: absolute;
+    inset: 0;
+    border: 0.25rem solid var(--color-brand-primary);
+    border-radius: inherit;
+    content: "";
+  }
+
+  /* Bajo la fecha, para no tapar la foto. */
+  .mark {
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-link);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .day {
+    display: block;
+    margin-block-start: 0.1875rem;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  @media (width >= 64rem) {
+    .sheet {
+      max-inline-size: 38.75rem;
+      margin: auto;
+      border-radius: var(--radius-hero);
+    }
+
+    .content {
+      padding: var(--space-6);
+    }
+
+    .title {
+      font-size: var(--font-size-28);
+    }
+
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+  }
+
+  @keyframes item-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

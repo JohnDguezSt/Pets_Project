@@ -6,6 +6,7 @@ import { Button, ButtonLink, Checkbox } from "@/design-system/primitives";
 import { centeredCrop } from "@/features/animals/crop";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { saveCelebrationPhoto } from "@/features/animals/photo-actions";
+import { readTakenOn } from "@/features/animals/photo-date";
 import { type EditablePhoto, openPhoto, prepareUpload } from "@/features/animals/reduce-photo";
 import { getMessages } from "@/i18n";
 import { throwConfetti } from "./confetti";
@@ -78,6 +79,8 @@ export function Celebrations({
   const t = getMessages().celebrations;
   const uid = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  /** Día que traía la foto elegida. */
+  const takenOn = useRef<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -186,7 +189,8 @@ export function Celebrations({
     if (!file) return;
     setError(null);
     startOpening(async () => {
-      const opened = await openPhoto(file);
+      const [opened, day] = await Promise.all([openPhoto(file), readTakenOn(file)]);
+      takenOn.current = day;
       if (!opened) {
         setError(t.notReadable);
         return;
@@ -208,6 +212,7 @@ export function Celebrations({
       const formData = new FormData();
       formData.set("photo", prepared.blob, "foto.jpg");
       formData.set("crop", prepared.crop);
+      if (takenOn.current) formData.set("takenOn", takenOn.current);
       if (asMain) formData.set("main", "1");
       try {
         const result = await saveCelebrationPhoto(item.animalId, item.slug, formData);

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "animal_photos": {
                   Row: {
-                    "animal_id": string,"created_at": string,"created_by": string | null,"id": string,"milestone": Database["public"]['Enums']["photo_milestone"] | null,"milestone_number": number | null,"taken_on": string | null
+                    "animal_id": string,"created_at": string,"created_by": string | null,"id": string,"milestone": Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover": boolean,"milestone_number": number | null,"taken_on": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "animal_id": string,"created_at"?: string,"created_by"?: string | null,"id": string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_number"?: number | null,"taken_on"?: string | null
+                    "animal_id": string,"created_at"?: string,"created_by"?: string | null,"id": string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover"?: boolean,"milestone_number"?: number | null,"taken_on"?: string | null
                   }
                   Update: {
-                    "animal_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_number"?: number | null,"taken_on"?: string | null
+                    "animal_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover"?: boolean,"milestone_number"?: number | null,"taken_on"?: string | null
                   }
                   Relationships: [
                     {
@@ -392,6 +392,15 @@ isOneToOne: false
                            },
 "record_health":
 { Args: { "p_animal_id": string,"p_details"?: Json,"p_kind": Database["public"]['Enums']["health_record_kind"],"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"] }; Returns: string
+                           },
+"set_photo_cover":
+{ Args: { "p_animal_id": string,"p_photo_id": string }; Returns: undefined
+                           },
+"set_photo_date":
+{ Args: { "p_animal_id": string,"p_photo_id": string,"p_taken_on": string }; Returns: undefined
+                           },
+"set_photo_milestone":
+{ Args: { "p_animal_id": string,"p_milestone"?: Database["public"]['Enums']["photo_milestone"],"p_milestone_number"?: number,"p_photo_id": string }; Returns: undefined
                            },
 "void_health":
 { Args: { "p_note"?: string,"p_reason": Database["public"]['Enums']["void_reason"],"p_record_id": string }; Returns: undefined

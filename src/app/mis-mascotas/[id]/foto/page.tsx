@@ -59,15 +59,21 @@ async function Photo({
   const registering = query.alta === "1";
   const milestone = parseMilestone(query.festejo);
   const adding = !registering && (milestone !== null || query.nueva === "1");
+  /** Desde la foto en grande: abre directo el editor y regresa a la galería. */
+  const reframing = !registering && !adding && query.encuadrar === "1";
   const photos = adding ? [] : await listPhotos(animal.id, await getMyTimeZone(user.id));
   const shown =
     photos.find((photo) => photo.id === query.foto) ?? photos.find((photo) => photo.path === animal.photoPath);
   // Para reencuadrar: la original si existe (fotos guardadas desde el editor); si no, la grande.
   const original = shown ? (await signedPhotoUrls([shown.path], "original")).get(shown.path) : undefined;
   const profileHref = `/mis-mascotas/${animal.id}`;
-  const backHref = adding ? `${profileHref}?vista=fotos` : profileHref;
+  const backHref = adding
+    ? `${profileHref}?vista=fotos`
+    : reframing && shown
+      ? `${profileHref}?vista=fotos&foto=${shown.id}`
+      : profileHref;
   const target: PhotoTarget = {
-    mode: registering ? "register" : adding ? "gallery" : "main",
+    mode: registering ? "register" : adding || reframing ? "gallery" : "main",
     milestone: milestone ? milestoneSlug(milestone) : undefined,
     current: shown?.id,
   };
@@ -115,6 +121,7 @@ async function Photo({
             }
             note={registering ? t.changeLater : undefined}
             currentSource={original ?? shown?.large}
+            startReframing={reframing}
             step={
               registering
                 ? {

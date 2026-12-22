@@ -1,0 +1,39 @@
+@layer components {
+  /* La colocación (arriba o abajo del botón) la calcula Tooltips.tsx. */
+  .tooltip {
+    position: fixed;
+    inset: auto;
+    max-inline-size: min(16rem, calc(100vw - var(--space-4)));
+    margin: 0;
+    padding: var(--space-1-5) var(--space-3);
+    border: var(--border-width-control) solid var(--color-night-500);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-night-900);
+    color: var(--color-ink-0);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    pointer-events: none;
+    opacity: 0;
+    scale: var(--motion-scale-from);
+    transition:
+      opacity var(--motion-popover-out) var(--easing-exit),
+      scale var(--motion-popover-out) var(--easing-exit),
+      overlay var(--motion-popover-out) allow-discrete,
+      display var(--motion-popover-out) allow-discrete;
+  }
+
+  .tooltip:popover-open {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--motion-popover-in);
+    transition-timing-function: var(--easing-standard);
+  }
+
+  @starting-style {
+    .tooltip:popover-open {
+      opacity: 0;
+      scale: var(--motion-scale-from);
+    }
+  }
+}

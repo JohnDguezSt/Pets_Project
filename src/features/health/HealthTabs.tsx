@@ -32,6 +32,7 @@ const SLUG: Record<View, string | null> = { summary: null, care: "cuidados", his
  */
 export function HealthTabs({
   initial,
+  arrival,
   summary,
   care,
   history,
@@ -40,6 +41,8 @@ export function HealthTabs({
   action,
 }: {
   initial: View;
+  /** Cambia cuando se llega de nuevo al perfil (p. ej. tras agregar una foto): entonces manda `initial`. */
+  arrival: string;
   summary: ReactNode;
   /** Tratamientos activos y terminados (hito 3). */
   care: ReactNode;
@@ -54,6 +57,12 @@ export function HealthTabs({
   const t = getMessages().health;
   const uid = useId();
   const [view, setView] = useState<View>(initial);
+  // Next conserva el perfil montado entre visitas; sin esto se quedaría en la pestaña anterior.
+  const [arrived, setArrived] = useState(arrival);
+  if (arrived !== arrival) {
+    setArrived(arrival);
+    setView(initial);
+  }
   const [filter, setFilter] = useState<HistoryFilter>("todo");
   const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, care: null, history: null, photos: null });
 

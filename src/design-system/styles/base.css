@@ -103,4 +103,10 @@
     font-family: var(--font-data);
     font-variant-numeric: var(--text-data-numeric);
   }
+
+  /* Mantener presionado un enlace de solo icono muestra su etiqueta (Tooltips), no el menú del sistema. */
+  a[aria-label]:has(> svg:only-child) {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
 }

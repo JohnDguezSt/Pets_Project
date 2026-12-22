@@ -16,10 +16,12 @@ import { Button, ButtonLink } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { takePendingPhoto } from "@/features/gallery/pending-photo";
 import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
 import { PhotoCropper } from "./PhotoCropper";
 import type { PhotoFormState } from "./photo-actions";
+import { readTakenOn } from "./photo-date";
 import { type EditablePhoto, openPhoto, prepareUpload, reducePhoto, rotatePhoto } from "./reduce-photo";
 import { Stepper } from "./Stepper";
 import styles from "./PhotoForm.module.css";
@@ -38,11 +40,13 @@ type PhotoFormProps = {
   step?: { saved: string; framing: string };
   /** Enlace (firmado) de la foto guardada, para volver a encuadrarla. */
   currentSource?: string;
+  /** Abre de una vez el editor con la foto guardada. */
+  startReframing?: boolean;
 };
 
 const idle: PhotoFormState = { status: "idle" };
 
-export function PhotoForm({ upload, remove, secondary, note, step, currentSource }: PhotoFormProps) {
+export function PhotoForm({ upload, remove, secondary, note, step, currentSource, startReframing = false }: PhotoFormProps) {
   const t = getMessages().animalPhoto;
   const [state, action, pending] = useActionState(upload, idle);
   const [removeState, removeAction] = useActionState(remove ?? (async () => idle), idle);
@@ -53,6 +57,8 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
   const [notEditable, setNotEditable] = useState(false);
   /** Se está reencuadrando la foto guardada (la nueva la reemplaza), no agregando otra. */
   const [reframing, setReframing] = useState(false);
+  /** Día que traía la foto elegida; se lee antes de que el editor borre sus metadatos. */
+  const takenOn = useRef<string | null>(null);
   const removeRef = useRef<HTMLDialogElement>(null);
   const [reframeFailed, setReframeFailed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -76,17 +82,30 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
   }
 
   function onFileChange(file: File | undefined) {
+    takenOn.current = null;
     if (!file) {
       setPhoto(null);
       setNotEditable(false);
       return;
     }
     startOpening(async () => {
-      const opened = await openPhoto(file);
+      const [opened, day] = await Promise.all([openPhoto(file), readTakenOn(file)]);
+      takenOn.current = day;
       setReframing(false);
       show(opened);
     });
   }
+
+  // La foto que se eligió en el perfil entra por el mismo campo, como si se hubiera elegido aquí.
+  useEffect(() => {
+    const file = takePendingPhoto();
+    const input = inputRef.current;
+    if (!file || !input) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }, []);
 
   /** Abre en el editor la foto ya guardada. */
   function onReframe() {
@@ -107,6 +126,14 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
     });
   }
 
+  // Solo al llegar; si no se puede abrir, quedan las opciones de siempre.
+  useEffect(() => {
+    if (!startReframing) return;
+    const timeout = setTimeout(onReframe);
+    return () => clearTimeout(timeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- una vez por visita.
+  }, []);
+
   function onRotate() {
     if (!photo) return;
     startOpening(async () => {
@@ -122,6 +149,7 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const file = formData.get("photo");
+    if (takenOn.current) formData.set("takenOn", takenOn.current);
     startPreparing(async () => {
       const prepared = photo ? await prepareUpload(photo, crop) : null;
       if (prepared) {
