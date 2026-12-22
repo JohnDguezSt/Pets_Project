@@ -39,12 +39,13 @@ export function wideMosaic(count: number): Tile[] {
   }).flat();
 }
 
-/** Mosaico de 2 columnas (móvil): una grande y después bloques de tres (una alta y dos chicas) o pares. */
+/** Mosaico de 2 columnas (móvil): dos mascotas lado a lado; con más, bloques de tres (una alta y dos chicas) o pares. */
 export function narrowMosaic(count: number): Tile[] {
-  if (count <= 2) return Array.from({ length: count }, (_, i) => ({ column: 1, row: 1 + i * 2, ...BIG }));
+  if (count === 1) return [{ column: 1, row: 1, ...BIG }];
+  if (count === 2) return [1, 2].map((column) => ({ column, row: 1, ...TALL }));
 
-  const tiles: Tile[] = [{ column: 1, row: 1, ...BIG }];
-  let row = 3;
+  const tiles: Tile[] = [];
+  let row = 1;
   let tallColumn = 1;
   while (tiles.length < count) {
     const left = count - tiles.length;

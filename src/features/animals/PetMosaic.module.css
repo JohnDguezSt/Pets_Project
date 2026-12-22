@@ -1,21 +1,17 @@
 @layer components {
   .grid {
     display: grid;
-    grid-template-rows: 7.375rem 7.375rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 11.875rem;
+    grid-auto-rows: 10.5rem;
     gap: var(--space-3);
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  /* Una o dos en móvil: cada una, la mitad de lo que queda entre el selector y la barra inferior */
+  /* Una o dos en móvil: ocupan dos filas, un poco más bajas para no recortar tanto la foto */
   .grid[data-halves] {
-    --half: clamp(13rem, calc((100dvh - 18.5rem) / 2), 26rem);
-
-    grid-template-rows: none;
-    grid-auto-rows: calc((var(--half) - var(--space-3)) / 2);
+    grid-auto-rows: 7.875rem;
   }
 
   .tile {
@@ -51,7 +47,6 @@
   @media (width >= 48rem) {
     .grid,
     .grid[data-halves] {
-      grid-template-rows: none;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-auto-rows: minmax(15rem, 1fr);
       gap: var(--space-5);

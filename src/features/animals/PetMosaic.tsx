@@ -13,7 +13,7 @@ function places(count: number) {
   const narrow = narrowMosaic(count);
   return wideMosaic(count).map((wide, i) => ({
     style: { "--tile-narrow": area(narrow[i]!), "--tile-wide": area(wide) } as CSSProperties,
-    photoSizes: `(width >= 48rem) ${wide.rows === 2 ? "50vw" : "25vw"}, ${narrow[i]!.columns === 2 ? "100vw" : "60vw"}`,
+    photoSizes: `(width >= 48rem) ${wide.rows === 2 ? "50vw" : "25vw"}, ${narrow[i]!.columns === 2 ? "100vw" : narrow[i]!.rows === 2 ? "85vw" : "50vw"}`,
   }));
 }
 

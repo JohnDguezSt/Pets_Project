@@ -116,7 +116,7 @@ async function MyPets({ view }: { view: PetsView }) {
 
   const ageOf = (animal: AnimalSummary) => {
     const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
-    return age.kind === "unknown" ? null : formatAge(age);
+    return age.kind === "unknown" ? null : formatAge(age, { short: true });
   };
 
   return (

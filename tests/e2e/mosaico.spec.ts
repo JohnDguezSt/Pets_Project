@@ -57,11 +57,11 @@ test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
   expect(a!.width).toBeGreaterThan(500);
   expect(b!.y + b!.height).toBeLessThanOrEqual(900);
 
-  // Móvil: una arriba de la otra, y las dos caben sobre la barra inferior.
+  // Móvil: también en dos columnas, y caben sobre la barra inferior.
   await page.setViewportSize({ width: 390, height: 844 });
   [a, b] = await cajas();
-  expect(a!.x).toBe(b!.x);
-  expect(b!.y).toBeGreaterThan(a!.y + a!.height);
+  expect(a!.y).toBe(b!.y);
+  expect(b!.x).toBeGreaterThan(a!.x + a!.width);
   const barra = (await page.getByRole("navigation").filter({ visible: true }).boundingBox())!;
   expect(b!.y + b!.height).toBeLessThanOrEqual(barra.y);
   await expect(page.getByRole("link", { name: "Registrar mascota" })).toBeVisible();
