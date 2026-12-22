@@ -15,6 +15,10 @@ export type AnimalSummary = {
   speciesUncertain: boolean;
   birthDate: string | null;
   birthDatePrecision: DatePrecision | null;
+  /** Día en que llegó a casa (AAAA-MM-DD), o null. */
+  arrivedOn: string | null;
+  /** Festejar cada mes durante su primer año. */
+  celebrateMonths: boolean;
   /** Dirección de la foto (miniatura en la lista, grande en el perfil), o null. */
   photoUrl: string | null;
 };
@@ -50,7 +54,7 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, taxon_certainty, photo_path, taxon:taxa(common_name_es, care_group)")
+    .select("id, name, birth_date, birth_date_precision, arrived_on, celebrate_months, taxon_certainty, photo_path, taxon:taxa(common_name_es, care_group)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
@@ -62,6 +66,8 @@ export async function listMyAnimals(): Promise<AnimalSummary[]> {
     speciesUncertain: row.taxon_certainty === "uncertain",
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
+    arrivedOn: row.arrived_on,
+    celebrateMonths: row.celebrate_months,
     photoUrl: row.photo_path ? photoUrl(row.photo_path, "miniatura") : null,
   }));
 }
@@ -77,7 +83,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     supabase
       .from("animals")
       .select(
-        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, photo_path, updated_at, taxon:taxa(common_name_es, care_group)",
+        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, taxon:taxa(common_name_es, care_group)",
       )
       .eq("id", id)
       .eq("status", "active")
@@ -105,6 +111,8 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     sterilized: row.sterilized,
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
+    arrivedOn: row.arrived_on,
+    celebrateMonths: row.celebrate_months,
     photoPath: row.photo_path,
     photoUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
     updatedAt: row.updated_at,

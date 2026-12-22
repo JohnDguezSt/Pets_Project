@@ -7,6 +7,8 @@ import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/ag
 import { AdSlot } from "@/features/ads/AdSlot";
 import { formatAge } from "@/features/animals/format-age";
 import { PetCard, PetCardSkeleton } from "@/features/animals/PetCard";
+import { Celebrations } from "@/features/celebrations/Celebrations";
+import { listCelebrations } from "@/features/celebrations/list";
 import { AppShell } from "@/features/shell/AppShell";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
@@ -105,8 +107,10 @@ async function MyPets() {
     );
   }
 
+  const celebrations = await listCelebrations(animals, today);
   return (
     <>
+      <Celebrations items={celebrations} />
       <ShellHeader title={title} subtitle={<span className={styles.desktopOnly}>{t.count(animals.length)}</span>} />
       <div className={styles.addTop}>
         <AddButton />

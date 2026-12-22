@@ -30,7 +30,7 @@ async function parseAnimal(prev: AnimalFormState, formData: FormData): Promise<P
     const fieldErrors: Partial<Record<AnimalField, string>> = {};
     for (const issue of parsed.error.issues) {
       const field = issue.path[0];
-      if ((field === "name" || field === "taxon" || field === "birth") && !fieldErrors[field]) {
+      if ((field === "name" || field === "taxon" || field === "birth" || field === "arrived") && !fieldErrors[field]) {
         fieldErrors[field] = issue.message;
       }
     }
@@ -108,6 +108,9 @@ export async function updateAnimal(
       sterilized: input.sterilized,
       birth_date: input.birthDate,
       birth_date_precision: input.birthDatePrecision,
+      // Solo si el formulario los preguntó: undefined no se envía.
+      arrived_on: input.arrivedOn,
+      celebrate_months: input.celebrateMonths,
     })
     .eq("id", animalId)
     .select("id");

@@ -69,7 +69,7 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
 
   // Agregar.
   await subir(page, await fotoConGps("#c87828"));
-  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?aviso=foto$`));
+  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?foto=[0-9a-f-]{36}&aviso=foto$`));
   await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
   const foto = page.getByRole("img", { name: "Foto de Luna" });
   await expect(foto).toBeVisible();
@@ -85,22 +85,33 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
   await expect(miniatura).toHaveAttribute("alt", "");
   await imagenSinMetadatos(page, (await miniatura.getAttribute("src"))!);
 
-  // Cambiar: la anterior se borra del almacenamiento.
+  // Cambiar: la nueva queda como principal y la anterior sigue en su galería.
   await page.goto(`/mis-mascotas/${id}/foto`);
   await expect(page.getByRole("img", { name: "Foto de Luna" })).toBeVisible();
   await subir(page, await fotoConGps("#2878c8"));
   await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
-  const segunda = (await page.getByRole("img", { name: "Foto de Luna" }).getAttribute("src"))!;
+  const principal = page.getByRole("img", { name: "Foto de Luna", exact: true });
+  const segunda = (await principal.getAttribute("src"))!;
   expect(segunda).not.toBe(primera);
-  await expect.poll(async () => (await page.request.get(primera)).ok()).toBe(false);
+  await expect(page.getByRole("region", { name: "Fotos de Luna" }).getByRole("img")).toHaveCount(2);
+  expect((await page.request.get(primera)).ok()).toBe(true);
 
-  // Quitar.
-  await page.getByRole("link", { name: "Cambiar foto" }).click();
-  await page.getByRole("button", { name: "Quitar foto" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Quitaste la foto\./);
+  // Quitar la principal: la anterior toma su lugar.
+  const quitar = async () => {
+    await page.getByRole("link", { name: "Cambiar foto" }).click();
+    await page.getByRole("button", { name: "Quitar foto" }).click();
+    await page.getByRole("dialog", { name: "¿Borrar esta foto?" }).getByRole("button", { name: "Borrar foto" }).click();
+    await expect(page.getByRole("status")).toHaveText(/Quitaste la foto\./);
+  };
+  await quitar();
+  await expect(principal).toHaveAttribute("src", primera);
+  await expect.poll(async () => (await page.request.get(segunda)).ok()).toBe(false);
+
+  // Quitar la última: vuelve a su inicial.
+  await quitar();
   await expect(page.getByRole("img", { name: "Foto de Luna" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Agregar foto" })).toBeVisible();
-  await expect.poll(async () => (await page.request.get(segunda)).ok()).toBe(false);
+  await expect.poll(async () => (await page.request.get(primera)).ok()).toBe(false);
 });
 
 test("paso 4 del alta: la foto se guarda y lleva a «¡Listo!»", async ({ page }) => {
@@ -270,5 +281,8 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
   await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
   const segunda = (await page.getByRole("img", { name: "Foto de Canela" }).getAttribute("src"))!;
   expect(segunda).not.toBe(primera);
+  // La reencuadrada reemplaza a la anterior: no quedan dos.
+  await expect(page.getByRole("region", { name: "Fotos de Canela" })).toHaveCount(0);
+  await expect.poll(async () => (await page.request.get(primera)).ok()).toBe(false);
   await imagenSinMetadatos(page, segunda);
 });

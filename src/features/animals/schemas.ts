@@ -43,6 +43,8 @@ export function animalSchema(today: CivilDate) {
       birthDay: z.string().optional(),
       birthMonth: z.string().optional(),
       birthYear: z.string().optional(),
+      arrivedOn: z.string().optional(),
+      celebrateMonths: z.boolean().optional(),
     })
     .transform((input, ctx) => {
       const name = nameSchema.safeParse(input.name);
@@ -85,6 +87,14 @@ export function animalSchema(today: CivilDate) {
         }
       }
 
+      const arrivedOn = input.arrivedOn || null;
+      if (arrivedOn) {
+        const arrived = parseCivilDate(arrivedOn);
+        if (!arrived || arrived.year < MIN_YEAR || arrivedOn > todayIso) {
+          ctx.addIssue({ code: "custom", path: ["arrived"], message: v.arrivedInvalid });
+        }
+      }
+
       return {
         name: name.data ?? "",
         taxonId: taxonId.data ?? "",
@@ -93,6 +103,9 @@ export function animalSchema(today: CivilDate) {
         sterilized: input.sterilized ?? null,
         birthDate: birthDate,
         birthDatePrecision: birthDate && precision ? precision : null,
+        /** undefined = el formulario no lo preguntó (alta): no se cambia. */
+        arrivedOn: input.arrivedOn === undefined ? undefined : arrivedOn,
+        celebrateMonths: input.celebrateMonths,
       };
     });
 }
@@ -116,5 +129,7 @@ export function readAnimalForm(formData: FormData): AnimalFormValues {
     birthMonth: text("birth_month"),
     birthYear: text("birth_year"),
     sterilized: text("sterilized"),
+    arrivedOn: text("arrived_on"),
+    celebrateMonths: formData.has("celebrate_months_asked") ? formData.get("celebrate_months") === "on" : undefined,
   };
 }

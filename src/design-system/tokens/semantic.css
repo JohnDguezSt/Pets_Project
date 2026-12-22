@@ -97,6 +97,17 @@
     --color-placeholder-6: var(--color-ink-100);
     --color-placeholder-text: var(--color-night-900);
 
+    /* Celebración de cumpleaños: confeti (lo lee el lienzo), sello con la edad y destellos */
+    --color-confetti-1: var(--color-amber-400);
+    --color-confetti-2: var(--color-teal-400);
+    --color-confetti-3: var(--color-violet-250);
+    --color-confetti-4: var(--color-ink-0);
+    --color-confetti-5: var(--color-amber-100);
+    --color-confetti-6: var(--color-violet-400);
+    --color-confetti-outline: var(--color-night-900);
+    --color-celebration-frame: var(--color-ink-0);
+    --color-celebration-pill: var(--color-night-700);
+
     /* Aviso de datos pendientes: violeta suave, distinto del ámbar de marca */
     --color-pending-bg: var(--color-violet-50);
     --color-pending-border: var(--color-violet-600);
@@ -299,6 +310,19 @@
     --motion-popover-out: var(--duration-100);
     --motion-toast-in: var(--duration-220);
     --motion-toast-out: var(--duration-160);
+    --motion-party-in: var(--duration-300);
+    --motion-party-out: var(--duration-250);
+    --motion-step-out: var(--duration-160);
+    --motion-pop: var(--duration-600);
+    --motion-pop-wait-photo: var(--duration-120);
+    --motion-pop-wait-badge: var(--duration-300);
+    --motion-pop-wait-seal: var(--duration-450);
+    --motion-flash: var(--duration-450);
+    --motion-twinkle: var(--duration-1700);
+    --motion-seal-turn: var(--duration-26000);
+    --easing-celebrate: var(--easing-pop);
+    --motion-pop-from: 0.3;
+    --motion-party-leave: 0.9;
     --motion-press: var(--duration-100);
     --motion-rise: 0.75rem;
     --motion-drop: 0.5rem;
@@ -432,6 +456,8 @@
       --motion-sheet-from: 0;
       --motion-scale-from: 1;
       --motion-press-scale: 1;
+      --motion-pop-from: 1;
+      --motion-party-leave: 1;
     }
   }
 }

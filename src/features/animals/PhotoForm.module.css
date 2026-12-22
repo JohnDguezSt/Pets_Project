@@ -206,6 +206,59 @@
     color: var(--color-text-secondary);
   }
 
+  /* Confirmación: centrada en escritorio; en móvil sube desde abajo. */
+  .dialog {
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    scale: 1;
+    translate: 0 var(--motion-sheet-from);
+    transition-duration: var(--motion-sheet-out);
+  }
+
+  .dialog[open] {
+    translate: 0;
+    transition-duration: var(--motion-sheet-in);
+  }
+
+  @starting-style {
+    .dialog[open] {
+      translate: 0 var(--motion-sheet-from);
+    }
+  }
+
+  .dialogContent {
+    display: grid;
+    gap: var(--space-3-5);
+    padding: var(--space-5);
+  }
+
+  .dialogTitle {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+  }
+
+  @media (width >= 40rem) {
+    .dialog {
+      max-inline-size: 28rem;
+      margin: auto;
+      border: var(--border-width-control) solid var(--color-border-subtle);
+      border-radius: var(--radius-hero);
+      translate: 0;
+    }
+
+    @starting-style {
+      .dialog[open] {
+        translate: 0;
+      }
+    }
+  }
+
   .choicesNote {
     display: none;
     margin: 0;

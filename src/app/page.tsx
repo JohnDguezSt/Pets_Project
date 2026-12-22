@@ -8,6 +8,8 @@ import { ageFrom, parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/ag
 import { AdSlot } from "@/features/ads/AdSlot";
 import { SHOW_HOUSE_AD, slotShown } from "@/features/ads/campaigns";
 import { formatAge } from "@/features/animals/format-age";
+import { Celebrations } from "@/features/celebrations/Celebrations";
+import { listCelebrations } from "@/features/celebrations/list";
 import { NextCare, NextCareLoading } from "@/features/health/NextCare";
 import { upcomingVaccines } from "@/features/health/summary";
 import { FutureCard } from "@/features/shell/FutureCard";
@@ -169,6 +171,7 @@ async function Dashboard() {
   const today = todayIn(timeZone);
   const date = toIsoDate(today);
   const upcoming = upcomingVaccines(vaccines, date);
+  const celebrations = await listCelebrations(animals, today);
   // Tomas pendientes de hoy (tratamientos activos), para «Próximos cuidados».
   const now = new Date().toISOString();
   const doses = (await listAgendaDoses(zonedToUtc(date, "00:00", timeZone), zonedToUtc(addDays(date, 1), "00:00", timeZone)))
@@ -191,6 +194,8 @@ async function Dashboard() {
     <>
       <ShellHeader title={name ? t.greetingName(name) : t.greeting} subtitle={t.subtitle} />
       <div className={`${styles.grid} ${appear}`}>
+        {/* Cumpleaños de hoy: lo primero (maqueta de cumpleaños). */}
+        <Celebrations items={celebrations} cards className={styles.celebrations} />
         {top ? <AdSlot slot="homeTop" today={date} className={styles.topBanner} /> : null}
         <Hero mobileHidden={top} />
 
@@ -200,10 +205,17 @@ async function Dashboard() {
           <Carousel label={t.carousel} className={`${styles.mini} enterList`}>
             {animals.slice(0, 5).map((animal, index) => {
               const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
+              const tag = celebrations.find((item) => item.animalId === animal.id)?.tag;
               return (
                 <li key={animal.id} data-mobile-only={index >= 3 || undefined}>
                   <Link href={`/mis-mascotas/${animal.id}`} className={styles.miniCard}>
                     <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={styles.miniPhoto} />
+                    {tag ? (
+                      <span className={styles.miniTag}>
+                        <Icon name="cake" size="sm" />
+                        {tag}
+                      </span>
+                    ) : null}
                     <span className={styles.miniBody}>
                       <span className={styles.miniName} title={animal.name}>
                         {animal.name}

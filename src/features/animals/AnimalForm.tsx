@@ -37,7 +37,7 @@ type AnimalFormProps = FieldsProps & {
 };
 
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
-const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, birth: 2 };
+const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, birth: 2, arrived: 2 };
 
 export function AnimalForm({ catalog, today, action: submit, mode, initialValues, header }: AnimalFormProps) {
   const t = getMessages().animalForm;
@@ -387,6 +387,39 @@ function Fields({ values, errors, catalog, today, wizard, step }: FieldsState & 
           </div>
         ) : null}
       </div>
+
+      {/* Para los festejos (maqueta de cumpleaños): opcional y solo al editar, para no alargar el registro. */}
+      {wizard ? null : (
+        <>
+          <div className={`${styles.step} ${styles.birthRow}`}>
+            <FormField id={id("arrived_on")} label={t.arrived} hint={t.arrivedHint} error={errors.arrived}>
+              {(control) => (
+                <DatePicker
+                  {...control}
+                  name="arrived_on"
+                  min="1900-01-01"
+                  max={today}
+                  today={today}
+                  defaultValue={values.arrivedOn}
+                  clearable
+                />
+              )}
+            </FormField>
+          </div>
+          {values.celebrateMonths === undefined ? null : (
+            <>
+              <input type="hidden" name="celebrate_months_asked" value="1" />
+              <Checkbox
+                id={id("celebrate_months")}
+                name="celebrate_months"
+                label={t.celebrateMonths}
+                hint={t.celebrateMonthsHint}
+                defaultChecked={values.celebrateMonths}
+              />
+            </>
+          )}
+        </>
+      )}
 
       {wizard ? (
         <div className={styles.step} hidden={hiddenUnless(3)}>

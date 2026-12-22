@@ -37,6 +37,7 @@
     --color-violet-50: #ece8fb;
     --color-violet-100: #e7e2fa;
     --color-violet-250: #c9bcf8;
+    --color-violet-400: #8f74f0;
     --color-violet-600: #5b3fc4;
     --color-violet-700: #4a32a6;
     --color-violet-900: #2e2470;
@@ -155,8 +156,13 @@
     --duration-250: 250ms;
     --duration-300: 300ms;
     --duration-800: 800ms;
+    --duration-450: 450ms;
+    --duration-600: 600ms;
     --duration-1500: 1500ms;
+    --duration-1700: 1700ms;
+    --duration-26000: 26s;
     --easing-out: cubic-bezier(0.2, 0, 0, 1);
+    --easing-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
     --easing-in: cubic-bezier(0.4, 0, 1, 1);
 
     /* Tamaños */
