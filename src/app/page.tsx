@@ -18,6 +18,10 @@ import { getMessages } from "@/i18n";
 import { getMyDisplayName, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { listMyActiveVaccines } from "@/server/health";
+import { listAgendaDoses } from "@/server/agenda";
+import { zonedToUtc } from "@/features/agenda/zoned";
+import { addDays } from "@/features/treatments/schemas";
+import { formatDose, formatTime, localParts } from "@/features/treatments/format";
 import styles from "./page.module.css";
 
 /**
@@ -165,6 +169,18 @@ async function Dashboard() {
   const today = todayIn(timeZone);
   const date = toIsoDate(today);
   const upcoming = upcomingVaccines(vaccines, date);
+  // Tomas pendientes de hoy (tratamientos activos), para «Próximos cuidados».
+  const now = new Date().toISOString();
+  const doses = (await listAgendaDoses(zonedToUtc(date, "00:00", timeZone), zonedToUtc(addDays(date, 1), "00:00", timeZone)))
+    .filter((dose) => dose.status === "pending" && dose.treatmentActive && !dose.extra)
+    .map((dose) => ({
+      id: dose.id,
+      animalId: dose.animalId,
+      medication: dose.medication,
+      dose: formatDose(dose.doseAmount, dose.doseUnit, dose.doseUnitOther),
+      time: formatTime(localParts(dose.scheduledAt, timeZone).time),
+      late: dose.scheduledAt < now,
+    }));
   // Banners (maqueta, sección 9): en móvil, uno arriba en lugar de la bienvenida;
   // en escritorio vuelve la bienvenida y van dos: a la derecha y abajo a la izquierda.
   const top = slotShown("homeTop", date);
@@ -217,7 +233,7 @@ async function Dashboard() {
 
         {/* Escritorio (maqueta, sección 9): acciones, próximos y un banner; abajo, un banner y consejos a lo ancho */}
         <FutureCard {...quickActions} className={styles.future} />
-        <NextCare upcoming={upcoming} animals={animals} today={date} className={styles.nextCare} />
+        <NextCare upcoming={upcoming} doses={doses} animals={animals} today={date} className={styles.nextCare} />
         {side1 ? <AdSlot slot="homeSide1" today={date} className={styles.sideBanner} /> : null}
         {side2 ? <AdSlot slot="homeSide2" today={date} className={styles.sideBanner} /> : null}
         <FutureCard {...tips} className={side2 ? `${styles.future} ${styles.futureWide}` : styles.future} />

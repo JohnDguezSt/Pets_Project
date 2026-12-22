@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Icon } from "@/design-system/icons";
 import { Skeleton } from "@/design-system/patterns";
 import { PetPhoto } from "@/features/animals/PetPhoto";
+import { ButtonLink } from "@/design-system/primitives";
+import { RegisterMenu } from "./RegisterMenu";
 import { getMessages } from "@/i18n";
 import type { AnimalSummary } from "@/server/animals";
 import type { HealthRecord } from "@/server/health";
@@ -11,27 +13,37 @@ import styles from "./NextCare.module.css";
 
 /** Cuántas fechas se muestran en Inicio; el resto, en el perfil de cada animal. */
 const SHOWN = 3;
+/** Tomas de hoy que caben antes de las vacunas (maqueta, sección 16). */
+const DOSES_SHOWN = 2;
+
+/** Una toma pendiente de hoy, ya lista para mostrar. */
+export type NextDose = { id: string; animalId: string; medication: string; dose: string; time: string; late: boolean };
 
 /**
- * «Próximos cuidados» de Inicio (maqueta, sección 14): las próximas vacunas
- * que indicó el veterinario, de todas las mascotas. Solo dentro de la app:
+ * «Próximos cuidados» de Inicio (maqueta, secciones 14 y 16): primero las
+ * tomas pendientes de hoy (máximo 2) y después las próximas vacunas que
+ * indicó el veterinario, de todas las mascotas. Solo dentro de la app:
  * todavía no avisa por correo ni notificación.
  */
 export function NextCare({
   upcoming,
+  doses = [],
   animals,
   today,
   className,
 }: {
   upcoming: readonly HealthRecord[];
+  doses?: readonly NextDose[];
   animals: readonly AnimalSummary[];
   today: string;
   className?: string;
 }) {
   const t = getMessages().home.nextCare;
   const byId = new Map(animals.map((animal) => [animal.id, animal]));
-  const shown = upcoming.filter((record) => byId.has(record.animalId)).slice(0, SHOWN);
-  const rest = upcoming.filter((record) => byId.has(record.animalId)).length - shown.length;
+  const todayDoses = doses.filter((dose) => byId.has(dose.animalId)).slice(0, DOSES_SHOWN);
+  const vaccines = upcoming.filter((record) => byId.has(record.animalId));
+  const shown = vaccines.slice(0, Math.max(SHOWN - todayDoses.length, 1));
+  const rest = vaccines.length - shown.length;
 
   return (
     <section className={className ? `${styles.card} ${className}` : styles.card} aria-labelledby="next-care-title">
@@ -40,9 +52,32 @@ export function NextCare({
         <h2 id="next-care-title" className={styles.title}>
           {t.title}
         </h2>
+        <Link href="/agenda" className={styles.seeAgenda}>
+          {t.seeAgenda}
+          <Icon name="arrowRight" size="sm" />
+        </Link>
       </div>
-      {shown.length > 0 ? (
+      {shown.length > 0 || todayDoses.length > 0 ? (
         <ul role="list" className={`${styles.list} enterList`}>
+          {todayDoses.map((dose) => {
+            const animal = byId.get(dose.animalId)!;
+            return (
+              <li key={dose.id}>
+                <Link href="/agenda" className={styles.item}>
+                  <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={styles.avatar} />
+                  <span className={styles.text}>
+                    <span className={styles.name}>
+                      {dose.medication} · {animal.name}
+                    </span>
+                    <span className={styles.meta}>{dose.dose}</span>
+                    <span className={styles.when} data-kind={dose.late ? "late" : "dose"}>
+                      {dose.late ? t.pendingSince(dose.time) : t.todayAt(dose.time)}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
           {shown.map((record) => {
             const animal = byId.get(record.animalId)!;
             const due = record.vaccine!.nextDueOn!;
@@ -64,7 +99,23 @@ export function NextCare({
           })}
         </ul>
       ) : (
-        <p className={styles.empty}>{t.empty}</p>
+        <div className={`${styles.emptyBox} enter`}>
+          <p className={styles.emptyTitle}>{animals.length > 0 ? t.emptyTitle : t.noPetsTitle}</p>
+          <p className={styles.empty}>{animals.length > 0 ? t.empty : t.noPetsText}</p>
+          <div className={styles.emptyAction}>
+            {animals.length > 0 ? (
+              <RegisterMenu
+                animals={animals.map((animal) => ({ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }))}
+                block="mobile"
+              />
+            ) : (
+              <ButtonLink href="/mis-mascotas/nueva" block="mobile">
+                <Icon name="plus" />
+                {t.addPet}
+              </ButtonLink>
+            )}
+          </div>
+        </div>
       )}
       {rest > 0 ? <p className={styles.more}>{t.more(rest)}</p> : null}
     </section>
