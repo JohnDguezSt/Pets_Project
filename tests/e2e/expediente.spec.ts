@@ -38,11 +38,12 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   const maxId = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
   await page.goto(`/mis-mascotas/${maxId}`);
 
-  // La hoja: Tratamiento y Documento aún no están disponibles.
+  // La hoja: Tratamiento ya se puede registrar (hito 3); Documento aún no.
   await page.getByRole("button", { name: "Registrar", exact: true }).click();
   const hoja = page.getByRole("dialog", { name: "¿Qué quieres registrar?" });
-  await expect(hoja.getByText("Tratamiento")).toBeVisible();
-  await expect(hoja.getByRole("link", { name: /Tratamiento/ })).toHaveCount(0);
+  await expect(hoja.getByRole("link", { name: /Tratamiento/ })).toBeVisible();
+  await expect(hoja.getByText("Documento")).toBeVisible();
+  await expect(hoja.getByRole("link", { name: /Documento/ })).toHaveCount(0);
   await sinViolaciones(page);
   await page.keyboard.press("Escape");
   await expect(hoja).toBeHidden();

@@ -346,8 +346,10 @@
    * en fila y el expediente.
    */
   @media (width >= 64rem) {
+    /* La foto crece con la pantalla (360 → 500 px) y el contenido tiene un ancho máximo (sección 17). */
     .profile {
-      grid-template-columns: 22.5rem minmax(0, 1fr);
+      grid-template-columns: clamp(22.5rem, 27vw, 31.25rem) minmax(0, 1fr);
+      max-inline-size: 97.5rem;
       gap: var(--space-8);
       align-items: start;
     }
@@ -396,9 +398,14 @@
     }
 
     .identityItem {
-      flex: 1 1 14rem;
+      flex: 1 1 11rem;
       grid-template-columns: minmax(0, 1fr) auto;
       padding-inline: var(--space-4);
+    }
+
+    /* El número no se parte: necesita sitio para él y para «Copiar». */
+    .identityItem:has(.copy) {
+      flex: 1.35 1 20rem;
     }
 
     .identityItem[data-wide] {
@@ -440,6 +447,21 @@
 
     .name[data-long] {
       font-size: var(--font-size-38);
+    }
+  }
+
+  /* Pantallas anchas (sección 17): nombre y datos más grandes. */
+  @media (width >= 100rem) {
+    .name {
+      font-size: var(--font-size-64);
+    }
+
+    .tile {
+      padding-block: var(--space-5);
+    }
+
+    .tileValue {
+      font-size: var(--font-size-19);
     }
   }
 }

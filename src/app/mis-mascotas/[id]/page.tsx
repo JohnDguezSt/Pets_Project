@@ -19,6 +19,7 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
 import { formatRecordDate } from "@/features/health/format";
 import { HealthTabs } from "@/features/health/HealthTabs";
+import { ActiveTreatmentsCard, CareList } from "@/features/treatments/CareList";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { summarize } from "@/features/health/summary";
 import { formatAge } from "@/features/animals/format-age";
@@ -28,6 +29,7 @@ import { getMessages } from "@/i18n";
 import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
+import { listTreatments } from "@/server/treatments";
 import styles from "./page.module.css";
 
 const t = getMessages().animalProfile;
@@ -53,10 +55,18 @@ export default function AnimalProfilePage(
 }
 
 /** Historial filtrado por tipo, o un aviso si no hay nada de ese tipo. */
-function History({ records, kind }: { records: HealthRecord[]; kind?: HealthRecord["kind"] }) {
+function History({
+  records,
+  kind,
+  canEdit,
+}: {
+  records: HealthRecord[];
+  kind?: HealthRecord["kind"];
+  canEdit: boolean;
+}) {
   const shown = kind ? records.filter((record) => record.kind === kind) : records;
   if (shown.length > 0) return <HistoryList records={shown} />;
-  return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : health.history.empty}</p>;
+  return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : canEdit ? health.history.empty : health.history.emptyReadOnly}</p>;
 }
 
 /** Raza, microchip y señas; si no hay nada, una sola invitación a agregarlos. */
@@ -169,11 +179,12 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records] = await Promise.all([
+  const [animal, timeZone, query, records, treatments] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
     listHealthRecords(id),
+    listTreatments(id),
   ]);
   if (!animal) notFound();
 
@@ -386,22 +397,30 @@ async function Profile({
             {health.summary.title}
           </h2>
           <HealthTabs
-            initial={query.vista === "historial" ? "history" : "summary"}
+            initial={query.vista === "historial" ? "history" : query.vista === "cuidados" ? "care" : "summary"}
             hasRecords={records.length > 0}
             action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
+            care={
+              <CareList animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
+            }
             summary={
+              <>
+              <ActiveTreatmentsCard treatments={treatments} today={todayIso} />
               <HealthSummaryCards
                 animalId={animal.id}
                 summary={summary}
                 today={todayIso}
                 canEdit={animal.canEdit}
+                hideEmpty={treatments.some((item) => item.status === "active")}
+                hasTreatment={treatments.some((item) => item.status === "active")}
               />
+              </>
             }
             history={{
-              todo: <History records={records} />,
-              vacunas: <History records={records} kind="vaccine" />,
-              peso: <History records={records} kind="weight" />,
-              notas: <History records={records} kind="note" />,
+              todo: <History records={records} canEdit={animal.canEdit} />,
+              vacunas: <History records={records} kind="vaccine" canEdit={animal.canEdit} />,
+              peso: <History records={records} kind="weight" canEdit={animal.canEdit} />,
+              notas: <History records={records} kind="note" canEdit={animal.canEdit} />,
             }}
           />
         </section>

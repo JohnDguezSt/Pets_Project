@@ -94,6 +94,21 @@
     text-decoration: none;
   }
 
+  /* Elegir mascota: el botón se ve como las opciones. */
+  button.option {
+    inline-size: 100%;
+    font-family: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .pet {
+    flex: none;
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
+    border-radius: var(--radius-pill);
+  }
+
   .option[data-soon] {
     border-style: dashed;
     border-color: var(--color-future-border);
@@ -112,6 +127,11 @@
 
   .dot[data-kind="vaccine"] {
     background-color: var(--color-accent-amber);
+    color: var(--color-text-on-accent);
+  }
+
+  .dot[data-kind="treatment"] {
+    background-color: var(--color-tile-teal);
     color: var(--color-text-on-accent);
   }
 

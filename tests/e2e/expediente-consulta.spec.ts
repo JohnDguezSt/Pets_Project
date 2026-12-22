@@ -48,9 +48,11 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   await crearCuentaConfirmada(page, correo);
   const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
 
-  // Sin registros: el Resumen lo dice y no inventa datos.
+  // Sin registros: el Resumen no inventa datos; invita a registrar lo que falta (sección 17).
   await page.goto(`/mis-mascotas/${id}`);
-  await expect(page.getByText("Aún no hay registros")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Registra una vacuna/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/vacuna`);
+  await expect(page.getByRole("link", { name: /Registra su peso/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/peso`);
+  await expect(page.getByRole("link", { name: /Agrega un tratamiento/ })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "Secciones del perfil" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
@@ -92,6 +94,8 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   // Con el teclado: flechas entre pestañas.
   await page.getByRole("tab", { name: "Historial" }).focus();
   await page.keyboard.press("ArrowLeft");
+  await expect(page.getByRole("tab", { name: "Cuidados" })).toBeFocused();
+  await page.keyboard.press("Home");
   await expect(page.getByRole("tab", { name: "Resumen" })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: "Resumen" })).toBeVisible();
 
@@ -205,7 +209,20 @@ test("Inicio: próximos cuidados con las fechas que indicó el veterinario, de t
 
   await page.goto("/");
   const tarjeta = page.getByRole("region", { name: "Próximos cuidados" });
-  await expect(tarjeta.getByText(/la verás aquí/)).toBeVisible();
+  await expect(tarjeta.getByText("Agrega el siguiente cuidado")).toBeVisible();
+  await tarjeta.getByRole("button", { name: "Registrar" }).click();
+  // En escritorio la ventana queda al centro de la pantalla (en móvil sube desde abajo).
+  const hoja = page.getByRole("dialog", { name: /¿Para qué mascota\?|¿Qué quieres registrar\?/ });
+  await expect(hoja).toBeVisible();
+  await expect
+    .poll(async () => {
+      const caja = (await hoja.boundingBox())!;
+      const alto = page.viewportSize()!.height;
+      return Math.abs(caja.y - (alto - caja.y - caja.height));
+    })
+    .toBeLessThan(4);
+  await page.keyboard.press("Escape");
+  await expect(hoja).toBeHidden();
 
   const supabase = await comoPersona(correo);
   await registrar(supabase, max, "vaccine", "2026-03-12", { details: { vaccine_name: "Rabia", next_due_on: "2099-03-12" } });
@@ -218,7 +235,7 @@ test("Inicio: próximos cuidados con las fechas que indicó el veterinario, de t
   expect((await supabase.rpc("void_health", { p_record_id: anulada, p_reason: "mistake" })).error).toBeNull();
 
   await page.reload();
-  const enlaces = tarjeta.getByRole("link");
+  const enlaces = tarjeta.getByRole("listitem").getByRole("link");
   await expect(enlaces).toHaveCount(2);
   await expect(enlaces.nth(0)).toHaveAccessibleName(/Triple felina.*Luna · 8 ene 2098/);
   await expect(enlaces.nth(1)).toHaveAccessibleName(/Rabia.*Max · 12 mar 2099/);
