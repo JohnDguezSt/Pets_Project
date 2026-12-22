@@ -27,7 +27,7 @@ type PhotoViewerProps = {
   /** Hoy en la zona de la persona (AAAA-MM-DD). */
   today: string;
   onShow: (id: string) => void;
-  /** Elegir otra foto para su festejo. */
+  /** Ver las fotos de su festejo. */
   onSwap: (target: PickTarget) => void;
   onChoose: (id: string) => void;
   onClose: () => void;
@@ -301,7 +301,7 @@ export function PhotoViewer({
                       onClick={() => onSwap({ milestone: photo.milestone!, label: photo.title })}
                     >
                       <Icon name="images" />
-                      {t.swap(photo.title)}
+                      {t.eventPhotos(photo.title)}
                     </button>
                   ) : null}
                   <button type="button" className={styles.action} data-tone="danger" data-opens="delete" onClick={() => setPanel("delete")}>

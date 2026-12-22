@@ -69,6 +69,41 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  .item {
+    animation: item-in var(--motion-card-in) var(--easing-standard) both;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    animation: item-in var(--motion-tab-in) var(--easing-standard) both;
+  }
+
+  .action {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    padding-inline: var(--space-4);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  .full {
+    padding: var(--space-3) var(--space-4);
+    border-radius: 1.125rem;
+    background-color: var(--color-tile-amber);
+    color: var(--color-text-on-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
   .subtitle {
     font-size: 1.125rem;
     font-weight: var(--font-weight-bold);
@@ -108,7 +143,7 @@
     object-fit: cover;
   }
 
-  /* La que ya está en ese festejo. */
+  /* La elegida para verla, hacerla portada o quitarla. */
   .option[aria-pressed="true"]::after {
     position: absolute;
     inset: 0;
@@ -117,20 +152,14 @@
     content: "";
   }
 
-  .tag {
-    position: absolute;
-    inset-block-start: var(--space-1-5);
-    inset-inline-start: var(--space-1-5);
+  /* Bajo la fecha, para no tapar la foto. */
+  .mark {
     display: flex;
     gap: var(--space-1);
     align-items: center;
-    max-inline-size: calc(100% - 2 * var(--space-1-5));
-    min-block-size: 1.5rem;
-    padding-inline: var(--space-2);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-on-photo-bg);
-    color: var(--color-on-photo-text);
-    font-size: var(--font-size-12);
+    justify-content: center;
+    color: var(--color-text-link);
+    font-size: var(--font-size-13);
     font-weight: var(--font-weight-bold);
   }
 
@@ -161,6 +190,12 @@
     .grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: var(--space-3);
+    }
+  }
+
+  @keyframes item-in {
+    from {
+      opacity: 0;
     }
   }
 }

@@ -115,6 +115,9 @@ export function celebrationFor(facts: CelebrationFacts, today: CivilDate): Celeb
   return months && months < 12 ? recent({ kind: "month", number: months }) : null;
 }
 
+/** Fotos que caben en un festejo (mismo límite que la base). */
+export const MAX_MILESTONE_PHOTOS = 10;
+
 /** Texto corto y estable de un festejo («birthday-3»), para direcciones y claves. */
 export const milestoneSlug = (milestone: Milestone) => `${milestone.kind}-${milestone.number}`;
 

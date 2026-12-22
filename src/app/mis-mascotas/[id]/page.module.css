@@ -21,14 +21,6 @@
     inset: 0;
   }
 
-  /* «Agregar foto» sobre el borde inferior de la foto (maqueta de fotos). */
-  .addPhoto {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    margin-block-start: calc(-1 * var(--space-10));
-  }
-
   .heroBar {
     position: absolute;
     inset-block-start: var(--space-4);
@@ -383,7 +375,7 @@
       clip-path: none;
     }
 
-    /* Editar y Foto pasan junto al nombre. */
+    /* Editar y «Agregar foto» pasan junto al nombre. */
     .heroActions,
     .row[data-mobile-only],
     .rows:not(:has(> :not([data-mobile-only]))) {

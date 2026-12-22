@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { getMessages, locale } from "@/i18n";
+// Antes que cualquier componente: declara el orden de las capas de CSS.
 import "@/design-system/styles/index.css";
+import { Tooltips } from "@/design-system/primitives";
+import { getMessages, locale } from "@/i18n";
 import { bricolage, quicksand } from "./fonts";
 
 const t = getMessages();
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale} className={`${quicksand.variable} ${bricolage.variable}`}>
       <body>
         {children}
+        <Tooltips />
       </body>
     </html>
   );

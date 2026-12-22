@@ -11,6 +11,8 @@ export type GalleryPhoto = {
   /** Carpeta en el bucket: "<animal_id>/<id>". */
   path: string;
   milestone: Milestone | null;
+  /** Elegida como portada de su festejo. */
+  cover: boolean;
   /** Día en que se tomó (AAAA-MM-DD), o null si no se sabe. */
   takenOn: string | null;
   /** Día en que se agregó, en la zona de la persona. */
@@ -21,7 +23,7 @@ export type GalleryPhoto = {
 
 type Row = Pick<
   Database["public"]["Tables"]["animal_photos"]["Row"],
-  "id" | "animal_id" | "milestone" | "milestone_number" | "taken_on" | "created_at"
+  "id" | "animal_id" | "milestone" | "milestone_number" | "milestone_cover" | "taken_on" | "created_at"
 >;
 
 const milestoneOf = (row: Pick<Row, "milestone" | "milestone_number">): Milestone | null =>
@@ -34,7 +36,7 @@ export async function listPhotos(animalId: string, timeZone: string): Promise<Ga
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animal_photos")
-    .select("id, animal_id, milestone, milestone_number, taken_on, created_at")
+    .select("id, animal_id, milestone, milestone_number, milestone_cover, taken_on, created_at")
     .eq("animal_id", animalId)
     .order("created_at", { ascending: false })
     .order("id");
@@ -45,6 +47,7 @@ export async function listPhotos(animalId: string, timeZone: string): Promise<Ga
       id: row.id,
       path,
       milestone: milestoneOf(row),
+      cover: row.milestone_cover,
       takenOn: row.taken_on,
       addedOn: toIsoDate(todayIn(timeZone, new Date(row.created_at))),
       large: photoUrl(path, "grande"),
@@ -81,8 +84,13 @@ export type NewPhoto = {
   replaces?: string | null;
 };
 
+/** `full`: el festejo ya tiene todas las fotos que caben. */
+export type PhotoSaved = "saved" | "full" | "failed";
+const saved = (error: { code: string } | null): PhotoSaved =>
+  !error ? "saved" : error.code === "PT409" ? "full" : "failed";
+
 /** Registra en la galería una foto ya subida ("<animal_id>/<foto_id>"). La base exige ser tutor. */
-export async function addPhotoRow(photoPath: string, options: NewPhoto): Promise<boolean> {
+export async function addPhotoRow(photoPath: string, options: NewPhoto): Promise<PhotoSaved> {
   const [animalId, photoId] = photoPath.split("/") as [string, string];
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("add_animal_photo", {
@@ -94,7 +102,7 @@ export async function addPhotoRow(photoPath: string, options: NewPhoto): Promise
     p_main: options.main ?? false,
     p_replaces: options.replaces ?? undefined,
   });
-  return !error;
+  return saved(error);
 }
 
 /** Quita una foto de la galería; si era la principal, la más reciente toma su lugar. */
@@ -115,15 +123,26 @@ export async function setPhotoDateRow(animalId: string, photoId: string, takenOn
   return !error;
 }
 
-/** Pone una foto de la galería en un festejo; la que estaba se queda en la galería. La base exige ser tutor. */
-export async function setPhotoMilestoneRow(animalId: string, photoId: string, milestone: Milestone): Promise<boolean> {
+/** Pone una foto de la galería en un festejo, o la quita de él (null) sin borrarla. La base exige ser tutor. */
+export async function setPhotoMilestoneRow(
+  animalId: string,
+  photoId: string,
+  milestone: Milestone | null,
+): Promise<PhotoSaved> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("set_photo_milestone", {
     p_animal_id: animalId,
     p_photo_id: photoId,
-    p_milestone: milestone.kind,
-    p_milestone_number: milestone.number,
+    p_milestone: milestone?.kind,
+    p_milestone_number: milestone?.number,
   });
+  return saved(error);
+}
+
+/** Elige la portada de un festejo. La base exige ser tutor. */
+export async function setPhotoCoverRow(animalId: string, photoId: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("set_photo_cover", { p_animal_id: animalId, p_photo_id: photoId });
   return !error;
 }
 

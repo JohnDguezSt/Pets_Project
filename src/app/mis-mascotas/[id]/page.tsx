@@ -17,7 +17,7 @@ import { AdSlot } from "@/features/ads/AdSlot";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
-import { AdjustPhoto, GalleryProvider, PhotoCaption, PhotoCarousel } from "@/features/gallery/Gallery";
+import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoDots } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
@@ -295,17 +295,12 @@ async function Profile({
               <Link href={editHref} className={styles.round} aria-label={t.edit}>
                 <Icon name="pencil" />
               </Link>
-              <AdjustPhoto round className={styles.round} />
+              <AddPhoto animalId={animal.id} look="icon" className={styles.round} />
             </span>
           ) : null}
         </div>
       </div>
-
-        {animal.canEdit ? (
-          <div className={styles.addPhoto}>
-            <AddPhoto animalId={animal.id} look="photo" />
-          </div>
-        ) : null}
+      <PhotoDots />
       </div>
 
         {/* Qué foto se ve: bajo la foto en escritorio; bajo el nombre en móvil. */}
@@ -331,7 +326,7 @@ async function Profile({
                   <Icon name="pencil" />
                   {t.editShort}
                 </ButtonLink>
-                <AdjustPhoto />
+                <AddPhoto animalId={animal.id} look="name" />
               </span>
             ) : null}
           </div>

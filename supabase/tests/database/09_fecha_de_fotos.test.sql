@@ -1,4 +1,4 @@
--- Fecha de cada foto y foto de cada festejo: solo su tutor; una foto por festejo.
+-- Fecha de cada foto y elegirla para un festejo: solo su tutor.
 begin;
 select plan(16);
 
@@ -47,18 +47,18 @@ select lives_ok(
 );
 select results_eq(
   $$ select id, milestone_number::int from public.animal_photos order by id $$,
-  $$ values ('10000000-0000-4000-8000-000000000001'::uuid, null::int), ('10000000-0000-4000-8000-000000000002'::uuid, 3) $$,
-  'La anterior se queda en la galería sin festejo'
+  $$ values ('10000000-0000-4000-8000-000000000001'::uuid, 3), ('10000000-0000-4000-8000-000000000002'::uuid, 3) $$,
+  'La que ya estaba sigue en el festejo'
 );
 select public.add_animal_photo(current_setting('tests.luna')::uuid, '10000000-0000-4000-8000-000000000003', 'birthday', 3);
 select results_eq(
-  $$ select id from public.animal_photos where milestone = 'birthday' $$,
-  $$ values ('10000000-0000-4000-8000-000000000003'::uuid) $$,
-  'Subir una nueva también reemplaza a la del festejo'
+  $$ select count(*)::int from public.animal_photos where milestone = 'birthday' $$,
+  $$ values (3) $$,
+  'Subir una nueva se suma al festejo'
 );
 select public.add_animal_photo(current_setting('tests.luna')::uuid, '10000000-0000-4000-8000-000000000004', p_replaces => '10000000-0000-4000-8000-000000000003');
 select results_eq(
-  $$ select id from public.animal_photos where milestone = 'birthday' $$,
+  $$ select id from public.animal_photos where milestone = 'birthday' order by id desc limit 1 $$,
   $$ values ('10000000-0000-4000-8000-000000000004'::uuid) $$,
   'Al reencuadrar conserva su festejo'
 );

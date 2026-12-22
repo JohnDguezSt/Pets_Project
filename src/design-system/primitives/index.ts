@@ -9,5 +9,6 @@ export { DatePicker } from "./DatePicker/DatePicker";
 export { Popover } from "./Popover/Popover";
 export { RadioGroup } from "./RadioGroup/RadioGroup";
 export type { RadioOption } from "./RadioGroup/RadioGroup";
+export { Tooltips } from "./Tooltip/Tooltips";
 export { Card } from "./Card/Card";
 export { Textarea } from "./Textarea/Textarea";

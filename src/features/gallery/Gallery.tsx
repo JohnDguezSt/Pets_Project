@@ -12,13 +12,13 @@ import {
   useTransition,
 } from "react";
 import { Icon } from "@/design-system/icons";
-import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
 import { AddPhoto } from "./AddPhoto";
 import { PhotoPicker, type PickTarget } from "./PhotoPicker";
 import { PhotoViewer } from "./PhotoViewer";
+import type { EventPhotos } from "./views";
 import styles from "./Gallery.module.css";
 
 /** Una foto con sus textos ya listos. */
@@ -32,12 +32,16 @@ export type PhotoView = {
   detail: string | null;
   /** Festejo al que pertenece («birthday-3»), o null. */
   milestone: string | null;
+  /** Es la portada de su festejo. */
+  cover: boolean;
   /** «22 dic 2026», o «Diciembre de 2026». */
   date: string;
   /** La misma fecha, AAAA-MM-DD. */
   iso: string;
   /** false: no traía fecha y se usa el día en que se subió. */
   ownDate: boolean;
+  /** Edad que tenía ese día, o null si no se sabe. */
+  age: string | null;
   alt: string;
 };
 
@@ -52,7 +56,7 @@ type GalleryContext = {
   go: (index: number) => void;
   /** Abre una foto en grande. */
   view: (id: string) => void;
-  /** Elige la foto de un festejo. */
+  /** Abre las fotos de un festejo. */
   pick: (target: PickTarget) => void;
   setTrack: (element: HTMLDivElement | null) => void;
   choose: (id: string) => void;
@@ -194,18 +198,17 @@ export function GalleryProvider({
           setViewing(null);
         }}
       />
-      {canEdit ? (
-        <PhotoPicker
-          animalId={animalId}
-          photos={photos}
-          target={picking}
-          onPicked={(id) => {
-            // Si se cambió desde la foto en grande, se ve la nueva.
-            if (viewing) setViewing(id);
-          }}
-          onClose={() => setPicking(null)}
-        />
-      ) : null}
+      <PhotoPicker
+        animalId={animalId}
+        photos={photos}
+        target={picking}
+        canEdit={canEdit}
+        onView={(id) => {
+          setPicking(null);
+          value.view(id);
+        }}
+        onClose={() => setPicking(null)}
+      />
     </Context>
   );
 }
@@ -213,7 +216,7 @@ export function GalleryProvider({
 /** La foto grande del perfil; con más de una, un carrusel que se desliza. */
 export function PhotoCarousel({ className }: { className?: string }) {
   const t = getMessages().gallery;
-  const { animalId, name, photos, shown, mainId, canEdit, setShown, go, setTrack } = useGallery();
+  const { animalId, name, photos, shown, mainId, setShown, go, view, setTrack } = useGallery();
   const mainAlt = getMessages().animalProfile.photoAlt(name);
   const track = useRef<HTMLDivElement>(null);
   const many = photos.length > 1;
@@ -229,9 +232,25 @@ export function PhotoCarousel({ className }: { className?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setShown solo usa funciones de estado.
   }, [many]);
 
+  const age = photos[shown]?.age;
+  // Con clave: al cambiar de foto, la edad entra de nuevo.
+  const legend = age ? (
+    <span key={`${shown}${age}`} className={styles.age}>
+      {age}
+    </span>
+  ) : null;
+
   if (!many) {
+    const only = photos[0];
+    const picture = <PetPhoto id={animalId} name={name} url={only?.large ?? null} alt={mainAlt} className={className} />;
+    if (!only) return picture;
     return (
-      <PetPhoto id={animalId} name={name} url={photos[0]?.large ?? null} alt={mainAlt} className={className} />
+      <>
+        <button type="button" className={styles.single} aria-label={t.open(mainAlt)} aria-haspopup="dialog" onClick={() => view(only.id)}>
+          {picture}
+        </button>
+        {legend}
+      </>
     );
   }
   return (
@@ -244,18 +263,22 @@ export function PhotoCarousel({ className }: { className?: string }) {
         className={styles.track}
         role="region"
         aria-label={t.carousel(name)}
-        tabIndex={0}
       >
         {photos.map((photo, index) => (
-          // Foto privada: no pasa por la optimización de Next.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <button
             key={photo.id}
-            src={photo.large}
-            alt={photo.id === mainId ? mainAlt : photo.alt}
-            loading={index === shown ? "eager" : "lazy"}
+            type="button"
             className={styles.slide}
-          />
+            aria-label={t.open(photo.id === mainId ? mainAlt : photo.alt)}
+            aria-haspopup="dialog"
+            // Con el teclado solo se llega a la que se ve.
+            tabIndex={index === shown ? 0 : -1}
+            onClick={() => view(photo.id)}
+          >
+            {/* Foto privada: no pasa por la optimización de Next. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={photo.large} alt={photo.id === mainId ? mainAlt : photo.alt} loading={index === shown ? "eager" : "lazy"} />
+          </button>
         ))}
       </div>
       <button
@@ -276,12 +299,21 @@ export function PhotoCarousel({ className }: { className?: string }) {
       >
         <Icon name="chevronRight" />
       </button>
-      <div className={styles.dots} data-raised={canEdit || undefined} aria-hidden="true" data-testid="photo-dots">
-        {photos.length > MAX_DOTS
-          ? t.short(shown + 1, photos.length)
-          : photos.map((photo, index) => <span key={photo.id} className={styles.dot} data-active={index === shown || undefined} />)}
-      </div>
+      {legend}
     </>
+  );
+}
+
+/** Puntos bajo la foto: cuál se está viendo, sin taparla. */
+export function PhotoDots() {
+  const { photos, shown } = useGallery();
+  if (photos.length < 2) return null;
+  return (
+    <div className={styles.dots} aria-hidden="true" data-testid="photo-dots">
+      {photos.length > MAX_DOTS
+        ? getMessages().gallery.short(shown + 1, photos.length)
+        : photos.map((photo, index) => <span key={photo.id} className={styles.dot} data-active={index === shown || undefined} />)}
+    </div>
   );
 }
 
@@ -324,13 +356,10 @@ export function PhotoThumb({
   id,
   label,
   fresh = false,
-  event,
 }: {
   id: string;
   label: string;
   fresh?: boolean;
-  /** Festejo que se marca con un pastel («3 años»). */
-  event?: string | null;
 }) {
   const t = getMessages().gallery;
   const { photos, view } = useGallery();
@@ -348,18 +377,32 @@ export function PhotoThumb({
       {/* Foto privada: no pasa por la optimización de Next. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={photo.thumbnail} alt="" loading="lazy" />
-      {fresh ? (
-        <span className={styles.fresh}>
-          <Icon name="sparkles" size="sm" />
-          <span className={styles.freshText}>{t.fresh}</span>
-        </span>
-      ) : event ? (
-        <span className={styles.fresh}>
-          <Icon name="cake" size="sm" />
-          {event}
-        </span>
-      ) : null}
     </button>
+  );
+}
+
+/** Festejo con fotos: su portada, sobre un montoncito si hay más. Al tocarla se ven todas. */
+export function EventThumb({ milestone, label, event }: PickTarget & { event: NonNullable<EventPhotos> }) {
+  const t = getMessages().gallery;
+  const { photos, pick } = useGallery();
+  const cover = photos.find((photo) => photo.id === event.coverId);
+  if (!cover) return null;
+  const name = t.eventOpen(label, event.count);
+  return (
+    <div className={styles.stack} data-many={event.count > 1 || undefined}>
+      <button
+        type="button"
+        className={styles.thumb}
+        data-fresh={event.fresh || undefined}
+        aria-label={event.fresh ? `${t.fresh}. ${name}` : name}
+        aria-haspopup="dialog"
+        onClick={() => pick({ milestone, label })}
+      >
+        {/* Foto privada: no pasa por la optimización de Next. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={cover.thumbnail} alt="" loading="lazy" />
+      </button>
+    </div>
   );
 }
 
@@ -378,24 +421,5 @@ export function PickTile({ milestone, label, children }: PickTarget & { children
     <button type="button" className={styles.add} aria-label={name} aria-haspopup="dialog" onClick={() => pick({ milestone, label })}>
       {children}
     </button>
-  );
-}
-
-/** «Ajustar foto»: abre en grande la foto que se está viendo, con sus opciones. Sin fotos no hay nada que ajustar. */
-export function AdjustPhoto({ round, className }: { round?: boolean; className?: string }) {
-  const label = getMessages().animalProfile.photoAdjust;
-  const { photos, shown, view } = useGallery();
-  const photo = photos[shown];
-  if (!photo) return null;
-  const open = () => view(photo.id);
-  return round ? (
-    <button type="button" className={className} aria-label={label} aria-haspopup="dialog" onClick={open}>
-      <Icon name="crop" />
-    </button>
-  ) : (
-    <Button variant="secondary" size="sm" aria-haspopup="dialog" className={className} onClick={open}>
-      <Icon name="crop" />
-      {label}
-    </Button>
   );
 }

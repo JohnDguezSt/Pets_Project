@@ -12,22 +12,32 @@ type AddPhotoProps = {
   animalId: string;
   /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
   milestone?: string;
-  /** `photo`: sobre el borde de la foto del perfil. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. */
-  look: "photo" | "tab" | "tile" | "sheet";
+  /** `icon`: sobre la foto, en el teléfono. `name`: junto al nombre, en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. */
+  look: "icon" | "name" | "tab" | "tile" | "sheet";
   /** Nombre completo cuando el texto visible no basta. */
   label?: string;
+  className?: string;
   children?: ReactNode;
 };
 
 /** Abre directo la cámara o las fotos del dispositivo y lleva la elegida al editor. */
-export function AddPhoto({ animalId, milestone, look, label, children }: AddPhotoProps) {
+export function AddPhoto({ animalId, milestone, look, label, className, children }: AddPhotoProps) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const open = () => input.current?.click();
+  const t = getMessages().gallery;
+  const badge = (
+    <span className={styles.addIcon}>
+      <Icon name="camera" />
+      <span className={styles.addBadge}>
+        <Icon name="plus" size="sm" />
+      </span>
+    </span>
+  );
   const content = children ?? (
     <>
       <Icon name="camera" />
-      {getMessages().gallery.addPhoto}
+      {t.addPhoto}
     </>
   );
   return (
@@ -47,12 +57,18 @@ export function AddPhoto({ animalId, milestone, look, label, children }: AddPhot
           router.push(`/mis-mascotas/${animalId}/foto?${milestone ? `festejo=${milestone}` : "nueva=1"}`);
         }}
       />
-      {look === "tab" || look === "sheet" ? (
-        <Button block={look === "sheet"} onClick={open}>{content}</Button>
-      ) : (
-        <button type="button" className={look === "photo" ? styles.addOnPhoto : styles.add} aria-label={label} onClick={open}>
+      {look === "icon" ? (
+        <button type="button" className={className} aria-label={t.addPhoto} onClick={open}>
+          {badge}
+        </button>
+      ) : look === "tile" ? (
+        <button type="button" className={styles.add} aria-label={label} onClick={open}>
           {content}
         </button>
+      ) : (
+        <Button size={look === "name" ? "sm" : undefined} block={look === "sheet"} className={className} onClick={open}>
+          {content}
+        </Button>
       )}
     </>
   );

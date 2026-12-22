@@ -64,7 +64,7 @@ test("agregar, cambiar y quitar la foto; la guardada no trae metadatos", async (
   await page.goto(`/mis-mascotas/${id}`);
   // Sin fotos se ofrece agregar, no ajustar.
   await expect(page.getByRole("button", { name: "Agregar foto" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Ajustar foto" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Ver en grande/ })).toHaveCount(0);
   await page.goto(`/mis-mascotas/${id}/foto`);
   await expect(page.getByRole("heading", { level: 1, name: "Foto de Luna" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Quitar foto" })).toHaveCount(0);
@@ -273,7 +273,7 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
 
   // Se abre la original completa (no la grande recortada), directo en el editor.
   const pedido = page.waitForRequest(/\/original\.webp/);
-  await page.getByRole("button", { name: "Ajustar foto" }).click();
+  await page.getByRole("button", { name: "Ver en grande: Foto de Canela" }).click();
   await page.getByRole("dialog", { name: "Fotos de Canela" }).getByRole("link", { name: "Ajustar encuadre" }).click();
   await pedido;
   const marco = page.getByRole("group", { name: "Encuadre de la foto" });
@@ -304,13 +304,13 @@ test("desde el perfil: elegir la foto abre el editor y vuelve a la galería con 
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?vista=fotos&foto=[0-9a-f-]{36}&aviso=foto$`));
   };
 
-  // Junto a la foto, desde cualquier pestaña.
+  // Junto al nombre, desde cualquier pestaña.
   await page.goto(`/mis-mascotas/${id}`);
   await elegir(page.getByRole("button", { name: "Agregar foto" }), "#c87828");
   await expect(page.getByText("1 foto", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: "Foto de Luna", exact: true })).toBeVisible();
 
-  // Arriba en la pestaña, en el teléfono.
+  // En el teléfono: el icono sobre la foto y el botón de la pestaña.
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("button", { name: "Agregar foto" })).toHaveCount(2);
   await elegir(page.getByRole("button", { name: "Agregar foto" }).last(), "#2878c8");

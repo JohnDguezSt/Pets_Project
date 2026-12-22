@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
-import { parseMilestone } from "@/domain/celebrations/celebrations";
+import { MAX_MILESTONE_PHOTOS, parseMilestone } from "@/domain/celebrations/celebrations";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
@@ -12,7 +12,9 @@ import {
   addPhotoRow,
   deletePhotoRow,
   type NewPhoto,
+  type PhotoSaved,
   setMainPhoto,
+  setPhotoCoverRow,
   setPhotoDateRow,
   setPhotoMilestoneRow,
 } from "@/server/gallery";
@@ -79,9 +81,10 @@ async function storePhoto(animalId: string, formData: FormData, options: NewPhot
 
   const photoPath = await uploadPhoto(animalId, processed);
   if (!photoPath) return fail(t.errors.unexpected);
-  if (!(await addPhotoRow(photoPath, options))) {
+  const added = await addPhotoRow(photoPath, options);
+  if (added !== "saved") {
     await removePhotoFiles(photoPath);
-    return fail(t.errors.unexpected);
+    return fail(added === "full" ? getMessages().gallery.eventFull(MAX_MILESTONE_PHOTOS) : t.errors.unexpected);
   }
   // Al reencuadrar, los archivos anteriores se borran al final, para no quedarse sin foto si algo falla.
   if (options.replaces) await removePhotoFiles(`${animalId}/${options.replaces}`);
@@ -161,14 +164,23 @@ export async function changePhotoDate(animalId: string, photoId: string, takenOn
   return saved;
 }
 
-/** Elige una foto de la galería para un festejo («birthday-2»). */
-export async function assignPhoto(animalId: string, photoId: string, milestoneSlug: string): Promise<boolean> {
+/** Pone una foto de la galería en un festejo («birthday-2»); con null, la quita de él sin borrarla. */
+export async function assignPhoto(animalId: string, photoId: string, slug: string | null): Promise<PhotoSaved> {
   const animal = await editableAnimal(animalId);
-  const milestone = parseMilestone(milestoneSlug);
-  if (!animal || !milestone || !z.uuid().safeParse(photoId).success) return false;
-  const saved = await setPhotoMilestoneRow(animal.id, photoId, milestone);
-  if (saved) revalidatePath("/", "layout");
-  return saved;
+  const milestone = parseMilestone(slug);
+  if (!animal || (slug !== null && !milestone) || !z.uuid().safeParse(photoId).success) return "failed";
+  const result = await setPhotoMilestoneRow(animal.id, photoId, milestone);
+  if (result === "saved") revalidatePath("/", "layout");
+  return result;
+}
+
+/** «Usar de portada» en las fotos de un festejo. */
+export async function chooseCoverPhoto(animalId: string, photoId: string): Promise<PhotoSaved> {
+  const animal = await editableAnimal(animalId);
+  if (!animal || !z.uuid().safeParse(photoId).success) return "failed";
+  if (!(await setPhotoCoverRow(animal.id, photoId))) return "failed";
+  revalidatePath("/", "layout");
+  return "saved";
 }
 
 export type CelebrationResult = { ok: true; photoId: string } | { ok: false; message: string };

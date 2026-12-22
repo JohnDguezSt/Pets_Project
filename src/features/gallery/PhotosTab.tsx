@@ -4,7 +4,7 @@ import { milestoneSlug } from "@/domain/celebrations/celebrations";
 import { milestoneLabel } from "@/features/celebrations/labels";
 import { getMessages } from "@/i18n";
 import { AddPhoto } from "./AddPhoto";
-import { PhotoThumb, type PhotoView, PickTile } from "./Gallery";
+import { EventThumb, PhotoThumb, type PhotoView, PickTile } from "./Gallery";
 import { PhotoFilter, type PhotoFilterValue } from "./PhotoFilter";
 import type { GallerySections } from "./views";
 import styles from "./Gallery.module.css";
@@ -30,7 +30,6 @@ export function PhotosTab({
   const { all, years, months, needsDate, freshId } = sections;
 
   if (!canEdit && views.length === 0) return <p className={styles.empty}>{t.emptyReadOnly}</p>;
-  const dateOf = (id: string) => views.find((view) => view.id === id)?.date;
   return (
     <div className={styles.sections}>
       <div className={styles.head}>
@@ -38,7 +37,7 @@ export function PhotosTab({
           <h3 className={styles.headTitle}>{t.title}</h3>
           <p className={styles.headCount}>{t.count(views.length)}</p>
         </div>
-        {canEdit ? <AddPhoto animalId={animalId} look="tab" /> : null}
+        {canEdit ? <AddPhoto animalId={animalId} look="tab" className={styles.addInTab} /> : null}
       </div>
 
       <PhotoFilter
@@ -52,8 +51,19 @@ export function PhotosTab({
                 <ul role="list" className={styles.grid}>
                   {group.tiles.map((tile) => (
                     <li key={tile.photoId}>
-                      <PhotoThumb id={tile.photoId} label={tile.label} event={tile.event} fresh={tile.photoId === freshId} />
+                      <PhotoThumb id={tile.photoId} label={tile.label} fresh={tile.photoId === freshId} />
                       <span className={styles.day}>{tile.day}</span>
+                      {tile.photoId === freshId ? (
+                        <span className={styles.mark}>
+                          <Icon name="sparkles" size="sm" />
+                          {t.fresh}
+                        </span>
+                      ) : tile.event ? (
+                        <span className={styles.mark}>
+                          <Icon name="cake" size="sm" />
+                          {tile.event}
+                        </span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
@@ -87,8 +97,12 @@ export function PhotosTab({
                 <ul role="list" className={styles.years}>
                   {years.tiles.map((tile) => (
                     <li key={tile.milestone.number}>
-                      {tile.photoId ? (
-                        <PhotoThumb id={tile.photoId} label={milestoneLabel(tile.milestone)} fresh={tile.photoId === freshId} />
+                      {tile.photos ? (
+                        <EventThumb
+                          milestone={milestoneSlug(tile.milestone)}
+                          label={milestoneLabel(tile.milestone)}
+                          event={tile.photos}
+                        />
                       ) : canEdit ? (
                         <PickTile milestone={milestoneSlug(tile.milestone)} label={milestoneLabel(tile.milestone)}>
                           <Icon name="camera" />
@@ -99,7 +113,7 @@ export function PhotosTab({
                       )}
                       <div>
                         <b className={styles.yearLabel}>{tile.label}</b>
-                        <span className={styles.yearDay}>{tile.photoId ? dateOf(tile.photoId) : canEdit ? t.missing : null}</span>
+                        <span className={styles.yearDay}>{tile.photos ? t.count(tile.photos.count) : canEdit ? t.missing : null}</span>
                       </div>
                     </li>
                   ))}
@@ -115,8 +129,8 @@ export function PhotosTab({
                     const label = milestoneLabel(tile.milestone);
                     return (
                       <li key={tile.number}>
-                        {tile.photoId ? (
-                          <PhotoThumb id={tile.photoId} label={label} fresh={tile.photoId === freshId} />
+                        {tile.photos ? (
+                          <EventThumb milestone={milestoneSlug(tile.milestone)} label={label} event={tile.photos} />
                         ) : tile.reached && canEdit ? (
                           <PickTile milestone={milestoneSlug(tile.milestone)} label={label}>
                             <Icon name="camera" />
