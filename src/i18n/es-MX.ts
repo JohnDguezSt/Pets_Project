@@ -196,6 +196,8 @@ export const esMX = {
     emptyTitle: "Aún no tienes mascotas",
     emptyDescription: "Registra a tu primer amigo para comenzar.",
     listLabel: "Tus animales",
+    viewLabel: "Cómo ver tus mascotas",
+    views: { mosaic: "Mosaico", list: "Lista" },
     registered: (name: string) => `Listo, registraste a ${name}.`,
     uncertainSpecies: "especie por confirmar",
     loadError: "No pudimos cargar tus animales. Recarga la página en un momento.",
