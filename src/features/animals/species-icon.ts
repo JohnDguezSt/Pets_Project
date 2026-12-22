@@ -48,8 +48,3 @@ const quickPickIcons: Record<string, IconName> = {
 export function quickPickIcon(slug: string): IconName | undefined {
   return quickPickIcons[slug];
 }
-
-/** «Gato», o «Gato, especie por confirmar» si la persona no estaba segura. */
-export function speciesLabel(animal: { speciesName: string; speciesUncertain: boolean }, uncertain: string): string {
-  return animal.speciesUncertain ? `${animal.speciesName}, ${uncertain}` : animal.speciesName;
-}

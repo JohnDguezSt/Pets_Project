@@ -35,7 +35,13 @@
     color: var(--color-on-photo-text);
     font-size: var(--text-small-size);
     font-weight: var(--font-weight-bold);
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+  }
+
+  /* Una raza larga se corta con «…»: la completa está en el perfil */
+  .species > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .species svg {

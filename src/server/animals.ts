@@ -20,13 +20,13 @@ export type AnimalSummary = {
   /** Dirección de la foto (miniatura en la lista, grande en el perfil), o null. */
   photoUrl: string | null;
   sex: Enums["animal_sex"] | null;
+  breed: string | null;
 };
 
 export type AnimalDetail = AnimalSummary & {
   taxonId: string;
   /** Identificador de la especie en el catálogo («perro», «ave»…). */
   speciesSlug: string;
-  breed: string | null;
   /** Señas particulares. */
   marks: string | null;
   /** Número de microchip normalizado (sin espacios). */
@@ -60,7 +60,7 @@ export async function listMyAnimals(): Promise<AnimalListItem[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, taxon_certainty, sex, photo_path, taxon:taxa(common_name_es, care_group)")
+    .select("id, name, birth_date, birth_date_precision, taxon_certainty, sex, breed, photo_path, taxon:taxa(common_name_es, care_group)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
@@ -75,6 +75,7 @@ export async function listMyAnimals(): Promise<AnimalListItem[]> {
     photoUrl: row.photo_path ? photoUrl(row.photo_path, "miniatura") : null,
     photoLargeUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
     sex: row.sex,
+    breed: row.breed,
   }));
 }
 

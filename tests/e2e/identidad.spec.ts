@@ -74,6 +74,15 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   await expect(datos.getByRole("status")).toHaveText("Copiado");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("900000000123456");
   await sinViolaciones(page);
+
+  // Mis mascotas: la raza en lugar de la especie, en mosaico y en lista.
+  await page.goto("/mis-mascotas");
+  const tarjeta = page.getByRole("list", { name: "Tus animales" }).getByRole("listitem");
+  await expect(tarjeta.getByText("Labrador retriever")).toBeVisible();
+  await expect(tarjeta.getByRole("link")).toHaveAccessibleName(/Perro: Labrador retriever/);
+  await page.getByRole("button", { name: "Lista" }).click();
+  await expect(tarjeta.getByText("Labrador retriever")).toBeVisible();
+  await sinViolaciones(page);
 });
 
 test("omitir el paso guarda sin señas ni microchip; después se agregan desde el perfil", async ({ page }) => {
