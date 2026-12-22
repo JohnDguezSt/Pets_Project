@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { todayIn } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
-import { getMyTimeZone } from "@/server/animals";
+import { findMyAnimalByMicrochip, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
 import type { AnimalField, AnimalFormState, AnimalFormValues } from "./form-state";
@@ -14,8 +14,10 @@ const t = getMessages().animalForm;
 
 type Parsed = { ok: true; input: AnimalInput } | { ok: false; state: AnimalFormState };
 
-/** Sesión + validación comunes al alta y a la edición. */
-async function parseAnimal(prev: AnimalFormState, formData: FormData): Promise<Parsed> {
+const FIELDS: readonly AnimalField[] = ["name", "taxon", "birth", "breed", "marks", "microchip"];
+
+/** Sesión + validación comunes al alta y a la edición (`animalId`: el que se edita). */
+async function parseAnimal(prev: AnimalFormState, formData: FormData, animalId?: string): Promise<Parsed> {
   const values = readAnimalForm(formData);
   const attempt = prev.attempt + 1;
 
@@ -29,12 +31,24 @@ async function parseAnimal(prev: AnimalFormState, formData: FormData): Promise<P
   if (!parsed.success) {
     const fieldErrors: Partial<Record<AnimalField, string>> = {};
     for (const issue of parsed.error.issues) {
-      const field = issue.path[0];
-      if ((field === "name" || field === "taxon" || field === "birth") && !fieldErrors[field]) {
+      const field = FIELDS.find((name) => name === issue.path[0]);
+      if (field && !fieldErrors[field]) {
         fieldErrors[field] = issue.message;
       }
     }
     return { ok: false, state: { status: "error", message: t.validation.formTitle, fieldErrors, values, attempt } };
+  }
+
+  // Microchip repetido entre los animales de la persona: se avisa una vez y, si vuelve a guardar, se acepta.
+  const { microchip } = parsed.data;
+  if (microchip && values.microchipSeen !== microchip) {
+    const repeatedMicrochip = await findMyAnimalByMicrochip(microchip, animalId);
+    if (repeatedMicrochip) {
+      return {
+        ok: false,
+        state: { status: "error", repeatedMicrochip, values: { ...values, microchipSeen: microchip }, attempt },
+      };
+    }
   }
   return { ok: true, input: parsed.data };
 }
@@ -73,6 +87,9 @@ export async function createAnimal(prev: AnimalFormState, formData: FormData): P
     p_sterilized: input.sterilized ?? undefined,
     p_birth_date: input.birthDate ?? undefined,
     p_birth_date_precision: input.birthDatePrecision ?? undefined,
+    p_breed: input.breed ?? undefined,
+    p_distinguishing_marks: input.marks ?? undefined,
+    p_microchip: input.microchip ?? undefined,
   });
   if (error) return databaseError(error.code, readAnimalForm(formData), prev.attempt + 1);
 
@@ -91,7 +108,7 @@ export async function updateAnimal(
   prev: AnimalFormState,
   formData: FormData,
 ): Promise<AnimalFormState> {
-  const parsed = await parseAnimal(prev, formData);
+  const parsed = await parseAnimal(prev, formData, animalId);
   if (!parsed.ok) return parsed.state;
 
   const { input } = parsed;
@@ -108,6 +125,9 @@ export async function updateAnimal(
       sterilized: input.sterilized,
       birth_date: input.birthDate,
       birth_date_precision: input.birthDatePrecision,
+      breed: input.breed,
+      distinguishing_marks: input.marks,
+      microchip: input.microchip,
     })
     .eq("id", animalId)
     .select("id");

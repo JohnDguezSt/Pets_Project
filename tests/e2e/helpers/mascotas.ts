@@ -23,25 +23,34 @@ export type Alta = {
   nacimiento?: (page: Page) => Promise<void>;
   /** Paso 3: sexo y esterilización. */
   datos?: (page: Page) => Promise<void>;
+  /** Paso 4: señas y microchip; sin ellos se omite el paso. */
+  identidad?: (page: Page) => Promise<void>;
 };
 
-/** Recorre «Registrar mascota» por pasos hasta guardar (paso 3). Devuelve el identificador. */
+/** Recorre «Registrar mascota» por pasos hasta guardar (paso 4). Devuelve el identificador. */
 export async function registrarMascota(page: Page, alta: Alta): Promise<string> {
   await page.goto("/mis-mascotas/nueva");
   await page.getByRole("button", { name: "Empezar" }).click();
   await page.getByLabel("Nombre").filter({ visible: true }).fill(alta.nombre);
   await page.getByRole("radio", { name: alta.especie, exact: true }).check();
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByText("Paso 2 de 4").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 2 de 5").filter({ visible: true })).toBeVisible();
   if (alta.nacimiento) {
     await alta.nacimiento(page);
     await page.getByRole("button", { name: "Continuar" }).click();
   } else {
     await page.getByRole("button", { name: "Omitir este paso" }).click();
   }
-  await expect(page.getByText("Paso 3 de 4").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 3 de 5").filter({ visible: true })).toBeVisible();
   if (alta.datos) await alta.datos(page);
-  await page.getByRole("button", { name: "Guardar y seguir" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText("Paso 4 de 5").filter({ visible: true })).toBeVisible();
+  if (alta.identidad) {
+    await alta.identidad(page);
+    await page.getByRole("button", { name: "Guardar y seguir" }).click();
+  } else {
+    await page.getByRole("button", { name: "Omitir este paso" }).click();
+  }
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/foto\?alta=1$/);
   return new URL(page.url()).pathname.split("/")[2]!;
 }

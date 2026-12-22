@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "animals": {
                   Row: {
-                    "birth_date": string | null,"birth_date_precision": Database["public"]['Enums']["date_precision"] | null,"created_at": string,"created_by": string,"id": string,"name": string,"photo_path": string | null,"schema_version": number,"sex": Database["public"]['Enums']["animal_sex"] | null,"status": Database["public"]['Enums']["animal_status"],"sterilized": Database["public"]['Enums']["tri_state"] | null,"taxon_certainty": Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at": string,"updated_by": string | null
+                    "birth_date": string | null,"birth_date_precision": Database["public"]['Enums']["date_precision"] | null,"breed": string | null,"created_at": string,"created_by": string,"distinguishing_marks": string | null,"id": string,"microchip": string | null,"name": string,"photo_path": string | null,"schema_version": number,"sex": Database["public"]['Enums']["animal_sex"] | null,"status": Database["public"]['Enums']["animal_status"],"sterilized": Database["public"]['Enums']["tri_state"] | null,"taxon_certainty": Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"created_at"?: string,"created_by": string,"id"?: string,"name": string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"created_at"?: string,"created_by": string,"distinguishing_marks"?: string | null,"id"?: string,"microchip"?: string | null,"name": string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"created_at"?: string,"created_by"?: string,"id"?: string,"name"?: string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"created_at"?: string,"created_by"?: string,"distinguishing_marks"?: string | null,"id"?: string,"microchip"?: string | null,"name"?: string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -342,7 +342,7 @@ isOneToOne: false
 { Args: { "p_details"?: Json,"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"],"p_record_id": string }; Returns: undefined
                            },
 "create_animal":
-{ Args: { "p_birth_date"?: string,"p_birth_date_precision"?: Database["public"]['Enums']["date_precision"],"p_name": string,"p_sex"?: Database["public"]['Enums']["animal_sex"],"p_sterilized"?: Database["public"]['Enums']["tri_state"],"p_taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"p_taxon_id": string }; Returns: string
+{ Args: { "p_birth_date"?: string,"p_birth_date_precision"?: Database["public"]['Enums']["date_precision"],"p_breed"?: string,"p_distinguishing_marks"?: string,"p_microchip"?: string,"p_name": string,"p_sex"?: Database["public"]['Enums']["animal_sex"],"p_sterilized"?: Database["public"]['Enums']["tri_state"],"p_taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"p_taxon_id": string }; Returns: string
                            },
 "create_treatment":
 { Args: { "p_animal_id": string,"p_input": Json }; Returns: string
