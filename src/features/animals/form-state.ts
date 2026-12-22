@@ -1,5 +1,5 @@
 /** Campos del formulario de alta que pueden mostrar un error. */
-export type AnimalField = "name" | "taxon" | "birth" | "breed" | "marks" | "microchip";
+export type AnimalField = "name" | "taxon" | "birth" | "arrived" | "breed" | "marks" | "microchip";
 
 /** Lo que la persona escribió, para volver a mostrarlo si hay errores. */
 export type AnimalFormValues = {
@@ -13,6 +13,10 @@ export type AnimalFormValues = {
   birthMonth?: string;
   birthYear?: string;
   sterilized?: string;
+  /** Solo al editar: día en que llegó a casa (AAAA-MM-DD) o vacío. */
+  arrivedOn?: string;
+  /** Solo al editar y si aplica; undefined = no se preguntó y no se cambia. */
+  celebrateMonths?: boolean;
   breed?: string;
   marks?: string;
   microchip?: string;

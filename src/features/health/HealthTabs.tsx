@@ -15,15 +15,15 @@ const filters: readonly { value: HistoryFilter; icon: IconName | null }[] = [
   { value: "notas", icon: "stickyNote" },
 ];
 
-export type View = "summary" | "care" | "history";
+export type View = "summary" | "care" | "history" | "photos";
 
-const VIEWS: readonly View[] = ["summary", "care", "history"];
-const SLUG: Record<View, string | null> = { summary: null, care: "cuidados", history: "historial" };
+const VIEWS: readonly View[] = ["summary", "care", "history", "photos"];
+const SLUG: Record<View, string | null> = { summary: null, care: "cuidados", history: "historial", photos: "fotos" };
 
 /**
- * Resumen / Cuidados / Historial dentro del perfil (pedido de Johnatan, 2026-12-18):
+ * Resumen / Cuidados / Historial / Fotos dentro del perfil (pedido de Johnatan, 2026-12-18):
  * cambian el contenido ahí mismo, sin ir a otra página. Pestañas ARIA con
- * flechas; la vista se guarda en la dirección (?vista=cuidados|historial)
+ * flechas; la vista se guarda en la dirección (?vista=cuidados|historial|fotos)
  * para que «volver» desde un registro o tratamiento regrese a ella.
  *
  * Movimiento (maqueta, sección 15): la pastilla violeta se desliza a la
@@ -35,6 +35,7 @@ export function HealthTabs({
   summary,
   care,
   history,
+  photos,
   hasRecords,
   action,
 }: {
@@ -44,6 +45,8 @@ export function HealthTabs({
   care: ReactNode;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor). */
   history: Record<HistoryFilter, ReactNode>;
+  /** Su galería (cumpleaños, primer año y más fotos). */
+  photos: ReactNode;
   hasRecords: boolean;
   /** «Registrar»: arriba de las pestañas en móvil, a su derecha en escritorio. */
   action?: ReactNode;
@@ -52,7 +55,7 @@ export function HealthTabs({
   const uid = useId();
   const [view, setView] = useState<View>(initial);
   const [filter, setFilter] = useState<HistoryFilter>("todo");
-  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, care: null, history: null });
+  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, care: null, history: null, photos: null });
 
   const choose = (next: View, focus = false) => {
     startTransition(() => setView(next));
@@ -110,6 +113,7 @@ export function HealthTabs({
           {tab("summary", t.summaryTab)}
           {tab("care", t.careTab, "pill")}
           {tab("history", t.historyTab, "history")}
+          {tab("photos", getMessages().gallery.tab, "images")}
         </div>
       </div>
 
@@ -161,6 +165,19 @@ export function HealthTabs({
             <SwapMotion key={filter}>
               {history[filter]}
             </SwapMotion>
+          </div>
+        </SwapMotion>
+      </Activity>
+
+      <Activity mode={view === "photos" ? "visible" : "hidden"}>
+        <SwapMotion>
+          <div
+            role="tabpanel"
+            id={`${uid}photos-panel`}
+            aria-labelledby={`${uid}photos-tab`}
+            className={styles.panel}
+          >
+            {photos}
           </div>
         </SwapMotion>
       </Activity>

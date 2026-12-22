@@ -139,6 +139,10 @@
     list-style: none;
   }
 
+  .mini > li {
+    container-type: inline-size;
+  }
+
   .miniCard,
   .miniAdd {
     display: grid;
@@ -150,9 +154,44 @@
   }
 
   .miniCard {
+    position: relative;
     grid-template-rows: 8.75rem auto;
     border: var(--border-width-control) solid var(--color-border-subtle);
     background-color: var(--color-surface-card);
+  }
+
+  /* «Cumple hoy»: sobre la foto. */
+  .miniTag {
+    position: absolute;
+    inset-block-start: var(--space-1-5);
+    inset-inline-start: var(--space-1-5);
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    min-block-size: 1.75rem;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+  }
+
+  /* En tarjetas angostas el texto cabe completo sin el icono. */
+  @container (width < 8rem) {
+    .miniTag svg {
+      display: none;
+    }
+  }
+
+  @container (width < 5.5rem) {
+    .miniTag {
+      inset-inline-end: var(--space-1-5);
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+    }
   }
 
   .miniPhoto {
@@ -303,6 +342,10 @@
     .grid {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: var(--space-5);
+    }
+
+    .celebrations {
+      grid-column: 1 / -1;
     }
 
     .hero,

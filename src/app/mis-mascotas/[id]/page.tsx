@@ -15,10 +15,13 @@ import { breedKind } from "@/domain/animals/breed";
 import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { CopyButton } from "@/features/animals/CopyButton";
-import { PetPhoto } from "@/features/animals/PetPhoto";
+import { factsOf } from "@/features/celebrations/model";
+import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoLink } from "@/features/gallery/Gallery";
+import { PhotosTab } from "@/features/gallery/PhotosTab";
+import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
 import { formatRecordDate } from "@/features/health/format";
-import { HealthTabs } from "@/features/health/HealthTabs";
+import { HealthTabs, type View } from "@/features/health/HealthTabs";
 import { ActiveTreatmentsCard, CareList } from "@/features/treatments/CareList";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { summarize } from "@/features/health/summary";
@@ -28,6 +31,7 @@ import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listPhotos } from "@/server/gallery";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
 import styles from "./page.module.css";
@@ -164,6 +168,9 @@ function ProfileLoading() {
   );
 }
 
+const VIEWS: Record<string, View> = { cuidados: "care", historial: "history", fotos: "photos" };
+const initialView = (slug: unknown): View => (typeof slug === "string" ? VIEWS[slug] : undefined) ?? "summary";
+
 type Tile = {
   key: string;
   icon: IconName;
@@ -179,17 +186,17 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
     listHealthRecords(id),
     listTreatments(id),
+    getMyTimeZone(user.id).then((zone) => listPhotos(id, zone)),
   ]);
   if (!animal) notFound();
 
   const editHref = `/mis-mascotas/${animal.id}/editar` as const;
-  const photoHref = `/mis-mascotas/${animal.id}/foto` as const;
   const notice = {
     guardado: t.saved,
     foto: t.photoSaved,
@@ -201,6 +208,8 @@ async function Profile({
   const birth = formatBirth(animal.birthDate, animal.birthDatePrecision);
   const today = todayIn(timeZone);
   const todayIso = toIsoDate(today);
+  const facts = factsOf(animal);
+  const views = photoViews(photos, animal.photoPath, animal.name, facts);
   const summary = summarize(records, todayIso);
   const age = birth
     ? formatAge(
@@ -257,16 +266,19 @@ async function Profile({
   }
 
   return (
+    <GalleryProvider
+      key={animal.id}
+      animalId={animal.id}
+      name={animal.name}
+      canEdit={animal.canEdit}
+      photos={views}
+      mainId={animal.photoPath?.split("/")[1] ?? null}
+      initialId={typeof query.foto === "string" ? query.foto : undefined}
+    >
     <div className={`${styles.profile} ${appear}`}>
       <div className={styles.side}>
       <div className={styles.hero}>
-        <PetPhoto
-          id={animal.id}
-          name={animal.name}
-          url={animal.photoUrl}
-          alt={t.photoAlt(animal.name)}
-          className={styles.photo}
-        />
+        <PhotoCarousel className={styles.photo} />
         <div className={styles.heroBar}>
           <Link
             href="/mis-mascotas"
@@ -280,17 +292,16 @@ async function Profile({
               <Link href={editHref} className={styles.round} aria-label={t.edit}>
                 <Icon name="pencil" />
               </Link>
-              <Link
-                href={photoHref}
-                className={styles.round}
-                aria-label={animal.photoUrl ? t.photoChange : t.photoAdd}
-              >
+              <PhotoLink round className={styles.round}>
                 <Icon name="camera" />
-              </Link>
+              </PhotoLink>
             </span>
           ) : null}
         </div>
       </div>
+
+        {/* Qué foto se ve: bajo la foto en escritorio; bajo el nombre en móvil. */}
+        <PhotoCaption placement="wide" />
 
         {/* Publicidad: bajo la foto en escritorio (chica, del ancho de la foto); al final en móvil. */}
         <AdSlot slot="petProfile" today={todayIso} className={styles.ad} />
@@ -312,18 +323,14 @@ async function Profile({
                   <Icon name="pencil" />
                   {t.editShort}
                 </ButtonLink>
-                <ButtonLink
-                  href={photoHref}
-                  variant="secondary"
-                  size="sm"
-                  aria-label={animal.photoUrl ? t.photoChange : t.photoAdd}
-                >
+                <PhotoLink>
                   <Icon name="camera" />
                   {t.photoShort}
-                </ButtonLink>
+                </PhotoLink>
               </span>
             ) : null}
           </div>
+          <PhotoCaption placement="compact" />
           {pending.length > 0 && animal.canEdit ? (
             <p className={styles.pending}>
               <Icon name="warning" className={styles.pendingIcon} />
@@ -397,11 +404,19 @@ async function Profile({
             {health.summary.title}
           </h2>
           <HealthTabs
-            initial={query.vista === "historial" ? "history" : query.vista === "cuidados" ? "care" : "summary"}
+            initial={initialView(query.vista)}
             hasRecords={records.length > 0}
             action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
             care={
               <CareList animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
+            }
+            photos={
+              <PhotosTab
+                animalId={animal.id}
+                sections={gallerySections(photos, facts, today)}
+                views={views}
+                canEdit={animal.canEdit}
+              />
             }
             summary={
               <>
@@ -426,5 +441,6 @@ async function Profile({
         </section>
       </div>
     </div>
+    </GalleryProvider>
   );
 }

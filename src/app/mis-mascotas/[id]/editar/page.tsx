@@ -48,6 +48,7 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
   // Sin vínculo de tutor tampoco se ofrece editar; la base lo impediría de todos modos.
   if (!animal || !animal.canEdit) notFound();
 
+  const today = todayIn(timeZone);
   const profileHref = `/mis-mascotas/${animal.id}`;
   return (
     // Otra versión de los datos = formulario nuevo, aunque Next conserve la página anterior.
@@ -56,8 +57,8 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
       mode="edit"
       action={updateAnimal.bind(null, animal.id)}
       catalog={catalog}
-      today={toIsoDate(todayIn(timeZone))}
-      initialValues={formValuesFrom(animal, catalog)}
+      today={toIsoDate(today)}
+      initialValues={formValuesFrom(animal, catalog, today)}
       header={
         <>
           <ScreenBar

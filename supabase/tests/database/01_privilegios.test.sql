@@ -34,6 +34,7 @@ select bag_eq(
        ('animals', 'name'), ('animals', 'taxon_id'), ('animals', 'taxon_certainty'),
        ('animals', 'sex'), ('animals', 'birth_date'), ('animals', 'birth_date_precision'),
        ('animals', 'sterilized'), ('animals', 'photo_path'),
+       ('animals', 'arrived_on'), ('animals', 'celebrate_months'),
        ('animals', 'breed'), ('animals', 'distinguishing_marks'), ('animals', 'microchip') $$,
   'authenticated solo puede editar las columnas de perfil previstas'
 );
@@ -59,7 +60,8 @@ select bag_eq(
      where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'EXECUTE') $$,
   $$ values ('create_animal'), ('record_health'), ('correct_health'), ('void_health'),
             ('preview_treatment'), ('create_treatment'), ('mark_dose'), ('correct_dose'),
-            ('finish_treatment'), ('void_treatment') $$,
+            ('finish_treatment'), ('void_treatment'),
+            ('add_animal_photo'), ('delete_animal_photo') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );
 

@@ -11,6 +11,8 @@ import { PetList, PetListSkeleton } from "@/features/animals/PetList";
 import { PetMosaic, PetMosaicSkeleton } from "@/features/animals/PetMosaic";
 import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/animals/pets-view";
 import { PetsViews } from "@/features/animals/PetsViews";
+import { Celebrations } from "@/features/celebrations/Celebrations";
+import { listCelebrations } from "@/features/celebrations/list";
 import { AppShell } from "@/features/shell/AppShell";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
@@ -119,8 +121,10 @@ async function MyPets({ view }: { view: PetsView }) {
     return age.kind === "unknown" ? null : formatAge(age, { short: true });
   };
 
+  const celebrations = await listCelebrations(animals, today);
   return (
     <>
+      <Celebrations items={celebrations} />
       <ShellHeader title={title} subtitle={t.count(animals.length)} />
       <PetsViews
         initial={view}

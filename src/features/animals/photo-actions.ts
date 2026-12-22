@@ -2,12 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
+import { todayIn, toIsoDate } from "@/domain/animals/age";
+import { parseMilestone } from "@/domain/celebrations/celebrations";
 import { getMessages } from "@/i18n";
-import { getMyAnimal } from "@/server/animals";
+import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
+import { addPhotoRow, deletePhotoRow, type NewPhoto, setMainPhoto } from "@/server/gallery";
 import { parsePhotoCrop, processPhoto } from "@/server/photo-processing";
 import { removePhotoFiles, uploadPhoto } from "@/server/photos";
-import { createSupabaseServerClient } from "@/server/supabase";
 
 const t = getMessages().animalPhoto;
 
@@ -18,7 +21,21 @@ export type PhotoFormState = {
   fieldError?: string;
 };
 
+/**
+ * Qué se hace con la foto nueva: `register` (paso 4 del alta), `main` (queda
+ * como principal), `gallery` (se agrega, con su festejo si lo hay).
+ */
+export type PhotoTarget = {
+  mode: "register" | "main" | "gallery";
+  /** Festejo al que pertenece («birthday-3»). */
+  milestone?: string;
+  /** Foto que se ve en la pantalla: la que se reemplaza al reencuadrar. */
+  current?: string;
+};
+
 const fail = (message: string, fieldError?: string): PhotoFormState => ({ status: "error", message, fieldError });
+
+const profile = (animalId: string) => `/mis-mascotas/${encodeURIComponent(animalId)}`;
 
 /** Animal que la persona puede editar, o null. */
 async function editableAnimal(animalId: string) {
@@ -27,32 +44,12 @@ async function editableAnimal(animalId: string) {
   return animal?.canEdit ? animal : null;
 }
 
-/** Guarda en photo_path; con la sesión, así que RLS decide. */
-async function setPhotoPath(animalId: string, photoPath: string | null): Promise<boolean> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("animals")
-    .update({ photo_path: photoPath })
-    .eq("id", animalId)
-    .select("id");
-  return !error && data.length > 0;
-}
-
 /**
- * Procesa la foto (sin metadatos, WebP; original y el recorte elegido en dos tamaños), la sube con la sesión
- * de la persona y apunta el animal a ella. La foto anterior se borra después,
- * para no quedarse nunca sin foto si algo falla a medias.
+ * Procesa la foto (sin metadatos, WebP; original y el recorte elegido en dos
+ * tamaños), la sube con la sesión de la persona y la registra en la galería.
+ * Devuelve el identificador de la foto o el error que ve la persona.
  */
-export async function uploadAnimalPhoto(
-  animalId: string,
-  /** Paso 4 del alta: al terminar va a «¡Listo!» en vez de al perfil. Solo cambia a dónde se redirige. */
-  registering: boolean,
-  _prev: PhotoFormState,
-  formData: FormData,
-): Promise<PhotoFormState> {
-  const animal = await editableAnimal(animalId);
-  if (!animal) return fail(t.errors.notAllowed);
-
+async function storePhoto(animalId: string, formData: FormData, options: NewPhoto): Promise<string | PhotoFormState> {
   const file = formData.get("photo");
   if (!(file instanceof File) || file.size === 0) return fail(t.errors.required, t.errors.required);
 
@@ -61,33 +58,85 @@ export async function uploadAnimalPhoto(
   if (processed === "tooLarge") return fail(t.errors.tooLarge, t.errors.tooLarge);
   if (processed === "format") return fail(t.errors.format, t.errors.format);
 
-  const photoPath = await uploadPhoto(animal.id, processed);
+  const photoPath = await uploadPhoto(animalId, processed);
   if (!photoPath) return fail(t.errors.unexpected);
-
-  if (!(await setPhotoPath(animal.id, photoPath))) {
+  if (!(await addPhotoRow(photoPath, options))) {
     await removePhotoFiles(photoPath);
     return fail(t.errors.unexpected);
   }
-  if (animal.photoPath) await removePhotoFiles(animal.photoPath);
-
-  revalidatePath("/mis-mascotas", "layout");
-  redirect(
-    registering
-      ? `/mis-mascotas/${encodeURIComponent(animal.id)}/listo`
-      : `/mis-mascotas/${encodeURIComponent(animal.id)}?aviso=foto`,
-  );
+  // Al reencuadrar, los archivos anteriores se borran al final, para no quedarse sin foto si algo falla.
+  if (options.replaces) await removePhotoFiles(`${animalId}/${options.replaces}`);
+  return photoPath.split("/")[1]!;
 }
 
-/** Quita la foto: primero del animal y luego sus archivos. */
-export async function removeAnimalPhoto(animalId: string): Promise<PhotoFormState> {
+/** Pantalla de foto: agrega una foto a la galería o reencuadra la que se está viendo. */
+export async function uploadAnimalPhoto(
+  animalId: string,
+  target: PhotoTarget,
+  _prev: PhotoFormState,
+  formData: FormData,
+): Promise<PhotoFormState> {
   const animal = await editableAnimal(animalId);
   if (!animal) return fail(t.errors.notAllowed);
 
-  if (animal.photoPath) {
-    if (!(await setPhotoPath(animal.id, null))) return fail(t.errors.unexpected);
-    await removePhotoFiles(animal.photoPath);
-  }
+  const reframing = formData.get("reframe") === "1" && z.uuid().safeParse(target.current).success;
+  const stored = await storePhoto(
+    animal.id,
+    formData,
+    reframing
+      ? { replaces: target.current }
+      : { milestone: parseMilestone(target.milestone), main: target.mode !== "gallery" },
+  );
+  if (typeof stored !== "string") return stored;
 
-  revalidatePath("/mis-mascotas", "layout");
-  redirect(`/mis-mascotas/${encodeURIComponent(animal.id)}?aviso=sin-foto`);
+  revalidatePath("/", "layout");
+  if (target.mode === "register") redirect(`${profile(animal.id)}/listo`);
+  redirect(
+    target.mode === "gallery"
+      ? `${profile(animal.id)}?vista=fotos&foto=${stored}&aviso=foto`
+      : `${profile(animal.id)}?foto=${stored}&aviso=foto`,
+  );
+}
+
+/** Borra la foto que se está viendo: primero de la galería y luego sus archivos. */
+export async function removeAnimalPhoto(animalId: string, photoId: string): Promise<PhotoFormState> {
+  const animal = await editableAnimal(animalId);
+  if (!animal) return fail(t.errors.notAllowed);
+  if (!(await deletePhotoRow(animal.id, photoId))) return fail(t.errors.unexpected);
+  await removePhotoFiles(`${animal.id}/${photoId}`);
+
+  revalidatePath("/", "layout");
+  redirect(`${profile(animal.id)}?aviso=sin-foto`);
+}
+
+/** «Usar como principal» en el carrusel del perfil. */
+export async function chooseMainPhoto(animalId: string, photoId: string): Promise<boolean> {
+  const animal = await editableAnimal(animalId);
+  if (!animal || !z.uuid().safeParse(photoId).success) return false;
+  const saved = await setMainPhoto(animal.id, photoId);
+  if (saved) revalidatePath("/", "layout");
+  return saved;
+}
+
+export type CelebrationResult = { ok: true; photoId: string } | { ok: false; message: string };
+
+/** Guarda la foto tomada en la celebración, con el festejo y el día de hoy. */
+export async function saveCelebrationPhoto(
+  animalId: string,
+  milestoneSlug: string,
+  formData: FormData,
+): Promise<CelebrationResult> {
+  const user = await getCurrentUser();
+  const animal = await editableAnimal(animalId);
+  const milestone = parseMilestone(milestoneSlug);
+  if (!user || !animal || !milestone) return { ok: false, message: t.errors.notAllowed };
+
+  const stored = await storePhoto(animal.id, formData, {
+    milestone,
+    takenOn: toIsoDate(todayIn(await getMyTimeZone(user.id))),
+    main: formData.get("main") === "1",
+  });
+  if (typeof stored !== "string") return { ok: false, message: stored.message ?? t.errors.unexpected };
+  revalidatePath("/", "layout");
+  return { ok: true, photoId: stored };
 }

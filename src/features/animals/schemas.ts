@@ -62,6 +62,8 @@ export function animalSchema(today: CivilDate) {
       birthDay: z.string().optional(),
       birthMonth: z.string().optional(),
       birthYear: z.string().optional(),
+      arrivedOn: z.string().optional(),
+      celebrateMonths: z.boolean().optional(),
       breed: z.string().optional(),
       marks: z.string().optional(),
       microchip: z.string().optional(),
@@ -107,6 +109,14 @@ export function animalSchema(today: CivilDate) {
         }
       }
 
+      const arrivedOn = input.arrivedOn || null;
+      if (arrivedOn) {
+        const arrived = parseCivilDate(arrivedOn);
+        if (!arrived || arrived.year < MIN_YEAR || arrivedOn > todayIso) {
+          ctx.addIssue({ code: "custom", path: ["arrived"], message: v.arrivedInvalid });
+        }
+      }
+
       const breed = breedSchema.safeParse(input.breed ?? "");
       const marks = marksSchema.safeParse(input.marks ?? "");
       const microchip = microchipSchema.safeParse(input.microchip ?? "");
@@ -124,6 +134,9 @@ export function animalSchema(today: CivilDate) {
         sterilized: input.sterilized ?? null,
         birthDate: birthDate,
         birthDatePrecision: birthDate && precision ? precision : null,
+        /** undefined = el formulario no lo preguntó (alta): no se cambia. */
+        arrivedOn: input.arrivedOn === undefined ? undefined : arrivedOn,
+        celebrateMonths: input.celebrateMonths,
         breed: breed.data || null,
         marks: marks.data || null,
         microchip: microchip.data || null,
@@ -152,6 +165,8 @@ export function readAnimalForm(formData: FormData): AnimalFormValues {
     birthMonth: text("birth_month"),
     birthYear: text("birth_year"),
     sterilized: text("sterilized"),
+    arrivedOn: text("arrived_on"),
+    celebrateMonths: formData.has("celebrate_months_asked") ? formData.get("celebrate_months") === "on" : undefined,
     breed: text("breed"),
     marks: skipped ? undefined : text("marks"),
     microchip: skipped ? undefined : text("microchip"),

@@ -26,7 +26,7 @@ type DatePickerProps = {
   /** Nombre con el que viaja la fecha (AAAA-MM-DD) en el formulario. */
   name?: string;
   defaultValue?: string;
-  onValueChange?: (value: CalendarDate) => void;
+  onValueChange?: (value: CalendarDate | "") => void;
   /** Primer y último día que se pueden elegir (AAAA-MM-DD). */
   min?: CalendarDate;
   max?: CalendarDate;
@@ -34,6 +34,8 @@ type DatePickerProps = {
   today?: CalendarDate;
   disabled?: boolean;
   required?: boolean;
+  /** Campo opcional: agrega «Borrar» para volver a dejarlo vacío. */
+  clearable?: boolean;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean | "true" | "false";
 };
@@ -63,6 +65,7 @@ export function DatePicker({
   today: todayProp,
   disabled,
   required,
+  clearable = false,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
 }: DatePickerProps) {
@@ -323,6 +326,19 @@ export function DatePicker({
           >
             {t.today}
           </button>
+          {clearable && value ? (
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => {
+                setValue("");
+                onValueChange?.("");
+                close(true);
+              }}
+            >
+              {t.clear}
+            </button>
+          ) : null}
           <button type="button" className={styles.link} onClick={() => close(true)}>
             {t.close}
           </button>

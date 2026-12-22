@@ -1,0 +1,386 @@
+@layer components {
+  /* ---------- Carrusel sobre la foto del perfil ---------- */
+  .track {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .track:focus-visible {
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+
+  .slide {
+    flex: 0 0 100%;
+    inline-size: 100%;
+    block-size: 100%;
+    background-color: var(--color-skeleton);
+    object-fit: cover;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .arrow {
+    display: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    cursor: pointer;
+  }
+
+  .dots {
+    position: absolute;
+    inset-block-end: 1.375rem;
+    inset-inline-start: 50%;
+    display: flex;
+    gap: 0.4375rem;
+    align-items: center;
+    padding: 0.5625rem var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    font-family: var(--font-data);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-100);
+    pointer-events: none;
+    translate: -50%;
+  }
+
+  .dot {
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-indicator);
+    transition:
+      inline-size var(--motion-indicator) var(--easing-standard),
+      background-color var(--motion-indicator) var(--easing-standard);
+  }
+
+  .dot[data-active] {
+    inline-size: 1.5rem;
+    background-color: var(--color-indicator-active);
+  }
+
+  /* ---------- Pie de la foto ---------- */
+  .caption {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 3rem;
+  }
+
+  .captionTitle {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+
+  .captionDetail {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .captionError {
+    display: block;
+    color: var(--color-field-error-text);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .main,
+  .useAsMain {
+    display: flex;
+    flex: none;
+    gap: 0.4375rem;
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    padding: 0 var(--space-4);
+    border: var(--border-width-control) solid transparent;
+    border-radius: var(--radius-pill);
+    font-family: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .main {
+    background-color: var(--color-accent-violet);
+  }
+
+  .useAsMain {
+    border-color: var(--color-border-strong);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  /* En el teléfono no cabe «Foto 2 de 6»: queda para lectores de pantalla. */
+  @media (width < 64rem) {
+    .caption[data-placement="wide"] {
+      display: none;
+    }
+
+    .captionPosition {
+      position: absolute;
+      inline-size: var(--border-width-thin);
+      block-size: var(--border-width-thin);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .caption[data-placement="compact"] {
+      display: none;
+    }
+
+    .captionDetail > :nth-child(2)::before {
+      content: " · ";
+    }
+
+    .arrow {
+      position: absolute;
+      inset-block-start: calc(50% - var(--size-round-button) / 2);
+      display: grid;
+    }
+
+    .arrow[data-side="previous"] {
+      inset-inline-start: var(--space-3-5);
+    }
+
+    .arrow[data-side="next"] {
+      inset-inline-end: var(--space-3-5);
+    }
+
+    .dots {
+      inset-block-end: var(--space-4);
+    }
+  }
+
+  /* ---------- Pestaña Fotos ---------- */
+  .sections {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .sections > section {
+    min-inline-size: 0;
+  }
+
+  .sectionTitle {
+    margin-block-end: var(--space-3);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .years,
+  .months,
+  .grid {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* El margen negativo deja ver el contorno del foco dentro del deslizamiento. */
+  .years {
+    grid-auto-columns: 9.125rem;
+    grid-auto-flow: column;
+    gap: var(--space-3);
+    justify-content: start;
+    margin: calc(-1 * var(--space-1-5)) calc(-1 * var(--space-5)) calc(-1 * var(--space-1-5)) calc(-1 * var(--space-1-5));
+    padding: var(--space-1-5);
+    overflow-x: auto;
+    scroll-padding-inline: var(--space-1-5);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .years > li {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    scroll-snap-align: start;
+  }
+
+  .yearLabel {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+
+  .yearDay {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .months {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .monthLabel {
+    display: block;
+    margin-block-start: 0.1875rem;
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .thumb,
+  .add,
+  .blank {
+    position: relative;
+    display: grid;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1.625rem;
+  }
+
+  .months :is(.thumb, .add, .blank) {
+    border-radius: 1.125rem;
+  }
+
+  .grid :is(.thumb, .add, .blank) {
+    border-radius: 1.25rem;
+  }
+
+  .thumb {
+    background-color: var(--color-skeleton);
+    cursor: pointer;
+  }
+
+  .thumb > img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* La foto recién guardada: contorno violeta por encima de la foto. */
+  .thumb[data-fresh]::after {
+    position: absolute;
+    inset: 0;
+    border: 0.25rem solid var(--color-brand-primary);
+    border-radius: inherit;
+    content: "";
+  }
+
+  .fresh {
+    position: absolute;
+    inset-block-start: var(--space-2-5);
+    inset-inline-start: var(--space-2-5);
+    display: flex;
+    gap: 0.3125rem;
+    align-items: center;
+    min-block-size: 1.75rem;
+    padding-inline: 0.6875rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .add {
+    gap: var(--space-1-5);
+    place-content: center;
+    justify-items: center;
+    border: var(--border-width-thick) dashed var(--color-border-strong);
+    color: var(--color-text-link);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+  }
+
+  .blank {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .empty {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .invite {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    padding: var(--space-4);
+    border-radius: var(--radius-card);
+    background-color: var(--color-tile-amber);
+    color: var(--color-text-on-accent);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .invite > svg {
+    --icon-size: 1.75rem;
+  }
+
+  .invite .sectionTitle {
+    margin-block-end: var(--space-1);
+  }
+
+  @media (width >= 40rem) {
+    .months {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .invite {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-4);
+      align-items: center;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sectionTitle {
+      font-size: var(--font-size-24);
+    }
+
+    .invite .sectionTitle {
+      font-size: var(--font-size-20);
+    }
+
+    .years {
+      grid-auto-columns: 10.25rem;
+      gap: var(--space-4);
+      margin-inline-end: calc(-1 * var(--space-1-5));
+    }
+
+    .months {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-2-5);
+    }
+  }
+}

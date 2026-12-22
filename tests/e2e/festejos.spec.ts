@@ -1,0 +1,213 @@
+import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
+import { correoDePrueba } from "./helpers/correo";
+import { crearCuentaConfirmada } from "./helpers/cuentas";
+import { elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+
+/*
+ * Celebración, galería y carrusel contra Supabase LOCAL. Crean cuentas con
+ * correo, así que corren solo en el proyecto de escritorio; el tamaño de
+ * teléfono se fija en cada prueba que lo necesita.
+ */
+test.beforeEach(({}, testInfo) => {
+  test.skip(testInfo.project.name !== "escritorio", "Recorridos con cuenta: solo en escritorio.");
+});
+// Igual que la zona por defecto de una cuenta nueva.
+test.use({ timezoneId: "America/Mexico_City" });
+
+/** Hoy (AAAA-MM-DD) en la zona de la cuenta, con años y días de diferencia. */
+function fecha({ anios = 0, dias = 0 } = {}) {
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(new Date());
+  const [y, m, d] = hoy.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y + anios, m - 1, d + dias)).toISOString().slice(0, 10);
+}
+
+const foto = (color: string) =>
+  sharp({ create: { width: 900, height: 900, channels: 3, background: color } }).jpeg().toBuffer();
+
+const registrar = (page: Page, nombre: string, especie: string, nacimiento?: string) =>
+  registrarMascota(page, {
+    nombre,
+    especie,
+    nacimiento: nacimiento
+      ? async (p) => {
+          await p.getByRole("radio", { name: "La fecha exacta" }).check();
+          await elegirFecha(p, "Fecha de nacimiento", nacimiento);
+        }
+      : undefined,
+  });
+
+const elegirFoto = async (page: Page, color: string) =>
+  page.getByTestId("celebration-files").setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: await foto(color) });
+
+const carrusel = (page: Page, nombre: string) => page.getByRole("region", { name: `Fotos de ${nombre}` });
+
+test("cumpleaños: se abre sola una vez, guarda la foto y queda en su galería", async ({ page }) => {
+  // Sin confeti ni destellos: la revisión de accesibilidad espera a que acaben las animaciones.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await crearCuentaConfirmada(page, correoDePrueba("festejo"));
+  const id = await registrar(page, "Max", "Perro", fecha({ anios: -3 }));
+
+  await page.goto("/");
+  const fiesta = page.getByRole("dialog", { name: "¡Max cumple 3 años!" });
+  await expect(fiesta).toBeVisible();
+  await expect(fiesta.getByRole("heading", { name: "¡Max cumple 3 años!" })).toBeFocused();
+  await sinViolaciones(page);
+  await fiesta.getByRole("button", { name: "Ahora no" }).click();
+  await expect(fiesta).toBeHidden();
+
+  // Ya no se abre sola, pero la tarjeta de Inicio la vuelve a mostrar.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Hoy Max cumple 3 años" })).toBeVisible();
+  await expect(page.getByText("Cumple hoy")).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await sinViolaciones(page);
+
+  await page.getByRole("button", { name: "Celebrar a Max" }).click();
+  await elegirFoto(page, "#c87828");
+  const guardar = page.getByRole("dialog", { name: "¿Guardamos esta?" });
+  await expect(guardar.getByRole("img", { name: "Foto nueva de Max" })).toBeVisible();
+  await sinViolaciones(page);
+  await guardar.getByRole("button", { name: "Repetir" }).click();
+  await expect(page.getByRole("dialog", { name: "¡Max cumple 3 años!" })).toBeVisible();
+  await elegirFoto(page, "#2878c8");
+  await page.getByRole("button", { name: "Guardar en su galería" }).click();
+  const listo = page.getByRole("dialog", { name: "Ya es parte de su historia" });
+  await expect(listo).toBeVisible();
+  await expect(listo.getByText("Guardada: 3 años")).toBeVisible();
+  await sinViolaciones(page);
+
+  await listo.getByRole("link", { name: "Ver su galería" }).click();
+  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?vista=fotos&foto=`));
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Sus cumpleaños" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nueva. Ver foto: 3 años" })).toContainText("Nueva");
+  await expect(page.getByRole("link", { name: "Agregar foto de 2 años" })).toBeVisible();
+  // Sin otra foto, la primera es la principal y no hay carrusel.
+  await expect(page.getByRole("img", { name: "Foto de Max" })).toBeVisible();
+  await expect(carrusel(page, "Max")).toHaveCount(0);
+  await sinViolaciones(page);
+
+  // Con foto guardada, Inicio ya no la pide.
+  await page.goto("/");
+  await expect(page.getByText("Cumple hoy")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Celebrar a Max" })).toHaveCount(0);
+});
+
+test("carrusel: ver otra foto no cambia la principal; «Usar como principal» sí", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("carrusel"));
+  const id = await registrar(page, "Kira", "Gato", fecha({ anios: -2, dias: -60 }));
+  const subir = async (ruta: string, color: string) => {
+    await page.goto(`/mis-mascotas/${id}/foto${ruta}`);
+    await page
+      .getByLabel("Elige una foto")
+      .filter({ visible: true })
+      .setInputFiles({ name: "f.jpg", mimeType: "image/jpeg", buffer: await foto(color) });
+    await page.getByRole("button", { name: "Guardar foto" }).click();
+    await expect(page.getByRole("status")).toHaveText(/Foto guardada\./);
+  };
+  await subir("?nueva=1", "#c87828");
+  await page.goto(`/mis-mascotas/${id}?vista=fotos`);
+  await page.getByRole("link", { name: "Agregar foto de 2 años" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Kira a los 2 años" })).toBeVisible();
+  await subir("?festejo=birthday-2", "#2878c8");
+  await subir("?festejo=month-3", "#58a878");
+
+  await page.goto(`/mis-mascotas/${id}?vista=fotos`);
+  const pista = carrusel(page, "Kira");
+  const pie = page.locator('[aria-live="polite"]').filter({ hasText: /Foto \d de 3/, visible: true });
+  await expect(pie).toContainText("Foto 1 de 3");
+  await expect(page.getByText("Principal", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ver foto: 3 meses" })).toBeVisible();
+  await sinViolaciones(page);
+
+  // Flecha y miniatura mueven el carrusel.
+  await page.getByRole("button", { name: "Foto siguiente" }).click();
+  await expect(pie).toContainText("Foto 2 de 3");
+  await page.getByRole("button", { name: "Ver foto: 2 años" }).click();
+  await expect(pie).toContainText("2 años");
+  const original = await page.getByRole("img", { name: "Foto de Kira", exact: true }).getAttribute("src");
+  const elegida = await pista.getByRole("img", { name: "Kira, 2 años" }).getAttribute("src");
+
+  await page.getByRole("button", { name: "Usar como principal" }).filter({ visible: true }).click();
+  await expect(page.getByText("Principal", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(pie).toContainText("2 años");
+  expect(await page.getByRole("img", { name: "Foto de Kira", exact: true }).getAttribute("src")).toBe(elegida);
+  await expect(page.getByRole("button", { name: "Usar como principal" }).filter({ visible: true })).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      await page.goto("/mis-mascotas");
+      return page.getByRole("list", { name: "Tus animales" }).locator("img").getAttribute("src");
+    })
+    .toBe(elegida!.replace("grande", "miniatura"));
+
+  // Borrar la que se ve (no la principal), con confirmación.
+  await page.goto(`/mis-mascotas/${id}?foto=${original!.split("/")[3]}`);
+  await page.getByRole("link", { name: "Cambiar foto" }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Quitar foto" }).click();
+  const confirmar = page.getByRole("dialog", { name: "¿Borrar esta foto?" });
+  await sinViolaciones(page);
+  await confirmar.getByRole("button", { name: "Borrar foto" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Quitaste la foto\./);
+  await expect(carrusel(page, "Kira").getByRole("img")).toHaveCount(2);
+  expect(await page.getByRole("img", { name: "Foto de Kira", exact: true }).getAttribute("src")).toBe(elegida);
+  await expect.poll(async () => (await page.request.get(original!)).ok()).toBe(false);
+});
+
+test("sin nacimiento: la fecha de llegada da el aniversario en casa", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("aniversario"));
+  const id = await registrar(page, "Coral", "Pez");
+  await page.goto(`/mis-mascotas/${id}?vista=fotos`);
+  await expect(page.getByRole("heading", { name: "Celebren juntos cada año" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Su primer año" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Agregar una fecha" }).click();
+
+  // Un pez no tiene festejo de cada mes.
+  await expect(page.getByText("Festejar cada mes durante su primer año")).toHaveCount(0);
+  await elegirFecha(page, "Llegó a casa el…", fecha({ anios: -3, dias: -1 }));
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Cambios guardados\./);
+
+  // Ayer: no se abre sola, pero Inicio todavía lo ofrece.
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Coral cumplió 3 años contigo ayer" })).toBeVisible();
+  await page.waitForTimeout(700);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Celebrar a Coral" }).click();
+  await expect(page.getByRole("dialog", { name: "¡Coral cumplió 3 años contigo!" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // La fecha es opcional: se puede volver a dejar vacía.
+  await page.goto(`/mis-mascotas/${id}/editar`);
+  await page.getByLabel("Llegó a casa el…").filter({ visible: true }).click();
+  await page.getByRole("dialog", { name: "Elegir fecha" }).getByRole("button", { name: "Borrar" }).click();
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByRole("status")).toHaveText(/Cambios guardados\./);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Celebrar a Coral" })).toHaveCount(0);
+});
+
+test("en el teléfono: dos el mismo día, una después de la otra", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await crearCuentaConfirmada(page, correoDePrueba("dos"));
+  await registrar(page, "Max", "Perro", fecha({ anios: -1 }));
+  await registrar(page, "Luna", "Gato", fecha({ anios: -4 }));
+
+  await page.goto("/mis-mascotas");
+  const primera = page.getByRole("dialog", { name: "¡Luna cumple 4 años!" });
+  await expect(primera).toBeVisible();
+  await expect(primera.getByText("1 de 2")).toBeVisible();
+  await expect(primera.getByRole("button", { name: "Tomar foto" })).toBeVisible();
+  await expect(primera.getByRole("button", { name: "Elegir de mis fotos" })).toBeVisible();
+  await expect(primera.getByRole("button", { name: "Tomar o subir foto" })).toBeHidden();
+  await sinViolaciones(page);
+  await primera.getByRole("button", { name: "Seguir con Max" }).click();
+  const segunda = page.getByRole("dialog", { name: "¡Max cumple su primer año!" });
+  await expect(segunda.getByText("2 de 2")).toBeVisible();
+  await segunda.getByRole("button", { name: "Ahora no" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

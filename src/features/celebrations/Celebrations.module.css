@@ -1,0 +1,410 @@
+@layer components {
+  /* ---------- Tarjeta de Inicio ---------- */
+  .cards {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3-5);
+    align-items: center;
+    padding: var(--space-3-5);
+    border-radius: var(--radius-card);
+    background-color: var(--color-accent-amber);
+    color: var(--color-text-on-accent);
+  }
+
+  .cardPhoto {
+    --initial-size: var(--font-size-38);
+
+    inline-size: 5.5rem;
+    block-size: 5.5rem;
+    border: 0.25rem solid var(--color-celebration-frame);
+    border-radius: 1.25rem;
+  }
+
+  .cardText {
+    display: grid;
+    gap: var(--space-1-5);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-140);
+  }
+
+  .cardTitle {
+    font-size: 1.375rem;
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .cardButton {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 40rem) {
+    .card {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 1.625rem;
+      padding: var(--space-5) 1.625rem var(--space-5) var(--space-5);
+    }
+
+    .cardPhoto {
+      inline-size: 8.25rem;
+      block-size: 8.25rem;
+      border-width: 0.3125rem;
+      border-radius: 1.625rem;
+    }
+
+    .cardText {
+      font-size: var(--font-size-16);
+    }
+
+    .cardTitle {
+      font-size: 2.125rem;
+    }
+
+    .cardButton {
+      grid-column: auto;
+    }
+  }
+
+  /* ---------- Celebración: pantalla completa de tinta ---------- */
+  .party {
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden auto;
+    border: 0;
+    scale: 1;
+    transition-duration: var(--motion-party-out);
+  }
+
+  .party[open] {
+    display: grid;
+    place-items: center;
+    transition-duration: var(--motion-party-in);
+  }
+
+  /* Detrás del contenido y fijo aunque la pantalla se deslice. */
+  .canvas {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    gap: 1.125rem;
+    justify-items: center;
+    inline-size: 100%;
+    padding: 4rem var(--space-6) var(--space-6);
+    text-align: center;
+    transition:
+      opacity var(--motion-step-out) var(--easing-exit),
+      scale var(--motion-party-out) var(--easing-exit);
+  }
+
+  .stage[data-leaving] {
+    opacity: 0;
+  }
+
+  .party:not([open]) .stage {
+    scale: var(--motion-party-leave);
+  }
+
+  .hero {
+    position: relative;
+    inline-size: 14.25rem;
+    block-size: 14.25rem;
+  }
+
+  .photo {
+    --initial-size: 6.875rem;
+
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0.4375rem solid var(--color-celebration-frame);
+    border-radius: 3.5rem;
+    object-fit: cover;
+    animation: party-pop var(--motion-pop) var(--motion-pop-wait-photo) var(--easing-celebrate) both;
+  }
+
+  .blobAmber,
+  .blobTeal {
+    position: absolute;
+    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+    animation: party-pop var(--motion-pop) var(--easing-celebrate) both;
+  }
+
+  .blobAmber {
+    inset-block-start: -13%;
+    inset-inline-start: -20%;
+    inline-size: 86%;
+    block-size: 80%;
+    background-color: var(--color-accent-amber);
+    rotate: -14deg;
+  }
+
+  .blobTeal {
+    inset-block-end: -13%;
+    inset-inline-end: -20%;
+    inline-size: 80%;
+    block-size: 84%;
+    background-color: var(--color-accent-teal);
+    rotate: 22deg;
+  }
+
+  .seal {
+    position: absolute;
+    inset-block-end: -9%;
+    inset-inline-end: -13%;
+    display: grid;
+    place-items: center;
+    inline-size: 43%;
+    aspect-ratio: 1;
+    color: var(--color-text-on-accent);
+    animation: party-pop var(--motion-pop) var(--motion-pop-wait-seal) var(--easing-celebrate) both;
+  }
+
+  .seal > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--color-accent-amber);
+    stroke: var(--color-surface-ink);
+    stroke-width: 3;
+    animation: party-turn var(--motion-seal-turn) linear infinite;
+  }
+
+  .sealText {
+    position: relative;
+    display: grid;
+    font-family: var(--font-display);
+    font-size: 2.5625rem;
+    font-weight: var(--font-weight-extrabold);
+    line-height: 0.85;
+  }
+
+  .sealText > small {
+    font-family: var(--font-body);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  .star {
+    position: absolute;
+    inset-block-start: var(--star-y);
+    inset-inline-start: var(--star-x);
+    inline-size: var(--star-size);
+    fill: var(--color-celebration-frame);
+    animation: party-twinkle var(--motion-twinkle) calc(var(--star-delay) * var(--motion-twinkle)) 4 ease-in-out both;
+  }
+
+  .badge {
+    position: absolute;
+    inset-block-end: -1.375rem;
+    inset-inline-start: 50%;
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    translate: -50%;
+    animation: party-pop var(--motion-pop) var(--motion-pop-wait-badge) var(--easing-celebrate) both;
+  }
+
+  .say {
+    display: grid;
+    gap: var(--space-2-5);
+    justify-items: center;
+    max-inline-size: 100%;
+    margin-block-start: 1.125rem;
+  }
+
+  .title {
+    font-size: 2.125rem;
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .title:focus-visible {
+    outline: none;
+  }
+
+  .title[data-long] {
+    font-size: var(--font-size-26);
+  }
+
+  .text {
+    max-inline-size: 46ch;
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .error {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    color: var(--color-field-error-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .actions {
+    display: grid;
+    gap: var(--space-2);
+    inline-size: 100%;
+  }
+
+  .actions .leave {
+    text-decoration: none;
+  }
+
+  .pill {
+    position: absolute;
+    inset-block-start: 1.625rem;
+    inset-inline-start: 50%;
+    z-index: var(--layer-sticky);
+    padding: 0.3125rem var(--space-3-5);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-celebration-pill);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    translate: -50%;
+  }
+
+  .flash {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-sticky);
+    background-color: var(--color-celebration-frame);
+    pointer-events: none;
+    animation: party-flash var(--motion-flash) both;
+  }
+
+  @media (width < 64rem) {
+    .wideOnly {
+      display: none;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .actions {
+      max-inline-size: 24rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .compactOnly {
+      display: none;
+    }
+
+    .stage {
+      gap: 1.625rem;
+    }
+
+    .hero {
+      inline-size: min(20.625rem, 40dvh);
+      block-size: min(20.625rem, 40dvh);
+    }
+
+    .photo {
+      border-width: 0.5625rem;
+      border-radius: 4.75rem;
+    }
+
+    .sealText {
+      font-size: 3.75rem;
+    }
+
+    .sealText > small {
+      font-size: var(--font-size-17);
+    }
+
+    .title {
+      font-size: 3.625rem;
+    }
+
+    .title[data-long] {
+      font-size: var(--font-size-38);
+    }
+
+    .text {
+      font-size: 1.125rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      justify-content: center;
+      max-inline-size: none;
+    }
+  }
+
+  @keyframes party-pop {
+    from {
+      opacity: 0;
+      scale: var(--motion-pop-from);
+    }
+  }
+
+  @keyframes party-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @keyframes party-twinkle {
+    0%,
+    100% {
+      opacity: 0;
+      scale: 0.2;
+      rotate: 0deg;
+    }
+
+    50% {
+      opacity: 1;
+      scale: 1;
+      rotate: 45deg;
+    }
+  }
+
+  @keyframes party-flash {
+    to {
+      opacity: 0;
+    }
+  }
+
+  /* Menos movimiento: solo fundidos; las estrellas y el sello quedan quietos y no hay destello blanco. */
+  @media (prefers-reduced-motion: reduce) {
+    .seal > svg,
+    .star {
+      animation: none;
+    }
+
+    .flash {
+      display: none;
+    }
+  }
+}

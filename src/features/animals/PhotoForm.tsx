@@ -1,6 +1,5 @@
 "use client";
 
-import { useFormStatus } from "react-dom";
 import {
   type FormEvent,
   useActionState,
@@ -15,6 +14,7 @@ import { Stack } from "@/design-system/layout";
 import { Icon } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
+import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
@@ -51,6 +51,9 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
   const [photo, setPhoto] = useState<EditablePhoto | null>(null);
   const [crop, setCrop] = useState<Crop>({ zoom: 1, x: 0, y: 0 });
   const [notEditable, setNotEditable] = useState(false);
+  /** Se está reencuadrando la foto guardada (la nueva la reemplaza), no agregando otra. */
+  const [reframing, setReframing] = useState(false);
+  const removeRef = useRef<HTMLDialogElement>(null);
   const [reframeFailed, setReframeFailed] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,7 +81,11 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
       setNotEditable(false);
       return;
     }
-    startOpening(async () => show(await openPhoto(file)));
+    startOpening(async () => {
+      const opened = await openPhoto(file);
+      setReframing(false);
+      show(opened);
+    });
   }
 
   /** Abre en el editor la foto ya guardada. */
@@ -93,8 +100,10 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
       } catch {
         opened = null;
       }
-      if (opened) show(opened);
-      else setReframeFailed(true);
+      if (opened) {
+        setReframing(true);
+        show(opened);
+      } else setReframeFailed(true);
     });
   }
 
@@ -118,6 +127,7 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
       if (prepared) {
         formData.set("photo", prepared.blob, "foto.jpg");
         formData.set("crop", prepared.crop);
+        if (reframing) formData.set("reframe", "1");
       } else if (file instanceof File && file.size > 0) {
         formData.set("photo", await reducePhoto(file), "foto.jpg");
       }
@@ -224,7 +234,6 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
           <h2 id={`${id}-actions`} className={styles.choicesTitle}>
             {t.actionsTitle}
           </h2>
-          <FormMessage state={removeState} />
           <ul role="list" className={styles.choiceList}>
             <li>
               <button type="button" className={styles.choice} onClick={onReframe} disabled={opening}>
@@ -257,12 +266,51 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
             </li>
             {remove ? (
               <li>
-                <form action={removeAction}>
-                  <RemoveChoice />
-                </form>
+                <button
+                  type="button"
+                  className={styles.choice}
+                  data-tone="danger"
+                  aria-haspopup="dialog"
+                  onClick={() => removeRef.current?.showModal()}
+                >
+                  <span className={styles.choiceIcon} data-tone="danger">
+                    <Icon name="x" />
+                  </span>
+                  <span className={styles.choiceText}>
+                    <span className={styles.choiceTitle}>{t.remove}</span>
+                    <span className={styles.choiceHint}>{t.removeHint}</span>
+                  </span>
+                </button>
               </li>
             ) : null}
           </ul>
+          {remove ? (
+            <dialog
+              ref={removeRef}
+              className={styles.dialog}
+              aria-labelledby={`${id}-remove-title`}
+              aria-describedby={`${id}-remove-text`}
+              onClick={(event) => {
+                if (event.target === event.currentTarget) removeRef.current?.close();
+              }}
+            >
+              <form action={removeAction} className={styles.dialogContent}>
+                <h2 id={`${id}-remove-title`} className={styles.dialogTitle}>
+                  {t.removeTitle}
+                </h2>
+                <p id={`${id}-remove-text`} className={styles.note}>
+                  {t.removeText}
+                </p>
+                <FormMessage state={removeState} />
+                <SubmitButton variant="danger" block pendingLabel={t.removing}>
+                  {t.removeConfirm}
+                </SubmitButton>
+                <Button variant="ghost" block onClick={() => removeRef.current?.close()}>
+                  {getMessages().ui.cancel}
+                </Button>
+              </form>
+            </dialog>
+          ) : null}
           {reframeFailed ? (
             <p className={styles.note} role="status">
               {t.reframeFailed}
@@ -272,22 +320,5 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
         </section>
       ) : null}
     </Stack>
-  );
-}
-
-/** «Quitar foto» como fila de la lista; muestra «Quitando…» mientras se envía. */
-function RemoveChoice() {
-  const t = getMessages().animalPhoto;
-  const { pending } = useFormStatus();
-  return (
-    <button type="submit" className={styles.choice} data-tone="danger" disabled={pending} aria-busy={pending || undefined}>
-      <span className={styles.choiceIcon} data-tone="danger">
-        <Icon name="x" />
-      </span>
-      <span className={styles.choiceText}>
-        <span className={styles.choiceTitle}>{pending ? t.removing : t.remove}</span>
-        <span className={styles.choiceHint}>{t.removeHint}</span>
-      </span>
-    </button>
   );
 }

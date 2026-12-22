@@ -14,7 +14,7 @@ const t = getMessages().animalForm;
 
 type Parsed = { ok: true; input: AnimalInput } | { ok: false; state: AnimalFormState };
 
-const FIELDS: readonly AnimalField[] = ["name", "taxon", "birth", "breed", "marks", "microchip"];
+const FIELDS: readonly AnimalField[] = ["name", "taxon", "birth", "arrived", "breed", "marks", "microchip"];
 
 /** Sesión + validación comunes al alta y a la edición (`animalId`: el que se edita). */
 async function parseAnimal(prev: AnimalFormState, formData: FormData, animalId?: string): Promise<Parsed> {
@@ -125,6 +125,9 @@ export async function updateAnimal(
       sterilized: input.sterilized,
       birth_date: input.birthDate,
       birth_date_precision: input.birthDatePrecision,
+      // Solo si el formulario los preguntó: undefined no se envía.
+      arrived_on: input.arrivedOn,
+      celebrate_months: input.celebrateMonths,
       breed: input.breed,
       distinguishing_marks: input.marks,
       microchip: input.microchip,
