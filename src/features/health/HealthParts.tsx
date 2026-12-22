@@ -85,9 +85,30 @@ function SummaryCard({
   );
 }
 
+/** Tarjeta punteada de lo que falta: dice qué hacer y abre el formulario (maqueta, sección 17). */
+function AddCard({ href, icon, label, value, meta }: { href: string; icon: IconName; label: string; value: string; meta: string }) {
+  return (
+    <li>
+      <Link href={href} className={styles.card} data-add="">
+        <span className={styles.dot} data-voided="" aria-hidden="true">
+          <Icon name={icon} />
+        </span>
+        <span className={styles.cardText}>
+          <span className={styles.cardLabel}>{label}</span>
+          <span className={styles.cardValue}>{value}</span>
+          <span className={styles.cardMeta}>{meta}</span>
+        </span>
+        <Icon name="plus" className={styles.chevron} />
+      </Link>
+    </li>
+  );
+}
+
 /**
- * Resumen de salud del perfil (maqueta, sección 14). Solo aparece lo que
- * existe: sin registros, un aviso que invita a registrar.
+ * Resumen de salud del perfil (maqueta, secciones 14 y 17). Primero lo
+ * registrado; quien puede editar ve además, punteado, lo que falta (vacuna,
+ * próxima fecha, peso, tratamiento) con un enlace a registrarlo. Quien solo
+ * consulta, sin registros, ve un aviso.
  */
 export function HealthSummaryCards({
   animalId,
@@ -95,6 +116,7 @@ export function HealthSummaryCards({
   today,
   canEdit,
   hideEmpty = false,
+  hasTreatment = false,
 }: {
   animalId: string;
   summary: HealthSummary;
@@ -102,11 +124,15 @@ export function HealthSummaryCards({
   canEdit: boolean;
   /** Sin registros pero con otra tarjeta arriba (p. ej. tratamientos): no decir «Aún no hay registros». */
   hideEmpty?: boolean;
+  /** Ya hay un tratamiento activo (se muestra arriba): no invitar a agregar otro. */
+  hasTreatment?: boolean;
 }) {
   const t = getMessages().health;
+  const add = t.summary.add;
   const { nextVaccine, lastVaccine, lastWeight, lastNote } = summary;
+  const register = (slug: string) => `/mis-mascotas/${animalId}/registrar/${slug}`;
 
-  if (!nextVaccine && !lastVaccine && !lastWeight && !lastNote) {
+  if (!canEdit && !nextVaccine && !lastVaccine && !lastWeight && !lastNote) {
     if (hideEmpty) return null;
     return (
       <div className={styles.empty}>
@@ -171,6 +197,12 @@ export function HealthSummaryCards({
           meta={shortDate(lastNote)}
         />
       ) : null}
+      {canEdit && !lastVaccine ? <AddCard href={register("vacuna")} icon="syringe" {...add.vaccine} /> : null}
+      {canEdit && lastVaccine && !nextVaccine?.vaccine?.nextDueOn ? (
+        <AddCard href={register("vacuna")} icon="calendar" {...add.nextVaccine} />
+      ) : null}
+      {canEdit && !lastWeight ? <AddCard href={register("peso")} icon="weight" {...add.weight} /> : null}
+      {canEdit && !hasTreatment ? <AddCard href={register("tratamiento")} icon="pill" {...add.treatment} /> : null}
     </ul>
   );
 }

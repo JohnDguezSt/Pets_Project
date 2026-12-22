@@ -136,6 +136,13 @@
     text-decoration: none;
   }
 
+  /* Lo que falta (sección 17): punteado, con la acción en violeta. */
+  .card[data-add] {
+    border-style: dashed;
+    border-color: var(--color-future-border);
+    background-color: var(--color-surface-page);
+  }
+
   .card[data-next] {
     border-color: var(--color-accent-amber);
     background-color: var(--color-tile-amber);
@@ -185,6 +192,15 @@
 
     flex: none;
     color: var(--color-text-secondary);
+  }
+
+  .card[data-add] .cardValue {
+    color: var(--color-text-link);
+    font-size: var(--font-size-16);
+  }
+
+  .card[data-add] .chevron {
+    color: var(--color-text-link);
   }
 
   .empty {
@@ -380,8 +396,24 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .summary > [data-wide] {
+    /* La próxima vacuna ocupa la fila; la nota, una columna (sección 17). */
+    .summary > [data-wide]:has([data-next]) {
       grid-column: 1 / -1;
+    }
+  }
+
+  /* Pantallas anchas (sección 17): tres columnas; la nota ocupa dos y la próxima vacuna toda la fila. */
+  @media (width >= 100rem) {
+    .summary {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .summary > [data-wide]:not(:has([data-next])) {
+      grid-column: span 2;
+    }
+
+    .card {
+      min-block-size: var(--size-24);
     }
   }
 }

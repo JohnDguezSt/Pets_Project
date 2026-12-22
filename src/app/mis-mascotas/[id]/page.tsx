@@ -362,6 +362,7 @@ async function Profile({
                 today={todayIso}
                 canEdit={animal.canEdit}
                 hideEmpty={treatments.some((item) => item.status === "active")}
+                hasTreatment={treatments.some((item) => item.status === "active")}
               />
               </>
             }

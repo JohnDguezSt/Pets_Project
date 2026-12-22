@@ -492,6 +492,16 @@ export const esMX = {
       emptyTitle: "Aún no hay registros",
       emptyText: "Registra una vacuna, un peso o una nota. Aquí verás lo más reciente.",
       emptyReadOnly: "Aún no hay registros de salud.",
+      add: {
+        vaccine: { label: "Vacunas", value: "Registra una vacuna", meta: "Copia lo de su cartilla" },
+        nextVaccine: {
+          label: "Próxima vacuna",
+          value: "¿Te dieron fecha?",
+          meta: "Anótala al registrar la vacuna y aparece aquí y en la Agenda",
+        },
+        weight: { label: "Último peso", value: "Registra su peso", meta: "Verás cómo cambia con el tiempo" },
+        treatment: { label: "Tratamientos", value: "Agrega un tratamiento", meta: "Cada toma aparece en la Agenda a su hora" },
+      },
     },
     history: {
       filterLabel: "Filtrar por tipo",

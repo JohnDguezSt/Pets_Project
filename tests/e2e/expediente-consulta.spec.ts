@@ -48,9 +48,11 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   await crearCuentaConfirmada(page, correo);
   const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
 
-  // Sin registros: el Resumen lo dice y no inventa datos.
+  // Sin registros: el Resumen no inventa datos; invita a registrar lo que falta (sección 17).
   await page.goto(`/mis-mascotas/${id}`);
-  await expect(page.getByText("Aún no hay registros")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Registra una vacuna/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/vacuna`);
+  await expect(page.getByRole("link", { name: /Registra su peso/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/peso`);
+  await expect(page.getByRole("link", { name: /Agrega un tratamiento/ })).toBeVisible();
   await expect(page.getByRole("tablist", { name: "Secciones del perfil" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
