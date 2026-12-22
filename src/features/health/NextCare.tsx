@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Icon } from "@/design-system/icons";
 import { Skeleton } from "@/design-system/patterns";
 import { PetPhoto } from "@/features/animals/PetPhoto";
+import { ButtonLink } from "@/design-system/primitives";
+import { RegisterMenu } from "./RegisterMenu";
 import { getMessages } from "@/i18n";
 import type { AnimalSummary } from "@/server/animals";
 import type { HealthRecord } from "@/server/health";
@@ -97,7 +99,21 @@ export function NextCare({
           })}
         </ul>
       ) : (
-        <p className={styles.empty}>{t.empty}</p>
+        <div className={`${styles.emptyBox} enter`}>
+          <p className={styles.emptyTitle}>{animals.length > 0 ? t.emptyTitle : t.noPetsTitle}</p>
+          <p className={styles.empty}>{animals.length > 0 ? t.empty : t.noPetsText}</p>
+          {animals.length > 0 ? (
+            <RegisterMenu
+              animals={animals.map((animal) => ({ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }))}
+              block="mobile"
+            />
+          ) : (
+            <ButtonLink href="/mis-mascotas/nueva" block="mobile">
+              <Icon name="plus" />
+              {t.addPet}
+            </ButtonLink>
+          )}
+        </div>
       )}
       {rest > 0 ? <p className={styles.more}>{t.more(rest)}</p> : null}
     </section>

@@ -5,7 +5,7 @@ import type { HealthRecord } from "@/server/health";
 import type { AgendaDose } from "@/server/agenda";
 
 /** Lo que la Agenda necesita de cada mascota (para el filtro y el avatar). */
-export type AgendaAnimal = { id: string; name: string; careGroup: string; canMark: boolean };
+export type AgendaAnimal = { id: string; name: string; careGroup: string; canMark: boolean; photoUrl: string | null };
 
 export type Period = "morning" | "afternoon" | "night";
 

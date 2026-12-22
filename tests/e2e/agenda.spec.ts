@@ -42,6 +42,19 @@ test("hoy, próximos, filtro, administrada, deshacer, omitir, corregir y ya regi
   await expect(page.getByRole("heading", { level: 1, name: "Agenda" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agenda" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("Nada pendiente para hoy.")).toBeVisible();
+  // El vacío ayuda: «Registrar» pide primero la mascota y luego qué registrar.
+  await page.getByRole("button", { name: "Registrar" }).click();
+  const elegir = page.getByRole("dialog", { name: "¿Para qué mascota?" });
+  await expect(elegir).toBeVisible();
+  await sinViolaciones(page);
+  await elegir.getByRole("button", { name: "Luna" }).click();
+  const queRegistrar = page.getByRole("dialog", { name: "¿Qué quieres registrar?" });
+  await expect(queRegistrar.getByRole("link", { name: /Tratamiento/ })).toHaveAttribute(
+    "href",
+    `/mis-mascotas/${luna}/registrar/tratamiento`,
+  );
+  await page.keyboard.press("Escape");
+  await expect(queRegistrar).toBeHidden();
 
   const supabase = await comoPersona(correo);
   const base = { dose_unit: "tablet", starts_on: hoy(), duration_days: 3, time_zone: "America/Mazatlan" };

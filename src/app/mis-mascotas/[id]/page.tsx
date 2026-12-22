@@ -52,10 +52,18 @@ export default function AnimalProfilePage(
 }
 
 /** Historial filtrado por tipo, o un aviso si no hay nada de ese tipo. */
-function History({ records, kind }: { records: HealthRecord[]; kind?: HealthRecord["kind"] }) {
+function History({
+  records,
+  kind,
+  canEdit,
+}: {
+  records: HealthRecord[];
+  kind?: HealthRecord["kind"];
+  canEdit: boolean;
+}) {
   const shown = kind ? records.filter((record) => record.kind === kind) : records;
   if (shown.length > 0) return <HistoryList records={shown} />;
-  return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : health.history.empty}</p>;
+  return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : canEdit ? health.history.empty : health.history.emptyReadOnly}</p>;
 }
 
 /** El perfil mientras llegan los datos (maqueta, sección 12). */
@@ -358,10 +366,10 @@ async function Profile({
               </>
             }
             history={{
-              todo: <History records={records} />,
-              vacunas: <History records={records} kind="vaccine" />,
-              peso: <History records={records} kind="weight" />,
-              notas: <History records={records} kind="note" />,
+              todo: <History records={records} canEdit={animal.canEdit} />,
+              vacunas: <History records={records} kind="vaccine" canEdit={animal.canEdit} />,
+              peso: <History records={records} kind="weight" canEdit={animal.canEdit} />,
+              notas: <History records={records} kind="note" canEdit={animal.canEdit} />,
             }}
           />
         </section>

@@ -64,7 +64,13 @@ async function Agenda({ searchParams }: PageProps<"/agenda">) {
     doses,
     vaccines: upcomingVaccines(vaccines, today),
     animals: animals
-      .map((animal) => ({ id: animal.id, name: animal.name, careGroup: animal.careGroup, canMark: tutorOf.has(animal.id) }))
+      .map((animal) => ({
+        id: animal.id,
+        name: animal.name,
+        careGroup: animal.careGroup,
+        canMark: tutorOf.has(animal.id),
+        photoUrl: animal.photoUrl,
+      }))
       .sort((a, b) => a.name.localeCompare(b.name, "es-MX")),
     timeZone,
     today,

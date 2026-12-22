@@ -67,7 +67,11 @@ export const esMX = {
     },
     nextCare: {
       title: "Próximos cuidados",
-      empty: "Aquí verás las tomas de hoy y las próximas vacunas que indicó tu veterinario.",
+      emptyTitle: "Agrega el siguiente cuidado",
+      empty: "Registra un tratamiento o la próxima vacuna que indicó tu veterinario y te lo mostramos aquí, el día que toca.",
+      noPetsTitle: "Empieza por tu mascota",
+      noPetsText: "Registra a tu mascota y aquí verás sus tratamientos y próximas vacunas.",
+      addPet: "Registrar mascota",
       more: (n: number) => (n === 1 ? "1 más en sus perfiles" : `${n} más en sus perfiles`),
       seeAgenda: "Ver agenda",
       todayAt: (time: string) => `Hoy ${time}`,
@@ -385,6 +389,8 @@ export const esMX = {
   health: {
     register: "Registrar",
     registerTitle: "¿Qué quieres registrar?",
+    choosePet: "¿Para qué mascota?",
+    choosePetBack: "Elegir otra mascota",
     close: "Cerrar",
     soonTag: "Pronto",
     kinds: {
@@ -493,7 +499,8 @@ export const esMX = {
       corrected: "Corregido",
       voided: "Anulado",
       next: (date: string) => `Próxima: ${date}`,
-      empty: "Todavía no hay registros.",
+      empty: "Todavía no hay registros. Toca «Registrar» para agregar la primera vacuna, peso o nota.",
+      emptyReadOnly: "Todavía no hay registros.",
       emptyFiltered: "No hay registros de este tipo.",
     },
     detail: {
@@ -546,7 +553,7 @@ export const esMX = {
       columns: { date: "Fecha", how: "Cómo", weight: "Peso" },
       fewPoints: "Con 3 pesos o más verás la gráfica.",
       registerWeight: "Registrar peso",
-      empty: "Aún no hay pesos registrados.",
+      empty: "Aún no hay pesos registrados. Registra el primero y aquí verás cómo cambia con el tiempo.",
     },
   },
   agenda: {
@@ -573,7 +580,9 @@ export const esMX = {
     emptyToday: "Nada pendiente para hoy.",
     emptyUpcoming: "Nada en los próximos 14 días.",
     emptyFiltered: (name: string) => `Nada para ${name}.`,
-    emptyHint: "Cuando registres un tratamiento, sus tomas aparecen aquí.",
+    emptyHint: "Registra un tratamiento o la próxima vacuna y aquí verás cada toma a su hora, lista para marcarla cuando la des.",
+    noPetsHint: "Registra a tu mascota y aquí verás sus tomas y vacunas de cada día.",
+    addPet: "Registrar mascota",
     tomorrow: "Mañana",
     lastDay: (medication: string) => `último día de ${medication}`,
     toastGiven: (what: string) => `${what}: administrada.`,

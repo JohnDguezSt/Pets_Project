@@ -207,7 +207,8 @@ test("Inicio: próximos cuidados con las fechas que indicó el veterinario, de t
 
   await page.goto("/");
   const tarjeta = page.getByRole("region", { name: "Próximos cuidados" });
-  await expect(tarjeta.getByText(/Aquí verás las tomas de hoy/)).toBeVisible();
+  await expect(tarjeta.getByText("Agrega el siguiente cuidado")).toBeVisible();
+  await expect(tarjeta.getByRole("button", { name: "Registrar" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
   await registrar(supabase, max, "vaccine", "2026-03-12", { details: { vaccine_name: "Rabia", next_due_on: "2099-03-12" } });

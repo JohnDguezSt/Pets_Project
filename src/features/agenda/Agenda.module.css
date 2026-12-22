@@ -379,6 +379,16 @@
     font-weight: var(--font-weight-bold);
   }
 
+  .emptyAction {
+    display: grid;
+    justify-items: start;
+    margin-block-start: var(--space-2);
+  }
+
+  .emptyAction:empty {
+    display: none;
+  }
+
   .emptyText {
     color: var(--color-text-secondary);
     font-size: var(--font-size-14);

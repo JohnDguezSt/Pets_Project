@@ -4,8 +4,9 @@ import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, startTransition, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, FormField, NoticeMotion, SwapMotion } from "@/design-system/patterns";
-import { Button, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { Button, ButtonLink, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { placeholderTone, speciesIcon } from "@/features/animals/species-icon";
+import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import { correctDose, type DoseResult, markDose } from "./actions";
@@ -234,7 +235,7 @@ function TodayList({ data, animals, shown, petName, onDone, onSheet, what }: Tod
   const vaccines = data.vaccines.filter((item) => shown(item.animalId));
   const doses = data.doses.filter((item) => shown(item.animalId));
   if (vaccines.length === 0 && doses.length === 0) {
-    return <Empty text={petName ? t.emptyFiltered(petName) : t.emptyToday} />;
+    return <Empty text={petName ? t.emptyFiltered(petName) : t.emptyToday} animals={[...animals.values()]} petName={petName} />;
   }
   return (
     <div className={styles.list}>
@@ -391,7 +392,8 @@ function UpcomingList({
       lastOf: day.lastOf.filter((item) => shown(item.animalId)),
     }))
     .filter((day) => day.rows.length > 0);
-  if (visible.length === 0) return <Empty text={petName ? t.emptyFiltered(petName) : t.emptyUpcoming} />;
+  if (visible.length === 0)
+    return <Empty text={petName ? t.emptyFiltered(petName) : t.emptyUpcoming} animals={[...animals.values()]} petName={petName} />;
   return (
     <div className={`${styles.list} enterList`}>
       {visible.map((day) => (
@@ -426,12 +428,27 @@ function UpcomingList({
   );
 }
 
-function Empty({ text }: { text: string }) {
+/** Vacío que ayuda: dice qué hacer y ofrece «Registrar» (eligiendo la mascota si hay varias). */
+function Empty({ text, animals, petName }: { text: string; animals: readonly AgendaAnimal[]; petName?: string }) {
   const t = getMessages().agenda;
+  const tutorOf = animals.filter((animal) => animal.canMark);
+  const pet = petName ? tutorOf.find((animal) => animal.name === petName) : undefined;
   return (
     <div className={`${styles.empty} enter`}>
       <p className={styles.emptyTitle}>{text}</p>
-      <p className={styles.emptyText}>{t.emptyHint}</p>
+      <p className={styles.emptyText}>{animals.length > 0 ? t.emptyHint : t.noPetsHint}</p>
+      {animals.length === 0 ? (
+        <div className={styles.emptyAction}>
+          <ButtonLink href="/mis-mascotas/nueva" block="mobile">
+            <Icon name="plus" />
+            {t.addPet}
+          </ButtonLink>
+        </div>
+      ) : tutorOf.length > 0 ? (
+        <div className={styles.emptyAction}>
+          {pet ? <RegisterMenu animalId={pet.id} block="mobile" /> : <RegisterMenu animals={tutorOf} block="mobile" />}
+        </div>
+      ) : null}
     </div>
   );
 }
