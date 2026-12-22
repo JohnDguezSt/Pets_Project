@@ -13,7 +13,7 @@ function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null
 }
 
 /** JPEG por debajo del límite, bajando la calidad si hace falta. */
-async function encode(canvas: HTMLCanvasElement): Promise<Blob | null> {
+export async function encode(canvas: HTMLCanvasElement): Promise<Blob | null> {
   for (const quality of [0.9, 0.8, 0.65]) {
     const blob = await toBlob(canvas, quality);
     if (blob && blob.size <= MAX_BYTES) return blob;

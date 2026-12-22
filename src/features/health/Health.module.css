@@ -45,7 +45,7 @@
     color: var(--color-future-text);
   }
 
-  /* Pestañas Resumen / Historial: cambian el contenido ahí mismo. */
+  /* Pestañas del perfil: cambian el contenido ahí mismo. */
   .tabsBlock,
   .panel {
     display: grid;
@@ -71,7 +71,7 @@
     background-color: transparent;
     font-family: inherit;
     cursor: pointer;
-    flex: 1;
+    flex: 1 1 auto;
     gap: var(--space-1-5);
     align-items: center;
     justify-content: center;
@@ -86,47 +86,43 @@
       scale var(--motion-press) var(--easing-standard);
   }
 
-  .tab > svg {
-    --icon-size: 1.125rem;
-  }
-
   .tab[aria-selected="true"] {
     color: var(--color-action-primary-text);
   }
 
   /*
    * Pastilla violeta de la pestaña activa: se desliza de una a otra · 250 ms
-   * (maqueta, sección 15). Las cuatro pestañas miden lo mismo (flex: 1), así
-   * que basta con moverla uno, dos o tres anchos completos.
+   * (maqueta, sección 15). Cada pestaña mide lo que su texto para que las
+   * cuatro quepan en el teléfono; HealthTabs mide la elegida.
    */
-  .tabs::before {
+  .tabs[data-measured]::before {
     position: absolute;
     inset-block: 0.3125rem;
-    inset-inline-start: 0.3125rem;
-    inline-size: calc((100% - 0.625rem - 3 * var(--space-1)) / 4);
+    inset-inline-start: 0;
+    inline-size: var(--pill-size);
     border-radius: var(--radius-pill);
     background-color: var(--color-action-primary-bg);
     content: "";
-    transition: translate var(--motion-indicator) var(--easing-standard);
+    transition:
+      translate var(--motion-indicator) var(--easing-standard),
+      inline-size var(--motion-indicator) var(--easing-standard);
+    translate: var(--pill-start) 0;
   }
 
-  .tabs[data-view="care"]::before {
-    translate: calc(100% + var(--space-1)) 0;
+  /* Mientras llega el código que la mide. */
+  .tabs:not([data-measured]) > .tab[aria-selected="true"] {
+    background-color: var(--color-action-primary-bg);
   }
 
-  .tabs[data-view="history"]::before {
-    translate: calc(200% + 2 * var(--space-1)) 0;
+  /* Salud: «Activos ahora» arriba e «Historial» abajo. */
+  .sectionTitle {
+    scroll-margin-block-start: var(--space-5);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
   }
 
-  .tabs[data-view="photos"]::before {
-    translate: calc(300% + 3 * var(--space-1)) 0;
-  }
-
-  /* En el teléfono las cuatro caben sin iconos. */
-  @media (width < 40rem) {
-    .tab > svg {
-      display: none;
-    }
+  .panel > * + .sectionTitle {
+    margin-block-start: var(--space-3);
   }
 
   /* Resumen */
@@ -391,7 +387,7 @@
     gap: var(--space-4);
   }
 
-  /* Escritorio: «Registrar» a la izquierda de las pestañas y el resumen en dos columnas (maqueta, sección 15) */
+  /* Escritorio: «Registrar» junto a las pestañas y el resumen en dos columnas (maqueta, sección 15) */
   @media (width >= 64rem) {
     .tabsRow {
       display: flex;

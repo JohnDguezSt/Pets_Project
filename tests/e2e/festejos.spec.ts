@@ -458,7 +458,7 @@ test("etiqueta de los botones de solo icono: cursor, teclado y mantener presiona
   await expect(etiqueta).toBeHidden();
   expect(abierto).toBe(false);
   // Un botón con texto no la necesita.
-  await page.getByRole("tab", { name: "Historial" }).hover();
+  await page.getByRole("tab", { name: "Salud" }).hover();
   await page.waitForTimeout(600);
   await expect(etiqueta).toBeHidden();
 });

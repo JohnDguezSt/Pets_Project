@@ -92,7 +92,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
 
   return (
     <div className={`${styles.page} ${appear}`}>
-      <ScreenBar back={{ href: `/mis-mascotas/${animal.id}?vista=cuidados`, label: t.detail.back }}>
+      <ScreenBar back={{ href: `/mis-mascotas/${animal.id}?vista=salud`, label: t.detail.back }}>
         {treatment.medication}
       </ScreenBar>
 

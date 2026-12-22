@@ -9,19 +9,18 @@ import { getMessages } from "@/i18n";
 import styles from "./RegisterMenu.module.css";
 
 type Option = {
-  slug: string;
-  kind: "vaccine" | "treatment" | "weight" | "note";
+  path: string;
+  kind: "vaccine" | "treatment" | "weight" | "note" | "document";
   icon: IconName;
 };
 
 const options: readonly Option[] = [
-  { slug: "vacuna", kind: "vaccine", icon: "syringe" },
-  { slug: "tratamiento", kind: "treatment", icon: "pill" },
-  { slug: "peso", kind: "weight", icon: "weight" },
-  { slug: "nota", kind: "note", icon: "stickyNote" },
+  { path: "registrar/vacuna", kind: "vaccine", icon: "syringe" },
+  { path: "registrar/tratamiento", kind: "treatment", icon: "pill" },
+  { path: "registrar/peso", kind: "weight", icon: "weight" },
+  { path: "registrar/nota", kind: "note", icon: "stickyNote" },
+  { path: "documentos/nuevo", kind: "document", icon: "fileText" },
 ];
-
-const soon = [{ kind: "document", icon: "fileText" }] as const;
 
 export type RegisterAnimal = {
   id: string;
@@ -34,7 +33,7 @@ export type RegisterAnimal = {
  * 14). En el perfil ya se sabe la mascota (`animalId`); desde Inicio o la
  * Agenda (`animals`), con más de una mascota primero se elige para cuál.
  * Es un `<dialog>` modal: el navegador atrapa el foco, Esc lo cierra y el
- * foco vuelve al botón. Documento llega después (hito 4).
+ * foco vuelve al botón.
  */
 export function RegisterMenu({
   animalId: fixed,
@@ -128,9 +127,9 @@ export function RegisterMenu({
               key={animalId}
             >
               {options.map((option) => (
-                <li key={option.slug}>
+                <li key={option.path}>
                   <Link
-                    href={`/mis-mascotas/${animalId}/registrar/${option.slug}`}
+                    href={`/mis-mascotas/${animalId}/${option.path}`}
                     className={styles.option}
                     onClick={close}
                   >
@@ -147,22 +146,6 @@ export function RegisterMenu({
                     </span>
                     <Icon name="chevronRight" className={styles.chevron} />
                   </Link>
-                </li>
-              ))}
-              {soon.map((option) => (
-                <li key={option.kind} className={styles.option} data-soon="">
-                  <span className={styles.dot} data-kind="soon">
-                    <Icon name={option.icon} />
-                  </span>
-                  <span className={styles.text}>
-                    <span className={styles.label}>
-                      {t.kinds[option.kind].label}
-                    </span>
-                    <span className={styles.hint}>
-                      {t.kinds[option.kind].hint}
-                    </span>
-                  </span>
-                  <span className={styles.tag}>{t.soonTag}</span>
                 </li>
               ))}
             </ul>
