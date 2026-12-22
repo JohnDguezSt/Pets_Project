@@ -1,0 +1,79 @@
+@layer components {
+  .option {
+    display: grid;
+    place-items: center;
+    color: var(--color-text-secondary);
+    transition: filter var(--motion-tab-in) var(--easing-standard);
+  }
+
+  .option[aria-pressed="false"] {
+    filter: grayscale(1) brightness(0.92);
+  }
+
+  .option[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  .option[data-status="waiting"],
+  .option[data-status="sending"],
+  .option[data-status="failed"] {
+    filter: saturate(0.5) brightness(0.92);
+  }
+
+  .mark {
+    margin-block-start: 0.1875rem;
+  }
+
+  .mark[data-tone="danger"] {
+    color: var(--color-field-error-text);
+  }
+
+  .problem {
+    padding: var(--space-3) var(--space-4);
+    border-radius: 1.125rem;
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .progress {
+    appearance: none;
+    inline-size: 100%;
+    block-size: var(--space-3);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+  }
+
+  .progress::-webkit-progress-bar {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .progress::-webkit-progress-value {
+    border-radius: var(--radius-pill);
+    background-color: var(--color-brand-primary);
+    transition: inline-size var(--motion-sheet-in) var(--easing-standard);
+  }
+
+  .progress::-moz-progress-bar {
+    border-radius: var(--radius-pill);
+    background-color: var(--color-brand-primary);
+  }
+
+  /* Siempre a la vista, aunque las fotos no quepan. */
+  .footer {
+    position: sticky;
+    z-index: var(--layer-sticky);
+    inset-block-end: 0;
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
+    padding: var(--space-3) var(--space-5) var(--space-6);
+    background-color: var(--color-surface-card);
+  }
+
+  .footer:empty {
+    display: none;
+  }
+}

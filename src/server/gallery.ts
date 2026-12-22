@@ -19,6 +19,8 @@ export type GalleryPhoto = {
   addedOn: string;
   large: string;
   thumbnail: string;
+  /** La foto completa, sin recortar. */
+  full: string;
 };
 
 type Row = Pick<
@@ -52,6 +54,7 @@ export async function listPhotos(animalId: string, timeZone: string): Promise<Ga
       addedOn: toIsoDate(todayIn(timeZone, new Date(row.created_at))),
       large: photoUrl(path, "grande"),
       thumbnail: photoUrl(path, "miniatura"),
+      full: photoUrl(path, "original"),
     };
   });
 }

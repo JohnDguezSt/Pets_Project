@@ -13,7 +13,7 @@ import { milestoneLabel } from "@/features/celebrations/labels";
 import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import type { GalleryPhoto } from "@/server/gallery";
-import type { PhotoView } from "./Gallery";
+import type { PhotoView } from "./gallery-context";
 
 const short = (iso: string, precision: DatePrecision = "day") => {
   const text = formatRecordDate(iso, precision, "short");
@@ -76,6 +76,7 @@ export function photoViews(photos: GalleryPhoto[], mainPath: string | null, name
       id: photo.id,
       large: photo.large,
       thumbnail: photo.thumbnail,
+      full: photo.full,
       title,
       detail: photo.milestone ? date : null,
       milestone: photo.milestone ? milestoneSlug(photo.milestone) : null,

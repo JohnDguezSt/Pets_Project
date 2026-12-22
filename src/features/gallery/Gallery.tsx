@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  createContext,
   type ReactNode,
-  use,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -15,62 +13,13 @@ import { Icon } from "@/design-system/icons";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
+import { AddMany, type Batch } from "./AddMany";
 import { AddPhoto } from "./AddPhoto";
+import { GalleryContext, type GalleryValue, type PhotoView, useGallery } from "./gallery-context";
 import { PhotoPicker, type PickTarget } from "./PhotoPicker";
 import { PhotoViewer } from "./PhotoViewer";
 import type { EventPhotos } from "./views";
 import styles from "./Gallery.module.css";
-
-/** Una foto con sus textos ya listos. */
-export type PhotoView = {
-  id: string;
-  large: string;
-  thumbnail: string;
-  /** «3 años», «5 meses» o su fecha. */
-  title: string;
-  /** Su fecha («22 dic 2026») si el título es un festejo; si no, null. */
-  detail: string | null;
-  /** Festejo al que pertenece («birthday-3»), o null. */
-  milestone: string | null;
-  /** Es la portada de su festejo. */
-  cover: boolean;
-  /** «22 dic 2026», o «Diciembre de 2026». */
-  date: string;
-  /** La misma fecha, AAAA-MM-DD. */
-  iso: string;
-  /** false: no traía fecha y se usa el día en que se subió. */
-  ownDate: boolean;
-  /** Edad que tenía ese día, o null si no se sabe. */
-  age: string | null;
-  alt: string;
-};
-
-type GalleryContext = {
-  animalId: string;
-  name: string;
-  canEdit: boolean;
-  photos: PhotoView[];
-  shown: number;
-  mainId: string | null;
-  setShown: (index: number) => void;
-  go: (index: number) => void;
-  /** Abre una foto en grande. */
-  view: (id: string) => void;
-  /** Abre las fotos de un festejo. */
-  pick: (target: PickTarget) => void;
-  setTrack: (element: HTMLDivElement | null) => void;
-  choose: (id: string) => void;
-  choosing: boolean;
-  failed: boolean;
-};
-
-const Context = createContext<GalleryContext | null>(null);
-
-function useGallery(): GalleryContext {
-  const value = use(Context);
-  if (!value) throw new Error("Falta <GalleryProvider>");
-  return value;
-}
 
 /** Más fotos que esto no caben como puntos: se escribe «9 / 14». */
 const MAX_DOTS = 8;
@@ -109,6 +58,8 @@ export function GalleryProvider({
   const [chosen, setChosen] = useState<{ id: string; over: string | null } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [picking, setPicking] = useState<PickTarget | null>(null);
+  const [batch, setBatch] = useState<Batch | null>(null);
+  const [added, setAdded] = useState<ReadonlySet<string>>(() => new Set());
   const [failed, setFailed] = useState(false);
   const [choosing, startChoosing] = useTransition();
 
@@ -140,7 +91,7 @@ export function GalleryProvider({
     scrollTo(start.current, false);
   }, [order]);
 
-  const value: GalleryContext = {
+  const value: GalleryValue = {
     animalId,
     name,
     canEdit,
@@ -157,6 +108,8 @@ export function GalleryProvider({
       setViewing(id);
     },
     pick: setPicking,
+    addMany: (files, milestone) => setBatch({ files, milestone }),
+    added,
     setTrack: (element) => {
       track.current = element;
     },
@@ -176,7 +129,7 @@ export function GalleryProvider({
   };
 
   return (
-    <Context value={value}>
+    <GalleryContext value={value}>
       {children}
       <PhotoViewer
         animalId={animalId}
@@ -209,7 +162,20 @@ export function GalleryProvider({
         }}
         onClose={() => setPicking(null)}
       />
-    </Context>
+      <AddMany
+        animalId={animalId}
+        batch={batch}
+        photos={photos}
+        today={today}
+        onDone={(ids) => {
+          setBatch(null);
+          if (ids.length === 0) return;
+          setAdded(new Set(ids));
+          // Se ve el resultado, no la hoja desde la que se agregaron.
+          setPicking(null);
+        }}
+      />
+    </GalleryContext>
   );
 }
 
@@ -362,15 +328,16 @@ export function PhotoThumb({
   fresh?: boolean;
 }) {
   const t = getMessages().gallery;
-  const { photos, view } = useGallery();
+  const { photos, view, added } = useGallery();
   const photo = photos.find((entry) => entry.id === id);
   if (!photo) return null;
+  const isNew = fresh || added.has(id);
   return (
     <button
       type="button"
       className={styles.thumb}
-      data-fresh={fresh || undefined}
-      aria-label={fresh ? `${t.fresh}. ${t.see(label)}` : t.see(label)}
+      data-fresh={isNew || undefined}
+      aria-label={isNew ? `${t.fresh}. ${t.see(label)}` : t.see(label)}
       aria-haspopup="dialog"
       onClick={() => view(photo.id)}
     >
@@ -381,20 +348,34 @@ export function PhotoThumb({
   );
 }
 
+/** Bajo la fecha: «Nueva», o el festejo al que pertenece. */
+export function PhotoMark({ id, event, fresh }: { id: string; event: string | null; fresh: boolean }) {
+  const { added } = useGallery();
+  const isNew = fresh || added.has(id);
+  if (!isNew && !event) return null;
+  return (
+    <span className={styles.mark}>
+      <Icon name={isNew ? "sparkles" : "cake"} size="sm" />
+      {isNew ? getMessages().gallery.fresh : event}
+    </span>
+  );
+}
+
 /** Festejo con fotos: su portada, sobre un montoncito si hay más. Al tocarla se ven todas. */
 export function EventThumb({ milestone, label, event }: PickTarget & { event: NonNullable<EventPhotos> }) {
   const t = getMessages().gallery;
-  const { photos, pick } = useGallery();
+  const { photos, pick, added } = useGallery();
   const cover = photos.find((photo) => photo.id === event.coverId);
   if (!cover) return null;
   const name = t.eventOpen(label, event.count);
+  const isNew = event.fresh || photos.some((photo) => photo.milestone === milestone && added.has(photo.id));
   return (
     <div className={styles.stack} data-many={event.count > 1 || undefined}>
       <button
         type="button"
         className={styles.thumb}
-        data-fresh={event.fresh || undefined}
-        aria-label={event.fresh ? `${t.fresh}. ${name}` : name}
+        data-fresh={isNew || undefined}
+        aria-label={isNew ? `${t.fresh}. ${name}` : name}
         aria-haspopup="dialog"
         onClick={() => pick({ milestone, label })}
       >

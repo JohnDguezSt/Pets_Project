@@ -6,7 +6,7 @@ import { MAX_MILESTONE_PHOTOS } from "@/domain/celebrations/celebrations";
 import { assignPhoto, chooseCoverPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
 import { AddPhoto } from "./AddPhoto";
-import type { PhotoView } from "./Gallery";
+import type { PhotoView } from "./gallery-context";
 import styles from "./PhotoPicker.module.css";
 
 export type PickTarget = {
@@ -58,9 +58,16 @@ export function PhotoPicker({
   }, [open]);
 
   // Al ocultarse la página (Next la conserva), no queda nada abierto.
+  const leaveRef = useRef(onClose);
+  useEffect(() => {
+    leaveRef.current = onClose;
+  });
   useEffect(() => {
     const dialog = dialogRef.current;
-    return () => dialog?.close();
+    return () => {
+      dialog?.close();
+      leaveRef.current();
+    };
   }, []);
 
   useEffect(() => {
