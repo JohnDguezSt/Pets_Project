@@ -124,6 +124,34 @@ export async function uploadAnimalPhoto(
   );
 }
 
+export type GalleryPhotoResult = { ok: true; photoId: string } | { ok: false; message: string };
+
+/**
+ * Agrega una de varias fotos elegidas a la vez. No refresca la página: eso lo
+ * hace showAddedPhotos() al terminar todas.
+ */
+export async function addGalleryPhoto(
+  animalId: string,
+  milestone: string | null,
+  formData: FormData,
+): Promise<GalleryPhotoResult> {
+  const animal = await editableAnimal(animalId);
+  const event = parseMilestone(milestone);
+  if (!animal || (milestone !== null && !event)) return { ok: false, message: t.errors.notAllowed };
+  const stored = await storePhoto(animal.id, formData, {
+    milestone: event,
+    takenOn: await takenOnOf(formData.get("takenOn")),
+  });
+  return typeof stored === "string"
+    ? { ok: true, photoId: stored }
+    : { ok: false, message: stored.message ?? t.errors.unexpected };
+}
+
+/** Vuelve a leer las pantallas después de agregar varias fotos. */
+export async function showAddedPhotos(): Promise<void> {
+  if (await getCurrentUser()) revalidatePath("/", "layout");
+}
+
 /** Primero de la galería y luego sus archivos. Devuelve el error que ve la persona, o null. */
 async function deletePhoto(animalId: string, photoId: string): Promise<string | null> {
   const animal = await editableAnimal(animalId);

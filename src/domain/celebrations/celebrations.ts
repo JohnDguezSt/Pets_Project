@@ -117,6 +117,8 @@ export function celebrationFor(facts: CelebrationFacts, today: CivilDate): Celeb
 
 /** Fotos que caben en un festejo (mismo límite que la base). */
 export const MAX_MILESTONE_PHOTOS = 10;
+/** Fotos que se guardan de una sola vez. */
+export const MAX_BATCH_PHOTOS = 10;
 
 /** Texto corto y estable de un festejo («birthday-3»), para direcciones y claves. */
 export const milestoneSlug = (milestone: Milestone) => `${milestone.kind}-${milestone.number}`;

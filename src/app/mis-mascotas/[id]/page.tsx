@@ -201,6 +201,7 @@ async function Profile({
   const notice = {
     guardado: t.saved,
     foto: t.photoSaved,
+    fotos: t.photosSaved,
     "sin-foto": t.photoRemoved,
     vacuna: saved.vaccine,
     peso: saved.weight,

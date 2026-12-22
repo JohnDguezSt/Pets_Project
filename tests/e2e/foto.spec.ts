@@ -274,7 +274,8 @@ test("la foto ya guardada se puede volver a encuadrar", async ({ page }) => {
   // Se abre la original completa (no la grande recortada), directo en el editor.
   const pedido = page.waitForRequest(/\/original\.webp/);
   await page.getByRole("button", { name: "Ver en grande: Foto de Canela" }).click();
-  await page.getByRole("dialog", { name: "Fotos de Canela" }).getByRole("link", { name: "Ajustar encuadre" }).click();
+  await page.getByRole("dialog", { name: "Fotos de Canela" }).getByRole("button", { name: "Opciones" }).click();
+  await page.getByRole("link", { name: "Ajustar encuadre" }).click();
   await pedido;
   const marco = page.getByRole("group", { name: "Encuadre de la foto" });
   await expect(marco).toBeVisible();

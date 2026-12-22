@@ -50,6 +50,11 @@
     font-weight: var(--font-weight-bold);
   }
 
+  /* Recibe el foco solo para que el lector de pantalla empiece ahí. */
+  .title:focus {
+    outline: none;
+  }
+
   .close {
     display: grid;
     flex: none;

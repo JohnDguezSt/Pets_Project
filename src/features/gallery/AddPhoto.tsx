@@ -5,6 +5,7 @@ import { type ReactNode, useRef } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
+import { useGallery } from "./gallery-context";
 import { leavePendingPhoto } from "./pending-photo";
 import styles from "./Gallery.module.css";
 
@@ -20,9 +21,10 @@ type AddPhotoProps = {
   children?: ReactNode;
 };
 
-/** Abre directo la cámara o las fotos del dispositivo y lleva la elegida al editor. */
+/** Abre directo la cámara o las fotos del dispositivo: una va al editor; varias se revisan juntas (AddMany). */
 export function AddPhoto({ animalId, milestone, look, label, className, children }: AddPhotoProps) {
   const router = useRouter();
+  const { addMany } = useGallery();
   const input = useRef<HTMLInputElement>(null);
   const open = () => input.current?.click();
   const t = getMessages().gallery;
@@ -46,13 +48,19 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
         ref={input}
         type="file"
         accept="image/jpeg,image/png,image/webp"
+        multiple
         hidden
         data-testid={`add-photo-${look === "sheet" ? look : (milestone ?? look)}`}
         onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
+          const files = [...(event.currentTarget.files ?? [])];
+          const [file] = files;
           // Permite elegir otra vez la misma foto.
           event.currentTarget.value = "";
           if (!file) return;
+          if (files.length > 1) {
+            addMany(files, milestone ?? null);
+            return;
+          }
           leavePendingPhoto(file);
           router.push(`/mis-mascotas/${animalId}/foto?${milestone ? `festejo=${milestone}` : "nueva=1"}`);
         }}

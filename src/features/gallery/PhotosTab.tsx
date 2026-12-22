@@ -4,7 +4,8 @@ import { milestoneSlug } from "@/domain/celebrations/celebrations";
 import { milestoneLabel } from "@/features/celebrations/labels";
 import { getMessages } from "@/i18n";
 import { AddPhoto } from "./AddPhoto";
-import { EventThumb, PhotoThumb, type PhotoView, PickTile } from "./Gallery";
+import { EventThumb, PhotoMark, PhotoThumb, PickTile } from "./Gallery";
+import type { PhotoView } from "./gallery-context";
 import { PhotoFilter, type PhotoFilterValue } from "./PhotoFilter";
 import type { GallerySections } from "./views";
 import styles from "./Gallery.module.css";
@@ -53,17 +54,7 @@ export function PhotosTab({
                     <li key={tile.photoId}>
                       <PhotoThumb id={tile.photoId} label={tile.label} fresh={tile.photoId === freshId} />
                       <span className={styles.day}>{tile.day}</span>
-                      {tile.photoId === freshId ? (
-                        <span className={styles.mark}>
-                          <Icon name="sparkles" size="sm" />
-                          {t.fresh}
-                        </span>
-                      ) : tile.event ? (
-                        <span className={styles.mark}>
-                          <Icon name="cake" size="sm" />
-                          {tile.event}
-                        </span>
-                      ) : null}
+                      <PhotoMark id={tile.photoId} event={tile.event} fresh={tile.photoId === freshId} />
                     </li>
                   ))}
                 </ul>
