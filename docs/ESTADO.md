@@ -62,6 +62,9 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | Alergias y condiciones en `animals.health_alerts`, texto libre opcional; vacío es «Sin registrar», nunca «Ninguna» | Aprobada 22 dic 2026 (D2) | — |
 | Los PDF se comprimen en el dispositivo antes de subirlos y se les quitan los metadatos; los firmados o con contraseña se guardan intactos y se avisa | Implementada (hito 4, PR B) | — |
 | El perfil pasa a cuatro pestañas: Resumen, Salud (Cuidados e Historial juntos), Fotos y Documentos | Implementada (hito 4, PR B) | Maqueta del hito 4 |
+| «Perfil» y «Configuración» se juntan en «Cuenta»; verificación en dos pasos, correo y notificaciones quedan para después | Aprobada 23 dic 2026 | Maqueta del hito 5 |
+| Despedir o archivar a un animal no borra nada, detiene sus tratamientos y se puede deshacer; aniversarios de fallecidos apagados de entrada | Base lista (hito 5, PR 1) | Doc. 17 §3 y §10 |
+| Eliminar la cuenta es inmediato: exige la contraseña escrita en los últimos 10 minutos y que no queden archivos; borra animal por animal y se detiene si alguno tiene a otra persona | Base lista (hito 5, PR 1) | Doc. 7 §2 |
 
 ## Terminado
 
@@ -108,6 +111,7 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 - **Hito 4, PR D — Alergias y ficha para el veterinario:** «Alergias y condiciones» en Editar y en el perfil. Desde Documentos, «Hacer ficha» arma un PDF tamaño carta con foto, datos, alergias (siempre; vacías dicen «Sin registrar») y lo que se elija: vacunas, tratamientos activos, peso, las 5 notas más recientes (apagadas de entrada) y el nombre de la persona. Se genera en el dispositivo (`src/features/report`): `layout.ts` decide las posiciones y las usan tanto el PDF como la vista previa. No se guarda, no lleva correo, teléfono ni metadatos, y lo anulado nunca sale. Letras recortadas de Quicksand y Bricolage Grotesque (SIL OFL) y `@cantoo/fontkit` para incrustarlas. Sin migraciones. Con esto termina el hito 4.
 
 - **Acciones rápidas de Inicio (maqueta aprobada 2026-12-23):** la tarjeta deja de ser «Futuro»: vacuna, tratamiento, peso, nota, documento y ficha PDF. Con varias mascotas se elige para cuál; con una, abre directo; sin mascotas, invita a registrarla. «Agendar cita» se quitó: no hay módulo de citas. Sin migraciones.
+- **Hito 5, PR 1 — Base de cuenta y despedida (maqueta aprobada 2026-12-23):** migración `20261227000000_cuenta_y_despedida.sql` (aplicarla no cambia datos): despedir, archivar y deshacer; foto y preferencias de la persona con bucket privado `party-photos`; eliminar la cuenta con todos sus animales. 46 pruebas pgTAP nuevas (335 en total). Sin pantallas.
 
 ## Pendiente (en orden)
 

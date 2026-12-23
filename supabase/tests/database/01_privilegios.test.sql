@@ -31,6 +31,7 @@ select bag_eq(
      where table_schema = 'public' and grantee = 'authenticated' and privilege_type = 'UPDATE' $$,
   $$ values
        ('parties', 'display_name'), ('parties', 'time_zone'), ('parties', 'locale'),
+       ('parties', 'photo_path'), ('parties', 'show_celebrations'), ('parties', 'show_remembrances'),
        ('animals', 'name'), ('animals', 'taxon_id'), ('animals', 'taxon_certainty'),
        ('animals', 'sex'), ('animals', 'birth_date'), ('animals', 'birth_date_precision'),
        ('animals', 'sterilized'), ('animals', 'photo_path'),
@@ -65,7 +66,9 @@ select bag_eq(
             ('add_animal_photo'), ('delete_animal_photo'),
             ('set_photo_date'), ('set_photo_milestone'), ('set_photo_cover'),
             ('add_document'), ('add_document_files'), ('update_document'),
-            ('delete_document_file'), ('delete_document'), ('document_usage') $$,
+            ('delete_document_file'), ('delete_document'), ('document_usage'),
+            ('farewell_animal'), ('archive_animal'), ('restore_animal'),
+            ('my_storage_files'), ('check_my_account_deletion'), ('delete_my_account') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );
 
