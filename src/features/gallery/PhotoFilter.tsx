@@ -13,7 +13,7 @@ const OPTIONS = [
   { value: "events", icon: "cake" },
 ] as const;
 
-/** «Todas» por fecha o solo sus «Festejos». */
+/** «Todas» por fecha o solo sus «Festejos»; sin festejos no hay nada que filtrar. */
 export function PhotoFilter({
   initial,
   arrival,
@@ -24,7 +24,7 @@ export function PhotoFilter({
   /** Cambia al llegar de nuevo a la galería (p. ej. tras agregar una foto): entonces manda `initial`. */
   arrival: string;
   all: ReactNode;
-  events: ReactNode;
+  events: ReactNode | null;
 }) {
   const t = getMessages().gallery;
   const [value, setValue] = useState(initial);
@@ -33,6 +33,7 @@ export function PhotoFilter({
     setArrived(arrival);
     setValue(initial);
   }
+  if (events === null) return <div className={styles.sections}>{all}</div>;
   return (
     <>
       <div role="group" aria-label={t.filterLabel} className={styles.filters}>

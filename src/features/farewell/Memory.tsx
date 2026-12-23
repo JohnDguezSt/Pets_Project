@@ -60,6 +60,8 @@ export function Memory({
     [t.breed, animal.breed],
     [t.photos, photos.length > 0 ? getMessages().gallery.count(photos.length) : null],
   ].filter((fact): fact is [string, string] => fact[1] !== null);
+  /** Con altar, los botones de arriba son los del altar: agregar fotos va junto a «Sus fotos». */
+  const addHere = altar !== null && animal.canKeep;
   const lit = altar !== null && candlesLit(altar.candlesLitAt, new Date());
 
   const intro = (
@@ -111,18 +113,21 @@ export function Memory({
         </dl>
       ) : null}
       {identity}
+      {photos.length > 0 || addHere ? <h2 className={styles.heading}>{t.photosTitle}</h2> : null}
       {photos.length > 0 ? (
-        <>
-          <h2 className={styles.heading}>{t.photosTitle}</h2>
-          <ul role="list" className={styles.photos}>
-            {photos.slice(0, SHOWN_PHOTOS).map((photo) => (
-              <li key={photo.id}>
-                <PhotoThumb id={photo.id} label={photo.title} />
-                {photo.iso.slice(0, 4)}
-              </li>
-            ))}
-          </ul>
-        </>
+        <ul role="list" className={styles.photos}>
+          {photos.slice(0, SHOWN_PHOTOS).map((photo) => (
+            <li key={photo.id}>
+              <PhotoThumb id={photo.id} label={photo.title} />
+              {photo.iso.slice(0, 4)}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {addHere ? (
+        <div className={styles.actions}>
+          <AddPhoto animalId={animal.id} look="memory" />
+        </div>
       ) : null}
     </div>,
   );

@@ -220,6 +220,12 @@ test.describe("recorridos", () => {
     await expect(fotos.first()).toBeVisible();
     // Con una sola foto el marco no cambia.
     await expect(boton(page, "Detener las fotos")).toHaveCount(0);
+    // Con altar también se agregan fotos, y sin fotos de festejos no hay «Festejos».
+    await expect(boton(page, "Agregar foto").first()).toBeVisible();
+    await page.getByRole("tab", { name: "Fotos" }).click();
+    await expect(boton(page, "Agregar foto")).toBeVisible();
+    await expect(boton(page, "Festejos")).toHaveCount(0);
+    await page.getByRole("tab", { name: "Resumen" }).click();
     await boton(page, "Encender la vela").click();
     await expect(visible(page, "Encendida hasta mañana")).toBeVisible();
     await expect(altar).toHaveAccessibleName(/una vela encendida/);

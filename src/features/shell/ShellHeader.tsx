@@ -1,12 +1,12 @@
 import { type ReactNode, Suspense } from "react";
 import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
-import { AccountMenu, AccountMenuSkeleton, SignOutButton } from "./Account";
+import { AccountMenu, AccountMenuSkeleton } from "./Account";
 import styles from "./ShellHeader.module.css";
 
 /**
  * Cabecera de las pantallas principales: título grande, buscador marcado
- * «Futuro» y avatar con menú en escritorio; «Salir» redondo en móvil.
+ * «Futuro» y avatar con menú en escritorio.
  */
 export function ShellHeader({ title, subtitle }: { title: ReactNode; subtitle?: ReactNode }) {
   const t = getMessages();
@@ -25,7 +25,6 @@ export function ShellHeader({ title, subtitle }: { title: ReactNode; subtitle?: 
       <Suspense fallback={<AccountMenuSkeleton />}>
         <AccountMenu />
       </Suspense>
-      <SignOutButton />
     </header>
   );
 }

@@ -107,7 +107,6 @@ export const esMX = {
     myPets: "Mis mascotas",
     signIn: "Entrar",
     signUp: "Crear cuenta",
-    signOut: "Salir",
     agenda: "Agenda",
     community: "Comunidad",
     account: "Cuenta",

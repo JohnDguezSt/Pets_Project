@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
+import { cerrarSesion, CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba, enlaceDelCorreo } from "./helpers/correo";
 
 /*
@@ -31,8 +31,9 @@ test.describe("cuenta", () => {
     await page.reload();
     await expect(page.getByText(correo).filter({ visible: true })).toBeVisible();
 
-    // Salir.
-    await page.getByRole("button", { name: "Salir" }).filter({ visible: true }).click();
+    // Salir: solo desde el perfil de la cuenta.
+    await expect(page.getByRole("button", { name: /^(Salir|Cerrar sesión)$/ })).toHaveCount(0);
+    await cerrarSesion(page);
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toBeVisible();
 
@@ -88,7 +89,7 @@ test.describe("cuenta", () => {
   test("no redirige a otros sitios después de entrar", async ({ page }) => {
     const correo = correoDePrueba("redir");
     await crearCuentaConfirmada(page, correo);
-    await page.getByRole("button", { name: "Salir" }).filter({ visible: true }).click();
+    await cerrarSesion(page);
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto("/entrar?siguiente=https%3A%2F%2Fevil.example%2Frobar");
@@ -109,7 +110,7 @@ test.describe("cuenta", () => {
   test("recuperar contraseña de punta a punta", async ({ page }) => {
     const correo = correoDePrueba("recupera");
     await crearCuentaConfirmada(page, correo);
-    await page.getByRole("button", { name: "Salir" }).filter({ visible: true }).click();
+    await cerrarSesion(page);
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto("/recuperar");
