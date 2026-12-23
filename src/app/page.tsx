@@ -12,6 +12,8 @@ import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
 import { NextCare, NextCareLoading } from "@/features/health/NextCare";
 import { upcomingVaccines } from "@/features/health/summary";
+import { QuickActions } from "@/features/home/QuickActions";
+import { QuickActionsLoading } from "@/features/home/QuickActionsCard";
 import { FutureCard } from "@/features/shell/FutureCard";
 import { AppShell } from "@/features/shell/AppShell";
 import { Carousel } from "@/features/shell/Carousel";
@@ -101,7 +103,6 @@ function AddPetItem({ desktopOnly }: { desktopOnly: boolean }) {
   );
 }
 
-const quickActions = { icon: "zap" as const, ...getMessages().home.quickActions };
 const tips = { icon: "lightbulb" as const, ...getMessages().home.tips };
 
 /**
@@ -141,7 +142,7 @@ function DashboardLoading() {
             </ul>
           </Loading>
         </section>
-        <FutureCard {...quickActions} className={styles.future} />
+        <QuickActionsLoading className={styles.quickActions} />
         <NextCareLoading className={styles.nextCare} />
         {banners ? (
           <div className={styles.sideBanner}>
@@ -244,7 +245,10 @@ async function Dashboard() {
         </section>
 
         {/* Escritorio (maqueta, sección 9): acciones, próximos y un banner; abajo, un banner y consejos a lo ancho */}
-        <FutureCard {...quickActions} className={styles.future} />
+        <QuickActions
+          animals={animals.map((animal) => ({ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }))}
+          className={styles.quickActions}
+        />
         <NextCare upcoming={upcoming} doses={doses} animals={animals} today={date} className={styles.nextCare} />
         {side1 ? <AdSlot slot="homeSide1" today={date} className={styles.sideBanner} /> : null}
         {side2 ? <AdSlot slot="homeSide2" today={date} className={styles.sideBanner} /> : null}

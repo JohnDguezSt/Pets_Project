@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+import { correoDePrueba } from "./helpers/correo";
+import { crearCuentaConfirmada } from "./helpers/cuentas";
+import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+
+test("Inicio: las acciones rápidas llevan a cada formulario de la mascota elegida", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("acciones"));
+  const tarjeta = page.getByRole("region", { name: "Acciones rápidas" });
+
+  // Sin mascotas: explica el primer paso y lleva a registrarla.
+  await page.goto("/");
+  await tarjeta.getByRole("button", { name: "Vacuna" }).click();
+  const primero = page.getByRole("dialog", { name: "Primero, tu mascota" });
+  await expect(primero).toContainText("Después podrás usar «Vacuna» desde aquí.");
+  await sinViolaciones(page);
+  await primero.getByRole("link", { name: "Registrar mascota" }).click();
+  await expect(page).toHaveURL(/\/mis-mascotas\/nueva$/);
+
+  // Con una sola, cada acción abre directo su pantalla.
+  const max = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  const rutas = {
+    Vacuna: "registrar/vacuna",
+    Tratamiento: "registrar/tratamiento",
+    Peso: "registrar/peso",
+    Nota: "registrar/nota",
+    Documento: "documentos/nuevo",
+    "Ficha PDF": "ficha",
+  };
+  for (const [nombre, ruta] of Object.entries(rutas)) {
+    await page.goto("/");
+    await tarjeta.getByRole("link", { name: nombre }).click();
+    await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${max}/${ruta}$`));
+    await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
+  }
+
+  // Con varias, primero se elige para cuál; Esc cierra y el foco vuelve al botón.
+  const luna = await registrarMascota(page, { nombre: "Luna", especie: "Gato" });
+  await page.goto("/");
+  const peso = tarjeta.getByRole("button", { name: "Peso" });
+  await expect(peso).toBeVisible();
+  await sinViolaciones(page);
+  await peso.click();
+  const hoja = page.getByRole("dialog", { name: "¿Para qué mascota?" });
+  await expect(hoja).toContainText("Registrar peso");
+  await expect(hoja.getByRole("link")).toHaveCount(2);
+  await sinViolaciones(page);
+  await page.keyboard.press("Escape");
+  await expect(hoja).toBeHidden();
+  await expect(peso).toBeFocused();
+  await peso.click();
+  await hoja.getByRole("link", { name: "Luna" }).click();
+  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${luna}/registrar/peso$`));
+});

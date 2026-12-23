@@ -13,12 +13,15 @@ import { getMessages } from "@/i18n";
 export function Sheet({
   open,
   title,
+  lead,
   onClose,
   locked = false,
   children,
 }: {
   open: boolean;
   title: string;
+  /** Icono antes del título. */
+  lead?: ReactNode;
   onClose: () => void;
   /** Mientras algo se guarda no se puede cerrar. */
   locked?: boolean;
@@ -57,6 +60,7 @@ export function Sheet({
       <div className={styles.content}>
         <span className={styles.grab} aria-hidden="true" />
         <div className={styles.head}>
+          {lead}
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
