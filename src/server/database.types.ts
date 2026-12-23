@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"animals": {
                   Row: {
-                    "arrived_on": string | null,"birth_date": string | null,"birth_date_precision": Database["public"]['Enums']["date_precision"] | null,"breed": string | null,"celebrate_months": boolean,"created_at": string,"created_by": string,"distinguishing_marks": string | null,"health_alerts": string | null,"id": string,"microchip": string | null,"name": string,"photo_path": string | null,"schema_version": number,"sex": Database["public"]['Enums']["animal_sex"] | null,"status": Database["public"]['Enums']["animal_status"],"sterilized": Database["public"]['Enums']["tri_state"] | null,"taxon_certainty": Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at": string,"updated_by": string | null
+                    "archived_at": string | null,"arrived_on": string | null,"birth_date": string | null,"birth_date_precision": Database["public"]['Enums']["date_precision"] | null,"breed": string | null,"celebrate_months": boolean,"created_at": string,"created_by": string,"deceased_on": string | null,"deceased_precision": Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks": string | null,"farewell_words": string | null,"health_alerts": string | null,"id": string,"microchip": string | null,"name": string,"photo_path": string | null,"schema_version": number,"sex": Database["public"]['Enums']["animal_sex"] | null,"status": Database["public"]['Enums']["animal_status"],"sterilized": Database["public"]['Enums']["tri_state"] | null,"taxon_certainty": Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"created_at"?: string,"created_by": string,"distinguishing_marks"?: string | null,"health_alerts"?: string | null,"id"?: string,"microchip"?: string | null,"name": string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "archived_at"?: string | null,"arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"created_at"?: string,"created_by": string,"deceased_on"?: string | null,"deceased_precision"?: Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks"?: string | null,"farewell_words"?: string | null,"health_alerts"?: string | null,"id"?: string,"microchip"?: string | null,"name": string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"created_at"?: string,"created_by"?: string,"distinguishing_marks"?: string | null,"health_alerts"?: string | null,"id"?: string,"microchip"?: string | null,"name"?: string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "archived_at"?: string | null,"arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"created_at"?: string,"created_by"?: string,"deceased_on"?: string | null,"deceased_precision"?: Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks"?: string | null,"farewell_words"?: string | null,"health_alerts"?: string | null,"id"?: string,"microchip"?: string | null,"name"?: string,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -279,14 +279,14 @@ isOneToOne: false
                   ]
                 },"parties": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"kind": Database["public"]['Enums']["party_kind"],"locale": string,"time_zone": string | null,"updated_at": string,"user_id": string | null
+                    "created_at": string,"display_name": string | null,"id": string,"kind": Database["public"]['Enums']["party_kind"],"locale": string,"photo_path": string | null,"show_celebrations": boolean,"show_remembrances": boolean,"time_zone": string | null,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     
@@ -377,14 +377,14 @@ isOneToOne: false
                   ]
                 },"treatments": {
                   Row: {
-                    "animal_id": string,"created_at": string,"created_by": string,"day_step": number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other": string | null,"duration_days": number | null,"ends_before_local": string,"finished_at": string | null,"finished_by": string | null,"id": string,"instructions": string | null,"interval_hours": number | null,"medication": string,"prescribed_by": string | null,"route": Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source": Database["public"]['Enums']["record_source"],"starts_at_local": string,"status": Database["public"]['Enums']["treatment_status"],"time_zone": string,"times": (string)[],"updated_at": string,"void_note": string | null,"void_reason": Database["public"]['Enums']["void_reason"] | null,"voided_at": string | null,"voided_by": string | null,"weekdays": (number)[] | null
+                    "animal_id": string,"created_at": string,"created_by": string,"day_step": number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other": string | null,"duration_days": number | null,"ends_before_local": string,"finished_at": string | null,"finished_by": string | null,"id": string,"instructions": string | null,"interval_hours": number | null,"medication": string,"prescribed_by": string | null,"route": Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source": Database["public"]['Enums']["record_source"],"starts_at_local": string,"status": Database["public"]['Enums']["treatment_status"],"stopped_by_farewell": boolean,"time_zone": string,"times": (string)[],"updated_at": string,"void_note": string | null,"void_reason": Database["public"]['Enums']["void_reason"] | null,"voided_at": string | null,"voided_by": string | null,"weekdays": (number)[] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "animal_id": string,"created_at"?: string,"created_by": string,"day_step"?: number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local": string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication": string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local": string,"status"?: Database["public"]['Enums']["treatment_status"],"time_zone": string,"times": (string)[],"updated_at"?: string,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
+                    "animal_id": string,"created_at"?: string,"created_by": string,"day_step"?: number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local": string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication": string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local": string,"status"?: Database["public"]['Enums']["treatment_status"],"stopped_by_farewell"?: boolean,"time_zone": string,"times": (string)[],"updated_at"?: string,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
                   }
                   Update: {
-                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"day_step"?: number,"dose_amount"?: number,"dose_count"?: number,"dose_unit"?: Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication"?: string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule"?: Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local"?: string,"status"?: Database["public"]['Enums']["treatment_status"],"time_zone"?: string,"times"?: (string)[],"updated_at"?: string,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
+                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"day_step"?: number,"dose_amount"?: number,"dose_count"?: number,"dose_unit"?: Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication"?: string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule"?: Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local"?: string,"status"?: Database["public"]['Enums']["treatment_status"],"stopped_by_farewell"?: boolean,"time_zone"?: string,"times"?: (string)[],"updated_at"?: string,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
                   }
                   Relationships: [
                     {
@@ -428,6 +428,12 @@ isOneToOne: false
 "add_document_files":
 { Args: { "p_document_id": string,"p_files": (string)[] }; Returns: undefined
                            },
+"archive_animal":
+{ Args: { "p_animal_id": string }; Returns: undefined
+                           },
+"check_my_account_deletion":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "correct_dose":
 { Args: { "p_dose_id": string,"p_given_at"?: string,"p_note"?: string,"p_skip_reason"?: Database["public"]['Enums']["dose_skip_reason"],"p_status": Database["public"]['Enums']["dose_status"] }; Returns: undefined
                            },
@@ -449,16 +455,27 @@ isOneToOne: false
 "delete_document_file":
 { Args: { "p_document_id": string,"p_file_id": string }; Returns: undefined
                            },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "document_usage":
 { Args: Record<PropertyKey, never>; Returns: {
               "limit_bytes": number,"used_bytes": number
             }[]
+                           },
+"farewell_animal":
+{ Args: { "p_animal_id": string,"p_deceased_on"?: string,"p_deceased_precision"?: Database["public"]['Enums']["date_precision"],"p_words"?: string }; Returns: undefined
                            },
 "finish_treatment":
 { Args: { "p_treatment_id": string }; Returns: undefined
                            },
 "mark_dose":
 { Args: { "p_dose_id": string,"p_extra"?: boolean,"p_given_at"?: string,"p_note"?: string,"p_skip_reason"?: Database["public"]['Enums']["dose_skip_reason"],"p_status": Database["public"]['Enums']["dose_status"] }; Returns: string
+                           },
+"my_storage_files":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bucket": string,"bytes": number,"path": string
+            }[]
                            },
 "preview_treatment":
 { Args: { "p_animal_id": string,"p_input": Json }; Returns: {
@@ -467,6 +484,9 @@ isOneToOne: false
                            },
 "record_health":
 { Args: { "p_animal_id": string,"p_details"?: Json,"p_kind": Database["public"]['Enums']["health_record_kind"],"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"] }; Returns: string
+                           },
+"restore_animal":
+{ Args: { "p_animal_id": string }; Returns: undefined
                            },
 "set_photo_cover":
 { Args: { "p_animal_id": string,"p_photo_id": string }; Returns: undefined
