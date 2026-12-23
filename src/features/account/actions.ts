@@ -1,0 +1,146 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import type { PhotoFormState } from "@/features/animals/photo-actions";
+import { authErrorMessage } from "@/features/auth/error-message";
+import { newPassword } from "@/features/auth/schemas";
+import { getMessages } from "@/i18n";
+import {
+  getMyAccount,
+  PARTY_PHOTO_SIZES,
+  removePartyPhotoFiles,
+  updateMyAccount,
+  uploadPartyPhoto,
+} from "@/server/account";
+import { getMyTimeZone } from "@/server/animals";
+import { getCurrentUser, requireUser } from "@/server/auth";
+import { parsePhotoCrop, processPhoto } from "@/server/photo-processing";
+import { createSupabaseServerClient } from "@/server/supabase";
+import type { ActionError, PasswordFormState, ProfileFormState } from "./form-state";
+import { isOfferedTimeZone } from "./time-zones";
+
+const t = getMessages().account;
+const formTitle = getMessages().auth.errors.formTitle;
+
+const nameSchema = z
+  .string()
+  // Sin caracteres de control ni espacios de sobra: la base los rechaza.
+  .transform((value) => value.replace(/\p{Cc}/gu, "").trim())
+  .refine((value) => [...value].length <= 80, t.profile.nameTooLong);
+
+/** «Guardar cambios» de Perfil. Un nombre vacío lo quita. */
+export async function saveProfile(_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
+  const user = await requireUser("/cuenta/perfil");
+  const name = nameSchema.safeParse(formData.get("name") ?? "");
+  const timeZone = String(formData.get("timeZone") ?? "");
+  // La zona que ya tenía se acepta aunque no esté en la lista.
+  const zoneOk = isOfferedTimeZone(timeZone) || timeZone === (await getMyTimeZone(user.id));
+  if (!name.success || !zoneOk) {
+    return {
+      status: "error",
+      message: formTitle,
+      fieldErrors: {
+        name: name.success ? undefined : name.error.issues[0]?.message,
+        timeZone: zoneOk ? undefined : t.profile.timeZoneInvalid,
+      },
+    };
+  }
+  const saved = await updateMyAccount(user.id, { display_name: name.data || null, time_zone: timeZone });
+  if (!saved) return { status: "error", message: t.unexpected };
+  revalidatePath("/", "layout");
+  return { status: "success" };
+}
+
+const fail = (message: string, fieldError?: string): PhotoFormState => ({ status: "error", message, fieldError });
+
+/** Guarda la foto de la persona (encuadrada, sin metadatos) y borra la anterior. */
+export async function uploadMyPhoto(_prev: PhotoFormState, formData: FormData): Promise<PhotoFormState> {
+  const errors = getMessages().animalPhoto.errors;
+  const user = await requireUser("/cuenta/foto");
+  const file = formData.get("photo");
+  if (!(file instanceof File) || file.size === 0) return fail(errors.required, errors.required);
+
+  const photo = await processPhoto(
+    Buffer.from(await file.arrayBuffer()),
+    parsePhotoCrop(formData.get("crop")),
+    PARTY_PHOTO_SIZES,
+  );
+  if (photo === "empty") return fail(errors.required, errors.required);
+  if (photo === "tooLarge") return fail(errors.tooLarge, errors.tooLarge);
+  if (photo === "format") return fail(errors.format, errors.format);
+
+  const account = await getMyAccount(user.id);
+  const photoPath = account && (await uploadPartyPhoto(account.id, photo));
+  if (!photoPath) return fail(errors.unexpected);
+  if (!(await updateMyAccount(user.id, { photo_path: photoPath }))) {
+    await removePartyPhotoFiles(photoPath);
+    return fail(errors.unexpected);
+  }
+  if (account.photo_path) await removePartyPhotoFiles(account.photo_path);
+  revalidatePath("/", "layout");
+  redirect("/cuenta/perfil?aviso=foto");
+}
+
+export async function removeMyPhoto(): Promise<ActionError> {
+  const user = await getCurrentUser();
+  const account = user && (await getMyAccount(user.id));
+  if (!account) return t.unexpected;
+  if (!(await updateMyAccount(user.id, { photo_path: null }))) return t.unexpected;
+  if (account.photo_path) await removePartyPhotoFiles(account.photo_path);
+  revalidatePath("/", "layout");
+  return null;
+}
+
+/**
+ * Cambia la contraseña pidiendo la actual. Entrar de nuevo con ella la
+ * comprueba y deja en este dispositivo una sesión recién abierta; al final se
+ * cierran todas las demás.
+ */
+export async function changePassword(_prev: PasswordFormState, formData: FormData): Promise<PasswordFormState> {
+  const user = await requireUser("/cuenta/seguridad");
+  const current = String(formData.get("current") ?? "");
+  const next = newPassword.safeParse(formData.get("password"));
+  const fieldErrors: PasswordFormState["fieldErrors"] = {};
+  if (!current) fieldErrors.current = getMessages().auth.validation.passwordRequired;
+  if (!next.success) fieldErrors.password = next.error.issues[0]?.message;
+  else if (next.data === current) fieldErrors.password = getMessages().auth.errors.samePassword;
+  if (!next.success || fieldErrors.current || fieldErrors.password) {
+    return { status: "error", message: formTitle, fieldErrors };
+  }
+  if (!user.email) return { status: "error", message: t.unexpected };
+
+  const supabase = await createSupabaseServerClient();
+  const { error: wrong } = await supabase.auth.signInWithPassword({ email: user.email, password: current });
+  if (wrong?.code === "invalid_credentials") {
+    return { status: "error", message: formTitle, fieldErrors: { current: t.security.currentWrong } };
+  }
+  if (wrong) return { status: "error", message: authErrorMessage(wrong.code) };
+
+  const { error } = await supabase.auth.updateUser({ password: next.data });
+  if (error?.code === "weak_password" || error?.code === "same_password") {
+    return { status: "error", message: formTitle, fieldErrors: { password: authErrorMessage(error.code) } };
+  }
+  if (error) return { status: "error", message: authErrorMessage(error.code) };
+
+  const { error: stillOpen } = await supabase.auth.signOut({ scope: "others" });
+  return { status: "success", message: stillOpen ? t.security.changedOthersOpen : t.security.changed };
+}
+
+/** Cierra la sesión en todos los dispositivos menos en este. */
+export async function closeOtherSessions(): Promise<ActionError> {
+  if (!(await getCurrentUser())) return t.security.sessionsFailed;
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.signOut({ scope: "others" });
+  return error ? t.security.sessionsFailed : null;
+}
+
+/** Interruptor «Cumpleaños y festejos» de Avisos. */
+export async function setShowCelebrations(show: boolean): Promise<ActionError> {
+  const user = await getCurrentUser();
+  if (!user || typeof show !== "boolean") return t.unexpected;
+  if (!(await updateMyAccount(user.id, { show_celebrations: show }))) return t.unexpected;
+  revalidatePath("/", "layout");
+  return null;
+}

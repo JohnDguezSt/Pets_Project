@@ -65,6 +65,7 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | «Perfil» y «Configuración» se juntan en «Cuenta»; verificación en dos pasos, correo y notificaciones quedan para después | Aprobada 23 dic 2026 | Maqueta del hito 5 |
 | Despedir o archivar a un animal no borra nada, detiene sus tratamientos y se puede deshacer; aniversarios de fallecidos apagados de entrada | Base lista (hito 5, PR 1) | Doc. 17 §3 y §10 |
 | Eliminar la cuenta es inmediato: exige la contraseña escrita en los últimos 10 minutos y que no queden archivos; borra animal por animal y se detiene si alguno tiene a otra persona | Base lista (hito 5, PR 1) | Doc. 7 §2 |
+| Cambiar la contraseña desde Cuenta vuelve a entrar con la actual para comprobarla y cierra las demás sesiones; un dispositivo cerrado puede seguir viendo la app hasta que venza su token (1 hora) | Implementada (hito 5, PR 2) | — |
 
 ## Terminado
 
@@ -112,6 +113,7 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 
 - **Acciones rápidas de Inicio (maqueta aprobada 2026-12-23):** la tarjeta deja de ser «Futuro»: vacuna, tratamiento, peso, nota, documento y ficha PDF. Con varias mascotas se elige para cuál; con una, abre directo; sin mascotas, invita a registrarla. «Agendar cita» se quitó: no hay módulo de citas. Sin migraciones.
 - **Hito 5, PR 1 — Base de cuenta y despedida (maqueta aprobada 2026-12-23):** migración `20261227000000_cuenta_y_despedida.sql` (aplicarla no cambia datos): despedir, archivar y deshacer; foto y preferencias de la persona con bucket privado `party-photos`; eliminar la cuenta con todos sus animales. 46 pruebas pgTAP nuevas (335 en total). Sin pantallas.
+- **Hito 5, PR 2 — Cuenta:** `/cuenta` con Perfil (nombre, foto encuadrada sin metadatos, zona horaria), Seguridad (cambiar la contraseña con la actual, que cierra las demás sesiones; cerrar las demás sesiones) y Avisos (apagar cumpleaños y festejos). «Cuenta» sustituye a «Perfil» y «Configuración» en la navegación; nombre y foto aparecen en los menús. Interruptor y aviso breve nuevos en el sistema de diseño. Sin migraciones. Marcado «Pronto»: Tus datos, recordar a quienes ya no están, dos pasos, correo y notificaciones.
 
 ## Pendiente (en orden)
 

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Cluster, Container, Grid, Stack } from "@/design-system/layout";
 import { Alert, EmptyState, FormField } from "@/design-system/patterns";
 import { Button, ButtonLink, Card, Checkbox, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { SwitchSample } from "./SwitchSample";
 import { AdBanner } from "@/features/ads/AdBanner";
 import { AdSlot } from "@/features/ads/AdSlot";
 import type { AdCampaign } from "@/features/ads/campaigns";
@@ -139,6 +140,15 @@ export default function CatalogPage() {
                 defaultChecked
               />
               <Checkbox id={`off-${theme}`} name="off" label="Deshabilitada" disabled />
+            </Stack>
+          )}
+        </Specimen>
+
+        <Specimen title="Switch">
+          {() => (
+            <Stack gap="xs">
+              <SwitchSample label="Encendido" hint="Cambia al tocarlo, sin guardar." initial />
+              <SwitchSample label="Apagado" />
             </Stack>
           )}
         </Specimen>

@@ -1,0 +1,208 @@
+import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
+import { correoDePrueba } from "./helpers/correo";
+import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
+import { elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+
+/*
+ * Cuenta de la persona contra Supabase LOCAL. Crean cuentas con correo, así
+ * que corren solo en el proyecto de escritorio; el tamaño de teléfono se fija
+ * en la prueba que lo necesita.
+ */
+test.beforeEach(({}, testInfo) => {
+  test.skip(testInfo.project.name !== "escritorio", "Recorridos con cuenta: solo en escritorio.");
+});
+test.use({ timezoneId: "America/Mazatlan" });
+
+const NUEVA = "otra frase larga de prueba";
+const campo = (page: Page, etiqueta: string) => page.getByLabel(etiqueta, { exact: true }).filter({ visible: true });
+
+async function entrar(page: Page, correo: string, contrasena: string) {
+  await page.goto("/entrar");
+  await campo(page, "Correo electrónico").fill(correo);
+  await campo(page, "Contraseña").fill(contrasena);
+  await page.getByRole("button", { name: "Entrar" }).click();
+}
+
+test("perfil: nombre y zona horaria se guardan y se usan en la app", async ({ page }) => {
+  const correo = correoDePrueba("perfil-cuenta");
+  await crearCuentaConfirmada(page, correo);
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cuenta" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/cuenta$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Cuenta" }).filter({ visible: true })).toBeVisible();
+  await expect(campo(page, "Zona horaria")).toHaveText(/Mazatlán/);
+  await sinViolaciones(page);
+
+  await campo(page, "¿Cómo te llamas?").fill("  Ana  ");
+  await elegir(page, "Zona horaria", "Tijuana (hora del noroeste)");
+  await page.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(page.getByText("Cambios guardados")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ana", exact: true }).filter({ visible: true })).toBeVisible();
+
+  await page.reload();
+  await expect(campo(page, "¿Cómo te llamas?")).toHaveValue("Ana");
+  await expect(campo(page, "Zona horaria")).toHaveText(/Tijuana/);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: /Hola, Ana/ })).toBeVisible();
+});
+
+test("foto: agregar, cambiar y quitar; nadie más la puede ver", async ({ page, browser }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("foto-cuenta"));
+  await page.goto("/cuenta/perfil");
+  const foto = page.locator('main img[src^="/fotos/cuenta/"]').filter({ visible: true }).first();
+  const subir = async (enlace: string, color: string) => {
+    await page.getByRole("link", { name: enlace }).click();
+    const buffer = await sharp({ create: { width: 900, height: 600, channels: 3, background: color } }).jpeg().toBuffer();
+    await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
+    await expect(page.getByText("Círculo").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Tarjeta", { exact: true }).filter({ visible: true })).toHaveCount(0);
+    await page.getByRole("button", { name: "Guardar foto" }).click();
+    await expect(page.getByText("Tu foto se guardó.")).toBeVisible();
+    return (await foto.getAttribute("src"))!;
+  };
+
+  const primera = await subir("Agregar foto", "#36aaa3");
+  const respuesta = await page.request.get(primera);
+  expect(respuesta.ok()).toBe(true);
+  expect(respuesta.headers()["cache-control"]).toContain("private");
+  expect((await sharp(await respuesta.body()).metadata()).exif).toBeUndefined();
+
+  // Otra persona con sesión no puede descargarla, ni alguien sin sesión.
+  const otra = await browser.newContext({ baseURL: "http://localhost:3100" });
+  expect((await otra.request.get(primera)).status()).toBe(404);
+  await crearCuentaConfirmada(await otra.newPage(), correoDePrueba("foto-ajena"));
+  expect((await otra.request.get(primera)).status()).toBe(404);
+  await otra.close();
+
+  const segunda = await subir("Cambiar foto", "#ffad32");
+  expect(segunda).not.toBe(primera);
+  expect((await page.request.get(primera)).status()).toBe(404);
+
+  await page.getByRole("button", { name: "Quitar foto" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Quitar foto" }).click();
+  await expect(page.getByRole("link", { name: "Agregar foto" })).toBeVisible();
+  await expect(page.locator('img[src^="/fotos/cuenta/"]').filter({ visible: true })).toHaveCount(0);
+  expect((await page.request.get(segunda)).status()).toBe(404);
+});
+
+test("contraseña: pide la actual, cierra las demás sesiones y aquí sigues dentro", async ({ page, browser }) => {
+  const correo = correoDePrueba("clave-cuenta");
+  await crearCuentaConfirmada(page, correo);
+  const refrescar = await sesionAparte(correo, CONTRASENA);
+
+  await page.goto("/cuenta/seguridad");
+  await sinViolaciones(page);
+  await campo(page, "Contraseña actual").fill("no es esta contraseña");
+  await campo(page, "Contraseña nueva").fill(NUEVA);
+  await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+  await expect(campo(page, "Contraseña actual")).toHaveAccessibleDescription(/no es tu contraseña actual/);
+  await expect(campo(page, "Contraseña actual")).toBeFocused();
+
+  await campo(page, "Contraseña actual").fill(CONTRASENA);
+  await campo(page, "Contraseña nueva").fill(NUEVA);
+  await page.getByRole("button", { name: "Cambiar contraseña" }).click();
+  await expect(page.getByText("Contraseña cambiada")).toBeVisible();
+
+  // Aquí sigue dentro; la otra sesión ya no se puede renovar.
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Sesiones abiertas" })).toBeVisible();
+  expect(await refrescar()).toBe(false);
+
+  const otro = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const pagina = await otro.newPage();
+  await entrar(pagina, correo, CONTRASENA);
+  await expect(pagina.getByText("El correo o la contraseña no coinciden.")).toBeVisible();
+  await entrar(pagina, correo, NUEVA);
+  await expect(pagina).toHaveURL(/\/mis-mascotas$/);
+  await otro.close();
+});
+
+/** Abre una sesión en «otro dispositivo»; devuelve cómo saber si todavía se puede renovar. */
+async function sesionAparte(correo: string, contrasena: string) {
+  const pedir = (tipo: string, cuerpo: object) =>
+    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL!}/auth/v1/token?grant_type=${tipo}`, {
+      method: "POST",
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, "content-type": "application/json" },
+      body: JSON.stringify(cuerpo),
+    });
+  const { refresh_token } = (await (await pedir("password", { email: correo, password: contrasena })).json()) as {
+    refresh_token: string;
+  };
+  expect(refresh_token).toBeTruthy();
+  return async () => (await pedir("refresh_token", { refresh_token })).ok;
+}
+
+test("cerrar las demás sesiones deja abierta solo esta", async ({ page }) => {
+  const correo = correoDePrueba("sesiones");
+  await crearCuentaConfirmada(page, correo);
+  const refrescar = await sesionAparte(correo, CONTRASENA);
+  await page.goto("/cuenta/seguridad");
+  await page.getByRole("button", { name: "Cerrar las demás sesiones" }).click();
+  const ventana = page.getByRole("dialog", { name: "¿Cerrar las demás sesiones?" });
+  await sinViolaciones(page);
+  await ventana.getByRole("button", { name: "Cerrar las demás" }).click();
+  await expect(page.getByText("Cerramos tus demás sesiones")).toBeVisible();
+  await expect(ventana).toBeHidden();
+  expect(await refrescar()).toBe(false);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Sesiones abiertas" })).toBeVisible();
+});
+
+test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("avisos"));
+  const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mazatlan" }).format(new Date());
+  await registrarMascota(page, {
+    nombre: "Max",
+    especie: "Perro",
+    nacimiento: async (p) => {
+      await p.getByRole("radio", { name: "La fecha exacta" }).check();
+      await elegirFecha(p, "Fecha de nacimiento", `${Number(hoy.slice(0, 4)) - 3}${hoy.slice(4)}`);
+    },
+  });
+  await page.goto("/cuenta/avisos");
+  await sinViolaciones(page);
+  const festejos = page.getByRole("switch", { name: "Cumpleaños y festejos" });
+  await expect(festejos).toBeChecked();
+  await festejos.click();
+  await expect(festejos).not.toBeChecked();
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect(festejos).not.toBeChecked();
+
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Mis mascotas" }).getByText("Max")).toBeVisible();
+  await expect(page.getByText(/Max cumple/)).toHaveCount(0);
+
+  await page.goto("/cuenta/avisos");
+  await festejos.click();
+  await expect(festejos).toBeChecked();
+  await page.waitForLoadState("networkidle");
+  await page.goto("/");
+  await expect(page.getByRole("dialog", { name: "¡Max cumple 3 años!" })).toBeVisible();
+});
+
+test("en el teléfono, Cuenta es un menú y cada sección vuelve a él", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("cuenta-movil"));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/cuenta");
+  await expect(page.getByRole("button", { name: "Guardar cambios" })).toBeHidden();
+  const menu = page.getByRole("navigation", { name: "Secciones de tu cuenta" });
+  for (const [seccion, contenido] of [
+    ["Perfil", "Guardar cambios"],
+    ["Seguridad", "Cambiar contraseña"],
+    ["Avisos", "Cumpleaños y festejos"],
+  ] as const) {
+    await menu.getByRole("link", { name: seccion }).click();
+    await expect(page.getByRole("heading", { level: 1, name: seccion })).toBeVisible();
+    await expect(page.getByRole("button", { name: contenido }).or(page.getByRole("switch", { name: contenido }))).toBeVisible();
+    await sinViolaciones(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByRole("link", { name: "Volver a Cuenta" }).filter({ visible: true }).click();
+    await expect(menu).toBeVisible();
+  }
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true }).click();
+  await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toBeVisible();
+  await page.goto("/cuenta");
+  await expect(page).toHaveURL(/\/entrar\?siguiente=%2Fcuenta$/);
+});

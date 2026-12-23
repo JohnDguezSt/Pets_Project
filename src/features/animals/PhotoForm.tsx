@@ -19,7 +19,7 @@ import { useFocusResult } from "@/features/forms/useFocusResult";
 import { takePendingPhoto } from "@/features/gallery/pending-photo";
 import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
-import { PhotoCropper } from "./PhotoCropper";
+import { PhotoCropper, type PreviewShape } from "./PhotoCropper";
 import type { PhotoFormState } from "./photo-actions";
 import { readTakenOn } from "./photo-date";
 import { type EditablePhoto, openPhoto, prepareUpload, reducePhoto, rotatePhoto } from "./reduce-photo";
@@ -42,11 +42,13 @@ type PhotoFormProps = {
   currentSource?: string;
   /** Abre de una vez el editor con la foto guardada. */
   startReframing?: boolean;
+  /** Formas de la vista previa del editor. */
+  previews?: readonly PreviewShape[];
 };
 
 const idle: PhotoFormState = { status: "idle" };
 
-export function PhotoForm({ upload, remove, secondary, note, step, currentSource, startReframing = false }: PhotoFormProps) {
+export function PhotoForm({ upload, remove, secondary, note, step, currentSource, startReframing = false, previews }: PhotoFormProps) {
   const t = getMessages().animalPhoto;
   const [state, action, pending] = useActionState(upload, idle);
   const [removeState, removeAction] = useActionState(remove ?? (async () => idle), idle);
@@ -249,6 +251,7 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
               onReset={() => setCrop(centeredCrop(photo))}
               onChooseOther={() => inputRef.current?.click()}
               busy={busy || opening}
+              previews={previews}
               footer={actions}
             />
           ) : hasPhoto && !notEditable ? null : (

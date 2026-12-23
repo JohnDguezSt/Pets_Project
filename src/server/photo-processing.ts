@@ -18,7 +18,7 @@ const ACCEPTED_FORMATS = new Set(["jpeg", "png", "webp"]);
 /** Evita imágenes «bomba» (dimensiones enormes en pocos bytes). */
 const MAX_INPUT_PIXELS = 50_000_000;
 
-export type ProcessedPhoto = Record<PhotoSize, Buffer>;
+export type ProcessedPhoto<S extends PhotoSize = PhotoSize> = Record<S, Buffer>;
 export type PhotoProblem = "empty" | "tooLarge" | "format";
 /** Cuadrado elegido en el editor, en píxeles de la foto ya orientada. */
 export type PhotoCrop = { left: number; top: number; size: number };
@@ -51,7 +51,12 @@ function fitCrop(crop: PhotoCrop, width: number, height: number): PhotoCrop {
  * foto ya orientada, que es la que ve la persona. El formato se comprueba
  * leyendo la imagen, sin fiarse del tipo que declara el navegador.
  */
-export async function processPhoto(input: Buffer, crop: PhotoCrop | null = null): Promise<ProcessedPhoto | PhotoProblem> {
+export async function processPhoto<S extends PhotoSize = PhotoSize>(
+  input: Buffer,
+  crop: PhotoCrop | null = null,
+  /** Tamaños que se guardan; por defecto, todos. */
+  sizes: readonly S[] = Object.keys(PHOTO_SIZES) as S[],
+): Promise<ProcessedPhoto<S> | PhotoProblem> {
   if (input.length === 0) return "empty";
   if (input.length > PHOTO_MAX_BYTES) return "tooLarge";
 
@@ -96,8 +101,8 @@ export async function processPhoto(input: Buffer, crop: PhotoCrop | null = null)
   };
 
   try {
-    const [grande, miniatura, original] = await Promise.all([render("grande"), render("miniatura"), render("original")]);
-    return { grande, miniatura, original };
+    const rendered = await Promise.all(sizes.map(async (size) => [size, await render(size)] as const));
+    return Object.fromEntries(rendered) as ProcessedPhoto<S>;
   } catch {
     return "format";
   }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, startTransition, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Alert, FormField, NoticeMotion, SwapMotion } from "@/design-system/patterns";
+import { Alert, FormField, SwapMotion, ToastArea, useToast } from "@/design-system/patterns";
 import { Button, ButtonLink, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { placeholderTone, speciesIcon } from "@/features/animals/species-icon";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
@@ -20,7 +20,6 @@ const PERIODS: readonly { value: Period; icon: IconName }[] = [
   { value: "night", icon: "moon" },
 ];
 const REASONS = ["refused", "forgot", "vomited", "other"] as const;
-const TOAST_MS = 6000;
 
 /** Horas cada 5 minutos para «Corregir» (el control de hora nativo está vetado). */
 const TIME_OPTIONS = Array.from({ length: 288 }, (_, n) => {
@@ -28,7 +27,6 @@ const TIME_OPTIONS = Array.from({ length: 288 }, (_, n) => {
   return { value, label: formatTime(value) };
 });
 
-type Toast = { id: number; text: string; undo?: string };
 type Sheet = { kind: "skip" | "correct" | "already"; dose: TodayDose; givenTime?: string | null } | null;
 
 /**
@@ -52,7 +50,7 @@ export function AgendaView({
   const uid = useId();
   const [view, setView] = useState<View>(initialView);
   const [pet, setPet] = useState(initialPet);
-  const [toast, setToast] = useState<Toast | null>(null);
+  const { toast, notify: show } = useToast();
   const [sheet, setSheet] = useState<Sheet>(null);
   const tabs = useRef<Record<View, HTMLButtonElement | null>>({ today: null, upcoming: null });
   const animals = new Map(data.animals.map((animal) => [animal.id, animal]));
@@ -81,13 +79,13 @@ export function AgendaView({
     chooseView(next, true);
   };
 
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => startTransition(() => setToast(null)), TOAST_MS);
-    return () => clearTimeout(timer);
-  }, [toast]);
-
-  const notify = (text: string, undo?: string) => startTransition(() => setToast({ id: Date.now(), text, undo }));
+  const notify = (text: string, undo?: string) =>
+    show(
+      <>
+        <span>{text}</span>
+        {undo ? <UndoButton doseId={undo} onDone={notify} /> : null}
+      </>,
+    );
   const what = (dose: TodayDose) => `${dose.medication} · ${animals.get(dose.animalId)?.name ?? ""}`;
 
   const shown = (animalId: string) => pet === "all" || pet === animalId;
@@ -173,16 +171,7 @@ export function AgendaView({
         </div>
       </div>
 
-      <div className={styles.toastArea} aria-live="polite">
-        {toast ? (
-          <NoticeMotion key={toast.id}>
-            <div className={styles.toast}>
-              <span>{toast.text}</span>
-              {toast.undo ? <UndoButton doseId={toast.undo} onDone={notify} /> : null}
-            </div>
-          </NoticeMotion>
-        ) : null}
-      </div>
+      <ToastArea toast={toast} />
 
       <DoseSheet sheet={sheet} what={what} onClose={() => setSheet(null)} onDone={notify} onAlready={setSheet} />
     </div>

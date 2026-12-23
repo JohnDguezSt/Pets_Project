@@ -10,5 +10,6 @@ export { Popover } from "./Popover/Popover";
 export { RadioGroup } from "./RadioGroup/RadioGroup";
 export type { RadioOption } from "./RadioGroup/RadioGroup";
 export { Tooltips } from "./Tooltip/Tooltips";
+export { Switch } from "./Switch/Switch";
 export { Card } from "./Card/Card";
 export { Textarea } from "./Textarea/Textarea";
