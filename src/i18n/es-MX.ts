@@ -834,9 +834,7 @@ export const esMX = {
     noneOfKind: "No hay documentos de este tipo. Toca «Agregar documento» para guardar el primero.",
     noneYet: "Aquí van sus recetas y estudios. Toca «Agregar documento» para guardar el primero.",
     emptyTitle: "Empieza por su cartilla",
-    emptyText: "Tómale foto a cada hoja y la tendrás a la mano si te la piden en el veterinario o la pensión.",
-    emptyCard: "Agregar su cartilla",
-    emptyOther: "Tengo una receta o un estudio",
+    emptyText: "Tómale foto a cada hoja y la tendrás a la mano si te la piden en el veterinario o la pensión. También puedes guardar recetas y estudios.",
     readOnly: "Solo su tutor o tutora puede ver sus documentos.",
     usage: (used: string, limit: string) => `Solo tú puedes verlos · ${used} de ${limit} usados`,
     almostFull: (used: string, limit: string) =>

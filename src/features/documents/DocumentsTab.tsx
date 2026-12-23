@@ -44,8 +44,7 @@ export function DocumentsTab({
           </span>
           <h3 className={styles.emptyTitle}>{t.emptyTitle}</h3>
           <p>{t.emptyText}</p>
-          <AddDocument animalId={animalId} label={t.emptyCard} icon="camera" card />
-          <AddDocument animalId={animalId} label={t.emptyOther} variant="ghost" />
+          <AddDocument animalId={animalId} label={t.add} icon="plus" card />
         </div>
         <Report />
         <DocumentViewer animalId={animalId} petName={petName} document={null} onClose={() => setOpenId(null)} />

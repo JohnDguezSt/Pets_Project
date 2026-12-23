@@ -24,7 +24,7 @@ export function AddDocument({
   icon?: IconName;
   /** El formulario se abre en «Cartilla». */
   card?: boolean;
-  variant?: "primary" | "secondary" | "ghost";
+  variant?: "primary" | "secondary";
   size?: "sm";
   className?: string;
 }) {

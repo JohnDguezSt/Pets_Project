@@ -83,7 +83,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await expect(page.getByRole("heading", { name: "Empieza por su cartilla" })).toBeVisible();
   await sinViolaciones(page);
 
-  await page.getByRole("button", { name: "Agregar su cartilla" }).click();
+  await page.getByRole("button", { name: "Agregar documento" }).click();
   await sinViolaciones(page);
   await elegirArchivos(page, /Elegir fotos/, [await foto("1.jpg"), await foto("2.jpg", "#36aaa3")]);
   await expect(page).toHaveURL(/\/documentos\/nuevo\?tipo=cartilla$/);
@@ -215,7 +215,7 @@ test("PDF: se comprime y pierde sus datos ocultos sin tocar el texto", async ({ 
   await crearCuentaConfirmada(page, correoDePrueba("documentos-pdf"));
   const id = await registrarMascota(page, { nombre: "Kira", especie: "Perro" });
   await abrirPestana(page, id);
-  await page.getByRole("button", { name: "Tengo una receta o un estudio" }).click();
+  await page.getByRole("button", { name: "Agregar documento" }).click();
   await elegirArchivos(page, /Elegir un PDF/, [pdf("analisis.pdf", original)]);
   await expect(page.getByText(/«analisis\.pdf» traía archivos adjuntos/)).toBeVisible();
   await page.getByRole("radio", { name: "Estudio" }).check();
