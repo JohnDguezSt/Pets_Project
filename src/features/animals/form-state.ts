@@ -1,5 +1,5 @@
 /** Campos del formulario de alta que pueden mostrar un error. */
-export type AnimalField = "name" | "taxon" | "birth" | "arrived" | "breed" | "marks" | "microchip";
+export type AnimalField = "name" | "taxon" | "birth" | "arrived" | "breed" | "marks" | "alerts" | "microchip";
 
 /** Lo que la persona escribió, para volver a mostrarlo si hay errores. */
 export type AnimalFormValues = {
@@ -19,6 +19,8 @@ export type AnimalFormValues = {
   celebrateMonths?: boolean;
   breed?: string;
   marks?: string;
+  /** Solo al editar: alergias y condiciones. */
+  alerts?: string;
   microchip?: string;
   /** Microchip repetido que la persona ya vio avisado y decidió guardar así. */
   microchipSeen?: string;
@@ -42,3 +44,4 @@ export const OTHER_SPECIES = "lista";
 /** Largos máximos; la base los vuelve a comprobar. */
 export const BREED_MAX = 60;
 export const MARKS_MAX = 300;
+export const ALERTS_MAX = 500;
