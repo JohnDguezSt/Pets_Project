@@ -81,10 +81,10 @@ function History({
   return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : canEdit ? health.history.empty : health.history.emptyReadOnly}</p>;
 }
 
-/** Raza, microchip y señas; si no hay nada, una sola invitación a agregarlos. */
+/** Raza, microchip, señas y alergias; si no hay nada, una sola invitación a agregarlos. */
 function Identity({ animal, editHref }: { animal: AnimalDetail; editHref: `/mis-mascotas/${string}/editar` }) {
   const breed = breedKind(animal.speciesSlug);
-  if (!animal.breed && !animal.microchip && !animal.marks) {
+  if (!animal.breed && !animal.microchip && !animal.marks && !animal.alerts) {
     if (!animal.canEdit) return null;
     return (
       <Link href={editHref} className={styles.identityAdd}>
@@ -121,6 +121,13 @@ function Identity({ animal, editHref }: { animal: AnimalDetail; editHref: `/mis-
           <Icon name="search" />
           <dt>{t.marks}</dt>
           <dd className={styles.marks}>{animal.marks}</dd>
+        </div>
+      ) : null}
+      {animal.alerts ? (
+        <div className={styles.identityItem} data-wide="">
+          <Icon name="stethoscope" />
+          <dt>{t.alerts}</dt>
+          <dd className={styles.marks}>{animal.alerts}</dd>
         </div>
       ) : null}
     </dl>

@@ -1,7 +1,7 @@
 import type { DocumentView } from "./views";
 
 /** «Receta de amoxicilina» → «receta-de-amoxicilina». */
-const slug = (text: string) =>
+export const slug = (text: string) =>
   text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")

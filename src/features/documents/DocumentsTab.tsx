@@ -3,7 +3,7 @@
 import { startTransition, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { SwapMotion } from "@/design-system/patterns";
-import { Button } from "@/design-system/primitives";
+import { Button, ButtonLink } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
 import { AddDocument } from "./AddDocument";
 import { DocumentCard, SheetThumb } from "./DocumentCard";
@@ -47,7 +47,7 @@ export function DocumentsTab({
           <p>{t.emptyText}</p>
           <AddDocument animalId={animalId} label={t.add} icon="plus" query="tipo=cartilla" />
         </div>
-        <Report />
+        <Report animalId={animalId} />
         <DocumentViewer animalId={animalId} petName={petName} document={null} onClose={() => setOpenId(null)} />
       </div>
     );
@@ -75,7 +75,7 @@ export function DocumentsTab({
             )}
           </div>
         </div>
-        <Report />
+        <Report animalId={animalId} />
       </div>
 
       {almostFull ? (
@@ -128,8 +128,8 @@ export function DocumentsTab({
   );
 }
 
-/** Ficha en PDF: llega en el último paso del hito 4. */
-function Report() {
+/** Entrada a la ficha en PDF. */
+function Report({ animalId }: { animalId: string }) {
   const t = getMessages().documents;
   return (
     <div className={styles.tile} data-tone="report">
@@ -139,7 +139,9 @@ function Report() {
       <div className={styles.tileText}>
         <h4 className={styles.tileTitle}>{t.reportTitle}</h4>
         <p>{t.reportText}</p>
-        <span className={styles.soon}>{getMessages().health.soonTag}</span>
+        <ButtonLink href={`/mis-mascotas/${animalId}/ficha`} variant="secondary" size="sm">
+          {t.reportMake}
+        </ButtonLink>
       </div>
     </div>
   );

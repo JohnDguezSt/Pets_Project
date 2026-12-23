@@ -12,7 +12,7 @@ import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
-import { type AnimalField, type AnimalFormState, type AnimalFormValues, BREED_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
+import { type AnimalField, type AnimalFormState, type AnimalFormValues, BREED_MAX, ALERTS_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { quickPickIcon } from "./species-icon";
 import { Stepper } from "./Stepper";
 import styles from "./AnimalForm.module.css";
@@ -40,7 +40,7 @@ type AnimalFormProps = FieldsProps & {
 };
 
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
-const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, microchip: 4 };
+const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, alerts: 4, microchip: 4 };
 
 /** Último paso del formulario: ahí se guarda. La foto (paso 5) va en otra pantalla. */
 const LAST_STEP = 4;
@@ -469,7 +469,26 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
       ) : null}
 
       <div className={styles.step} hidden={hiddenUnless(4)}>
-        <MarksField id={id("marks")} defaultValue={values.marks} error={errors.marks} />
+        <CountedField
+          id={id("marks")}
+          name="marks"
+          label={t.marks}
+          hint={t.marksHint}
+          max={MARKS_MAX}
+          defaultValue={values.marks}
+          error={errors.marks}
+        />
+        {wizard ? null : (
+          <CountedField
+            id={id("alerts")}
+            name="alerts"
+            label={t.alerts}
+            hint={t.alertsHint}
+            max={ALERTS_MAX}
+            defaultValue={values.alerts}
+            error={errors.alerts}
+          />
+        )}
         <FormField
           id={id("microchip")}
           label={<OptionalLabel>{t.microchip}</OptionalLabel>}
@@ -512,18 +531,34 @@ function OptionalLabel({ children }: { children: string }) {
   );
 }
 
-function MarksField({ id, defaultValue = "", error }: { id: string; defaultValue?: string; error?: string }) {
-  const t = getMessages().animalForm;
+/** Texto de varios renglones con lo que lleva escrito: señas o alergias. */
+function CountedField({
+  id,
+  name,
+  label,
+  hint,
+  max,
+  defaultValue = "",
+  error,
+}: {
+  id: string;
+  name: string;
+  label: string;
+  hint: string;
+  max: number;
+  defaultValue?: string;
+  error?: string;
+}) {
   const [length, setLength] = useState(defaultValue.replace(/\r\n?/g, "\n").length);
   return (
     <FormField
       id={id}
-      label={<OptionalLabel>{t.marks}</OptionalLabel>}
+      label={<OptionalLabel>{label}</OptionalLabel>}
       hint={
         <span className={styles.counted}>
-          <span>{t.marksHint}</span>
+          <span>{hint}</span>
           <span>
-            {length}/{MARKS_MAX}
+            {length}/{max}
           </span>
         </span>
       }
@@ -532,8 +567,8 @@ function MarksField({ id, defaultValue = "", error }: { id: string; defaultValue
       {(control) => (
         <Textarea
           {...control}
-          name="marks"
-          maxLength={MARKS_MAX}
+          name={name}
+          maxLength={max}
           defaultValue={defaultValue}
           onChange={(event) => setLength(event.target.value.length)}
         />
