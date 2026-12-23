@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { Icon } from "@/design-system/icons";
 import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { locale, getMessages } from "@/i18n";
 import { ScreenBar } from "@/features/animals/ScreenBar";
+import { LinkedDocuments } from "@/features/documents/LinkedDocuments";
+import { documentView } from "@/features/documents/views";
 import { voidHealth } from "@/features/health/actions";
 import { formatRecordDate, formatWeight } from "@/features/health/format";
 import { KindDot } from "@/features/health/HealthParts";
@@ -13,6 +16,7 @@ import { VoidDialog } from "@/features/health/VoidDialog";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listDocuments } from "@/server/documents";
 import {
   getHealthRecord,
   type HealthRecord,
@@ -103,11 +107,12 @@ async function RecordDetail({
 }: PageProps<"/mis-mascotas/[id]/registros/[registro]">) {
   const { id, registro } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/registros/${registro}`);
-  const [animal, found, timeZone, partyId, query] = await Promise.all([
+  const [animal, found, timeZone, partyId, documents, query] = await Promise.all([
     getMyAnimal(id),
     getHealthRecord(id, registro),
     getMyTimeZone(user.id),
     getMyPartyId(user.id),
+    listDocuments(id),
     searchParams,
   ]);
   if (!animal || !found) notFound();
@@ -121,9 +126,13 @@ async function RecordDetail({
       timeZone,
     }).format(new Date(iso));
   const voided = record.status === "voided";
-  const notice = { corregido: t.notices.corrected, anulado: t.notices.voided }[
+  const notice = { corregido: t.notices.corrected, anulado: t.notices.voided, documento: getMessages().documents.saved }[
     String(query.aviso)
   ];
+  const today = toIsoDate(todayIn(timeZone));
+  const attached = documents
+    .filter((item) => item.recordId === record.id)
+    .map((item) => documentView(item, today, { records: [record], treatments: [] }));
   const corrections = record.version - 1;
 
   return (
@@ -169,6 +178,16 @@ async function RecordDetail({
 
       <Fields data={record} />
 
+      {animal.canEdit ? (
+        <LinkedDocuments
+          animalId={animal.id}
+          petName={animal.name}
+          documents={attached}
+          addQuery={voided ? undefined : `registro=${record.id}`}
+          freshId={typeof query.documento === "string" ? query.documento : undefined}
+        />
+      ) : null}
+
       <section className={styles.provenance} aria-labelledby="provenance-title">
         <h3 id="provenance-title" className={styles.provenanceTitle}>
           {t.detail.provenance}
@@ -179,10 +198,12 @@ async function RecordDetail({
             ? t.detail.createdByYou(instant(record.createdAt))
             : t.detail.createdByOther(instant(record.createdAt))}
         </p>
-        <p className={styles.provenanceRow}>
-          <Icon name="fileText" size="sm" />
-          {t.detail.noDocument}
-        </p>
+        {animal.canEdit ? (
+          <p className={styles.provenanceRow}>
+            <Icon name="fileText" size="sm" />
+            {attached.length > 0 ? t.detail.withDocument : t.detail.noDocument}
+          </p>
+        ) : null}
         <p className={styles.provenanceRow}>
           <Icon name="history" size="sm" />
           {corrections > 0

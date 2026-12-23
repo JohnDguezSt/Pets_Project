@@ -14,7 +14,7 @@ export function AddDocument({
   animalId,
   label,
   icon,
-  card = false,
+  query,
   variant,
   size,
   className,
@@ -22,8 +22,8 @@ export function AddDocument({
   animalId: string;
   label: string;
   icon?: IconName;
-  /** El formulario se abre en «Cartilla». */
-  card?: boolean;
+  /** Lo que el formulario ya trae elegido: «tipo=cartilla», «registro=…» o «tratamiento=…». */
+  query?: string;
   variant?: "primary" | "secondary";
   size?: "sm";
   className?: string;
@@ -41,7 +41,7 @@ export function AddDocument({
           onFiles={(files) => {
             leavePendingFiles(files);
             setOpen(false);
-            router.push(`/mis-mascotas/${animalId}/documentos/nuevo${card ? "?tipo=cartilla" : ""}`);
+            router.push(`/mis-mascotas/${animalId}/documentos/nuevo${query ? `?${query}` : ""}`);
           }}
         />
       </Sheet>

@@ -6,9 +6,10 @@ import { SwapMotion } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
 import { AddDocument } from "./AddDocument";
+import { DocumentCard, SheetThumb } from "./DocumentCard";
 import styles from "./Documents.module.css";
 import { DocumentViewer } from "./DocumentViewer";
-import type { DocumentsView, DocumentView } from "./views";
+import type { DocumentsView } from "./views";
 
 const FILTERS = ["all", "prescription", "study", "other"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -44,7 +45,7 @@ export function DocumentsTab({
           </span>
           <h3 className={styles.emptyTitle}>{t.emptyTitle}</h3>
           <p>{t.emptyText}</p>
-          <AddDocument animalId={animalId} label={t.add} icon="plus" card />
+          <AddDocument animalId={animalId} label={t.add} icon="plus" query="tipo=cartilla" />
         </div>
         <Report />
         <DocumentViewer animalId={animalId} petName={petName} document={null} onClose={() => setOpenId(null)} />
@@ -70,7 +71,7 @@ export function DocumentsTab({
                 {t.cardOpen}
               </Button>
             ) : (
-              <AddDocument animalId={animalId} label={t.cardAdd} variant="secondary" size="sm" card />
+              <AddDocument animalId={animalId} label={t.cardAdd} variant="secondary" size="sm" query="tipo=cartilla" />
             )}
           </div>
         </div>
@@ -124,34 +125,6 @@ export function DocumentsTab({
 
       <DocumentViewer animalId={animalId} petName={petName} document={opened} onClose={() => setOpenId(null)} />
     </div>
-  );
-}
-
-function DocumentCard({ item, fresh, onOpen }: { item: DocumentView; fresh: boolean; onOpen: () => void }) {
-  return (
-    <button type="button" className={styles.card} data-fresh={fresh || undefined} aria-haspopup="dialog" onClick={onOpen}>
-      <SheetThumb sheet={item.sheets[0]} />
-      <span className={styles.cardText}>
-        <b className={styles.cardTitle}>{item.title}</b>
-        {item.detail ? <span>{item.detail}</span> : null}
-        <span>{item.contents}</span>
-      </span>
-      <Icon name="chevronRight" className={styles.chevron} />
-    </button>
-  );
-}
-
-function SheetThumb({ sheet }: { sheet: DocumentView["sheets"][number] | undefined }) {
-  if (sheet?.thumbnail) {
-    // Hoja privada: no pasa por la optimización de Next.
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={sheet.thumbnail} alt="" loading="lazy" className={styles.thumb} />;
-  }
-  return (
-    <span className={styles.pdf}>
-      <Icon name="fileText" />
-      {getMessages().documents.pdf}
-    </span>
   );
 }
 

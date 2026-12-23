@@ -66,15 +66,18 @@ export default function AnimalProfilePage(
 /** Historial filtrado por tipo, o un aviso si no hay nada de ese tipo. */
 function History({
   records,
+  documented,
   kind,
   canEdit,
 }: {
   records: HealthRecord[];
+  /** Registros con algún documento adjunto. */
+  documented: ReadonlySet<string>;
   kind?: HealthRecord["kind"];
   canEdit: boolean;
 }) {
   const shown = kind ? records.filter((record) => record.kind === kind) : records;
-  if (shown.length > 0) return <HistoryList records={shown} />;
+  if (shown.length > 0) return <HistoryList records={shown} documented={documented} />;
   return <p className={styles.historyEmpty}>{records.length > 0 ? health.history.emptyFiltered : canEdit ? health.history.empty : health.history.emptyReadOnly}</p>;
 }
 
@@ -229,6 +232,7 @@ async function Profile({
   const facts = factsOf(animal);
   const views = photoViews(photos, animal.photoPath, animal.name, facts);
   const finished = treatments.some((item) => item.status !== "active");
+  const documented = new Set(documents.flatMap((item) => item.recordId ?? []));
   const summary = summarize(records, todayIso);
   const age = birth
     ? formatAge(
@@ -434,7 +438,7 @@ async function Profile({
                 <DocumentsTab
                   animalId={animal.id}
                   petName={animal.name}
-                  documents={documentViews(documents, usage, todayIso, timeZone)}
+                  documents={documentViews(documents, usage, todayIso, timeZone, { records, treatments })}
                   freshId={typeof query.documento === "string" ? query.documento : undefined}
                 />
               ) : (
@@ -467,13 +471,13 @@ async function Profile({
             history={{
               todo: (
                 <>
-                  {records.length > 0 || !finished ? <History records={records} canEdit={animal.canEdit} /> : null}
+                  {records.length > 0 || !finished ? <History records={records} documented={documented} canEdit={animal.canEdit} /> : null}
                   <FinishedCare treatments={treatments} today={todayIso} />
                 </>
               ),
-              vacunas: <History records={records} kind="vaccine" canEdit={animal.canEdit} />,
-              peso: <History records={records} kind="weight" canEdit={animal.canEdit} />,
-              notas: <History records={records} kind="note" canEdit={animal.canEdit} />,
+              vacunas: <History records={records} documented={documented} kind="vaccine" canEdit={animal.canEdit} />,
+              peso: <History records={records} documented={documented} kind="weight" canEdit={animal.canEdit} />,
+              notas: <History records={records} documented={documented} kind="note" canEdit={animal.canEdit} />,
               tratamientos: finished ? <FinishedCare treatments={treatments} today={todayIso} /> : null,
             }}
           />

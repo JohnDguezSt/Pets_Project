@@ -3,6 +3,7 @@ import { type DocumentKind, formatBytes, isAlmostFull, type Usage } from "@/doma
 import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import { type AnimalDocument, sheetUrl } from "@/server/documents";
+import { type DocumentLinkView, linkValue, linkView } from "./links";
 
 export type SheetView = { id: string; isPdf: boolean; size: string; src: string; thumbnail: string | null };
 
@@ -15,6 +16,8 @@ export type DocumentView = {
   detail: string;
   /** «3 hojas» o «PDF de 1.2 MB». */
   contents: string;
+  /** Registro o tratamiento del que es. */
+  link: DocumentLinkView | null;
   sheets: SheetView[];
 };
 
@@ -54,23 +57,35 @@ export const placeholderTitles = (today: string): Record<DocumentKind, string> =
   other: defaultTitle("other", today, today),
 });
 
-export function documentViews(items: readonly AnimalDocument[], usage: Usage, today: string, timeZone: string): DocumentsView {
+/** Con qué registros y tratamientos pueden estar relacionados. */
+type Linkable = Parameters<typeof linkView>[1];
+
+export function documentView(item: AnimalDocument, today: string, linkable: Linkable): DocumentView {
   const t = getMessages().documents;
-  const view = (item: AnimalDocument): DocumentView => {
-    const photos = item.sheets.filter((sheet) => !sheet.isPdf).length;
-    const pdfs = item.sheets.filter((sheet) => sheet.isPdf);
-    const size = formatBytes(pdfs.reduce((total, sheet) => total + sheet.bytes, 0));
-    const pdfText = pdfs.length === 1 ? t.pdfOf(size) : t.pdfs(pdfs.length, size);
-    const date = item.issuedOn && item.precision ? formatRecordDate(item.issuedOn, item.precision, "short") : null;
-    return {
-      id: item.id,
-      kind: item.kind,
-      title: item.title ?? defaultTitle(item.kind, item.precision === "day" ? item.issuedOn : null, today),
-      detail: [date, item.provider].filter(Boolean).join(" · "),
-      contents: pdfs.length === 0 ? t.sheets(photos) : photos === 0 ? pdfText : t.and(t.sheets(photos), pdfText),
-      sheets: sheetViews(item),
-    };
+  const photos = item.sheets.filter((sheet) => !sheet.isPdf).length;
+  const pdfs = item.sheets.filter((sheet) => sheet.isPdf);
+  const size = formatBytes(pdfs.reduce((total, sheet) => total + sheet.bytes, 0));
+  const pdfText = pdfs.length === 1 ? t.pdfOf(size) : t.pdfs(pdfs.length, size);
+  const date = item.issuedOn && item.precision ? formatRecordDate(item.issuedOn, item.precision, "short") : null;
+  return {
+    id: item.id,
+    kind: item.kind,
+    title: item.title ?? defaultTitle(item.kind, item.precision === "day" ? item.issuedOn : null, today),
+    detail: [date, item.provider].filter(Boolean).join(" · "),
+    contents: pdfs.length === 0 ? t.sheets(photos) : photos === 0 ? pdfText : t.and(t.sheets(photos), pdfText),
+    link: linkView(linkValue(item), linkable),
+    sheets: sheetViews(item),
   };
+}
+
+export function documentViews(
+  items: readonly AnimalDocument[],
+  usage: Usage,
+  today: string,
+  timeZone: string,
+  linkable: Linkable,
+): DocumentsView {
+  const view = (item: AnimalDocument) => documentView(item, today, linkable);
   const card = items.find((item) => item.kind === "vaccination_card");
   return {
     card: card

@@ -143,7 +143,7 @@ const problemOf = (code: string | undefined): DocumentProblem => {
   }
 };
 
-export type DocumentFields = { kind: DocumentKind; title: string | null; issuedOn: string | null; provider: string | null };
+export type DocumentFields = Pick<AnimalDocument, "kind" | "title" | "issuedOn" | "provider" | "recordId" | "treatmentId">;
 
 const fieldParams = (fields: DocumentFields) => ({
   p_kind: fields.kind,
@@ -151,6 +151,8 @@ const fieldParams = (fields: DocumentFields) => ({
   p_issued_on: fields.issuedOn ?? undefined,
   p_issued_precision: fields.issuedOn ? ("day" as const) : undefined,
   p_provider: fields.provider ?? undefined,
+  p_record_id: fields.recordId ?? undefined,
+  p_treatment_id: fields.treatmentId ?? undefined,
 });
 
 /** Registra un documento con hojas ya subidas; si es cartilla y ya hay una, se las agrega. */
@@ -187,8 +189,6 @@ export async function updateDocumentRow(
     ...(fields.issuedOn && fields.issuedOn === document.issuedOn && document.precision
       ? { p_issued_precision: document.precision }
       : {}),
-    p_record_id: document.recordId ?? undefined,
-    p_treatment_id: document.treatmentId ?? undefined,
   });
   if (update.error) return problemOf(update.error.code);
 

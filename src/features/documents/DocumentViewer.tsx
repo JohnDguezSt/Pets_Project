@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import { type KeyboardEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import menu from "@/features/health/RegisterMenu.module.css";
@@ -49,19 +49,17 @@ export function DocumentViewer({
   const open = opened !== null;
   const openId = opened?.id;
 
+  // Next conserva las pantallas que se ocultan: al irse a «Editar datos» también debe cerrarse,
+  // porque una ventana modal abierta, aunque no se vea, bloquea la pantalla siguiente.
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (!dialog || !open) return;
+    if (!dialog.open) dialog.showModal();
+    return () => dialog.close();
   }, [open]);
   useLayoutEffect(() => {
     if (openId) trackRef.current?.scrollTo({ left: 0, behavior: "instant" });
   }, [openId]);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    return () => dialog?.close();
-  }, []);
 
   if (!item) return null;
   const { sheets } = item;
@@ -280,7 +278,7 @@ export function DocumentViewer({
         locked={deleting}
         onClose={() => setPanel((value) => (value === "delete" ? null : value))}
       >
-        <p>{t.deleteText(item.title)}</p>
+        <p>{t.deleteText(item.title, item.link?.text)}</p>
         {message ? (
           <p role="alert" className={styles.message}>
             {message}

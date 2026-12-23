@@ -31,7 +31,7 @@ import { processSheet } from "@/server/photo-processing";
 
 const t = getMessages().documents;
 
-export type DocumentInput = { kind: string; title: string; issuedOn: string; provider: string };
+export type DocumentInput = { kind: string; title: string; issuedOn: string; provider: string; link: string };
 export type DocumentField = "title" | "issuedOn" | "provider";
 type Failure = {
   ok: false;
@@ -74,6 +74,8 @@ const input = z.object({
     .string()
     .refine((value) => value === "" || (parseCivilDate(value) !== null && value >= "1900-01-01"), t.errors.invalidDate)
     .transform((value) => value || null),
+  /** «registro:<id>», «tratamiento:<id>» o vacío. La base revisa que sea de este animal. */
+  link: z.union([z.literal(""), z.templateLiteral([z.enum(["registro", "tratamiento"]), ":", z.uuid()])]),
 });
 const ids = z.array(z.uuid()).max(MAX_SHEETS);
 
@@ -88,7 +90,13 @@ async function readFields(raw: DocumentInput): Promise<DocumentFields | Failure>
   if (user && parsed.data.issuedOn && parsed.data.issuedOn > toIsoDate(todayIn(await getMyTimeZone(user.id)))) {
     return fail(t.errors.review, { fieldErrors: { issuedOn: t.errors.futureDate } });
   }
-  return parsed.data;
+  const { link, ...fields } = parsed.data;
+  const [target, id = null] = link.split(":");
+  return {
+    ...fields,
+    recordId: target === "registro" ? id : null,
+    treatmentId: target === "tratamiento" ? id : null,
+  };
 }
 
 const problem = (kind: DocumentProblem, rest?: Omit<Failure, "ok" | "message">) =>
