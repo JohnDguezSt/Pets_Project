@@ -64,7 +64,25 @@ export const esMX = {
     future: "Futuro",
     quickActions: {
       title: "Acciones rápidas",
-      text: "Agendar cita, registrar salud y ver expediente llegan con los módulos de cuidados y expediente.",
+      labels: {
+        vaccine: "Vacuna",
+        treatment: "Tratamiento",
+        weight: "Peso",
+        note: "Nota",
+        document: "Documento",
+        report: "Ficha PDF",
+      },
+      /** Qué se va a hacer, al elegir la mascota. */
+      titles: {
+        vaccine: "Registrar vacuna",
+        treatment: "Registrar tratamiento",
+        weight: "Registrar peso",
+        note: "Registrar nota",
+        document: "Agregar documento",
+        report: "Ficha para el veterinario",
+      },
+      noPetsTitle: "Primero, tu mascota",
+      noPetsText: (action: string) => `Regístrala con su nombre y especie. Después podrás usar «${action}» desde aquí.`,
     },
     nextCare: {
       title: "Próximos cuidados",

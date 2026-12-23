@@ -14,7 +14,8 @@ type Option = {
   icon: IconName;
 };
 
-const options: readonly Option[] = [
+/** Lo que se puede registrar; también lo usan las «Acciones rápidas» de Inicio. */
+export const registerOptions: readonly Option[] = [
   { path: "registrar/vacuna", kind: "vaccine", icon: "syringe" },
   { path: "registrar/tratamiento", kind: "treatment", icon: "pill" },
   { path: "registrar/peso", kind: "weight", icon: "weight" },
@@ -126,7 +127,7 @@ export function RegisterMenu({
               className={`${styles.list} enterList`}
               key={animalId}
             >
-              {options.map((option) => (
+              {registerOptions.map((option) => (
                 <li key={option.path}>
                   <Link
                     href={`/mis-mascotas/${animalId}/${option.path}`}

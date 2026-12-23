@@ -354,6 +354,7 @@
     }
 
     .future,
+    .quickActions,
     .nextCare,
     .sideBanner {
       grid-column: span 4;

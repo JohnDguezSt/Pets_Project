@@ -104,6 +104,8 @@
   }
 
   .pet {
+    --initial-size: var(--font-size-20);
+
     flex: none;
     inline-size: var(--size-12);
     block-size: var(--size-12);
@@ -142,6 +144,11 @@
   .dot[data-kind="document"] {
     background-color: var(--color-tile-violet);
     color: var(--color-text-link);
+  }
+
+  .dot[data-kind="report"] {
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
   }
 
   .dot[data-kind="danger"] {
