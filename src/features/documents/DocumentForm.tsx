@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, startTransition, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { Alert, FormField } from "@/design-system/patterns";
-import { Button, DatePicker, Input, RadioGroup } from "@/design-system/primitives";
+import { Button, DatePicker, Input, RadioGroup, Select, type SelectItem } from "@/design-system/primitives";
 import {
   DOCUMENT_KINDS,
   type DocumentKind,
@@ -52,6 +52,12 @@ type DocumentFormProps = {
   initialKind: DocumentKind;
   /** Nombres que propone la app con la fecha de hoy, por tipo. */
   placeholders: Record<DocumentKind, string>;
+  /** Registros y tratamientos con los que se puede relacionar; vacío si no hay ninguno. */
+  links: SelectItem[];
+  /** El que ya viene elegido. */
+  initialLink: string;
+  /** Se llegó desde ese registro: al guardar se regresa a él. */
+  origin?: string;
   /** «Editar datos» de un documento guardado. */
   document?: { id: string; title: string; issuedOn: string; provider: string; sheets: SheetView[] };
 };
@@ -131,6 +137,9 @@ function Fields({
   hasCard,
   initialKind,
   placeholders,
+  links,
+  initialLink,
+  origin,
   document,
   files: chosen,
   onSaved,
@@ -230,11 +239,14 @@ function Fields({
   const isCard = kind === "vaccination_card";
   const joinsCard = isCard && hasCard;
   const preparing = items.some((item) => !item.saved && !item.blob);
-  const kinds = DOCUMENT_KINDS.filter((value) => !(document && hasCard && value === "vaccination_card" && initialKind !== value));
+  // La cartilla es una sola y no se relaciona con un registro.
+  const kinds = DOCUMENT_KINDS.filter(
+    (value) => value !== "vaccination_card" || initialKind === value || !(origin || (document && hasCard)),
+  );
 
   const save = async (form: FormData) => {
     const text = (field: string) => (isCard ? "" : String(form.get(field) ?? ""));
-    const input = { kind, title: text("title"), issuedOn: text("issued_on"), provider: text("provider") };
+    const input = { kind, title: text("title"), issuedOn: text("issued_on"), provider: text("provider"), link: text("link") };
     const waiting = items.filter((item) => !item.sheetId);
     setProblem(NO_PROBLEM);
     const sheetIds = new Map(items.map((item) => [item.key, item.sheetId]));
@@ -270,7 +282,8 @@ function Fields({
     }
     const notice = document ? "documento-cambios" : joinsCard ? "cartilla" : "documento";
     onSaved();
-    startTransition(() => router.push(`/mis-mascotas/${animalId}?vista=documentos&documento=${result.id}&aviso=${notice}`));
+    const back = origin && input.link === initialLink ? `${origin}?` : `/mis-mascotas/${animalId}?vista=documentos&`;
+    startTransition(() => router.push(`${back}documento=${result.id}&aviso=${notice}`));
     return true;
   };
 
@@ -411,6 +424,13 @@ function Fields({
               <Input {...control} name="provider" autoComplete="off" maxLength={PROVIDER_MAX} defaultValue={document?.provider} />
             )}
           </FormField>
+          {links.length > 0 ? (
+            <FormField id={`${uid}link`} label={<>{t.form.link} {optional}</>}>
+              {(control) => (
+                <Select {...control} name="link" options={links} defaultValue={initialLink} placeholder={t.form.linkChoose} />
+              )}
+            </FormField>
+          ) : null}
         </div>
 
         <Button

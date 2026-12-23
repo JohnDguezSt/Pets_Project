@@ -252,7 +252,14 @@ export function describe(record: HealthRecord): {
 }
 
 /** Historial por mes, lo más reciente arriba (maqueta, sección 14). */
-export function HistoryList({ records }: { records: readonly HealthRecord[] }) {
+export function HistoryList({
+  records,
+  documented,
+}: {
+  records: readonly HealthRecord[];
+  /** Registros con algún documento adjunto. */
+  documented: ReadonlySet<string>;
+}) {
   const t = getMessages().health;
   const groups: { key: string; label: string; records: HealthRecord[] }[] = [];
   for (const record of records) {
@@ -294,7 +301,7 @@ export function HistoryList({ records }: { records: readonly HealthRecord[] }) {
                         {title}
                       </span>
                       <span className={styles.itemMeta}>{meta}</span>
-                      {voided || record.version > 1 || (next && !voided) ? (
+                      {voided || record.version > 1 || (next && !voided) || documented.has(record.id) ? (
                         <span className={styles.tags}>
                           {voided ? (
                             <span className={styles.badge} data-tone="voided">
@@ -311,6 +318,11 @@ export function HistoryList({ records }: { records: readonly HealthRecord[] }) {
                               {t.history.next(
                                 formatRecordDate(next, "day", "short"),
                               )}
+                            </span>
+                          ) : null}
+                          {documented.has(record.id) ? (
+                            <span className={styles.badge} data-tone="document">
+                              {t.detail.withDocument}
                             </span>
                           ) : null}
                         </span>

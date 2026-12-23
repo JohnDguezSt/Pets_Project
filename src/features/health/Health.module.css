@@ -359,6 +359,12 @@
     color: var(--color-future-text);
   }
 
+  .badge[data-tone="document"] {
+    border-color: var(--color-accent-teal);
+    background-color: var(--color-tile-teal);
+    color: var(--color-text-on-accent);
+  }
+
   .badge[data-tone="next"] {
     border-color: var(--color-accent-amber);
     background-color: var(--color-tile-amber);
