@@ -98,7 +98,7 @@ test.describe("recorridos", () => {
 
     await page.goto("/mis-mascotas");
     await expect(visible(page, "Aún no tienes mascotas")).toBeVisible();
-    await enlace(page, /Ya no están contigo/).click();
+    await enlace(page, "Ya no están contigo (1)").click();
     await expect(page.getByRole("region", { name: "En tu recuerdo" }).getByRole("link", { name: /Max/ })).toBeVisible();
     await sinViolaciones(page);
     await page.getByRole("region", { name: "En tu recuerdo" }).getByRole("link", { name: /Max/ }).click();
@@ -127,7 +127,7 @@ test.describe("recorridos", () => {
     await expect(visible(page, "Max volvió a Mis mascotas")).toBeVisible();
     await expect(page).toHaveURL(/\/mis-mascotas$/);
     await expect(enlace(page, /Max/)).toBeVisible();
-    await expect(visible(page, "Ya no están contigo")).toHaveCount(0);
+    await expect(visible(page, /Ya no están contigo/)).toHaveCount(0);
   });
 
   test("archivar detiene el tratamiento y al volver sigue; mientras, solo se consulta", async ({ page }) => {
@@ -216,7 +216,10 @@ test.describe("recorridos", () => {
 
     await expect(page).toHaveURL(new RegExp(`${id}$`));
     await expect(altar).toHaveAccessibleName(/una vela apagada, girasoles, estambre, ratón, pelota, papel picado/);
-    await expect(altar.locator("image")).toHaveAttribute("href", /^\/fotos\//);
+    const fotos = page.locator("main img[src^='/fotos/']").filter({ visible: true });
+    await expect(fotos.first()).toBeVisible();
+    // Con una sola foto el marco no cambia.
+    await expect(boton(page, "Detener las fotos")).toHaveCount(0);
     await boton(page, "Encender la vela").click();
     await expect(visible(page, "Encendida hasta mañana")).toBeVisible();
     await expect(altar).toHaveAccessibleName(/una vela encendida/);
@@ -234,6 +237,85 @@ test.describe("recorridos", () => {
     await expect(visible(page, /Quitaste el altar/)).toBeVisible();
     await expect(altar).toHaveCount(0);
     await expect(enlace(page, "Ponerle un altar")).toBeVisible();
+  });
+
+  test("registrar a quien ya no está: su recuerdo, sus fotos en el altar y el enlace del perfil", async ({ page }) => {
+    test.slow();
+    await crearCuentaConfirmada(page, correoDePrueba("recuerdo"));
+    await page.goto("/mis-mascotas/nueva");
+    await enlace(page, "¿Ya no está contigo?").click();
+    await expect(page.getByRole("heading", { level: 1, name: "Guardar su recuerdo" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await boton(page, "Continuar").click();
+    await expect(visible(page, "Paso 1 de 4 · Nombre, especie y raza")).toBeVisible();
+    await page.getByLabel("Nombre").filter({ visible: true }).fill("Canela");
+    await page.getByRole("radio", { name: "Perro", exact: true }).check();
+    await boton(page, "Continuar").click();
+    await expect(visible(page, "Paso 2 de 4 · Sus fechas (opcional)")).toBeVisible();
+    await sinViolaciones(page);
+
+    // Falleció antes de nacer: vuelve a ese paso y conserva lo escrito.
+    const nacio = page.getByRole("region", { name: "¿Cuándo nació?" });
+    const fallecio = page.getByRole("region", { name: "¿Cuándo falleció?" });
+    await nacio.getByLabel("Año", { exact: true }).last().fill("2010");
+    await fallecio.getByLabel("Año", { exact: true }).last().fill("2009");
+    await boton(page, "Continuar").click();
+    await page.getByLabel(/Unas palabras/).filter({ visible: true }).fill("Siempre en la puerta.");
+    await boton(page, "Guardar y seguir").click();
+    await expect(visible(page, /Revisa la fecha/)).toBeVisible();
+    await expect(visible(page, /Paso 2 de 4/)).toBeVisible();
+    await expect(nacio.getByLabel("Año", { exact: true }).last()).toHaveValue("2010");
+    await fallecio.getByLabel("Año", { exact: true }).last().fill("2022");
+    await boton(page, "Continuar").click();
+    await boton(page, "Guardar y seguir").click();
+
+    await expect(page).toHaveURL(/\/foto\?alta=1$/);
+    const id = new URL(page.url()).pathname.split("/")[2]!;
+    await expect(visible(page, "Paso 4 de 4 · Su foto (opcional)")).toBeVisible();
+    const foto = async (background: string) => ({
+      name: "foto.jpg",
+      mimeType: "image/jpeg",
+      buffer: await sharp({ create: { width: 900, height: 900, channels: 3, background } }).jpeg().toBuffer(),
+    });
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles(await foto("#c98a3a"));
+    await boton(page, "Guardar foto").click();
+    // Sin «¡Listo!»: termina en su recuerdo.
+    await expect(page).toHaveURL(new RegExp(`${id}\\?foto=`));
+    await expect(visible(page, "2010 – 2022")).toBeVisible();
+    await expect(visible(page, "Siempre en la puerta.")).toBeVisible();
+    await page.goto(`/mis-mascotas/${id}/foto?nueva=1`);
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles(await foto("#36aaa3"));
+    await boton(page, "Guardar foto").click();
+    await expect(page).toHaveURL(/aviso=foto/);
+
+    await page.goto(`/mis-mascotas/${id}/altar`);
+    await page.waitForLoadState("networkidle");
+    await boton(page, "Guardar altar").click();
+    await expect(page).toHaveURL(new RegExp(`${id}$`));
+    // Dos fotos: la del marco cambia sola, y tocarlo la detiene.
+    const puesta = page.locator("main img[data-shown]").filter({ visible: true });
+    const primera = await puesta.getAttribute("src");
+    await expect(puesta).not.toHaveAttribute("src", primera!, { timeout: 9000 });
+    await sinViolaciones(page);
+    await boton(page, "Detener las fotos").click();
+    await expect(visible(page, "Las fotos se detuvieron")).toBeVisible();
+    await expect(boton(page, "Seguir cambiando las fotos")).toBeVisible();
+
+    // Solo hay quien ya no está: el enlace sigue a la mano.
+    await page.goto("/mis-mascotas");
+    await enlace(page, "Ya no están contigo (1)").click();
+    await expect(enlace(page, "Agregar a alguien más")).toHaveAttribute("href", "/mis-mascotas/anteriores/agregar");
+
+    // Desde el perfil de una mascota activa se llega a las mismas opciones que en Editar.
+    const activa = await registrarMascota(page, { nombre: "Zeus", especie: "Perro" });
+    await page.goto(`/mis-mascotas/${activa}`);
+    await page.waitForLoadState("networkidle");
+    await boton(page, "¿Zeus ya no está contigo?").click();
+    await expect(page.getByRole("dialog", { name: "¿Qué pasó con Zeus?" })).toBeVisible();
+    await enlace(page, /Falleció/).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Despedir a Zeus" })).toBeVisible();
   });
 
   test("aniversario: apagado de entrada; al pedirlo, una tarjeta en Inicio", async ({ page }) => {

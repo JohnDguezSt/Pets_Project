@@ -10,6 +10,7 @@ import {
 import { PhotoForm } from "@/features/animals/PhotoForm";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ScreenBar } from "@/features/animals/ScreenBar";
+import { REMEMBER_ICONS } from "@/features/farewell/remember-state";
 import { AppShell } from "@/features/shell/AppShell";
 import { CornerBlob } from "@/features/shell/CornerBlob";
 import { Icon } from "@/design-system/icons";
@@ -22,6 +23,7 @@ import styles from "./page.module.css";
 import { FormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().animalPhoto;
+const remember = getMessages().farewell.remember;
 
 export const metadata: Metadata = {
   title: getMessages().animalProfile.photoAdd,
@@ -57,6 +59,8 @@ async function Photo({
   if (!animal || !animal.canKeep) notFound();
 
   const registering = query.alta === "1";
+  /** Quien ya falleció termina en su recuerdo, sin «¡Listo!». */
+  const remembering = registering && animal.status === "deceased";
   const milestone = parseMilestone(query.festejo);
   const adding = !registering && (milestone !== null || query.nueva === "1");
   /** Desde la foto en grande: abre directo el editor y regresa a la galería. */
@@ -73,14 +77,14 @@ async function Photo({
       ? `${profileHref}?vista=fotos&foto=${shown.id}`
       : profileHref;
   const target: PhotoTarget = {
-    mode: registering ? "register" : adding || reframing ? "gallery" : "main",
+    mode: remembering ? "main" : registering ? "register" : adding || reframing ? "gallery" : "main",
     milestone: milestone ? milestoneSlug(milestone) : undefined,
     current: shown?.id,
   };
 
   return (
     <>
-      {registering ? <CornerBlob /> : null}
+      {registering && !remembering ? <CornerBlob /> : null}
       <div className={styles.screen} data-card="">
         <ScreenBar
           back={registering ? undefined : { href: backHref, label: t.back }}
@@ -116,7 +120,7 @@ async function Photo({
             }
             secondary={
               registering
-                ? { href: `/mis-mascotas/${animal.id}/listo`, label: t.skip }
+                ? { href: remembering ? profileHref : `/mis-mascotas/${animal.id}/listo`, label: t.skip }
                 : { href: backHref, label: getMessages().ui.cancel }
             }
             note={registering ? t.changeLater : undefined}
@@ -127,6 +131,7 @@ async function Photo({
                 ? {
                     saved: t.saved(animal.name, animal.sex === "female"),
                     framing: t.framing(animal.name),
+                    ...(remembering ? { icons: REMEMBER_ICONS, text: remember.step(4, remember.stepNames[3]) } : {}),
                   }
                 : undefined
             }

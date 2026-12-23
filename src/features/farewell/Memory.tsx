@@ -127,21 +127,26 @@ export function Memory({
     </div>,
   );
 
+  const bar = (
+    <div className={styles.bar}>
+      <Link href="/mis-mascotas/anteriores" className={styles.round} aria-label={t.back}>
+        <Icon name="arrowLeft" />
+      </Link>
+      {animal.isTutor ? <MemoryOptions animalId={animal.id} /> : null}
+    </div>
+  );
+
   return (
     <div className={`${styles.memory} enterCalm`}>
       <ArrivalToast message={altarRemoved ? altarText.removed : null} />
-      <div className={styles.bar}>
-        <Link href="/mis-mascotas/anteriores" className={styles.round} aria-label={t.back}>
-          <Icon name="arrowLeft" />
-        </Link>
-        {animal.isTutor ? <MemoryOptions animalId={animal.id} /> : null}
-      </div>
+      {altar ? null : bar}
       {altar ? (
         <>
           <AltarScene
             design={altar}
             lit={lit}
-            pet={{ name: animal.name, photoUrl: animal.photoUrl, icon: speciesIcon(animal.careGroup) }}
+            pet={{ name: animal.name, photos: photos.map((photo) => photo.large), icon: speciesIcon(animal.careGroup) }}
+            top={bar}
           />
           <div className={styles.layout} data-altar="">
             <div className={styles.layoutPart}>{intro}</div>

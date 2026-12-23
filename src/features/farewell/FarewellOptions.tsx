@@ -12,29 +12,37 @@ import { SheetOption } from "./SheetOption";
 import type { Them } from "./them";
 import { useChange } from "./useChange";
 
-/** Al final de Editar: «¿Max ya no está contigo?», para despedir o archivar. */
-export function FarewellOptions({ animalId, name, them }: { animalId: string; name: string; them: Them }) {
+/**
+ * «¿Max ya no está contigo?», para despedir o archivar: una tarjeta al final de
+ * Editar (`card`) o un enlace discreto al final del Resumen (`link`).
+ */
+export function FarewellOptions({ animalId, name, them, look }: { animalId: string; name: string; them: Them; look: "card" | "link" }) {
   const t = getMessages().farewell;
   const [open, setOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
   const { change, pending, error, clearError } = useChange();
+  const start = () => {
+    setArchiving(false);
+    clearError();
+    setOpen(true);
+  };
   return (
-    <section className={`${styles.card} ${styles.ask}`}>
-      <h2 className={styles.cardTitle}>{t.ask(name)}</h2>
-      <p className={styles.muted}>{t.askText(them)}</p>
-      <div className={styles.actions}>
-        <Button
-          variant="secondary"
-          aria-haspopup="dialog"
-          onClick={() => {
-            setArchiving(false);
-            clearError();
-            setOpen(true);
-          }}
-        >
-          {t.options}
-        </Button>
-      </div>
+    <>
+      {look === "link" ? (
+        <button type="button" className={styles.quiet} data-center="" aria-haspopup="dialog" onClick={start}>
+          {t.ask(name)}
+        </button>
+      ) : (
+        <section className={`${styles.card} ${styles.ask}`}>
+          <h2 className={styles.cardTitle}>{t.ask(name)}</h2>
+          <p className={styles.muted}>{t.askText(them)}</p>
+          <div className={styles.actions}>
+            <Button variant="secondary" aria-haspopup="dialog" onClick={start}>
+              {t.options}
+            </Button>
+          </div>
+        </section>
+      )}
       <Sheet open={open} title={archiving ? t.archiveTitle(name) : t.what(name)} locked={pending} onClose={() => setOpen(false)}>
         {archiving ? (
           <div key="archive" className={`${styles.stack} enter`}>
@@ -61,6 +69,6 @@ export function FarewellOptions({ animalId, name, them }: { animalId: string; na
           </div>
         )}
       </Sheet>
-    </section>
+    </>
   );
 }

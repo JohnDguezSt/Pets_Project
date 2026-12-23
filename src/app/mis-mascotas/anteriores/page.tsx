@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
+import { Icon } from "@/design-system/icons";
 import { Loading, Skeleton } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
@@ -52,6 +53,7 @@ async function PastPets({ searchParams }: PageProps<"/mis-mascotas/anteriores">)
         <ButtonLink href="/mis-mascotas" variant="secondary">
           {t.emptyAction}
         </ButtonLink>
+        <AddLink first />
       </div>
     );
   }
@@ -67,31 +69,44 @@ async function PastPets({ searchParams }: PageProps<"/mis-mascotas/anteriores">)
   const justArchived = archived.find((animal) => animal.id === query.archivada);
 
   return (
-    <div className={`${styles.two} enterCalm`}>
-      <ArrivalToast message={justArchived ? texts.archived(justArchived.name) : null} />
-      {remembered.length > 0 ? (
-        <Section title={t.remembered}>
-          {remembered.map((animal) => (
-            <li key={animal.id}>
-              <Link href={`/mis-mascotas/${animal.id}`} className={styles.past}>
-                <PastBody animal={animal} line={lifeYears(animal.birthDate, animal.deceasedOn)} />
-              </Link>
-            </li>
-          ))}
-        </Section>
-      ) : null}
-      {archived.length > 0 ? (
-        <Section title={t.archived}>
-          {archived.map((animal) => (
-            <li key={animal.id}>
-              <ArchivedCard animalId={animal.id} name={animal.name} them={themOf(animal)}>
-                <PastBody animal={animal} line={archivedLine(animal.archivedAt)} />
-              </ArchivedCard>
-            </li>
-          ))}
-        </Section>
-      ) : null}
+    <div className={`${styles.pastSection} enterCalm`}>
+      <div className={styles.two}>
+        <ArrivalToast message={justArchived ? texts.archived(justArchived.name) : null} />
+        {remembered.length > 0 ? (
+          <Section title={t.remembered}>
+            {remembered.map((animal) => (
+              <li key={animal.id}>
+                <Link href={`/mis-mascotas/${animal.id}`} className={styles.past}>
+                  <PastBody animal={animal} line={lifeYears(animal.birthDate, animal.deceasedOn)} />
+                </Link>
+              </li>
+            ))}
+          </Section>
+        ) : null}
+        {archived.length > 0 ? (
+          <Section title={t.archived}>
+            {archived.map((animal) => (
+              <li key={animal.id}>
+                <ArchivedCard animalId={animal.id} name={animal.name} them={themOf(animal)}>
+                  <PastBody animal={animal} line={archivedLine(animal.archivedAt)} />
+                </ArchivedCard>
+              </li>
+            ))}
+          </Section>
+        ) : null}
+      </div>
+      <AddLink />
     </div>
+  );
+}
+
+/** Para quien falleció sin haber estado en la app. */
+function AddLink({ first = false }: { first?: boolean }) {
+  return (
+    <Link href="/mis-mascotas/anteriores/agregar" className={styles.quiet}>
+      <Icon name={first ? "heart" : "plus"} />
+      {first ? t.addFirst : t.add}
+    </Link>
   );
 }
 

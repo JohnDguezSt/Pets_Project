@@ -90,7 +90,7 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
         </>
       }
     />
-    <FarewellOptions animalId={animal.id} name={animal.name} them={themOf(animal)} />
+    <FarewellOptions look="card" animalId={animal.id} name={animal.name} them={themOf(animal)} />
     </>
   );
 }

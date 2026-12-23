@@ -3,11 +3,34 @@
   .scene {
     --altar-height: 18.125rem;
 
+    position: relative;
     display: grid;
     justify-content: center;
     overflow: hidden;
     border-radius: var(--radius-hero);
     background-color: var(--color-altar-wall);
+  }
+
+  /* De lado a lado y hasta arriba: la pared sigue detrás de los botones. */
+  .scene[data-full] {
+    --altar-height: 19rem;
+
+    margin-block-start: calc(-1 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-5));
+    padding-block-start: calc(var(--space-4) + var(--size-round-button) + var(--space-1));
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  .top {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline: var(--space-4);
+    z-index: var(--layer-sticky);
+  }
+
+  .canvas {
+    position: relative;
   }
 
   /*
@@ -29,6 +52,57 @@
 
   .drawing[data-lit] .glow {
     opacity: 1;
+    animation: room var(--motion-room) ease-in-out var(--motion-glow) infinite;
+  }
+
+  @keyframes room {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    45% {
+      opacity: 0.8;
+    }
+
+    70% {
+      opacity: 0.94;
+    }
+  }
+
+  .halo {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity var(--motion-glow) var(--easing-standard);
+  }
+
+  .drawing[data-lit] .halo {
+    opacity: 0.9;
+    animation: halo calc(var(--motion-halo) * (1 + 0.12 * var(--beat, 0))) ease-in-out calc(var(--motion-halo) * -0.37 * var(--beat, 0)) infinite;
+  }
+
+  @keyframes halo {
+    0%,
+    100% {
+      opacity: 0.72;
+      scale: 0.94;
+    }
+
+    30% {
+      opacity: 1;
+      scale: 1.05;
+    }
+
+    48% {
+      opacity: 0.82;
+      scale: 0.98;
+    }
+
+    72% {
+      opacity: 0.98;
+      scale: 1.08;
+    }
   }
 
   .flameIn {
@@ -38,31 +112,85 @@
   .flame {
     transform-box: fill-box;
     transform-origin: 50% 100%;
-    animation: flame var(--motion-flame) ease-in-out infinite alternate;
+    animation: flame calc(var(--motion-flame) * (1 + 0.12 * var(--beat, 0))) ease-in-out calc(var(--motion-flame) * -0.41 * var(--beat, 0)) infinite;
   }
 
   @keyframes flame {
-    0% {
+    0%,
+    100% {
       scale: 1;
+      rotate: 0deg;
     }
 
-    40% {
-      scale: 0.95 1.05;
+    18% {
+      scale: 0.93 1.12;
+      rotate: -3deg;
+    }
+
+    35% {
+      scale: 1.05 0.95;
+      rotate: 2.5deg;
+    }
+
+    52% {
+      scale: 0.96 1.08;
+      rotate: 3deg;
     }
 
     70% {
-      scale: 1.03 0.97;
+      scale: 1.04 0.97;
+      rotate: -2deg;
     }
 
-    100% {
-      scale: 0.97 1.03;
+    86% {
+      scale: 0.97 1.05;
+      rotate: 1deg;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .flame {
+    .flame,
+    .drawing[data-lit] .glow,
+    .drawing[data-lit] .halo {
       animation: none;
     }
+  }
+
+  /* El hueco del marco, en proporción al dibujo (800 × 460) */
+  .frame,
+  .frameButton {
+    position: absolute;
+    inset-block-start: calc(100% * 141 / 460);
+    inset-inline-start: calc(100% * 348 / 800);
+    inline-size: calc(100% * 104 / 800);
+    block-size: calc(100% * 130 / 460);
+    border-radius: var(--space-1);
+  }
+
+  .frame {
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .frame > img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--motion-glow) var(--easing-standard);
+  }
+
+  .frame > img[data-shown] {
+    opacity: 1;
+  }
+
+  .frameButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
 
   /* ---------- Velas encendidas ---------- */
@@ -164,6 +292,19 @@
   @media (width >= 64rem) {
     .scene {
       --altar-height: 26.875rem;
+    }
+
+    .scene[data-full] {
+      --altar-height: 29.375rem;
+
+      margin-block-start: calc(-1 * var(--space-8));
+      margin-inline: calc(-1 * var(--space-8));
+      padding-block-start: calc(var(--space-8) + var(--size-round-button) + var(--space-1));
+    }
+
+    .top {
+      inset-block-start: var(--space-8);
+      inset-inline: var(--space-8);
     }
 
     .editor {

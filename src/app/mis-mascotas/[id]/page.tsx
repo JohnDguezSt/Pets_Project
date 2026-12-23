@@ -16,8 +16,10 @@ import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
+import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { Memory } from "@/features/farewell/Memory";
 import { RestoreButton } from "@/features/farewell/RestoreButton";
+import { themOf } from "@/features/farewell/them";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoDots } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
@@ -500,6 +502,9 @@ async function Profile({
                 hideEmpty={treatments.some((item) => item.status === "active")}
                 hasTreatment={treatments.some((item) => item.status === "active")}
               />
+              {animal.canEdit ? (
+                <FarewellOptions look="link" animalId={animal.id} name={animal.name} them={themOf(animal)} />
+              ) : null}
             </>,
           )}
         </section>

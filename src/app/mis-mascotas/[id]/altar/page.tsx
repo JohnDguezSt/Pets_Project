@@ -40,7 +40,7 @@ async function EditAltar({ params }: PageProps<"/mis-mascotas/[id]/altar">) {
         // Otro altar guardado = editor nuevo, aunque Next conserve la página anterior.
         key={JSON.stringify(altar)}
         animalId={animal.id}
-        pet={{ name: animal.name, photoUrl: animal.photoUrl, icon: speciesIcon(animal.careGroup) }}
+        pet={{ name: animal.name, photos: animal.photoUrl ? [animal.photoUrl] : [], icon: speciesIcon(animal.careGroup) }}
         initial={altar ?? firstAltar(animal.careGroup)}
         toys={toysFor(animal.careGroup)}
         placed={altar !== null}

@@ -300,7 +300,7 @@ export const esMX = {
     form: {
       title: (name: string) => `Despedir a ${name}`,
       editTitle: "Editar fecha y palabras",
-      back: "Volver a Editar",
+      back: "Volver al perfil",
       backToMemory: "Volver a su recuerdo",
       intro: "Lo sentimos mucho. Llena solo lo que quieras; podrás cambiarlo después.",
       when: "¿Cuándo falleció?",
@@ -325,6 +325,14 @@ export const esMX = {
       dateInvalid: "Revisa la fecha: no puede ser futura ni anterior a su nacimiento.",
       wordsTooLong: "Puede tener como máximo 280 caracteres.",
     },
+    remember: {
+      title: "Guardar su recuerdo",
+      back: "Volver a Registrar mascota",
+      step: (n: number, name: string) => `Paso ${n} de 4 · ${name}`,
+      stepNames: ["Nombre, especie y raza", "Sus fechas (opcional)", "Unas palabras (opcional)", "Su foto (opcional)"],
+      born: "¿Cuándo nació?",
+      words: "Unas palabras para su recuerdo",
+    },
     memory: {
       back: "Volver a Ya no están contigo",
       options: "Opciones",
@@ -343,7 +351,9 @@ export const esMX = {
     past: {
       title: "Ya no están contigo",
       back: "Volver a Mis mascotas",
-      count: (n: number) => (n === 1 ? "1 mascota" : `${n} mascotas`),
+      link: (n: number) => `Ya no están contigo (${n})`,
+      add: "Agregar a alguien más",
+      addFirst: "Guardar el recuerdo de alguien",
       remembered: "En tu recuerdo",
       archived: "Archivadas",
       archivedToday: "Archivada hoy",
@@ -387,6 +397,10 @@ export const esMX = {
     removing: "Quitando…",
     removed: "Quitaste el altar. Puedes volver a ponerlo cuando quieras",
     failed: "No pudimos guardar el altar. Vuelve a intentarlo en un momento.",
+    pausePhotos: "Detener las fotos",
+    playPhotos: "Seguir cambiando las fotos",
+    photosPaused: "Las fotos se detuvieron",
+    photosPlaying: "Las fotos vuelven a cambiar",
     /** Lo que oye el lector de pantalla en lugar del dibujo. */
     scene: (name: string, items: readonly string[]) => [`Altar de ${name} con su foto`, ...items].join(", "),
     sceneCandles: (n: number, lit: boolean) =>
@@ -697,6 +711,7 @@ export const esMX = {
     introTitle: "¿Nueva mascota?",
     introText: "Registra sus datos y comienza a cuidar de ella. Solo el nombre y la especie son obligatorios.",
     start: "Empezar",
+    introPast: "¿Ya no está contigo?",
     step: (n: number, name: string) => `Paso ${n} de 5 · ${name}`,
     stepNames: [
       "Nombre, especie y raza",

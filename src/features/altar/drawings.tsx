@@ -185,9 +185,9 @@ const FLAG_COLORS = ["#ff9a1f", "#9b86e8", "#36aaa3", "#e06a5a", "#ffb84a"];
 export function Garland() {
   return (
     <>
-      <path d="M-480 46-400 40Q-200 12 0 22 400 48 800 22 1000 12 1200 40L1280 46" stroke="#f7f5f0" strokeWidth="2.5" fill="none" />
-      {Array.from({ length: 20 }, (_, index) => {
-        const place = index - 6;
+      <path d="M-1300 30H-100Q-50 24 0 22 400 48 800 22 850 24 900 30H2100" stroke="#f7f5f0" strokeWidth="2.5" fill="none" />
+      {Array.from({ length: 40 }, (_, index) => {
+        const place = index - 16;
         // Cuelga más en el centro, como el hilo.
         const bend = place < 0 || place > 7 ? 3.5 : Math.abs(place - 3.5);
         return (

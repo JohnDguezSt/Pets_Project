@@ -19,7 +19,7 @@ export function PastBody({ animal, line }: { animal: Pick<PastAnimal, "id" | "na
   );
 }
 
-/** Tarjeta con un corazón que lleva a otra pantalla: «Ya no están contigo» o un aniversario. */
+/** Tarjeta con un corazón que lleva a su recuerdo: el aniversario en Inicio. */
 export function HeartCard({ href, title, text, className }: { href: string; title: ReactNode; text: string; className?: string }) {
   return (
     <Link href={href} className={className ? `${styles.past} ${className}` : styles.past}>

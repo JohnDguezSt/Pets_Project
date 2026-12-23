@@ -2,50 +2,22 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
+import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
 import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser, requireUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
-import { type ActionError, type FarewellFormState, type FarewellPrecision, type FarewellValues, WORDS_MAX } from "./form-state";
+import { animalSchema, readAnimalForm } from "@/features/animals/schemas";
+import { type ActionError, type FarewellFormState, type FarewellPrecision, WORDS_MAX } from "./form-state";
+import { cleanWords, type ParsedDate, parseDate, readDateForm } from "./form-values";
+import type { RememberFormState } from "./remember-state";
 
 const t = getMessages().farewell;
-const PRECISIONS: readonly FarewellPrecision[] = ["day", "month", "year", "none"];
-
-function readForm(formData: FormData): FarewellValues {
-  const text = (name: string) => {
-    const value = formData.get(name);
-    return typeof value === "string" ? value.trim() : "";
-  };
-  return {
-    precision: PRECISIONS.find((value) => value === formData.get("precision")) ?? "none",
-    day: text("day"),
-    month: text("month"),
-    year: text("year"),
-    words: text("words"),
-  };
-}
-
-type ParsedDate = { iso: string | null; errors: FarewellFormState["fieldErrors"] };
-
-/** Una fecha sin llenar vale: todo es opcional. A medias, se dice qué falta. */
-function parseDate({ precision, day, month, year }: FarewellValues, todayIso: string): ParsedDate {
-  const valid = (iso: string, field: "date" | "year"): ParsedDate =>
-    parseCivilDate(iso) && iso >= "1900-01-01" && iso <= todayIso
-      ? { iso, errors: {} }
-      : { iso: null, errors: { [field]: t.form.dateInvalid } };
-  if (precision === "day") return day ? valid(day, "date") : { iso: null, errors: {} };
-  if (precision === "none" || (!year && !month)) return { iso: null, errors: {} };
-  if (!/^\d{4}$/.test(year ?? "")) return { iso: null, errors: { year: t.form.monthNeedsYear } };
-  if (precision === "year") return valid(`${year}-01-01`, "year");
-  if (!/^([1-9]|1[0-2])$/.test(month ?? "")) return { iso: null, errors: { month: t.form.monthMissing } };
-  return valid(`${year}-${month!.padStart(2, "0")}-01`, "year");
-}
 
 /** «Despedir a…»: guarda la fecha y las palabras (o las corrige) y abre su recuerdo. */
 export async function farewell(animalId: string, prev: FarewellFormState, formData: FormData): Promise<FarewellFormState> {
   const user = await requireUser(`/mis-mascotas/${animalId}/despedir`);
-  const values = readForm(formData);
+  const values = readDateForm(formData);
   const fail = (state: Pick<FarewellFormState, "message" | "fieldErrors">): FarewellFormState => ({
     status: "error",
     values,
@@ -54,8 +26,7 @@ export async function farewell(animalId: string, prev: FarewellFormState, formDa
   });
 
   const date = parseDate(values, toIsoDate(todayIn(await getMyTimeZone(user.id))));
-  // Los formularios envían \r\n; ningún otro carácter de control se guarda.
-  const words = (values.words ?? "").replace(/\r\n?/g, "\n").replace(/[^\P{Cc}\n]/gu, "").trim();
+  const words = cleanWords(values.words);
   const fieldErrors = { ...date.errors };
   if ([...words].length > WORDS_MAX) fieldErrors.words = t.form.wordsTooLong;
   if (Object.keys(fieldErrors).length > 0) return fail({ message: getMessages().health.validation.formTitle, fieldErrors });
@@ -76,6 +47,72 @@ export async function farewell(animalId: string, prev: FarewellFormState, formDa
   if (error) return fail({ message: t.failed });
   revalidatePath("/", "layout");
   redirect(`/mis-mascotas/${encodeURIComponent(animalId)}`);
+}
+
+/** Una fecha no es anterior a otra, hasta donde las dos se saben (igual que la base). */
+function isBefore(date: ParsedDate, precision: FarewellPrecision, other: ParsedDate, otherPrecision: FarewellPrecision): boolean {
+  if (!date.iso || !other.iso) return false;
+  const known = { day: 10, month: 7, year: 4, none: 0 };
+  const width = Math.min(known[precision], known[otherPrecision]);
+  return date.iso.slice(0, width) < other.iso.slice(0, width);
+}
+
+/**
+ * «Guardar su recuerdo»: registra a quien falleció antes de tener cuenta y lo
+ * despide en seguida. Sigue con su foto, sin festejo.
+ */
+export async function rememberAnimal(prev: RememberFormState, formData: FormData): Promise<RememberFormState> {
+  const user = await requireUser("/mis-mascotas/anteriores/agregar");
+  const kind = readAnimalForm(formData);
+  const birth = readDateForm(formData, "birth_");
+  const death = readDateForm(formData);
+  const fail = (message: string, errors: RememberFormState["errors"] = {}): RememberFormState => ({
+    status: "error",
+    message,
+    errors,
+    kind,
+    birth,
+    death,
+    attempt: prev.attempt + 1,
+  });
+
+  const today = todayIn(await getMyTimeZone(user.id));
+  const errors: RememberFormState["errors"] = {};
+  const animal = animalSchema(today).safeParse({ ...kind, birthPrecision: "unknown" });
+  if (!animal.success) {
+    errors.kind = Object.fromEntries(animal.error.issues.map((issue) => [String(issue.path[0]), issue.message]));
+  }
+  const born = parseDate(birth, toIsoDate(today));
+  const died = parseDate(death, toIsoDate(today));
+  if (Object.keys(born.errors ?? {}).length > 0) errors.birth = born.errors;
+  const deathErrors = { ...died.errors };
+  if (isBefore(died, death.precision, born, birth.precision)) {
+    deathErrors[death.precision === "day" ? "date" : "year"] = t.form.dateInvalid;
+  }
+  const words = cleanWords(death.words);
+  if ([...words].length > WORDS_MAX) deathErrors.words = t.form.wordsTooLong;
+  if (Object.keys(deathErrors).length > 0) errors.death = deathErrors;
+  if (!animal.success || errors.birth || errors.death) return fail(getMessages().health.validation.formTitle, errors);
+
+  const supabase = await createSupabaseServerClient();
+  const { data: animalId, error } = await supabase.rpc("create_animal", {
+    p_name: animal.data.name,
+    p_taxon_id: animal.data.taxonId,
+    p_taxon_certainty: animal.data.taxonCertainty,
+    p_birth_date: born.iso ?? undefined,
+    p_birth_date_precision: born.iso && birth.precision !== "none" ? birth.precision : undefined,
+    p_breed: animal.data.breed ?? undefined,
+  });
+  if (error) return fail(t.failed);
+  const { error: farewellError } = await supabase.rpc("farewell_animal", {
+    p_animal_id: animalId,
+    p_deceased_on: died.iso ?? undefined,
+    p_deceased_precision: died.iso && death.precision !== "none" ? death.precision : undefined,
+    p_words: words || undefined,
+  });
+  revalidatePath("/", "layout");
+  // Ya se registró: si faltó despedirlo, se termina en su pantalla y no se registra dos veces.
+  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}/${farewellError ? "despedir" : "foto?alta=1"}`);
 }
 
 async function change(name: "archive_animal" | "restore_animal", animalId: string): Promise<ActionError> {

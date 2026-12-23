@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/design-system/icons";
 import { appear, Blob, Loading, Skeleton } from "@/design-system/patterns";
@@ -15,7 +16,6 @@ import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import farewell from "@/features/farewell/Farewell.module.css";
-import { HeartCard } from "@/features/farewell/PastCard";
 import { AppShell } from "@/features/shell/AppShell";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
@@ -99,14 +99,19 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   ]);
   const today = todayIn(timeZone);
   const texts = getMessages().farewell.past;
-  // Quienes ya no están: solo si hay alguien, al final de la lista.
+  // Quienes ya no están: un enlace discreto, solo si hay alguien.
   const pastLink =
-    past > 0 ? <HeartCard href="/mis-mascotas/anteriores" title={texts.title} text={texts.count(past)} className={farewell.pastLink} /> : null;
+    past > 0 ? (
+      <Link href="/mis-mascotas/anteriores" className={farewell.quiet}>
+        <Icon name="heart" />
+        {texts.link(past)}
+      </Link>
+    ) : null;
 
   if (animals.length === 0) {
     return (
       <>
-        <ShellHeader title={title} />
+        <ShellHeader title={title} subtitle={pastLink} />
         <section className={`${styles.empty} ${appear}`} aria-labelledby="empty-title">
           <div className={styles.emptyArt} aria-hidden="true">
             <Blob tone="amberSoft" shape={3} className={styles.emptyBlob} />
@@ -126,7 +131,6 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
           <AddButton />
         </section>
         <AdSlot slot="petsEmpty" today={toIsoDate(today)} className={styles.emptyBanner} />
-        {pastLink}
       </>
     );
   }
@@ -141,14 +145,21 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   return (
     <>
       <Celebrations items={celebrations} />
-      <ShellHeader title={title} subtitle={t.count(animals.length)} />
+      <ShellHeader
+        title={title}
+        subtitle={
+          <span className={farewell.counts}>
+            {t.count(animals.length)}
+            {pastLink}
+          </span>
+        }
+      />
       <PetsViews
         initial={view}
         action={<AddButton compact />}
         mosaic={<PetMosaic animals={animals} ageOf={ageOf} />}
         list={<PetList animals={animals} ageOf={ageOf} />}
       />
-      {pastLink}
       <ArrivalToast message={back ? texts.restored(back.name) : null} />
     </>
   );

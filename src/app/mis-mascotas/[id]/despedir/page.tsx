@@ -44,7 +44,7 @@ async function Farewell({ params }: PageProps<"/mis-mascotas/[id]/despedir">) {
   // Quien está en el archivo primero vuelve a la lista.
   if (!animal?.canKeep) notFound();
   const editing = animal.status === "deceased";
-  const back = editing ? `/mis-mascotas/${animal.id}` : `/mis-mascotas/${animal.id}/editar`;
+  const back = `/mis-mascotas/${animal.id}`;
   return (
     <>
       <ScreenBar back={{ href: back, label: editing ? t.backToMemory : t.back }}>{editing ? t.editTitle : t.title(animal.name)}</ScreenBar>

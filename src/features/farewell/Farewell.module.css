@@ -143,8 +143,43 @@
     line-height: var(--line-height-120);
   }
 
-  .pastLink {
-    margin-block-start: var(--space-5);
+  /* Enlace discreto: «Ya no están contigo (1)», «¿Max ya no está contigo?» */
+  .quiet {
+    --icon-size: var(--size-5);
+
+    display: inline-flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-self: start;
+    min-block-size: var(--size-control-md);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .quiet[data-center] {
+    justify-self: center;
+  }
+
+  @media (hover: hover) {
+    .quiet:hover {
+      color: var(--color-action-primary-bg);
+    }
+  }
+
+  .counts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3-5);
+    align-items: center;
   }
 
   .pastSection {
@@ -329,11 +364,8 @@
       align-items: start;
     }
 
-    .memory {
-      max-inline-size: 97.5rem;
-    }
-
     .layout {
+      max-inline-size: 97.5rem;
       grid-template-columns: 22.5rem minmax(0, 1fr);
       gap: var(--space-8);
       align-items: start;
