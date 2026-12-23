@@ -178,12 +178,13 @@ async function RecordDetail({
 
       <Fields data={record} />
 
-      {animal.canEdit ? (
+      {animal.isTutor ? (
         <LinkedDocuments
           animalId={animal.id}
           petName={animal.name}
           documents={attached}
-          addQuery={voided ? undefined : `registro=${record.id}`}
+          canEdit={animal.canKeep}
+          addQuery={voided || !animal.canKeep ? undefined : `registro=${record.id}`}
           freshId={typeof query.documento === "string" ? query.documento : undefined}
         />
       ) : null}
@@ -198,7 +199,7 @@ async function RecordDetail({
             ? t.detail.createdByYou(instant(record.createdAt))
             : t.detail.createdByOther(instant(record.createdAt))}
         </p>
-        {animal.canEdit ? (
+        {animal.isTutor ? (
           <p className={styles.provenanceRow}>
             <Icon name="fileText" size="sm" />
             {attached.length > 0 ? t.detail.withDocument : t.detail.noDocument}

@@ -4,11 +4,12 @@ import { type ReactNode, ViewTransition } from "react";
  * Entrada y salida de una pantalla (regla de Johnatan, 2026-12-18; maqueta,
  * sección 15): al navegar, la anterior se desvanece (150 ms) y la nueva sube y
  * aparece (250 ms). Los estilos están en styles/motion.css. Sin soporte del
- * navegador, simplemente no se anima.
+ * navegador, simplemente no se anima. Con `calm` (despedida y recuerdo) la nueva
+ * solo se funde, más despacio.
  */
-export function ScreenMotion({ children }: { children: ReactNode }) {
+export function ScreenMotion({ calm = false, children }: { calm?: boolean; children: ReactNode }) {
   return (
-    <ViewTransition enter="screenIn" exit="screenOut" default="none">
+    <ViewTransition enter={calm ? "calmIn" : "screenIn"} exit="screenOut" default="none">
       {children}
     </ViewTransition>
   );

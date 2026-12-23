@@ -62,7 +62,7 @@ async function takenOnOf(value: unknown): Promise<string | null> {
 async function editableAnimal(animalId: string) {
   if (!(await getCurrentUser())) return null;
   const animal = await getMyAnimal(animalId);
-  return animal?.canEdit ? animal : null;
+  return animal?.canKeep ? animal : null;
 }
 
 /**

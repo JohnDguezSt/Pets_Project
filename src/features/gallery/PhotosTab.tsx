@@ -18,6 +18,7 @@ export function PhotosTab({
   start,
   arrival,
   canEdit,
+  canAddDates = canEdit,
 }: {
   animalId: string;
   sections: GallerySections;
@@ -26,6 +27,8 @@ export function PhotosTab({
   start: PhotoFilterValue;
   arrival: string;
   canEdit: boolean;
+  /** Puede poner la fecha que falta para sus festejos (en Editar). */
+  canAddDates?: boolean;
 }) {
   const t = getMessages().gallery;
   const { all, years, months, needsDate, freshId } = sections;
@@ -69,7 +72,7 @@ export function PhotosTab({
         }
         events={
           <>
-            {needsDate && canEdit ? (
+            {needsDate && canAddDates ? (
               <section className={styles.invite}>
                 <Icon name="cake" />
                 <div>

@@ -212,6 +212,19 @@
     overflow-wrap: anywhere;
   }
 
+  /* Está en el archivo: se consulta y se puede traer de vuelta */
+  .archived {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface-sunken);
+    font-weight: var(--font-weight-semibold);
+  }
+
   /* Raza, microchip y señas */
   .identity {
     margin: 0;

@@ -54,7 +54,7 @@ async function Photo({
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/foto`);
   const [animal, query] = await Promise.all([getMyAnimal(id), searchParams]);
-  if (!animal || !animal.canEdit) notFound();
+  if (!animal || !animal.canKeep) notFound();
 
   const registering = query.alta === "1";
   const milestone = parseMilestone(query.festejo);

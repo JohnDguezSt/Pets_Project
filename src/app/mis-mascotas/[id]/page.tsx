@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
@@ -16,6 +16,8 @@ import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
+import { Memory } from "@/features/farewell/Memory";
+import { RestoreButton } from "@/features/farewell/RestoreButton";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoDots } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
@@ -32,6 +34,7 @@ import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
+import { getAltar } from "@/server/altar";
 import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { getDocumentUsage, listDocuments } from "@/server/documents";
@@ -219,6 +222,9 @@ async function Profile({
     getDocumentUsage(),
   ]);
   if (!animal) notFound();
+  /** Falleció o está archivada: se consulta, pero ya no se registra. */
+  const gone = animal.status !== "active";
+  const altar = animal.status === "deceased" ? await getAltar(animal.id) : null;
 
   const editHref = `/mis-mascotas/${animal.id}/editar` as const;
   const notice = {
@@ -238,7 +244,11 @@ async function Profile({
   const todayIso = toIsoDate(today);
   const facts = factsOf(animal);
   const views = photoViews(photos, animal.photoPath, animal.name, facts);
-  const finished = treatments.some((item) => item.status !== "active");
+  // Lo que quedó activo sin tomas por venir ya no se muestra como vigente.
+  const shownTreatments = gone
+    ? treatments.map((item) => (item.status === "active" ? { ...item, status: "finished" as const } : item))
+    : treatments;
+  const finished = shownTreatments.some((item) => item.status !== "active");
   const documented = new Set(documents.flatMap((item) => item.recordId ?? []));
   const summary = summarize(records, todayIso);
   const age = birth
@@ -295,17 +305,57 @@ async function Profile({
     });
   }
 
-  return (
-    <GalleryProvider
-      key={animal.id}
-      animalId={animal.id}
-      name={animal.name}
-      canEdit={animal.canEdit}
-      photos={views}
-      mainId={animal.photoPath?.split("/")[1] ?? null}
-      today={todayIso}
-      initialId={typeof query.foto === "string" ? query.foto : undefined}
-    >
+  const tabs = (summaryPanel: ReactNode) => (
+    <HealthTabs
+      initial={initialView(query.vista)}
+      arrival={`${String(query.vista)}:${String(query.foto)}:${String(query.documento)}`}
+      hasRecords={records.length > 0 || finished}
+      action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
+      care={
+        gone ? null : <ActiveCare animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
+      }
+      documents={
+        animal.isTutor ? (
+          <DocumentsTab
+            animalId={animal.id}
+            petName={animal.name}
+            documents={documentViews(documents, usage, todayIso, timeZone, { records, treatments })}
+            freshId={typeof query.documento === "string" ? query.documento : undefined}
+            canEdit={animal.canKeep}
+            report={animal.canEdit}
+          />
+        ) : (
+          <p className={styles.historyEmpty}>{documentTexts.readOnly}</p>
+        )
+      }
+      photos={
+        <PhotosTab
+          animalId={animal.id}
+          sections={gallerySections(photos, facts, today, parseCivilDate(animal.deceasedOn) ?? today)}
+          views={views}
+          start={views.find((view) => view.id === query.foto)?.milestone ? "events" : "all"}
+          arrival={String(query.foto)}
+          canEdit={animal.canKeep}
+          canAddDates={animal.canEdit}
+        />
+      }
+      summary={summaryPanel}
+      history={{
+        todo: (
+          <>
+            {records.length > 0 || !finished ? <History records={records} documented={documented} canEdit={animal.canEdit} /> : null}
+            <FinishedCare treatments={shownTreatments} today={todayIso} />
+          </>
+        ),
+        vacunas: <History records={records} documented={documented} kind="vaccine" canEdit={animal.canEdit} />,
+        peso: <History records={records} documented={documented} kind="weight" canEdit={animal.canEdit} />,
+        notas: <History records={records} documented={documented} kind="note" canEdit={animal.canEdit} />,
+        tratamientos: finished ? <FinishedCare treatments={shownTreatments} today={todayIso} /> : null,
+      }}
+    />
+  );
+
+  const profile = (
     <div className={`${styles.profile} ${appear}`}>
       <div className={styles.side}>
       <div>
@@ -313,9 +363,9 @@ async function Profile({
         <PhotoCarousel className={styles.photo} />
         <div className={styles.heroBar}>
           <Link
-            href="/mis-mascotas"
+            href={gone ? "/mis-mascotas/anteriores" : "/mis-mascotas"}
             className={styles.round}
-            aria-label={t.back}
+            aria-label={gone ? getMessages().farewell.memory.back : t.back}
           >
             <Icon name="arrowLeft" />
           </Link>
@@ -336,7 +386,7 @@ async function Profile({
         <PhotoCaption placement="wide" />
 
         {/* Publicidad: bajo la foto en escritorio (chica, del ancho de la foto); al final en móvil. */}
-        <AdSlot slot="petProfile" today={todayIso} className={styles.ad} />
+        {gone ? null : <AdSlot slot="petProfile" today={todayIso} className={styles.ad} />}
       </div>
 
       <div className={styles.info}>
@@ -378,6 +428,13 @@ async function Profile({
           <Alert tone="success" announce="polite">
             {notice}
           </Alert>
+        ) : null}
+
+        {gone ? (
+          <div className={styles.archived}>
+            <span>{getMessages().farewell.past.sheetTitle(animal.name)}</span>
+            {animal.isTutor ? <RestoreButton animalId={animal.id} /> : null}
+          </div>
         ) : null}
 
         <section aria-labelledby="details-title" className={styles.details}>
@@ -432,38 +489,8 @@ async function Profile({
           <h2 id="health-title" className="visuallyHidden">
             {health.summary.title}
           </h2>
-          <HealthTabs
-            initial={initialView(query.vista)}
-            arrival={`${String(query.vista)}:${String(query.foto)}:${String(query.documento)}`}
-            hasRecords={records.length > 0 || finished}
-            action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
-            care={
-              <ActiveCare animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
-            }
-            documents={
-              animal.canEdit ? (
-                <DocumentsTab
-                  animalId={animal.id}
-                  petName={animal.name}
-                  documents={documentViews(documents, usage, todayIso, timeZone, { records, treatments })}
-                  freshId={typeof query.documento === "string" ? query.documento : undefined}
-                />
-              ) : (
-                <p className={styles.historyEmpty}>{documentTexts.readOnly}</p>
-              )
-            }
-            photos={
-              <PhotosTab
-                animalId={animal.id}
-                sections={gallerySections(photos, facts, today)}
-                views={views}
-                start={views.find((view) => view.id === query.foto)?.milestone ? "events" : "all"}
-                arrival={String(query.foto)}
-                canEdit={animal.canEdit}
-              />
-            }
-            summary={
-              <>
+          {tabs(
+            <>
               <ActiveTreatmentsCard treatments={treatments} today={todayIso} />
               <HealthSummaryCards
                 animalId={animal.id}
@@ -473,24 +500,37 @@ async function Profile({
                 hideEmpty={treatments.some((item) => item.status === "active")}
                 hasTreatment={treatments.some((item) => item.status === "active")}
               />
-              </>
-            }
-            history={{
-              todo: (
-                <>
-                  {records.length > 0 || !finished ? <History records={records} documented={documented} canEdit={animal.canEdit} /> : null}
-                  <FinishedCare treatments={treatments} today={todayIso} />
-                </>
-              ),
-              vacunas: <History records={records} documented={documented} kind="vaccine" canEdit={animal.canEdit} />,
-              peso: <History records={records} documented={documented} kind="weight" canEdit={animal.canEdit} />,
-              notas: <History records={records} documented={documented} kind="note" canEdit={animal.canEdit} />,
-              tratamientos: finished ? <FinishedCare treatments={treatments} today={todayIso} /> : null,
-            }}
-          />
+            </>,
+          )}
         </section>
       </div>
     </div>
+  );
+
+  return (
+    <GalleryProvider
+      key={animal.id}
+      animalId={animal.id}
+      name={animal.name}
+      canEdit={animal.canKeep}
+      photos={views}
+      mainId={animal.photoPath?.split("/")[1] ?? null}
+      today={todayIso}
+      initialId={typeof query.foto === "string" ? query.foto : undefined}
+    >
+      {animal.status === "deceased" ? (
+        <Memory
+          animal={animal}
+          altar={altar}
+          photos={views}
+          notice={notice}
+          altarRemoved={query.aviso === "sin-altar"}
+          identity={<Identity animal={{ ...animal, breed: null }} editHref={editHref} />}
+          tabs={tabs}
+        />
+      ) : (
+        profile
+      )}
     </GalleryProvider>
   );
 }

@@ -28,7 +28,7 @@ export type AgendaDose = {
 };
 
 /**
- * Tomas de todos los animales de la persona entre dos instantes (RLS solo
+ * Tomas de los animales activos de la persona entre dos instantes (RLS solo
  * devuelve las de animales con un vínculo vigente suyo). Sin canceladas ni
  * tratamientos anulados.
  */
@@ -37,10 +37,11 @@ export async function listAgendaDoses(fromIso: string, toIso: string): Promise<A
   const { data, error } = await supabase
     .from("treatment_doses")
     .select(
-      "id, treatment_id, animal_id, scheduled_at, status, extra, given_at, skip_reason, note, treatment:treatments!inner(medication, dose_amount, dose_unit, dose_unit_other, route, time_zone, status, starts_at_local, ends_before_local, duration_days)",
+      "id, treatment_id, animal_id, scheduled_at, status, extra, given_at, skip_reason, note, treatment:treatments!inner(medication, dose_amount, dose_unit, dose_unit_other, route, time_zone, status, starts_at_local, ends_before_local, duration_days), animal:animals!inner(status)",
     )
     .gte("scheduled_at", fromIso)
     .lt("scheduled_at", toIso)
+    .eq("animal.status", "active")
     .neq("status", "cancelled")
     .neq("treatment.status", "voided")
     .order("scheduled_at", { ascending: true })

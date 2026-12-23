@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { correoDePrueba } from "./helpers/correo";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
-import { elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { cambiar, elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Cuenta de la persona contra Supabase LOCAL. Crean cuentas con correo, así
@@ -163,9 +163,8 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await sinViolaciones(page);
   const festejos = page.getByRole("switch", { name: "Cumpleaños y festejos" });
   await expect(festejos).toBeChecked();
-  await festejos.click();
+  await cambiar(page, festejos);
   await expect(festejos).not.toBeChecked();
-  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(festejos).not.toBeChecked();
 
@@ -174,9 +173,8 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await expect(page.getByText(/Max cumple/)).toHaveCount(0);
 
   await page.goto("/cuenta/avisos");
-  await festejos.click();
+  await cambiar(page, festejos);
   await expect(festejos).toBeChecked();
-  await page.waitForLoadState("networkidle");
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "¡Max cumple 3 años!" })).toBeVisible();
 });

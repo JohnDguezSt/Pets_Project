@@ -13,10 +13,13 @@ import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/anima
 import { PetsViews } from "@/features/animals/PetsViews";
 import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
+import farewell from "@/features/farewell/Farewell.module.css";
+import { HeartCard } from "@/features/farewell/PastCard";
 import { AppShell } from "@/features/shell/AppShell";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
-import { type AnimalSummary, getMyTimeZone, listMyAnimals } from "@/server/animals";
+import { type AnimalSummary, countMyPastAnimals, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./page.module.css";
 
@@ -25,22 +28,24 @@ const t = getMessages().myPets;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
 /** Mis mascotas (M-01): los animales con los que la persona tiene un vínculo activo. */
-export default function MyPetsPage() {
+export default function MyPetsPage({ searchParams }: PageProps<"/mis-mascotas">) {
   return (
     <AppShell current="pets" tabBar>
       <Suspense fallback={<MyPetsLoading view="mosaic" />}>
-        <MyPetsInChosenView />
+        <MyPetsInChosenView searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );
 }
 
 /** Lee la vista elegida antes que los datos, para que el esqueleto ya sea el de esa vista. */
-async function MyPetsInChosenView() {
+type Props = Pick<PageProps<"/mis-mascotas">, "searchParams">;
+
+async function MyPetsInChosenView({ searchParams }: Props) {
   const view = parsePetsView((await cookies()).get(PETS_VIEW_COOKIE)?.value);
   return (
     <Suspense fallback={<MyPetsLoading view={view} />}>
-      <MyPets view={view} />
+      <MyPets view={view} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -84,10 +89,19 @@ function MyPetsLoading({ view }: { view: PetsView }) {
   );
 }
 
-async function MyPets({ view }: { view: PetsView }) {
+async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   const user = await requireUser("/mis-mascotas");
-  const [animals, timeZone] = await Promise.all([listMyAnimals(), getMyTimeZone(user.id)]);
+  const [animals, timeZone, past, query] = await Promise.all([
+    listMyAnimals(),
+    getMyTimeZone(user.id),
+    countMyPastAnimals(),
+    searchParams,
+  ]);
   const today = todayIn(timeZone);
+  const texts = getMessages().farewell.past;
+  // Quienes ya no están: solo si hay alguien, al final de la lista.
+  const pastLink =
+    past > 0 ? <HeartCard href="/mis-mascotas/anteriores" title={texts.title} text={texts.count(past)} className={farewell.pastLink} /> : null;
 
   if (animals.length === 0) {
     return (
@@ -112,6 +126,7 @@ async function MyPets({ view }: { view: PetsView }) {
           <AddButton />
         </section>
         <AdSlot slot="petsEmpty" today={toIsoDate(today)} className={styles.emptyBanner} />
+        {pastLink}
       </>
     );
   }
@@ -122,6 +137,7 @@ async function MyPets({ view }: { view: PetsView }) {
   };
 
   const celebrations = await listCelebrations(animals, today);
+  const back = animals.find((animal) => animal.id === query.volvio);
   return (
     <>
       <Celebrations items={celebrations} />
@@ -132,6 +148,8 @@ async function MyPets({ view }: { view: PetsView }) {
         mosaic={<PetMosaic animals={animals} ageOf={ageOf} />}
         list={<PetList animals={animals} ageOf={ageOf} />}
       />
+      {pastLink}
+      <ArrivalToast message={back ? texts.restored(back.name) : null} />
     </>
   );
 }

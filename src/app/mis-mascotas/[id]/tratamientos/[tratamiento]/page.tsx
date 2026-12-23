@@ -143,12 +143,13 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
       </dl>
       {zone !== myTimeZone ? <p className={styles.note}>{t.detail.timeZoneNote(zone)}</p> : null}
 
-      {animal.canEdit ? (
+      {animal.isTutor ? (
         <LinkedDocuments
           animalId={animal.id}
           petName={animal.name}
           documents={attached}
-          addQuery={treatment.status === "voided" ? undefined : `tratamiento=${treatment.id}`}
+          canEdit={animal.canKeep}
+          addQuery={treatment.status === "voided" || !animal.canKeep ? undefined : `tratamiento=${treatment.id}`}
           freshId={typeof query.documento === "string" ? query.documento : undefined}
         />
       ) : null}

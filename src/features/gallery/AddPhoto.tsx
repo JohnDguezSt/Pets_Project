@@ -13,8 +13,8 @@ type AddPhotoProps = {
   animalId: string;
   /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
   milestone?: string;
-  /** `icon`: sobre la foto, en el teléfono. `name`: junto al nombre, en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. */
-  look: "icon" | "name" | "tab" | "tile" | "sheet";
+  /** `icon`: sobre la foto, en el teléfono. `name`: junto al nombre, en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
+  look: "icon" | "name" | "tab" | "tile" | "sheet" | "memory";
   /** Nombre completo cuando el texto visible no basta. */
   label?: string;
   className?: string;
@@ -38,7 +38,7 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
   );
   const content = children ?? (
     <>
-      <Icon name="camera" />
+      <Icon name={look === "memory" ? "images" : "camera"} />
       {t.addPhoto}
     </>
   );
@@ -74,7 +74,13 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
           {content}
         </button>
       ) : (
-        <Button size={look === "name" ? "sm" : undefined} block={look === "sheet"} className={className} onClick={open}>
+        <Button
+          variant={look === "memory" ? "secondary" : undefined}
+          size={look === "name" ? "sm" : undefined}
+          block={look === "memory" ? "mobile" : look === "sheet"}
+          className={className}
+          onClick={open}
+        >
           {content}
         </Button>
       )}

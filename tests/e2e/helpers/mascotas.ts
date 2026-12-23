@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -79,4 +79,11 @@ export async function elegirFecha(page: Page, etiqueta: string, fecha: string) {
   await elegir(page, "Mes del calendario", nombreDeMes(mes));
   await calendario.getByRole("button", { name: `${dia} de ${MESES[mes - 1]} de ${anio}`, exact: true }).click();
   await expect(calendario).toBeHidden();
+}
+
+/** Toca un interruptor y espera a que el servidor lo guarde: se ve cambiado antes de guardarse. */
+export async function cambiar(page: Page, interruptor: Locator) {
+  const guardado = page.waitForResponse((response) => response.request().method() === "POST");
+  await interruptor.click();
+  await (await guardado).finished();
 }
