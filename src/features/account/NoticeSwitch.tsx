@@ -19,7 +19,7 @@ export function NoticeSwitch({
   save: (show: boolean) => Promise<ActionError>;
 }) {
   const [shown, setShown] = useOptimistic(checked);
-  const [, run] = useTransition();
+  const [saving, run] = useTransition();
   const { toast, notify } = useToast();
   return (
     <>
@@ -27,6 +27,7 @@ export function NoticeSwitch({
         label={label}
         hint={hint}
         checked={shown}
+        busy={saving}
         onCheckedChange={(next) =>
           run(async () => {
             setShown(next);

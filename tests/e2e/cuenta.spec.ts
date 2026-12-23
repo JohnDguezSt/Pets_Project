@@ -163,7 +163,7 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await sinViolaciones(page);
   const festejos = page.getByRole("switch", { name: "Cumpleaños y festejos" });
   await expect(festejos).toBeChecked();
-  await cambiar(page, festejos);
+  await cambiar(festejos);
   await expect(festejos).not.toBeChecked();
   await page.reload();
   await expect(festejos).not.toBeChecked();
@@ -173,7 +173,7 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await expect(page.getByText(/Max cumple/)).toHaveCount(0);
 
   await page.goto("/cuenta/avisos");
-  await cambiar(page, festejos);
+  await cambiar(festejos);
   await expect(festejos).toBeChecked();
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "¡Max cumple 3 años!" })).toBeVisible();

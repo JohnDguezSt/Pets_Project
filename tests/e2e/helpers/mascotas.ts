@@ -82,8 +82,7 @@ export async function elegirFecha(page: Page, etiqueta: string, fecha: string) {
 }
 
 /** Toca un interruptor y espera a que el servidor lo guarde: se ve cambiado antes de guardarse. */
-export async function cambiar(page: Page, interruptor: Locator) {
-  const guardado = page.waitForResponse((response) => response.request().method() === "POST");
+export async function cambiar(interruptor: Locator) {
   await interruptor.click();
-  await (await guardado).finished();
+  await expect(interruptor).toHaveAttribute("aria-busy", "false");
 }

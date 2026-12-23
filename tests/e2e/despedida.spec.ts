@@ -251,7 +251,7 @@ test.describe("recorridos", () => {
     await page.goto("/cuenta/avisos");
     const recordar = page.getByRole("switch", { name: "Recordar a quienes ya no están" });
     await expect(recordar).not.toBeChecked();
-    await cambiar(page, recordar);
+    await cambiar(recordar);
     await expect(recordar).toBeChecked();
     await page.goto("/");
     await enlace(page, /Hoy hace 2 años que Nala se fue/).click();
