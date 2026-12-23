@@ -75,26 +75,26 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   await expect(resumen.getByRole("link", { name: /Última nota.*uñas/ })).toBeVisible();
   await sinViolaciones(page);
 
-  // Historial: en el mismo perfil (sin cambiar de página), por mes y con filtros.
+  // Salud, con el Historial: en el mismo perfil (sin cambiar de página), por mes y con filtros.
   const url = page.url();
-  await page.getByRole("tab", { name: "Historial" }).click();
-  await expect(page.getByRole("tab", { name: "Historial" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Salud" }).click();
+  await expect(page.getByRole("tab", { name: "Salud" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { level: 1, name: "Max" })).toBeVisible();
   expect(page.url().split("?")[0]).toBe(url.split("?")[0]);
-  await expect(page.getByRole("heading", { level: 2, name: "Diciembre de 2026" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "2024" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 4, name: "Diciembre de 2026" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 4, name: "2024" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Múltiple.*En 2024 · fecha aproximada/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Rabia.*Próxima: 12 mar 2027/ })).toBeVisible();
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Peso", exact: true }).click();
   await expect(page.getByRole("button", { name: "Peso", exact: true })).toHaveAttribute("aria-pressed", "true");
-  const panel = page.getByRole("tabpanel", { name: "Historial" });
+  const panel = page.getByRole("tabpanel", { name: "Salud" });
   await expect(panel.getByRole("link", { name: /Rabia/ })).toHaveCount(0);
   await expect(panel.getByRole("link", { name: /24\.5 kg/ })).toBeVisible();
   // Con el teclado: flechas entre pestañas.
-  await page.getByRole("tab", { name: "Historial" }).focus();
-  await page.keyboard.press("ArrowLeft");
-  await expect(page.getByRole("tab", { name: "Cuidados" })).toBeFocused();
+  await page.getByRole("tab", { name: "Salud" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Fotos" })).toBeFocused();
   await page.keyboard.press("Home");
   await expect(page.getByRole("tab", { name: "Resumen" })).toBeFocused();
   await expect(page.getByRole("tabpanel", { name: "Resumen" })).toBeVisible();
@@ -137,7 +137,7 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   // «Volver» desde un registro abre el perfil en el Historial.
   await page.goto(`/mis-mascotas/${id}/registros/${parvo}`);
   await page.getByRole("link", { name: "Volver al historial" }).click();
-  await expect(page.getByRole("tab", { name: "Historial" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Salud" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("button", { name: "Vacunas" }).click();
   await expect(page.getByRole("link", { name: /Parvovirus.*era de otra mascota.*Anulado/ })).toBeVisible();
 

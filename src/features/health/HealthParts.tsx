@@ -270,9 +270,9 @@ export function HistoryList({ records }: { records: readonly HealthRecord[] }) {
           className={styles.month}
           aria-labelledby={`mes-${group.key}`}
         >
-          <h2 id={`mes-${group.key}`} className={styles.monthTitle}>
+          <h4 id={`mes-${group.key}`} className={styles.monthTitle}>
             {group.label}
-          </h2>
+          </h4>
           <ul role="list" className={styles.month}>
             {group.records.map((record) => {
               const voided = record.status === "voided";

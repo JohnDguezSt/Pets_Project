@@ -23,15 +23,18 @@ import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
 import { formatRecordDate } from "@/features/health/format";
 import { HealthTabs, type View } from "@/features/health/HealthTabs";
-import { ActiveTreatmentsCard, CareList } from "@/features/treatments/CareList";
+import { ActiveCare, ActiveTreatmentsCard, FinishedCare } from "@/features/treatments/CareList";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { summarize } from "@/features/health/summary";
+import { DocumentsTab } from "@/features/documents/DocumentsTab";
+import { documentViews } from "@/features/documents/views";
 import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { getDocumentUsage, listDocuments } from "@/server/documents";
 import { listPhotos } from "@/server/gallery";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
@@ -40,6 +43,7 @@ import styles from "./page.module.css";
 const t = getMessages().animalProfile;
 const health = getMessages().health;
 const saved = health.saved;
+const documentTexts = getMessages().documents;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
@@ -169,7 +173,14 @@ function ProfileLoading() {
   );
 }
 
-const VIEWS: Record<string, View> = { cuidados: "care", historial: "history", fotos: "photos" };
+const VIEWS: Record<string, View> = {
+  salud: "health",
+  // Direcciones de cuando eran dos pestañas.
+  cuidados: "health",
+  historial: "health",
+  fotos: "photos",
+  documentos: "documents",
+};
 const initialView = (slug: unknown): View => (typeof slug === "string" ? VIEWS[slug] : undefined) ?? "summary";
 
 type Tile = {
@@ -187,13 +198,15 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
     listHealthRecords(id),
     listTreatments(id),
     getMyTimeZone(user.id).then((zone) => listPhotos(id, zone)),
+    listDocuments(id),
+    getDocumentUsage(),
   ]);
   if (!animal) notFound();
 
@@ -206,12 +219,16 @@ async function Profile({
     vacuna: saved.vaccine,
     peso: saved.weight,
     nota: saved.note,
+    documento: documentTexts.saved,
+    "documento-cambios": documentTexts.updated,
+    cartilla: documentTexts.sheetsSaved,
   }[String(query.aviso)];
   const birth = formatBirth(animal.birthDate, animal.birthDatePrecision);
   const today = todayIn(timeZone);
   const todayIso = toIsoDate(today);
   const facts = factsOf(animal);
   const views = photoViews(photos, animal.photoPath, animal.name, facts);
+  const finished = treatments.some((item) => item.status !== "active");
   const summary = summarize(records, todayIso);
   const age = birth
     ? formatAge(
@@ -406,11 +423,23 @@ async function Profile({
           </h2>
           <HealthTabs
             initial={initialView(query.vista)}
-            arrival={`${String(query.vista)}:${String(query.foto)}`}
-            hasRecords={records.length > 0}
+            arrival={`${String(query.vista)}:${String(query.foto)}:${String(query.documento)}`}
+            hasRecords={records.length > 0 || finished}
             action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
             care={
-              <CareList animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
+              <ActiveCare animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
+            }
+            documents={
+              animal.canEdit ? (
+                <DocumentsTab
+                  animalId={animal.id}
+                  petName={animal.name}
+                  documents={documentViews(documents, usage, todayIso, timeZone)}
+                  freshId={typeof query.documento === "string" ? query.documento : undefined}
+                />
+              ) : (
+                <p className={styles.historyEmpty}>{documentTexts.readOnly}</p>
+              )
             }
             photos={
               <PhotosTab
@@ -436,10 +465,16 @@ async function Profile({
               </>
             }
             history={{
-              todo: <History records={records} canEdit={animal.canEdit} />,
+              todo: (
+                <>
+                  {records.length > 0 || !finished ? <History records={records} canEdit={animal.canEdit} /> : null}
+                  <FinishedCare treatments={treatments} today={todayIso} />
+                </>
+              ),
               vacunas: <History records={records} kind="vaccine" canEdit={animal.canEdit} />,
               peso: <History records={records} kind="weight" canEdit={animal.canEdit} />,
               notas: <History records={records} kind="note" canEdit={animal.canEdit} />,
+              tratamientos: finished ? <FinishedCare treatments={treatments} today={todayIso} /> : null,
             }}
           />
         </section>

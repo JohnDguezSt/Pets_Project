@@ -53,8 +53,18 @@ function TreatmentCard({ item, today, animalName }: { item: Treatment; today: st
   );
 }
 
-/** Pestaña «Cuidados» del perfil (maqueta, sección 16): activos arriba y terminados abajo. */
-export function CareList({
+function TreatmentList({ items, today }: { items: readonly Treatment[]; today: string }) {
+  return (
+    <ul role="list" className={`${styles.list} enterList`}>
+      {items.map((item) => (
+        <TreatmentCard key={item.id} item={item} today={today} />
+      ))}
+    </ul>
+  );
+}
+
+/** «Activos ahora», arriba en la pestaña Salud (maqueta del hito 4). */
+export function ActiveCare({
   animalId,
   treatments,
   today,
@@ -67,50 +77,30 @@ export function CareList({
 }) {
   const t = getMessages().treatments.care;
   const active = treatments.filter((item) => item.status === "active");
-  const finished = treatments.filter((item) => item.status !== "active");
-
-  if (treatments.length === 0) {
-    return (
-      <div className={`${styles.empty} enter`}>
-        <TreatmentDot />
-        <p className={styles.emptyText}>{canEdit ? t.empty : t.emptyReadOnly}</p>
-        {canEdit ? (
-          <Link href={`/mis-mascotas/${animalId}/registrar/tratamiento`} className={styles.link}>
-            {t.emptyAction}
-            <Icon name="arrowRight" size="sm" />
-          </Link>
-        ) : null}
-      </div>
-    );
-  }
-
+  if (active.length > 0) return <TreatmentList items={active} today={today} />;
   return (
-    <div className={styles.care}>
-      {active.length > 0 ? (
-        <section className={styles.group} aria-labelledby={`${animalId}-care-active`}>
-          <h3 id={`${animalId}-care-active`} className={styles.groupTitle}>
-            {t.active}
-          </h3>
-          <ul role="list" className={`${styles.list} enterList`}>
-            {active.map((item) => (
-              <TreatmentCard key={item.id} item={item} today={today} />
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {finished.length > 0 ? (
-        <section className={styles.group} aria-labelledby={`${animalId}-care-finished`}>
-          <h3 id={`${animalId}-care-finished`} className={styles.groupTitle}>
-            {t.finished}
-          </h3>
-          <ul role="list" className={`${styles.list} enterList`}>
-            {finished.map((item) => (
-              <TreatmentCard key={item.id} item={item} today={today} />
-            ))}
-          </ul>
-        </section>
+    <div className={`${styles.empty} enter`}>
+      <TreatmentDot />
+      <p className={styles.emptyText}>{t.noneActive}</p>
+      {canEdit ? (
+        <Link href={`/mis-mascotas/${animalId}/registrar/tratamiento`} className={styles.link}>
+          {t.emptyAction}
+          <Icon name="arrowRight" size="sm" />
+        </Link>
       ) : null}
     </div>
+  );
+}
+
+/** Tratamientos terminados, dentro del Historial. */
+export function FinishedCare({ treatments, today }: { treatments: readonly Treatment[]; today: string }) {
+  const finished = treatments.filter((item) => item.status !== "active");
+  if (finished.length === 0) return null;
+  return (
+    <section className={styles.group}>
+      <h4 className={styles.groupTitle}>{getMessages().health.history.finishedTreatments}</h4>
+      <TreatmentList items={finished} today={today} />
+    </section>
   );
 }
 

@@ -102,3 +102,30 @@ export async function processPhoto(input: Buffer, crop: PhotoCrop | null = null)
     return "format";
   }
 }
+
+/** Lado mayor de una hoja guardada: suficiente para leer la letra chica de una receta. */
+const SHEET_SIDE = 2048;
+
+export type ProcessedSheet = { "hoja.webp": Buffer; "miniatura.webp": Buffer };
+
+/** Una hoja de un documento: WebP completo, sin metadatos (ver processPhoto), y su miniatura vertical. */
+export async function processSheet(input: Buffer): Promise<ProcessedSheet | PhotoProblem> {
+  if (input.length === 0) return "empty";
+  if (input.length > PHOTO_MAX_BYTES) return "tooLarge";
+  try {
+    const image = sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, failOn: "error", animated: false });
+    if (!ACCEPTED_FORMATS.has((await image.metadata()).format ?? "")) return "format";
+    const upright = image.rotate();
+    const [sheet, thumbnail] = await Promise.all([
+      upright
+        .clone()
+        .resize({ width: SHEET_SIDE, height: SHEET_SIDE, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toBuffer(),
+      upright.clone().resize({ width: 240, height: 320, fit: "cover", position: "top" }).webp({ quality: 75 }).toBuffer(),
+    ]);
+    return { "hoja.webp": sheet, "miniatura.webp": thumbnail };
+  } catch {
+    return "format";
+  }
+}

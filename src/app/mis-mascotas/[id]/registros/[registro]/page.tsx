@@ -130,7 +130,7 @@ async function RecordDetail({
     <div className={`${styles.page} ${appear}`}>
       <ScreenBar
         back={{
-          href: `/mis-mascotas/${animal.id}?vista=historial`,
+          href: `/mis-mascotas/${animal.id}?vista=salud#historial`,
           label: t.detail.backToHistory,
         }}
       >

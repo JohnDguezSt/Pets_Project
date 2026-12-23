@@ -1,13 +1,8 @@
 @layer components {
-  .care,
   .group,
   .list {
     display: grid;
     gap: var(--space-3);
-  }
-
-  .care {
-    gap: var(--space-5);
   }
 
   .groupTitle {

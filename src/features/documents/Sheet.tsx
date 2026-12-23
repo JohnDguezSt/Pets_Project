@@ -1,0 +1,71 @@
+"use client";
+
+import { type ReactNode, useEffect, useId, useRef } from "react";
+import { Icon } from "@/design-system/icons";
+import styles from "@/features/health/RegisterMenu.module.css";
+import { getMessages } from "@/i18n";
+
+/**
+ * Ventana de los documentos: sube desde abajo en el teléfono y va al centro en
+ * escritorio, como «Registrar». Es un `<dialog>` modal: el navegador atrapa el
+ * foco y Esc la cierra.
+ */
+export function Sheet({
+  open,
+  title,
+  onClose,
+  locked = false,
+  children,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  /** Mientras algo se guarda no se puede cerrar. */
+  locked?: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  // Next conserva las pantallas que se ocultan: no debe quedar abierta en una de ellas.
+  useEffect(() => {
+    const dialog = ref.current;
+    return () => dialog?.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      className={styles.sheet}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        if (locked) event.preventDefault();
+      }}
+      onClose={onClose}
+      // Tocar fuera de la hoja (el fondo) la cierra.
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !locked) ref.current?.close();
+      }}
+    >
+      <div className={styles.content}>
+        <span className={styles.grab} aria-hidden="true" />
+        <div className={styles.head}>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
+          <button type="button" className={styles.close} aria-label={getMessages().health.close} disabled={locked} onClick={() => ref.current?.close()}>
+            <Icon name="x" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}

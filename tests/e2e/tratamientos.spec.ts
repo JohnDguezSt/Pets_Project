@@ -21,10 +21,10 @@ test("crear, consultar, calendario, cambiar horario y terminar", async ({ page, 
   await crearCuentaConfirmada(page, correo);
   const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
 
-  // Cuidados vacío y «Registrar» ofrece Tratamiento (ya no «Pronto»).
-  await page.goto(`/mis-mascotas/${id}?vista=cuidados`);
-  await expect(page.getByRole("tab", { name: "Cuidados" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("No hay tratamientos.")).toBeVisible();
+  // Salud vacía y «Registrar» ofrece Tratamiento (ya no «Pronto»).
+  await page.goto(`/mis-mascotas/${id}?vista=salud`);
+  await expect(page.getByRole("tab", { name: "Salud" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("No hay tratamientos activos.")).toBeVisible();
   await page.getByRole("button", { name: "Registrar" }).click();
   await page.getByRole("link", { name: /Tratamiento/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Tratamiento de Max" })).toBeVisible();
@@ -98,9 +98,9 @@ test("crear, consultar, calendario, cambiar horario y terminar", async ({ page, 
   expect(await sinSesion.text()).not.toContain("BEGIN:VCALENDAR");
   await anonimo.dispose();
 
-  // Perfil: Cuidados con el avance y Resumen con la tarjeta del activo.
-  await page.goto(`/mis-mascotas/${id}?vista=cuidados`);
-  await expect(page.getByRole("heading", { name: "Tratamientos activos" })).toBeVisible();
+  // Perfil: Salud con el avance y Resumen con la tarjeta del activo.
+  await page.goto(`/mis-mascotas/${id}?vista=salud`);
+  await expect(page.getByRole("heading", { name: "Activos ahora" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Amoxicilina 250 mg.*0 de 14 tomas/ })).toBeVisible();
   await page.getByRole("tab", { name: "Resumen" }).click();
   await expect(page.getByRole("link", { name: /Amoxicilina 250 mg/ }).filter({ visible: true })).toBeVisible();
@@ -126,8 +126,8 @@ test("crear, consultar, calendario, cambiar horario y terminar", async ({ page, 
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
   await expect(page.getByText(/cada 8 horas/).first()).toBeVisible();
 
-  await page.goto(`/mis-mascotas/${id}?vista=cuidados`);
-  await expect(page.getByRole("heading", { name: "Terminados" })).toBeVisible();
+  await page.goto(`/mis-mascotas/${id}?vista=salud`);
+  await expect(page.getByRole("heading", { name: "Tratamientos terminados" })).toBeVisible();
 
   // Terminar antes: confirma y cancela las tomas que faltan.
   await page.getByRole("link", { name: /cada 8 horas/ }).click();

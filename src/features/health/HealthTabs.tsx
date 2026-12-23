@@ -1,30 +1,31 @@
 "use client";
 
-import { Activity, type KeyboardEvent, type ReactNode, startTransition, useId, useRef, useState } from "react";
+import { Activity, type KeyboardEvent, type ReactNode, startTransition, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { SwapMotion } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import styles from "./Health.module.css";
 
-export type HistoryFilter = "todo" | "vacunas" | "peso" | "notas";
+export type HistoryFilter = "todo" | "vacunas" | "peso" | "notas" | "tratamientos";
 
 const filters: readonly { value: HistoryFilter; icon: IconName | null }[] = [
   { value: "todo", icon: null },
   { value: "vacunas", icon: "syringe" },
   { value: "peso", icon: "weight" },
   { value: "notas", icon: "stickyNote" },
+  { value: "tratamientos", icon: "pill" },
 ];
 
-export type View = "summary" | "care" | "history" | "photos";
+export type View = "summary" | "health" | "photos" | "documents";
 
-const VIEWS: readonly View[] = ["summary", "care", "history", "photos"];
-const SLUG: Record<View, string | null> = { summary: null, care: "cuidados", history: "historial", photos: "fotos" };
+const VIEWS: readonly View[] = ["summary", "health", "photos", "documents"];
+const SLUG: Record<View, string | null> = { summary: null, health: "salud", photos: "fotos", documents: "documentos" };
 
 /**
- * Resumen / Cuidados / Historial / Fotos dentro del perfil (pedido de Johnatan, 2026-12-18):
- * cambian el contenido ahí mismo, sin ir a otra página. Pestañas ARIA con
- * flechas; la vista se guarda en la dirección (?vista=cuidados|historial|fotos)
- * para que «volver» desde un registro o tratamiento regrese a ella.
+ * Resumen / Salud / Fotos / Documentos dentro del perfil (maqueta del hito 4,
+ * opción A): cambian el contenido ahí mismo, sin ir a otra página. Salud junta
+ * lo activo y el Historial. Pestañas ARIA con flechas; la vista se guarda en
+ * la dirección (?vista=salud|fotos|documentos) para que «volver» regrese a ella.
  *
  * Movimiento (maqueta, sección 15): la pastilla violeta se desliza a la
  * pestaña elegida y el contenido entra desde el lado mientras el anterior se
@@ -37,6 +38,7 @@ export function HealthTabs({
   care,
   history,
   photos,
+  documents,
   hasRecords,
   action,
 }: {
@@ -44,14 +46,16 @@ export function HealthTabs({
   /** Cambia cuando se llega de nuevo al perfil (p. ej. tras agregar una foto): entonces manda `initial`. */
   arrival: string;
   summary: ReactNode;
-  /** Tratamientos activos y terminados (hito 3). */
+  /** Tratamientos activos (hito 3). */
   care: ReactNode;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor). */
-  history: Record<HistoryFilter, ReactNode>;
+  history: Record<Exclude<HistoryFilter, "tratamientos">, ReactNode> & { tratamientos: ReactNode | null };
   /** Su galería (cumpleaños, primer año y más fotos). */
   photos: ReactNode;
+  /** Cartilla, recetas y estudios (hito 4). */
+  documents: ReactNode;
   hasRecords: boolean;
-  /** «Registrar»: arriba de las pestañas en móvil, a su derecha en escritorio. */
+  /** «Registrar»: bajo las pestañas en móvil, junto a ellas en escritorio. Fotos y Documentos tienen su propio botón. */
   action?: ReactNode;
 }) {
   const t = getMessages().health;
@@ -64,7 +68,26 @@ export function HealthTabs({
     setView(initial);
   }
   const [filter, setFilter] = useState<HistoryFilter>("todo");
-  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, care: null, history: null, photos: null });
+  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, health: null, photos: null, documents: null });
+  const bar = useRef<HTMLDivElement>(null);
+
+  // Cada pestaña mide lo que su texto: la pastilla copia el lugar y el ancho de la elegida.
+  useLayoutEffect(() => {
+    const list = bar.current;
+    const chosen = tabs.current[view];
+    if (!list || !chosen) return;
+    const place = () => {
+      if (chosen.offsetWidth === 0) return;
+      list.style.setProperty("--pill-start", `${chosen.offsetLeft}px`);
+      list.style.setProperty("--pill-size", `${chosen.offsetWidth}px`);
+      list.dataset.measured = "";
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(chosen);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [view]);
 
   const choose = (next: View, focus = false) => {
     startTransition(() => setView(next));
@@ -94,7 +117,7 @@ export function HealthTabs({
     }
   };
 
-  const tab = (value: View, label: string, icon?: IconName) => (
+  const tab = (value: View, label: string) => (
     <button
       type="button"
       role="tab"
@@ -109,87 +132,67 @@ export function HealthTabs({
       onClick={() => choose(value)}
       onKeyDown={onKeyDown}
     >
-      {icon ? <Icon name={icon} /> : null}
       {label}
     </button>
   );
 
+  const panel = (value: View, content: ReactNode) => (
+    <Activity mode={view === value ? "visible" : "hidden"}>
+      <SwapMotion>
+        <div role="tabpanel" id={`${uid}${value}-panel`} aria-labelledby={`${uid}${value}-tab`} className={styles.panel}>
+          {content}
+        </div>
+      </SwapMotion>
+    </Activity>
+  );
+  const shownFilters = filters.filter((option) => history[option.value] !== null);
+
   return (
     <div className={styles.tabsBlock}>
       <div className={styles.tabsRow}>
-        {action ? <div className={styles.tabsAction}>{action}</div> : null}
-        <div role="tablist" aria-label={t.sections} className={styles.tabs} data-view={view}>
+        <div ref={bar} role="tablist" aria-label={t.sections} className={styles.tabs}>
           {tab("summary", t.summaryTab)}
-          {tab("care", t.careTab, "pill")}
-          {tab("history", t.historyTab, "history")}
-          {tab("photos", getMessages().gallery.tab, "images")}
+          {tab("health", t.healthTab)}
+          {tab("photos", getMessages().gallery.tab)}
+          {tab("documents", getMessages().documents.tab)}
         </div>
+        {action && (view === "summary" || view === "health") ? (
+          <SwapMotion>
+            <div className={styles.tabsAction}>{action}</div>
+          </SwapMotion>
+        ) : null}
       </div>
 
-      <Activity mode={view === "summary" ? "visible" : "hidden"}>
-        <SwapMotion>
-          <div
-            role="tabpanel"
-            id={`${uid}summary-panel`}
-            aria-labelledby={`${uid}summary-tab`}
-            className={styles.panel}
-          >
-            {summary}
-          </div>
-        </SwapMotion>
-      </Activity>
-
-      <Activity mode={view === "care" ? "visible" : "hidden"}>
-        <SwapMotion>
-          <div role="tabpanel" id={`${uid}care-panel`} aria-labelledby={`${uid}care-tab`} className={styles.panel}>
-            {care}
-          </div>
-        </SwapMotion>
-      </Activity>
-
-      <Activity mode={view === "history" ? "visible" : "hidden"}>
-        <SwapMotion>
-          <div
-            role="tabpanel"
-            id={`${uid}history-panel`}
-            aria-labelledby={`${uid}history-tab`}
-            className={styles.panel}
-          >
-            {hasRecords ? (
-              <div role="group" aria-label={t.history.filterLabel} className={styles.filters}>
-                {filters.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    className={styles.filter}
-                    aria-pressed={filter === option.value}
-                    onClick={() => startTransition(() => setFilter(option.value))}
-                  >
-                    {option.icon ? <Icon name={option.icon} /> : null}
-                    {t.history.filters[option.value]}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            <SwapMotion key={filter}>
-              {history[filter]}
-            </SwapMotion>
-          </div>
-        </SwapMotion>
-      </Activity>
-
-      <Activity mode={view === "photos" ? "visible" : "hidden"}>
-        <SwapMotion>
-          <div
-            role="tabpanel"
-            id={`${uid}photos-panel`}
-            aria-labelledby={`${uid}photos-tab`}
-            className={styles.panel}
-          >
-            {photos}
-          </div>
-        </SwapMotion>
-      </Activity>
+      {panel("summary", summary)}
+      {panel(
+        "health",
+        <>
+          <h3 className={styles.sectionTitle}>{t.activeTitle}</h3>
+          {care}
+          <h3 id="historial" className={styles.sectionTitle}>
+            {t.historyTitle}
+          </h3>
+          {hasRecords ? (
+            <div role="group" aria-label={t.history.filterLabel} className={styles.filters}>
+              {shownFilters.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={styles.filter}
+                  aria-pressed={filter === option.value}
+                  onClick={() => startTransition(() => setFilter(option.value))}
+                >
+                  {option.icon ? <Icon name={option.icon} /> : null}
+                  {t.history.filters[option.value]}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <SwapMotion key={filter}>{history[filter]}</SwapMotion>
+        </>,
+      )}
+      {panel("photos", photos)}
+      {panel("documents", documents)}
     </div>
   );
 }
