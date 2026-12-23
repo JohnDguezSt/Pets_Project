@@ -1,26 +1,48 @@
+import Link from "next/link";
 import { Icon } from "@/design-system/icons";
 import { Skeleton } from "@/design-system/patterns";
 import { signOut } from "@/features/auth/actions";
 import { getMessages } from "@/i18n";
+import { getMyAccount, partyPhotoUrl } from "@/server/account";
 import { getCurrentUser } from "@/server/auth";
 import styles from "./Account.module.css";
 
-/** Inicial para el avatar: no hay fotos de persona, se usa la primera letra del correo. */
-function initialOf(email: string | null): string {
-  return (email?.trim()[0] ?? "·").toLocaleUpperCase("es-MX");
+/** Foto de la persona o, si no tiene, la inicial de su nombre o de su correo. Decorativa: el nombre va al lado. */
+export function Avatar({
+  name,
+  email,
+  photoPath,
+  className,
+}: {
+  name: string | null | undefined;
+  email: string | null;
+  photoPath: string | null | undefined;
+  className?: string;
+}) {
+  const cls = className ? `${styles.avatar} ${className}` : styles.avatar;
+  if (photoPath) {
+    // Foto privada con dirección propia: no pasa por la optimización de Next.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={partyPhotoUrl(photoPath, "miniatura")} alt="" className={cls} />;
+  }
+  return (
+    <span className={cls} aria-hidden="true">
+      {((name || email)?.trim()[0] ?? "·").toLocaleUpperCase("es-MX")}
+    </span>
+  );
 }
 
 /** Cuenta y «Salir» al pie de la barra lateral (escritorio). Lee la sesión: va en <Suspense>. */
 export async function AccountBox() {
   const user = await getCurrentUser();
   if (!user) return null;
+  const account = await getMyAccount(user.id);
   const t = getMessages().nav;
   return (
     <div className={styles.box}>
-      <span className={styles.avatar} aria-hidden="true">
-        {initialOf(user.email)}
-      </span>
+      <Avatar name={account?.display_name} email={user.email} photoPath={account?.photo_path} />
       <div className={styles.boxText}>
+        {account?.display_name ? <span className={styles.name}>{account.display_name}</span> : null}
         {user.email ? <span className={styles.email}>{user.email}</span> : null}
         <form action={signOut}>
           <button type="submit" className={styles.signOut}>
@@ -34,23 +56,27 @@ export async function AccountBox() {
 }
 
 /**
- * Avatar con menú en la cabecera (escritorio): muestra el correo y «Salir».
+ * Avatar con menú en la cabecera (escritorio): muestra el correo, «Cuenta» y «Salir».
  * Usa <details>, que funciona sin JavaScript y con teclado.
  */
 export async function AccountMenu() {
   const user = await getCurrentUser();
   if (!user) return null;
+  const account = await getMyAccount(user.id);
   const t = getMessages().nav;
   return (
     <details className={styles.menu}>
-      <summary className={styles.summary} aria-label={t.account}>
-        <span className={styles.avatar} aria-hidden="true">
-          {initialOf(user.email)}
-        </span>
+      <summary className={styles.summary} aria-label={t.accountMenu}>
+        <Avatar name={account?.display_name} email={user.email} photoPath={account?.photo_path} />
         <Icon name="chevronDown" />
       </summary>
       <div className={styles.panel}>
+        {account?.display_name ? <p className={styles.name}>{account.display_name}</p> : null}
         {user.email ? <p className={styles.panelEmail}>{user.email}</p> : null}
+        <Link href="/cuenta" className={styles.signOut}>
+          <Icon name="user" />
+          {t.account}
+        </Link>
         <form action={signOut}>
           <button type="submit" className={styles.signOut}>
             <Icon name="logOut" />

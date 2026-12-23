@@ -14,7 +14,7 @@ const email = z
   .max(254, v.emailInvalid)
   .pipe(z.email({ error: v.emailInvalid }));
 
-const newPassword = z
+export const newPassword = z
   .string({ error: v.passwordRequired })
   .min(1, v.passwordRequired)
   .min(PASSWORD_MIN, v.passwordTooShort)

@@ -16,6 +16,12 @@
     min-inline-size: 0;
   }
 
+  .name {
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    overflow-wrap: anywhere;
+  }
+
   .email {
     color: var(--color-text-secondary);
     font-size: var(--text-small-size);
@@ -35,6 +41,10 @@
     font-family: var(--font-display);
     font-size: var(--font-size-17);
     font-weight: var(--font-weight-extrabold);
+  }
+
+  img.avatar {
+    object-fit: cover;
   }
 
   .signOut {

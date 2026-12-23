@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Rutas que piden sesión. La comprobación real se repite en cada página y acción. */
-const PROTECTED_PREFIXES = ["/mis-mascotas", "/nueva-contrasena"];
+const PROTECTED_PREFIXES = ["/mis-mascotas", "/cuenta", "/nueva-contrasena"];
 /** Rutas que no tienen sentido con la sesión iniciada. */
 const GUEST_ONLY = ["/entrar", "/crear-cuenta", "/bienvenida"];
 

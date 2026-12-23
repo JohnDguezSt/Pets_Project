@@ -1,7 +1,7 @@
 import "server-only";
-import { cache } from "react";
 import { z } from "zod";
 import type { DatePrecision } from "@/domain/animals/age";
+import { getMyAccount } from "./account";
 import type { Database } from "./database.types";
 import { photoUrl } from "./photos";
 import { createSupabaseServerClient } from "./supabase";
@@ -175,31 +175,20 @@ export async function getSpeciesCatalog(): Promise<SpeciesCatalog> {
   };
 }
 
-/** Datos de la persona que usa la interfaz: una sola consulta por petición. */
-const getMyParty = cache(async (userId: string) => {
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
-    .from("parties")
-    .select("id, display_name, time_zone")
-    .eq("user_id", userId)
-    .maybeSingle();
-  return data;
-});
-
 /**
  * Zona horaria IANA de la persona, para calcular «hoy» y la edad.
  * Sin zona guardada se usa la de Ciudad de México (es-MX).
  */
 export async function getMyTimeZone(userId: string): Promise<string> {
-  return (await getMyParty(userId))?.time_zone ?? "America/Mexico_City";
+  return (await getMyAccount(userId))?.time_zone ?? "America/Mexico_City";
 }
 
 /** Identificador de la persona en `parties` (para decir «registrado por ti»). */
 export async function getMyPartyId(userId: string): Promise<string | null> {
-  return (await getMyParty(userId))?.id ?? null;
+  return (await getMyAccount(userId))?.id ?? null;
 }
 
 /** Nombre con el que la persona quiere que la saludemos, si lo dio. */
 export async function getMyDisplayName(userId: string): Promise<string | null> {
-  return (await getMyParty(userId))?.display_name ?? null;
+  return (await getMyAccount(userId))?.display_name ?? null;
 }

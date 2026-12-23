@@ -163,17 +163,6 @@
     color: var(--color-text-link);
   }
 
-  .tabSoon {
-    color: var(--color-text-muted);
-  }
-
-  .tabSoon .soonTag {
-    position: absolute;
-    inset-block-start: calc(var(--space-2) * -1);
-    inset-inline-end: calc(var(--space-1) * -1);
-    margin: 0;
-  }
-
   @media (width >= 64rem) {
     .tabBar {
       display: none;

@@ -34,8 +34,10 @@ export function PasswordField({
   error,
   kind,
   label,
+  name = "password",
 }: {
   error?: string;
+  name?: string;
   label?: string;
   /** `current` al entrar; `new` al crear o cambiar la contraseña. */
   kind: "current" | "new";
@@ -54,7 +56,7 @@ export function PasswordField({
       {(control) => (
         <Input
           {...control}
-          name="password"
+          name={name}
           type={visible ? "text" : "password"}
           icon="lock"
           end={

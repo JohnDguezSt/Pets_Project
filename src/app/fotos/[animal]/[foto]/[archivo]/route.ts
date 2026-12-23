@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { PhotoSize } from "@/server/photo-processing";
-import { downloadPhoto } from "@/server/photos";
+import { downloadPhoto, photoResponse } from "@/server/photos";
 
 const uuid = z.uuid();
 const SIZES = new Set<string>(["grande", "miniatura", "original"] satisfies PhotoSize[]);
@@ -17,20 +17,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/fotos/[animal]/
   const { animal, foto, archivo } = await ctx.params;
   const size = archivo.replace(/\.webp$/, "");
   if (!uuid.safeParse(animal).success || !uuid.safeParse(foto).success || !archivo.endsWith(".webp") || !SIZES.has(size)) {
-    return notFound();
+    return photoResponse(null);
   }
-  const bytes = await downloadPhoto(`${animal}/${foto}`, size as PhotoSize);
-  if (!bytes) return notFound();
-  return new Response(bytes, {
-    headers: {
-      "Content-Type": "image/webp",
-      // Solo en el navegador de la persona (nunca en un caché compartido).
-      "Cache-Control": "private, max-age=2592000, immutable",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
-}
-
-function notFound() {
-  return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  return photoResponse(await downloadPhoto(`${animal}/${foto}`, size as PhotoSize));
 }

@@ -1,0 +1,31 @@
+@layer components {
+  .area {
+    position: fixed;
+    z-index: var(--layer-toast);
+    inset-inline: var(--space-4);
+    inset-block-end: 5.75rem;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  .toast {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    max-inline-size: 30rem;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-ink);
+    color: var(--color-text-on-ink);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    pointer-events: auto;
+  }
+
+  @media (width >= 64rem) {
+    .area {
+      inset-block-end: var(--space-6);
+    }
+  }
+}

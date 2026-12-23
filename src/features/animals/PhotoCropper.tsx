@@ -15,6 +15,8 @@ import { getMessages } from "@/i18n";
 import { type Crop, MAX_ZOOM, MIN_ZOOM, type Size, displayedSize, moveCrop, zoomCrop } from "./crop";
 import styles from "./PhotoCropper.module.css";
 
+export type PreviewShape = "card" | "wide" | "round";
+
 type PhotoCropperProps = {
   photo: Size & { url: string };
   crop: Crop;
@@ -26,6 +28,8 @@ type PhotoCropperProps = {
   /** Al final de la columna de controles (en escritorio, junto al editor): nota y botones del formulario. */
   footer?: ReactNode;
   busy?: boolean;
+  /** Formas de la vista previa; por defecto, las de una mascota. */
+  previews?: readonly PreviewShape[];
 };
 
 /** Paso del teclado y de los botones. */
@@ -46,6 +50,7 @@ export function PhotoCropper({
   onChooseOther,
   footer,
   busy = false,
+  previews = ["card", "wide", "round"],
 }: PhotoCropperProps) {
   const t = getMessages().animalPhoto.cropper;
   const id = useId();
@@ -147,6 +152,7 @@ export function PhotoCropper({
     // eslint-disable-next-line @next/next/no-img-element
     <img src={photo.url} alt="" className={className} draggable={false} />
   );
+  const previewLabels = { card: t.previewCard, wide: t.previewProfile, round: t.previewRound };
   const zoomPercent = ((crop.zoom - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM)) * 100;
 
   return (
@@ -238,18 +244,12 @@ export function PhotoCropper({
             {t.previewTitle}
           </h2>
           <div className={styles.previewRow}>
-            {(
-              [
-                ["card", t.previewCard],
-                ["wide", t.previewProfile],
-                ["round", t.previewRound],
-              ] as const
-            ).map(([shape, label]) => (
+            {previews.map((shape) => (
               <figure key={shape} className={styles.preview}>
                 <span className={styles.previewBox} data-shape={shape}>
                   <span className={styles.previewSquare}>{picture(styles.picture)}</span>
                 </span>
-                <figcaption>{label}</figcaption>
+                <figcaption>{previewLabels[shape]}</figcaption>
               </figure>
             ))}
           </div>

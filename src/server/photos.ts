@@ -45,9 +45,9 @@ export function photoUrl(photoPath: string, size: PhotoSize): string {
 }
 
 /** Bytes de una foto, con la sesión de la persona (políticas del bucket); null si no puede verla o no existe. */
-export async function downloadPhoto(photoPath: string, size: PhotoSize): Promise<Blob | null> {
+export async function downloadPhoto(photoPath: string, size: PhotoSize, bucket = PHOTO_BUCKET): Promise<Blob | null> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.storage.from(PHOTO_BUCKET).download(objectPath(photoPath, size));
+  const { data, error } = await supabase.storage.from(bucket).download(objectPath(photoPath, size));
   return error ? null : data;
 }
 
@@ -66,4 +66,17 @@ export async function signedPhotoUrls(photoPaths: string[], size: PhotoSize): Pr
     if (item.signedUrl && !item.error) urls.set(photoPaths[index]!, item.signedUrl);
   });
   return urls;
+}
+
+/** Respuesta de las rutas /fotos: la imagen con caché solo en el navegador de la persona, o 404. */
+export function photoResponse(bytes: Blob | null): Response {
+  if (!bytes) return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  return new Response(bytes, {
+    headers: {
+      "Content-Type": "image/webp",
+      // Nunca en un caché compartido.
+      "Cache-Control": "private, max-age=2592000, immutable",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
