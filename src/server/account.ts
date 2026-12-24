@@ -15,7 +15,7 @@ export const getMyAccount = cache(async (userId: string) => {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("parties")
-    .select("id, display_name, time_zone, photo_path, show_celebrations")
+    .select("id, display_name, time_zone, photo_path, show_celebrations, show_remembrances")
     .eq("user_id", userId)
     .maybeSingle();
   return data;
@@ -23,7 +23,7 @@ export const getMyAccount = cache(async (userId: string) => {
 
 type AccountChanges = Pick<
   Database["public"]["Tables"]["parties"]["Update"],
-  "display_name" | "time_zone" | "photo_path" | "show_celebrations"
+  "display_name" | "time_zone" | "photo_path" | "show_celebrations" | "show_remembrances"
 >;
 
 /** Guarda cambios en la propia fila; la política `parties_update_own` impide tocar otra. */

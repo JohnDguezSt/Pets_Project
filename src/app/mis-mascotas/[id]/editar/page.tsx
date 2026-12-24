@@ -8,6 +8,8 @@ import { updateAnimal } from "@/features/animals/actions";
 import { AnimalForm } from "@/features/animals/AnimalForm";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ScreenBar } from "@/features/animals/ScreenBar";
+import { FarewellOptions } from "@/features/farewell/FarewellOptions";
+import { themOf } from "@/features/farewell/them";
 import { formValuesFrom } from "@/features/animals/form-values";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -51,7 +53,8 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
   const today = todayIn(timeZone);
   const profileHref = `/mis-mascotas/${animal.id}`;
   return (
-    // Otra versión de los datos = formulario nuevo, aunque Next conserve la página anterior.
+    <>
+    {/* Otra versión de los datos = formulario nuevo, aunque Next conserve la página anterior. */}
     <AnimalForm
       key={animal.updatedAt}
       mode="edit"
@@ -87,5 +90,7 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
         </>
       }
     />
+    <FarewellOptions look="card" animalId={animal.id} name={animal.name} them={themOf(animal)} />
+    </>
   );
 }

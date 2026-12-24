@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AccountCard, AccountScreen, InfoRow } from "@/features/account/AccountScreen";
-import { CelebrationsSwitch } from "@/features/account/CelebrationsSwitch";
+import { setShowCelebrations, setShowRemembrances } from "@/features/account/actions";
+import { NoticeSwitch } from "@/features/account/NoticeSwitch";
 import { getMessages } from "@/i18n";
 import { getMyAccount } from "@/server/account";
 import { requireUser } from "@/server/auth";
@@ -23,8 +24,18 @@ async function Notices() {
   return (
     <>
       <AccountCard title={t.notices.insideTitle}>
-        <CelebrationsSwitch show={account?.show_celebrations ?? true} />
-        <InfoRow icon="heart" tone="violet" title={t.notices.remembrances} hint={t.notices.remembrancesHint} soon />
+        <NoticeSwitch
+          label={t.notices.celebrations}
+          hint={t.notices.celebrationsHint}
+          checked={account?.show_celebrations ?? true}
+          save={setShowCelebrations}
+        />
+        <NoticeSwitch
+          label={t.notices.remembrances}
+          hint={t.notices.remembrancesHint}
+          checked={account?.show_remembrances ?? false}
+          save={setShowRemembrances}
+        />
       </AccountCard>
       <AccountCard title={t.notices.outsideTitle}>
         <InfoRow icon="calendar" tone="teal" title={t.notices.calendar} hint={t.notices.calendarHint} />

@@ -1,0 +1,330 @@
+@layer components {
+  /* ---------- El dibujo ---------- */
+  .scene {
+    --altar-height: 18.125rem;
+
+    position: relative;
+    display: grid;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--radius-hero);
+    background-color: var(--color-altar-wall);
+  }
+
+  /* De lado a lado y hasta arriba: la pared sigue detrás de los botones. */
+  .scene[data-full] {
+    --altar-height: 19rem;
+
+    margin-block-start: calc(-1 * var(--space-4));
+    margin-inline: calc(-1 * var(--space-5));
+    padding-block-start: calc(var(--space-4) + var(--size-round-button) + var(--space-1));
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  .top {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline: var(--space-4);
+    z-index: var(--layer-sticky);
+  }
+
+  .canvas {
+    position: relative;
+  }
+
+  /*
+   * Más ancho que el lugar (celular): se recorta por los lados. Más angosto
+   * (escritorio): el dibujo sigue más allá de su marco hasta llenarlo.
+   */
+  .drawing {
+    display: block;
+    inline-size: calc(var(--altar-height) * 800 / 460);
+    max-inline-size: none;
+    block-size: var(--altar-height);
+    overflow: visible;
+  }
+
+  .glow {
+    opacity: 0;
+    transition: opacity var(--motion-glow) var(--easing-standard);
+  }
+
+  .drawing[data-lit] .glow {
+    opacity: 1;
+    animation: room var(--motion-room) ease-in-out var(--motion-glow) infinite;
+  }
+
+  @keyframes room {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    45% {
+      opacity: 0.8;
+    }
+
+    70% {
+      opacity: 0.94;
+    }
+  }
+
+  .halo {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity var(--motion-glow) var(--easing-standard);
+  }
+
+  .drawing[data-lit] .halo {
+    opacity: 0.9;
+    animation: halo calc(var(--motion-halo) * (1 + 0.12 * var(--beat, 0))) ease-in-out calc(var(--motion-halo) * -0.37 * var(--beat, 0)) infinite;
+  }
+
+  @keyframes halo {
+    0%,
+    100% {
+      opacity: 0.72;
+      scale: 0.94;
+    }
+
+    30% {
+      opacity: 1;
+      scale: 1.05;
+    }
+
+    48% {
+      opacity: 0.82;
+      scale: 0.98;
+    }
+
+    72% {
+      opacity: 0.98;
+      scale: 1.08;
+    }
+  }
+
+  .flameIn {
+    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) both;
+  }
+
+  .flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flame calc(var(--motion-flame) * (1 + 0.12 * var(--beat, 0))) ease-in-out calc(var(--motion-flame) * -0.41 * var(--beat, 0)) infinite;
+  }
+
+  @keyframes flame {
+    0%,
+    100% {
+      scale: 1;
+      rotate: 0deg;
+    }
+
+    18% {
+      scale: 0.93 1.12;
+      rotate: -3deg;
+    }
+
+    35% {
+      scale: 1.05 0.95;
+      rotate: 2.5deg;
+    }
+
+    52% {
+      scale: 0.96 1.08;
+      rotate: 3deg;
+    }
+
+    70% {
+      scale: 1.04 0.97;
+      rotate: -2deg;
+    }
+
+    86% {
+      scale: 0.97 1.05;
+      rotate: 1deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flame,
+    .drawing[data-lit] .glow,
+    .drawing[data-lit] .halo {
+      animation: none;
+    }
+  }
+
+  /* El hueco del marco, en proporción al dibujo (800 × 460) */
+  .frame,
+  .frameButton {
+    position: absolute;
+    inset-block-start: calc(100% * 141 / 460);
+    inset-inline-start: calc(100% * 348 / 800);
+    inline-size: calc(100% * 104 / 800);
+    block-size: calc(100% * 130 / 460);
+    border-radius: var(--space-1);
+  }
+
+  .frame {
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .frame > img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--motion-glow) var(--easing-standard);
+  }
+
+  .frame > img[data-shown] {
+    opacity: 1;
+  }
+
+  .frameButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* ---------- Velas encendidas ---------- */
+  .lit {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--size-button);
+    padding-inline: var(--space-5);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tile-amber);
+    color: var(--color-text-on-accent);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* ---------- Arreglar el altar ---------- */
+  .editor {
+    display: grid;
+    gap: var(--space-3-5);
+  }
+
+  /* En el celular el altar se queda a la vista mientras se eligen los adornos. */
+  .preview {
+    --altar-height: 14.375rem;
+
+    position: sticky;
+    inset-block-start: var(--space-2);
+    z-index: var(--layer-sticky);
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+  }
+
+  .groupTitle {
+    font-size: var(--font-size-19);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .groupHint {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  .choice {
+    display: grid;
+    gap: var(--space-1);
+    place-content: center;
+    justify-items: center;
+    min-block-size: 5.5rem;
+    padding: var(--space-1-5) var(--space-1);
+    border: var(--border-width-thick) solid var(--color-border-subtle);
+    border-radius: var(--radius-field);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    cursor: pointer;
+    transition:
+      border-color var(--duration-base) var(--easing-standard),
+      background-color var(--duration-base) var(--easing-standard),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .choice > svg {
+    inline-size: 4.125rem;
+    block-size: 2.875rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-altar-wall);
+  }
+
+  .choice[aria-pressed="true"] {
+    border-color: var(--color-action-primary-bg);
+    background-color: var(--color-tile-violet);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+  }
+
+  @media (width >= 64rem) {
+    .scene {
+      --altar-height: 26.875rem;
+    }
+
+    .scene[data-full] {
+      --altar-height: 29.375rem;
+
+      margin-block-start: calc(-1 * var(--space-8));
+      margin-inline: calc(-1 * var(--space-8));
+      padding-block-start: calc(var(--space-8) + var(--size-round-button) + var(--space-1));
+    }
+
+    .top {
+      inset-block-start: var(--space-8);
+      inset-inline: var(--space-8);
+    }
+
+    .editor {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .preview {
+      --altar-height: 35rem;
+
+      inset-block-start: var(--space-8);
+    }
+
+    .card {
+      padding: var(--space-5);
+    }
+
+    .choices {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}

@@ -20,12 +20,18 @@ export function DocumentsTab({
   petName,
   documents,
   freshId,
+  canEdit = true,
+  report = true,
 }: {
   animalId: string;
   petName: string;
   documents: DocumentsView;
   /** El que se acaba de guardar: se resalta. */
   freshId?: string;
+  /** Puede agregar, cambiar y eliminar; si no, solo consulta. */
+  canEdit?: boolean;
+  /** Ofrece la ficha en PDF (solo de una mascota activa). */
+  report?: boolean;
 }) {
   const t = getMessages().documents;
   const { card, others, used, limit, almostFull } = documents;
@@ -35,6 +41,7 @@ export function DocumentsTab({
   const shown = others.filter((item) => filter === "all" || item.kind === filter);
 
   if (!card && others.length === 0) {
+    if (!canEdit) return <p className={styles.none}>{t.noneSaved}</p>;
     return (
       <div className={styles.tab}>
         <div className={styles.empty}>
@@ -47,7 +54,7 @@ export function DocumentsTab({
           <p>{t.emptyText}</p>
           <AddDocument animalId={animalId} label={t.add} icon="plus" query="tipo=cartilla" />
         </div>
-        <Report animalId={animalId} />
+        {report ? <Report animalId={animalId} /> : null}
         <DocumentViewer animalId={animalId} petName={petName} document={null} onClose={() => setOpenId(null)} />
       </div>
     );
@@ -57,7 +64,7 @@ export function DocumentsTab({
     <div className={styles.tab}>
       <div className={styles.head}>
         <h3 className={styles.headTitle}>{t.title}</h3>
-        <AddDocument animalId={animalId} label={t.add} icon="plus" className={styles.add} />
+        {canEdit ? <AddDocument animalId={animalId} label={t.add} icon="plus" className={styles.add} /> : null}
       </div>
 
       <div className={styles.top}>
@@ -70,12 +77,12 @@ export function DocumentsTab({
               <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={() => setOpenId(card.id)}>
                 {t.cardOpen}
               </Button>
-            ) : (
+            ) : canEdit ? (
               <AddDocument animalId={animalId} label={t.cardAdd} variant="secondary" size="sm" query="tipo=cartilla" />
-            )}
+            ) : null}
           </div>
         </div>
-        <Report animalId={animalId} />
+        {report ? <Report animalId={animalId} /> : null}
       </div>
 
       {almostFull ? (
@@ -113,7 +120,7 @@ export function DocumentsTab({
         ) : (
           <p className={styles.none}>
             <Icon name="info" />
-            <span>{others.length > 0 ? t.noneOfKind : t.noneYet}</span>
+            <span>{canEdit ? (others.length > 0 ? t.noneOfKind : t.noneYet) : t.noneSaved}</span>
           </p>
         )}
       </SwapMotion>
@@ -123,7 +130,7 @@ export function DocumentsTab({
         {t.usage(used, limit)}
       </p>
 
-      <DocumentViewer animalId={animalId} petName={petName} document={opened} onClose={() => setOpenId(null)} />
+      <DocumentViewer animalId={animalId} petName={petName} document={opened} canEdit={canEdit} onClose={() => setOpenId(null)} />
     </div>
   );
 }

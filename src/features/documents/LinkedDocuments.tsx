@@ -15,6 +15,7 @@ export function LinkedDocuments({
   documents,
   addQuery,
   freshId,
+  canEdit = true,
 }: {
   animalId: string;
   petName: string;
@@ -22,6 +23,7 @@ export function LinkedDocuments({
   /** Dirección que deja elegido este registro en el formulario; sin ella no se puede adjuntar. */
   addQuery?: string;
   freshId?: string;
+  canEdit?: boolean;
 }) {
   const t = getMessages().documents;
   const [openId, setOpenId] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export function LinkedDocuments({
         animalId={animalId}
         petName={petName}
         document={documents.find((item) => item.id === openId) ?? null}
+        canEdit={canEdit}
         onClose={() => setOpenId(null)}
       />
     </section>

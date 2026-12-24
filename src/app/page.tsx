@@ -9,6 +9,8 @@ import { AdSlot } from "@/features/ads/AdSlot";
 import { SHOW_HOUSE_AD, slotShown } from "@/features/ads/campaigns";
 import { formatAge } from "@/features/animals/format-age";
 import { Celebrations } from "@/features/celebrations/Celebrations";
+import { listAnniversaries } from "@/features/farewell/anniversaries";
+import { HeartCard } from "@/features/farewell/PastCard";
 import { listCelebrations } from "@/features/celebrations/list";
 import { NextCare, NextCareLoading } from "@/features/health/NextCare";
 import { upcomingVaccines } from "@/features/health/summary";
@@ -172,7 +174,7 @@ async function Dashboard() {
   const today = todayIn(timeZone);
   const date = toIsoDate(today);
   const upcoming = upcomingVaccines(vaccines, date);
-  const celebrations = await listCelebrations(animals, today);
+  const [celebrations, anniversaries] = await Promise.all([listCelebrations(animals, today), listAnniversaries(user.id, today)]);
   // Tomas pendientes de hoy (tratamientos activos), para «Próximos cuidados».
   const now = new Date().toISOString();
   const doses = (await listAgendaDoses(zonedToUtc(date, "00:00", timeZone), zonedToUtc(addDays(date, 1), "00:00", timeZone)))
@@ -197,6 +199,16 @@ async function Dashboard() {
       <div className={`${styles.grid} ${appear}`}>
         {/* Cumpleaños de hoy: lo primero (maqueta de cumpleaños). */}
         <Celebrations items={celebrations} cards className={styles.celebrations} />
+        {/* Aniversario de quien falleció, solo si lo pidió en Avisos: una tarjeta sobria. */}
+        {anniversaries.map(({ id, name, years }) => (
+          <HeartCard
+            key={id}
+            href={`/mis-mascotas/${id}`}
+            title={getMessages().farewell.anniversary.title(name, years)}
+            text={getMessages().farewell.anniversary.text}
+            className={styles.celebrations}
+          />
+        ))}
         {top ? <AdSlot slot="homeTop" today={date} className={styles.topBanner} /> : null}
         <Hero mobileHidden={top} />
 

@@ -24,8 +24,8 @@ type RadioGroupProps = {
   required?: boolean;
   disabled?: boolean;
   orientation?: "vertical" | "horizontal";
-  /** `chips`: opciones en píldora (estilo «Paw Light»); siguen siendo radios nativos. */
-  appearance?: "radios" | "chips";
+  /** `chips`: opciones en píldora (estilo «Paw Light»); `segments`: pocas y cortas, en una sola barra. Siguen siendo radios nativos. */
+  appearance?: "radios" | "chips" | "segments";
   /** Avisa del valor elegido; solo desde un Client Component (p. ej. para mostrar campos que dependen de él). */
   onValueChange?: (value: string) => void;
 };

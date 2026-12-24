@@ -10,13 +10,15 @@ type SwitchProps = {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
+  /** El cambio se está guardando. */
+  busy?: boolean;
 };
 
 /**
  * Interruptor para algo que se enciende o apaga al momento, sin «Guardar»
  * (si hay que guardar, usa Checkbox). Toda la fila se puede tocar.
  */
-export function Switch({ label, hint, checked, onCheckedChange, disabled }: SwitchProps) {
+export function Switch({ label, hint, checked, onCheckedChange, disabled, busy = false }: SwitchProps) {
   const id = useId();
   return (
     <button
@@ -25,6 +27,7 @@ export function Switch({ label, hint, checked, onCheckedChange, disabled }: Swit
       aria-checked={checked}
       aria-labelledby={`${id}-label`}
       aria-describedby={hint ? `${id}-hint` : undefined}
+      aria-busy={busy}
       disabled={disabled}
       className={styles.row}
       onClick={() => onCheckedChange(!checked)}

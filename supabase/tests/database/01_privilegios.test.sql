@@ -68,6 +68,7 @@ select bag_eq(
             ('add_document'), ('add_document_files'), ('update_document'),
             ('delete_document_file'), ('delete_document'), ('document_usage'),
             ('farewell_animal'), ('archive_animal'), ('restore_animal'),
+            ('set_altar'), ('light_altar_candles'), ('remove_altar'),
             ('my_storage_files'), ('check_my_account_deletion'), ('delete_my_account') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );

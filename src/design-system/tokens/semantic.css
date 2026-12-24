@@ -98,6 +98,7 @@
     --color-placeholder-text: var(--color-night-900);
 
     /* Celebración de cumpleaños: confeti (lo lee el lienzo), sello con la edad y destellos */
+    --color-altar-wall: var(--color-night-850); /* pared del altar */
     --color-confetti-1: var(--color-amber-400);
     --color-confetti-2: var(--color-teal-400);
     --color-confetti-3: var(--color-violet-250);
@@ -296,6 +297,11 @@
      */
     --motion-screen-in: var(--duration-250);
     --motion-screen-out: var(--duration-150);
+    --motion-calm-in: var(--duration-450); /* despedida y recuerdo: solo un fundido lento */
+    --motion-glow: var(--duration-1200); /* luz de las velas */
+    --motion-flame: var(--duration-1900); /* llama de las velas del altar */
+    --motion-halo: var(--duration-2600); /* resplandor de cada vela */
+    --motion-room: var(--duration-4600); /* luz de las velas en la pared */
     --motion-card-in: var(--duration-250);
     --motion-card-out: var(--duration-160);
     --motion-stagger: var(--duration-40);

@@ -1,0 +1,388 @@
+@layer components {
+  .muted {
+    color: var(--color-text-secondary);
+    font-size: var(--text-caption-size);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-140);
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    padding: var(--space-5);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .points {
+    display: grid;
+    gap: var(--space-2-5);
+    margin: 0;
+    padding: 0;
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+    list-style: none;
+  }
+
+  .points > li {
+    display: flex;
+    gap: var(--space-2-5);
+  }
+
+  .points svg {
+    --icon-size: var(--size-5);
+
+    color: var(--color-action-primary-bg);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--space-2-5);
+  }
+
+  .counted {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: space-between;
+  }
+
+  .counted > :last-child {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dateParts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .two {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  /* Al final de Editar, del ancho del formulario */
+  .ask {
+    inline-size: 100%;
+    max-inline-size: 53.75rem;
+    margin-block-start: var(--space-5);
+    margin-inline: auto;
+  }
+
+  /* ---------- Tarjeta con foto o icono: lista de quienes ya no están y aniversario ---------- */
+  .past {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    inline-size: 100%;
+    padding: var(--space-3);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-base) var(--easing-standard);
+  }
+
+  @media (hover: hover) {
+    .past:hover {
+      background-color: var(--color-pending-bg);
+    }
+  }
+
+  .pastPhoto {
+    --initial-size: var(--font-size-32);
+
+    flex: none;
+    inline-size: 5rem;
+    block-size: 5rem;
+    border-radius: var(--radius-alert);
+  }
+
+  .pastIcon {
+    --icon-size: 2.625rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 5rem;
+    block-size: 5rem;
+    border-radius: var(--radius-alert);
+    background-color: var(--color-surface-sunken);
+  }
+
+  .pastText {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .pastName {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--font-size-19);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+
+  /* Enlace discreto: «Ya no están contigo (1)», «¿Max ya no está contigo?» */
+  .quiet {
+    --icon-size: var(--size-5);
+
+    display: inline-flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-self: start;
+    min-block-size: var(--size-control-md);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border-strong);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .quiet[data-center] {
+    justify-self: center;
+  }
+
+  @media (hover: hover) {
+    .quiet:hover {
+      color: var(--color-action-primary-bg);
+    }
+  }
+
+  .pastSection {
+    display: grid;
+    gap: var(--space-3-5);
+    align-content: start;
+  }
+
+  .pastList {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pastSkeleton {
+    block-size: 6.5rem;
+    border-radius: var(--radius-card);
+  }
+
+  .empty {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+    padding: var(--space-8) var(--space-5);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+    text-align: center;
+  }
+
+  .empty > p {
+    max-inline-size: 42ch;
+  }
+
+  /* ---------- Su recuerdo ---------- */
+  .memory {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .bar {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    padding: 0;
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .layout,
+  .layoutPart {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .hero {
+    position: relative;
+    block-size: 14.375rem;
+    overflow: hidden;
+    border-radius: var(--radius-hero);
+  }
+
+  .photo {
+    --initial-size: 6.875rem;
+
+    position: absolute;
+    inset: 0;
+  }
+
+  .name {
+    font-size: 2.25rem;
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .years {
+    color: var(--color-text-secondary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-120);
+  }
+
+  .words {
+    max-inline-size: 34ch;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.3125rem;
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-140);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .summary {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .facts > div {
+    padding: var(--space-3) var(--space-4);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-alert);
+    background-color: var(--color-surface-card);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  .facts dt {
+    color: var(--color-text-secondary);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .facts dd {
+    margin: 0;
+  }
+
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    list-style: none;
+  }
+
+  .photos > li {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .heading {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+  }
+
+  @media (width < 64rem) {
+    .actions > * {
+      flex: 1 1 100%;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .card {
+      padding: var(--space-6);
+    }
+
+    .cardTitle {
+      font-size: var(--font-size-24);
+    }
+
+    .two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5);
+      align-items: start;
+    }
+
+    .layout {
+      max-inline-size: 97.5rem;
+      grid-template-columns: 22.5rem minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+
+    .layout[data-altar] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero {
+      block-size: auto;
+      aspect-ratio: 1;
+    }
+
+    .name {
+      font-size: 2.875rem;
+    }
+
+    .photos {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .layout[data-altar] .photos {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}

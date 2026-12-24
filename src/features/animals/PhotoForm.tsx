@@ -11,7 +11,7 @@ import {
   useTransition,
 } from "react";
 import { Stack } from "@/design-system/layout";
-import { Icon } from "@/design-system/icons";
+import { Icon, type IconName } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
@@ -36,8 +36,8 @@ type PhotoFormProps = {
   secondary: { href: string; label: string };
   /** Texto bajo la zona de subida (en el alta). */
   note?: string;
-  /** Paso 4 del alta: textos del indicador antes y durante el encuadre. */
-  step?: { saved: string; framing: string };
+  /** Último paso del alta: textos del indicador antes y durante el encuadre; `icons` y `text`, si sus pasos son otros. */
+  step?: { saved: string; framing: string; icons?: readonly IconName[]; text?: string };
   /** Enlace (firmado) de la foto guardada, para volver a encuadrarla. */
   currentSource?: string;
   /** Abre de una vez el editor con la foto guardada. */
@@ -194,7 +194,9 @@ export function PhotoForm({ upload, remove, secondary, note, step, currentSource
     <Stack gap="lg">
       {step ? (
         <Stepper
-          current={5}
+          current={step.icons?.length ?? 5}
+          icons={step.icons}
+          text={step.text}
           label={editing ? step.framing : step.saved}
           currentIcon={editing ? "crop" : undefined}
         />

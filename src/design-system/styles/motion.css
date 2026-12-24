@@ -49,6 +49,11 @@
     animation: motion-rise-in var(--motion-screen-in) var(--easing-standard) both;
   }
 
+  /* Despedida y recuerdo: solo se funden, sin moverse. */
+  ::view-transition-new(.calmIn) {
+    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) both;
+  }
+
   ::view-transition-old(.screenOut) {
     animation: motion-fade-out var(--motion-screen-out) var(--easing-exit) both;
   }
@@ -138,6 +143,11 @@
   /* Algo que aparece solo (aviso, bloque nuevo): sube y aparece. */
   .enter {
     animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+  }
+
+  /* En las pantallas de despedida y recuerdo: solo un fundido. */
+  .enterCalm {
+    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) both;
   }
 
   /* Tarjetas y listas: cada hijo entra en cascada (40 ms entre uno y otro, máx. 6). */

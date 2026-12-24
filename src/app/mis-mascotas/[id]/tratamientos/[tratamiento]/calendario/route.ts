@@ -17,7 +17,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/mis-mascotas/[i
   const user = await getCurrentUser();
   if (!user) return notFound();
   const [animal, found] = await Promise.all([getMyAnimal(id), getTreatment(id, tratamiento)]);
-  if (!animal || !found || found.treatment.status !== "active") return notFound();
+  if (animal?.status !== "active" || !found || found.treatment.status !== "active") return notFound();
   const { treatment, doses } = found;
 
   const now = new Date();
