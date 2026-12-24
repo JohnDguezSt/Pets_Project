@@ -283,18 +283,56 @@ export function PhotoDots() {
   );
 }
 
+/** Puntos a la vista en la franja de escritorio; con más fotos, la ventana de puntos avanza. */
+const STRIP_DOTS = 5;
+
+/** Franja bajo la foto en escritorio: su fecha, cuál es y si es la principal. */
+export function PhotoStrip() {
+  const t = getMessages().gallery;
+  const { photos, shown, mainId, canEdit, choose, choosing, failed } = useGallery();
+  const photo = photos[shown];
+  if (!photo) return null;
+  const many = photos.length > 1;
+  const from = Math.max(0, Math.min(shown - 2, photos.length - STRIP_DOTS));
+  return (
+    <div className={styles.strip}>
+      <span aria-live="polite">
+        <b>{photo.title}</b>
+        {many ? ` · ${t.positionShort(shown + 1, photos.length)}` : null}
+        {failed ? <span className={styles.captionError}>{t.mainFailed}</span> : null}
+      </span>
+      {many ? (
+        <span className={styles.stripDots} aria-hidden="true">
+          {photos.slice(from, from + STRIP_DOTS).map((item, index) => (
+            <span key={item.id} data-active={from + index === shown || undefined} />
+          ))}
+        </span>
+      ) : null}
+      {photo.id === mainId ? (
+        <span className={styles.stripMain}>
+          <Icon name="check" size="sm" />
+          {t.main}
+        </span>
+      ) : canEdit ? (
+        <button type="button" className={styles.stripMain} disabled={choosing} onClick={() => choose(photo.id)}>
+          {t.makeMain}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * Pie de la foto que se ve: qué es y si es la principal. Solo con más de una
- * foto. Va dos veces en la página y cada tamaño muestra una: bajo la foto en
- * escritorio (`wide`) y bajo el nombre en móvil (`compact`).
+ * foto. Va bajo el nombre en móvil; en escritorio está PhotoStrip.
  */
-export function PhotoCaption({ placement }: { placement: "wide" | "compact" }) {
+export function PhotoCaption() {
   const t = getMessages().gallery;
   const { photos, shown, mainId, canEdit, choose, choosing, failed } = useGallery();
   const photo = photos[shown];
   if (photos.length < 2 || !photo) return null;
   return (
-    <div className={styles.caption} data-placement={placement}>
+    <div className={styles.caption}>
       <div aria-live="polite">
         <b className={styles.captionTitle}>{photo.title}</b>
         <span className={styles.captionDetail}>

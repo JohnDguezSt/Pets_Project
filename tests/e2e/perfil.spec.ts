@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { elegir, elegirFecha, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Perfil y edición contra Supabase LOCAL. Crean cuentas con correo, así que
@@ -27,11 +27,15 @@ test("perfil: muestra lo registrado y ofrece completar lo que falta", async ({ p
   await page.getByRole("link", { name: /Luna/ }).click();
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: "Luna" })).toBeVisible();
-  await expect(page.getByText("Faltan 3 datos: nacimiento, sexo y esterilización.").filter({ visible: true })).toBeVisible();
   await expect(datos(page)).not.toContainText("Nacimiento");
   await expect(page.getByRole("link", { name: "Agregar nacimiento" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agregar sexo" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agregar esterilización" })).toBeVisible();
+  // En el teléfono, un aviso junta lo que falta.
+  const escritorio = page.viewportSize()!;
+  await page.setViewportSize(TELEFONO);
+  await expect(page.getByText("Faltan 3 datos: nacimiento, sexo y esterilización.").filter({ visible: true })).toBeVisible();
+  await page.setViewportSize(escritorio);
   await sinViolaciones(page);
 
   await page.getByRole("link", { name: "Mis mascotas" }).first().click();

@@ -109,20 +109,21 @@ export function ActiveTreatmentsCard({
   treatments,
   today,
   names,
-  className,
+  quiet = false,
 }: {
   treatments: readonly Treatment[];
   today: string;
   /** Nombre de cada mascota, cuando se mezclan varias (Agenda). */
   names?: ReadonlyMap<string, string>;
-  className?: string;
+  /** Sin título a la vista en escritorio (Resumen del perfil: la tarjeta ya lo dice). */
+  quiet?: boolean;
 }) {
   const t = getMessages().treatments;
   const active = treatments.filter((item) => item.status === "active");
   if (active.length === 0) return null;
   return (
-    <section className={`${styles.group} enter ${className ?? ""}`} aria-labelledby="summary-treatments-title">
-      <h3 id="summary-treatments-title" className={styles.groupTitle}>
+    <section className={`${styles.group} enter`} aria-labelledby="summary-treatments-title">
+      <h3 id="summary-treatments-title" className={styles.groupTitle} data-quiet={quiet || undefined}>
         {t.summaryActive}
       </h3>
       <ul role="list" className={styles.list}>

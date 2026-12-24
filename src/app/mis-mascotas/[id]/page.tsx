@@ -22,7 +22,7 @@ import { Memory } from "@/features/farewell/Memory";
 import { RestoreButton } from "@/features/farewell/RestoreButton";
 import { themOf } from "@/features/farewell/them";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
-import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoDots } from "@/features/gallery/Gallery";
+import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoDots, PhotoStrip } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
@@ -37,7 +37,9 @@ import { linkOptions } from "@/features/documents/links";
 import { documentViews, placeholderTitles } from "@/features/documents/views";
 import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
+import { placeholderTone, speciesIcon } from "@/features/animals/species-icon";
 import { AppShell } from "@/features/shell/AppShell";
+import { StickyColumn } from "@/features/shell/StickyColumn";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
 import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
@@ -108,14 +110,14 @@ function Identity({ animal, editHref }: { animal: AnimalDetail; editHref: `/mis-
   return (
     <dl className={styles.identity}>
       {animal.breed ? (
-        <div className={styles.identityItem}>
+        <div className={styles.identityItem} data-kind="breed">
           <Icon name="pawPrint" />
           <dt>{getMessages().animalForm.breedLabels[breed === "none" ? "either" : breed]}</dt>
           <dd>{animal.breed}</dd>
         </div>
       ) : null}
       {animal.microchip ? (
-        <div className={styles.identityItem}>
+        <div className={styles.identityItem} data-kind="chip">
           <Icon name="shieldCheck" />
           <dt>{t.microchip}</dt>
           <dd className={styles.microchip}>{formatMicrochip(animal.microchip)}</dd>
@@ -132,7 +134,7 @@ function Identity({ animal, editHref }: { animal: AnimalDetail; editHref: `/mis-
         </div>
       ) : null}
       {animal.alerts ? (
-        <div className={styles.identityItem} data-wide="">
+        <div className={styles.identityItem} data-wide="" data-kind="alerts">
           <Icon name="stethoscope" />
           <dt>{t.alerts}</dt>
           <dd className={styles.marks}>{animal.alerts}</dd>
@@ -147,45 +149,41 @@ function ProfileLoading() {
   return (
     <Loading label={getMessages().ui.loadingProfile} className={styles.profile}>
       <div className={styles.side}>
-      <div className={styles.hero}>
-        <Skeleton className={styles.photo} />
-        <div className={styles.heroBar}>
-          <Link
-            href="/mis-mascotas"
-            className={styles.round}
-            aria-label={t.back}
-          >
-            <Icon name="arrowLeft" />
-          </Link>
+        <div className={styles.card} data-loading="">
+          <div className={styles.pictures}>
+            <div className={styles.hero}>
+              <Skeleton className={styles.photo} />
+              <div className={styles.heroBar}>
+                <Link href="/mis-mascotas" className={styles.round} aria-label={t.back}>
+                  <Icon name="arrowLeft" />
+                </Link>
+              </div>
+            </div>
+          </div>
+          <div className={styles.banner}>
+            <div className={styles.nameCard}>
+              <Skeleton className={styles.nameSkeleton} width="55%" />
+            </div>
+            <div className={styles.details}>
+              <div className={styles.tiles}>
+                {(["60%", "55%", "70%"] as const).map((width) => (
+                  <div key={width} className={styles.tile} data-tone="empty" data-loading="">
+                    <Skeleton shape="circle" onCard className={styles.tileIconSkeleton} />
+                    <Skeleton shape="line" onCard width={width} />
+                    <Skeleton shape="line" onCard width="70%" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
       </div>
       <div className={styles.info}>
-        <div className={styles.nameCard}>
-          <Skeleton className={styles.nameSkeleton} width="55%" />
+        <div className={styles.health}>
+          <Skeleton shape="pill" className={styles.buttonSkeleton} />
+          <Skeleton className={styles.cardSkeleton} />
+          <Skeleton className={styles.cardSkeleton} />
         </div>
-        <div className={styles.tiles}>
-          {(["60%", "55%", "70%"] as const).map((width) => (
-            <div
-              key={width}
-              className={styles.tile}
-              data-tone="empty"
-              data-loading=""
-            >
-              <Skeleton
-                shape="circle"
-                onCard
-                className={styles.tileIconSkeleton}
-              />
-              <Skeleton shape="line" onCard width={width} />
-              <Skeleton shape="line" onCard width="70%" />
-            </div>
-          ))}
-        </div>
-        <Skeleton shape="pill" className={styles.buttonSkeleton} />
-        <Skeleton shape="pill" className={styles.buttonSkeleton} />
-        <Skeleton className={styles.cardSkeleton} />
-        <Skeleton className={styles.cardSkeleton} />
       </div>
     </Loading>
   );
@@ -268,7 +266,13 @@ async function Profile({
       )
     : null;
   const long = animal.name.length > LONG_NAME;
+  // En la tarjeta de escritorio el nombre se achica para no partir palabras.
+  const longestWord = Math.max(...animal.name.split(/\s+/).map((word) => word.length));
+  const fit = long || longestWord > 13 ? "sm" : longestWord > 8 ? "md" : "lg";
+  const tone = placeholderTone(animal.id) % 2 === 0 ? "teal" : "amber";
 
+  /** Sin raza, microchip, señas ni alergias. */
+  const bare = !animal.breed && !animal.microchip && !animal.marks && !animal.alerts;
   const pending: string[] = [
     birth ? null : t.pendingNames.birth,
     animal.sex ? null : t.pendingNames.sex,
@@ -301,9 +305,9 @@ async function Profile({
       tone: "violet",
     },
   ];
-  // En escritorio el nacimiento es un cuarto dato en la fila (maqueta, sección 15).
+  // En escritorio el nacimiento va junto a la edad.
   if (animal.birthDate && animal.birthDatePrecision) {
-    tiles.push({
+    tiles.splice(1, 0, {
       key: "birth",
       icon: "calendar",
       label: t.birth,
@@ -317,7 +321,8 @@ async function Profile({
       initial={initialView(query.vista)}
       arrival={`${String(query.vista)}:${String(query.foto)}:${String(query.documento)}`}
       hasRecords={records.length > 0 || finished}
-      action={animal.canEdit ? <RegisterMenu animalId={animal.id} /> : undefined}
+      action={animal.canEdit ? <RegisterMenu animalId={animal.id} compact /> : undefined}
+      sticky={animal.status !== "deceased"}
       care={
         gone ? null : <ActiveCare animalId={animal.id} treatments={treatments} today={todayIso} canEdit={animal.canEdit} />
       }
@@ -373,77 +378,143 @@ async function Profile({
       />
     ) : null}
     <div className={`${styles.profile} ${appear}`}>
-      <div className={styles.side}>
-      <div>
-      <div className={styles.hero}>
-        <PhotoCarousel className={styles.photo} />
-        <div className={styles.heroBar}>
-          <Link
-            href={gone ? "/mis-mascotas/anteriores?ver=adoptados" : "/mis-mascotas"}
-            className={styles.round}
-            aria-label={gone ? getMessages().farewell.memory.back : t.back}
-          >
-            <Icon name="arrowLeft" />
-          </Link>
-          {animal.canEdit ? (
-            <span className={styles.heroActions}>
-              <Link href={editHref} className={styles.round} aria-label={t.edit}>
-                <Icon name="pencil" />
-              </Link>
-              <AddPhoto animalId={animal.id} look="icon" className={styles.round} />
-            </span>
-          ) : null}
-        </div>
-      </div>
-      <PhotoDots />
-      </div>
+      {/* Todo lo que es de la mascota: en escritorio, una tarjeta con su foto (maqueta del perfil). */}
+      <StickyColumn className={styles.side}>
+        <div className={styles.card} data-tone={tone}>
+          <div className={styles.pictures}>
+            <div className={styles.hero}>
+              <PhotoCarousel className={styles.photo} />
+              {views.length === 0 ? (
+                <span className={styles.noPhoto} aria-hidden="true">
+                  <Icon name={speciesIcon(animal.careGroup)} />
+                </span>
+              ) : null}
+              <div className={styles.heroBar}>
+                <Link
+                  href={gone ? "/mis-mascotas/anteriores?ver=adoptados" : "/mis-mascotas"}
+                  className={styles.round}
+                  aria-label={gone ? getMessages().farewell.memory.back : t.back}
+                >
+                  <Icon name="arrowLeft" />
+                </Link>
+                {animal.canEdit ? (
+                  <span className={styles.heroActions}>
+                    <Link href={editHref} className={styles.round} aria-label={t.edit}>
+                      <Icon name="pencil" />
+                    </Link>
+                    <AddPhoto animalId={animal.id} look="icon" className={styles.round} />
+                  </span>
+                ) : null}
+              </div>
+            </div>
+            <PhotoDots />
+          </div>
 
-        {/* Qué foto se ve: bajo la foto en escritorio; bajo el nombre en móvil. */}
-        <PhotoCaption placement="wide" />
+          <div className={styles.banner} data-plain={views.length === 0 || undefined}>
+            <div className={styles.art} aria-hidden="true">
+              <svg viewBox="0 0 400 44" preserveAspectRatio="none" className={styles.wave}>
+                <path d="M0 26C70-6 150 2 220 20S350 40 400 10V44H0Z" />
+              </svg>
+              <span className={styles.blob} />
+              <span className={styles.blob} />
+              <Icon name={speciesIcon(animal.careGroup)} className={styles.drawing} />
+            </div>
+            <PhotoStrip />
 
-        {/* Publicidad: bajo la foto en escritorio (chica, del ancho de la foto); al final en móvil. */}
-        {gone ? null : <AdSlot slot="petProfile" today={todayIso} className={styles.ad} />}
-      </div>
+            <div className={styles.nameCard}>
+              <h1 className={styles.name} data-long={long || undefined} data-fit={fit} title={long ? animal.name : undefined}>
+                {animal.name}
+              </h1>
+              {animal.breed ? (
+                <p className={styles.breed}>{animal.breed}</p>
+              ) : bare && animal.canEdit ? (
+                <Link href={editHref} className={styles.breed}>
+                  {breedKind(animal.speciesSlug) === "none" ? t.addIdentityNoBreed : t.addIdentity}
+                </Link>
+              ) : null}
+              <PhotoCaption />
+              {pending.length > 0 && animal.canEdit ? (
+                <p className={styles.pending}>
+                  <Icon name="warning" className={styles.pendingIcon} />
+                  <span>
+                    {t.pending(
+                      pending.length,
+                      pending.join(" y ").replace(/ y (?=.* y )/g, ", "),
+                    )}{" "}
+                    <Link href={editHref}>{t.complete}</Link>
+                  </span>
+                </p>
+              ) : null}
+            </div>
 
-      <div className={styles.info}>
-        <div className={styles.nameCard}>
-          <div className={styles.nameRow}>
-            <h1
-              className={styles.name}
-              data-long={long || undefined}
-              title={long ? animal.name : undefined}
-            >
-              {animal.name}
-            </h1>
+            <section aria-labelledby="details-title" className={styles.details}>
+              <h2 id="details-title" className="visuallyHidden">
+                {t.detailsTitle}
+              </h2>
+              <dl className={styles.tiles}>
+                {tiles.map((tile) => (
+                  <div
+                    key={tile.key}
+                    className={styles.tile}
+                    data-tone={tile.value ? tile.tone : "empty"}
+                    data-desktop-only={tile.key === "birth" || undefined}
+                  >
+                    <Icon name={tile.icon} className={styles.tileIcon} />
+                    <dt className={styles.tileLabel}>{tile.label}</dt>
+                    <dd className={styles.tileValue}>
+                      {tile.value ??
+                        (animal.canEdit ? (
+                          <Link
+                            href={editHref}
+                            aria-label={tile.addLabel}
+                            className={styles.tileAdd}
+                          >
+                            {t.add}
+                          </Link>
+                        ) : (
+                          t.notRecorded
+                        ))}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <Identity animal={animal} editHref={editHref} />
+              <dl className={styles.rows}>
+                {long ? (
+                  <div className={styles.row}>
+                    <dt>{t.fullName}</dt>
+                    <dd>{animal.name}</dd>
+                  </div>
+                ) : null}
+                {birth ? (
+                  <div className={styles.row} data-mobile-only="">
+                    <dt>{t.birth}</dt>
+                    <dd>{birth}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </section>
+
             {animal.canEdit ? (
-              <span className={styles.nameActions}>
+              <div className={styles.cardActions}>
                 <ButtonLink href={editHref} variant="secondary" size="sm" aria-label={t.edit}>
                   <Icon name="pencil" />
                   {t.editShort}
                 </ButtonLink>
                 <AddPhoto animalId={animal.id} look="name" />
-              </span>
+              </div>
             ) : null}
           </div>
-          <PhotoCaption placement="compact" />
-          {pending.length > 0 && animal.canEdit ? (
-            <p className={styles.pending}>
-              <Icon name="warning" className={styles.pendingIcon} />
-              <span>
-                {t.pending(
-                  pending.length,
-                  pending.join(" y ").replace(/ y (?=.* y )/g, ", "),
-                )}{" "}
-                <Link href={editHref}>{t.complete}</Link>
-              </span>
-            </p>
-          ) : null}
         </div>
+      </StickyColumn>
 
+      <div className={styles.info}>
         {notice ? (
-          <Alert tone={query.aviso === "guardado-sin-foto" ? "warning" : "success"} announce="polite">
-            {notice}
-          </Alert>
+          <div className={styles.notice}>
+            <Alert tone={query.aviso === "guardado-sin-foto" ? "warning" : "success"} announce="polite">
+              {notice}
+            </Alert>
+          </div>
         ) : null}
 
         {gone ? (
@@ -453,61 +524,13 @@ async function Profile({
           </div>
         ) : null}
 
-        <section aria-labelledby="details-title" className={styles.details}>
-          <h2 id="details-title" className="visuallyHidden">
-            {t.detailsTitle}
-          </h2>
-          <dl className={styles.tiles}>
-            {tiles.map((tile) => (
-              <div
-                key={tile.key}
-                className={styles.tile}
-                data-tone={tile.value ? tile.tone : "empty"}
-                data-desktop-only={tile.key === "birth" || undefined}
-              >
-                <Icon name={tile.icon} className={styles.tileIcon} />
-                <dt className={styles.tileLabel}>{tile.label}</dt>
-                <dd className={styles.tileValue}>
-                  {tile.value ??
-                    (animal.canEdit ? (
-                      <Link
-                        href={editHref}
-                        aria-label={tile.addLabel}
-                        className={styles.tileAdd}
-                      >
-                        {t.add}
-                      </Link>
-                    ) : (
-                      t.notRecorded
-                    ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <Identity animal={animal} editHref={editHref} />
-          <dl className={styles.rows}>
-            {long ? (
-              <div className={styles.row}>
-                <dt>{t.fullName}</dt>
-                <dd>{animal.name}</dd>
-              </div>
-            ) : null}
-            {birth ? (
-              <div className={styles.row} data-mobile-only="">
-                <dt>{t.birth}</dt>
-                <dd>{birth}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </section>
-
         <section aria-labelledby="health-title" className={styles.health}>
           <h2 id="health-title" className="visuallyHidden">
             {health.summary.title}
           </h2>
           {tabs(
             <>
-              <ActiveTreatmentsCard treatments={treatments} today={todayIso} />
+              <ActiveTreatmentsCard treatments={treatments} today={todayIso} quiet />
               <HealthSummaryCards
                 animalId={animal.id}
                 summary={summary}
@@ -522,6 +545,9 @@ async function Profile({
             </>,
           )}
         </section>
+
+        {/* Publicidad: al final, chica. */}
+        {gone ? null : <AdSlot slot="petProfile" today={todayIso} slim className={styles.ad} />}
       </div>
     </div>
     </>

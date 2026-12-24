@@ -3,6 +3,7 @@
 import { Activity, type KeyboardEvent, type ReactNode, startTransition, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { SwapMotion } from "@/design-system/patterns";
+import { useWide } from "@/features/shell/useWide";
 import { getMessages } from "@/i18n";
 import styles from "./Health.module.css";
 
@@ -41,6 +42,7 @@ export function HealthTabs({
   documents,
   hasRecords,
   action,
+  sticky = false,
 }: {
   initial: View;
   /** Cambia cuando se llega de nuevo al perfil (p. ej. tras agregar una foto): entonces manda `initial`. */
@@ -55,11 +57,14 @@ export function HealthTabs({
   /** Cartilla, recetas y estudios (hito 4). */
   documents: ReactNode;
   hasRecords: boolean;
-  /** «Registrar»: bajo las pestañas en móvil, junto a ellas en escritorio. Fotos y Documentos tienen su propio botón. */
+  /** «Registrar»: bajo las pestañas en móvil, junto a ellas en escritorio. En móvil, Fotos y Documentos solo tienen su propio botón. */
   action?: ReactNode;
+  /** En escritorio se quedan arriba al desplazar (el perfil). */
+  sticky?: boolean;
 }) {
   const t = getMessages().health;
   const uid = useId();
+  const wide = useWide();
   const [view, setView] = useState<View>(initial);
   // Next conserva el perfil montado entre visitas; sin esto se quedaría en la pestaña anterior.
   const [arrived, setArrived] = useState(arrival);
@@ -149,14 +154,14 @@ export function HealthTabs({
 
   return (
     <div className={styles.tabsBlock}>
-      <div className={styles.tabsRow}>
+      <div className={styles.tabsRow} data-sticky={sticky || undefined}>
         <div ref={bar} role="tablist" aria-label={t.sections} className={styles.tabs}>
           {tab("summary", t.summaryTab)}
           {tab("health", t.healthTab)}
           {tab("photos", getMessages().gallery.tab)}
           {tab("documents", getMessages().documents.tab)}
         </div>
-        {action && (view === "summary" || view === "health") ? (
+        {action && (wide || view === "summary" || view === "health") ? (
           <SwapMotion>
             <div className={styles.tabsAction}>{action}</div>
           </SwapMotion>

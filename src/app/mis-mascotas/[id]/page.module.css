@@ -59,11 +59,31 @@
     margin-inline-end: auto;
   }
 
+  /*
+   * Móvil: una sola columna en el orden de siempre (nombre, avisos, datos,
+   * expediente y anuncio); las tarjetas de escritorio no existen.
+   */
+  .side,
+  .card,
+  .banner,
   .info {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
-    align-content: start;
+    display: contents;
+  }
+
+  .notice,
+  .archived {
+    order: 1;
+  }
+
+  .ad {
+    order: 4;
+  }
+
+  .art,
+  .noPhoto,
+  .breed,
+  .cardActions {
+    display: none;
   }
 
   .nameCard {
@@ -121,6 +141,7 @@
 
   .details {
     display: grid;
+    order: 2;
     gap: var(--space-3);
   }
 
@@ -298,6 +319,7 @@
   /* Resumen de salud (maqueta, sección 14) */
   .health {
     display: grid;
+    order: 3;
     gap: var(--space-3);
   }
 
@@ -326,27 +348,6 @@
     border-radius: var(--radius-card);
   }
 
-  /* Móvil: la columna de la foto no existe; el banner va al final del perfil. */
-  .side {
-    display: contents;
-  }
-
-  .ad {
-    order: 1;
-  }
-
-  .nameRow {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
-  .nameRow > .name {
-    flex: 1;
-    min-inline-size: 0;
-  }
-
-  .nameActions,
   .tile[data-desktop-only] {
     display: none;
   }
@@ -356,57 +357,8 @@
     background-color: var(--color-surface-card);
   }
 
-  /*
-   * Escritorio (maqueta, sección 15): columna fija con la foto cuadrada y el
-   * banner chico debajo; a la derecha, nombre con Editar y Foto, cuatro datos
-   * en fila y el expediente.
-   */
   @media (width >= 64rem) {
-    /* La foto crece con la pantalla (360 → 500 px) y el contenido tiene un ancho máximo (sección 17). */
-    .profile {
-      grid-template-columns: clamp(22.5rem, 27vw, 31.25rem) minmax(0, 1fr);
-      max-inline-size: 97.5rem;
-      gap: var(--space-8);
-      align-items: start;
-    }
-
-    .side {
-      position: sticky;
-      inset-block-start: var(--space-8);
-      display: grid;
-      gap: var(--space-3-5);
-    }
-
-    .ad {
-      order: 0;
-    }
-
-    .hero {
-      margin: 0;
-      block-size: auto;
-      aspect-ratio: 1;
-      border-radius: var(--radius-hero);
-      clip-path: none;
-    }
-
-    /* Editar y «Agregar foto» pasan junto al nombre. */
-    .heroActions,
-    .row[data-mobile-only],
-    .rows:not(:has(> :not([data-mobile-only]))) {
-      display: none;
-    }
-
-    .nameActions {
-      display: flex;
-      flex: none;
-      gap: var(--space-2-5);
-    }
-
-    .tile[data-desktop-only] {
-      display: grid;
-    }
-
-    /* Raza y microchip en una fila; señas debajo. Si falta uno, el otro la ocupa. */
+    /* El expediente de quien falleció (Memory) usa la misma lista, a lo ancho. */
     .identity {
       display: flex;
       flex-wrap: wrap;
@@ -419,7 +371,6 @@
       padding-inline: var(--space-4);
     }
 
-    /* El número no se parte: necesita sitio para él y para «Copiar». */
     .identityItem:has(.copy) {
       flex: 1.35 1 20rem;
     }
@@ -444,56 +395,380 @@
     .identityItem .copy {
       grid-column: 2;
     }
+  }
 
-    .tiles {
-      grid-template-columns: none;
-      grid-auto-columns: minmax(0, 1fr);
-      grid-auto-flow: column;
+  /*
+   * Escritorio (maqueta del perfil, diciembre de 2026): a la izquierda, fija,
+   * la tarjeta de la mascota (foto y banner con sus datos); a la derecha,
+   * las pestañas y al final el anuncio.
+   */
+  @media (width >= 64rem) {
+    .profile {
+      --column: 19rem;
+
+      grid-template-columns: var(--column) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+      max-inline-size: 97.5rem;
+    }
+
+    /* Si la tarjeta es más alta que la pantalla, sube hasta mostrar su final (StickyColumn mide). */
+    .side {
+      position: sticky;
+      inset-block-start: min(var(--space-8), calc(100dvh - var(--column-size, 0rem) - var(--space-8)));
+      display: block;
+    }
+
+    .info {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+      align-content: start;
+    }
+
+    .notice,
+    .archived,
+    .details,
+    .health,
+    .ad {
+      order: 0;
+    }
+
+    .card {
+      --pet-bg: var(--color-pet-amber-bg);
+      --pet-blob: var(--color-pet-amber-blob);
+      --pet-tile: var(--color-pet-amber-tile);
+
+      display: block;
+      overflow: hidden;
+      border-radius: var(--radius-hero);
+      background-color: var(--pet-bg);
+      color: var(--color-text-on-accent);
+    }
+
+    .card[data-tone="teal"] {
+      --pet-bg: var(--color-pet-teal-bg);
+      --pet-blob: var(--color-pet-teal-blob);
+      --pet-tile: var(--color-pet-teal-tile);
+    }
+
+    .card[data-loading] {
+      --pet-bg: var(--color-surface-card);
+      --pet-tile: var(--color-surface-card);
+    }
+
+    .hero {
+      margin: 0;
+      block-size: clamp(14.375rem, 34.5dvh, calc(var(--column) * 0.92));
+      clip-path: none;
+    }
+
+    /* Sin foto: el dibujo de su especie, grande. */
+    .noPhoto {
+      --icon-size: 46%;
+
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background-color: var(--pet-tile);
+    }
+
+    .noPhoto svg {
+      stroke-width: 1.2;
+    }
+
+    /* Editar y «Agregar foto» van al final de la tarjeta. */
+    .heroActions,
+    .pending,
+    .rows,
+    .side .identityAdd {
+      display: none;
+    }
+
+    .banner {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2-5);
+      padding: 0 1.125rem 1.125rem;
+    }
+
+    .art {
+      position: absolute;
+      inset: 0;
+      z-index: var(--layer-base);
+      display: block;
+      pointer-events: none;
+    }
+
+    .banner > :not(.art) {
+      position: relative;
+      z-index: var(--layer-sticky);
+    }
+
+    .wave {
+      position: absolute;
+      inset-block-start: -1.875rem;
+      inset-inline: 0;
+      inline-size: 100%;
+      block-size: 2rem;
+      fill: var(--pet-bg);
+    }
+
+    .blob {
+      position: absolute;
+      inset-block-start: var(--space-6);
+      inset-inline-end: -4.375rem;
+      inline-size: 14.375rem;
+      block-size: 13.125rem;
+      border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
+      background-color: var(--pet-blob);
+    }
+
+    .blob + .blob {
+      inset-block: auto -2.5rem;
+      inset-inline: -4.375rem auto;
+      inline-size: 10.625rem;
+      block-size: 9.375rem;
+    }
+
+    .drawing {
+      --icon-size: 4.875rem;
+
+      position: absolute;
+      inset-block-start: 2.375rem;
+      inset-inline-end: var(--space-3);
+      color: var(--color-pet-drawing);
+      stroke-width: 1.5;
+    }
+
+    .banner[data-plain] .drawing {
+      inset-block-start: var(--space-1);
     }
 
     .nameCard {
-      gap: var(--space-2);
+      gap: var(--space-1);
+      justify-items: start;
       margin: 0;
+      padding-inline-end: var(--size-24);
     }
 
-    .name {
-      font-size: var(--font-size-56);
-      line-height: 1.05;
-    }
-
+    .name,
     .name[data-long] {
-      font-size: var(--font-size-38);
+      display: block;
+      max-inline-size: 100%;
+      font-size: 3.125rem;
+      line-height: 1.08;
+    }
+
+    .name[data-fit="md"] {
+      font-size: var(--font-size-32);
+    }
+
+    .name[data-fit="sm"] {
+      font-size: var(--font-size-26);
+    }
+
+    .breed {
+      display: block;
+      color: inherit;
+      font-size: var(--font-size-17);
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-125);
+    }
+
+    .details {
+      gap: var(--space-2-5);
+    }
+
+    .side .tiles {
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+
+    .side .tile {
+      display: grid;
+      grid-template-rows: auto auto;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 var(--space-2);
+      align-content: center;
+      justify-items: start;
+      padding: var(--space-2) var(--space-2-5);
+      border-color: transparent;
+      border-radius: var(--radius-alert);
+      background-color: var(--pet-tile);
+      line-height: var(--line-height-120);
+      text-align: start;
+    }
+
+    .side .tile[data-tone="empty"] {
+      border-color: currentcolor;
+    }
+
+    .side .tile:nth-child(3):last-child {
+      grid-column: 1 / -1;
+    }
+
+    .side .tileIcon {
+      --icon-size: var(--size-5);
+
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+
+    .side .tileLabel {
+      color: inherit;
+      font-size: var(--font-size-13);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .side .tileValue {
+      font-size: var(--font-size-16);
+      line-height: var(--line-height-120);
+    }
+
+    .side .tileAdd {
+      color: inherit;
+      font-weight: var(--font-weight-bold);
+    }
+
+    /* Alergias primero y en blanco; después, señas y microchip. */
+    .side .identity {
+      display: grid;
+      gap: var(--space-2);
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .side .identity:not(:has(> :not([data-kind="breed"]))),
+    .side .identityItem[data-kind="breed"] {
+      display: none;
+    }
+
+    .side .identityItem {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: var(--space-2) var(--space-3);
+      border: 0;
+      border-radius: var(--radius-alert);
+      background-color: var(--pet-tile);
+      line-height: var(--line-height-130);
+    }
+
+    .side .identityItem > svg {
+      display: none;
+    }
+
+    .side .identityItem dt {
+      color: inherit;
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .side .identityItem dd {
+      grid-column: 1;
+    }
+
+    .side .identityItem .microchip {
+      font-family: var(--font-display);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .side .identityItem .copy {
+      grid-column: 2;
+    }
+
+    .side .copy button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    .side .copy button svg {
+      display: none;
+    }
+
+    .side .identityItem[data-kind="chip"] {
+      order: 1;
+    }
+
+    .side .identityItem[data-kind="alerts"] {
+      grid-template-columns: auto minmax(0, 1fr);
+      order: -1;
+      padding-block: var(--space-2-5);
+      background-color: var(--color-surface-card);
+    }
+
+    .side .identityItem[data-kind="alerts"] > svg {
+      display: block;
+      color: inherit;
+    }
+
+    .side .identityItem[data-kind="alerts"] dt {
+      font-weight: var(--font-weight-bold);
+    }
+
+    .side .identityItem[data-kind="alerts"] dd {
+      grid-column: 2;
+    }
+
+    .cardActions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-2);
+    }
+
+    .cardActions > * {
+      padding-inline: var(--space-2);
+      border: var(--border-width-control) solid var(--color-text-on-accent);
+      font-size: var(--font-size-14);
+      white-space: nowrap;
     }
   }
 
-  /* Escritorio angosto: la foto cede sitio y los botones pasan debajo del nombre. */
-  @media (64rem <= width < 80rem) {
+  @media (64rem <= width < 75rem) {
+    .side .tileIcon {
+      display: none;
+    }
+
+    .side .tile {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .name:not([data-fit]),
+    .name[data-fit="lg"] {
+      font-size: 2.625rem;
+    }
+  }
+
+  @media (width >= 75rem) {
     .profile {
-      grid-template-columns: 19rem minmax(0, 1fr);
-      gap: var(--space-6);
-    }
+      --column: 21.875rem;
 
-    .nameRow {
-      flex-wrap: wrap;
-    }
-
-    .nameRow > .name {
-      flex-basis: 100%;
+      gap: 1.75rem;
     }
   }
 
-  /* Pantallas anchas (sección 17): nombre y datos más grandes. */
-  @media (width >= 100rem) {
-    .name {
-      font-size: var(--font-size-64);
+  @media (width >= 87.5rem) {
+    .profile {
+      --column: 24.5rem;
     }
 
-    .tile {
-      padding-block: var(--space-5);
+    .cardActions > * {
+      font-size: var(--font-size-16);
     }
+  }
 
-    .tileValue {
-      font-size: var(--font-size-19);
+  @media (width >= 106.25rem) {
+    .profile {
+      --column: 29.375rem;
+
+      gap: var(--space-8);
     }
   }
 }

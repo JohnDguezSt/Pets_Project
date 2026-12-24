@@ -210,4 +210,15 @@
       display: none;
     }
   }
+
+  @media (64rem <= width < 80rem) {
+    .compact.compact {
+      inline-size: var(--size-button);
+      padding: 0;
+    }
+
+    .compact > span {
+      display: none;
+    }
+  }
 }

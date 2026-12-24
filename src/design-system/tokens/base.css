@@ -52,11 +52,15 @@
      * texto blanco encima (1.9:1 y 2.8:1); siempre con texto tinta (9.4:1 y 6.2:1).
      */
     --color-amber-400: #ffad32;
+    --color-amber-200: #ffc46b;
     --color-amber-100: #ffe3b8;
     --color-wood-500: #c98a3a; /* marcos del altar */
     --color-wood-200: #ffd27a;
     --color-teal-400: #36aaa3;
+    --color-teal-300: #7fd0ca;
+    --color-teal-200: #a4e0db;
     --color-teal-100: #cdeeeb;
+    --color-teal-50: #d9f3f0;
 
     /* Estados: reservados a estados, siempre con icono y texto */
     --color-red-50: #fdeeec;

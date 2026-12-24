@@ -1,14 +1,21 @@
 import { getMessages, locale } from "@/i18n";
 import type { HealthRecord, WeightDetails } from "@/server/health";
-import { formatAxisMonth, formatRecordDate, gramsTo } from "./format";
+import { formatAxisMonth, formatDayInMonth, formatRecordDate, gramsTo } from "./format";
 import styles from "./WeightChart.module.css";
 
-const W = 320;
-const H = 190;
-const LEFT = 44;
-const RIGHT = 312;
-const TOP = 20;
-const BOTTOM = 160;
+type Frame = {
+  width: number;
+  height: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+};
+const COMPACT: Frame = { width: 320, height: 190, left: 44, right: 312, top: 20, bottom: 160 };
+/** Escritorio: más ancha, con el valor sobre cada punto y su día en el eje. */
+const LARGE: Frame = { width: 600, height: 245, left: 62, right: 574, top: 32, bottom: 208 };
+/** Separación mínima entre dos textos de la gráfica grande. */
+const LABEL_GAP = 52;
 
 const steps = [
   0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000,
@@ -37,11 +44,14 @@ export function WeightChart({
   name,
   weights,
   unit,
+  large = false,
 }: {
   name: string;
   weights: readonly HealthRecord[];
   unit: WeightDetails["unit"];
+  large?: boolean;
 }) {
+  const frame = large ? LARGE : COMPACT;
   const t = getMessages().health;
   const number = new Intl.NumberFormat(locale, {
     maximumFractionDigits: unit === "g" ? 0 : 1,
@@ -64,25 +74,39 @@ export function WeightChart({
   );
   const span = Math.max(last.time - first.time, 1);
   const x = (time: number) =>
-    LEFT + ((time - first.time) / span) * (RIGHT - LEFT);
+    frame.left + ((time - first.time) / span) * (frame.right - frame.left);
   const y = (value: number) =>
-    BOTTOM - ((value - low) / (high - low)) * (BOTTOM - TOP);
+    frame.bottom - ((value - low) / (high - low)) * (frame.bottom - frame.top);
   const label = (value: number) => `${number.format(value)} ${t.units[unit]}`;
 
-  // Hasta 4 meses en el eje, repartidos entre los puntos, sin repetir.
   const axis: { x: number; text: string }[] = [];
-  const picks = Math.min(4, points.length);
-  for (let i = 0; i < picks; i++) {
-    const point = points[Math.round((i * (points.length - 1)) / (picks - 1))]!;
-    const text = formatAxisMonth(point.date);
-    if (!axis.some((item) => item.text === text))
-      axis.push({ x: x(point.time), text });
+  /** Puntos con su valor y su día escritos (gráfica grande). */
+  const labelled = new Set<number>();
+  if (large) {
+    // Del último al primero: el más reciente siempre lleva su texto.
+    let previous = Infinity;
+    for (let i = points.length - 1; i >= 0; i--) {
+      const at = x(points[i]!.time);
+      if (previous - at < LABEL_GAP) continue;
+      previous = at;
+      labelled.add(i);
+      axis.unshift({ x: at, text: formatDayInMonth(points[i]!.date, "day") });
+    }
+  } else {
+    // Hasta 4 meses en el eje, repartidos entre los puntos, sin repetir.
+    const picks = Math.min(4, points.length);
+    for (let i = 0; i < picks; i++) {
+      const point = points[Math.round((i * (points.length - 1)) / (picks - 1))]!;
+      const text = formatAxisMonth(point.date);
+      if (!axis.some((item) => item.text === text))
+        axis.push({ x: x(point.time), text });
+    }
   }
 
   return (
-    <figure className={styles.box}>
+    <figure className={styles.box} data-large={large || undefined}>
       <svg
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`0 0 ${frame.width} ${frame.height}`}
         className={styles.chart}
         role="img"
         aria-label={t.weightPage.chartLabel(
@@ -96,13 +120,13 @@ export function WeightChart({
         {ticks.map((tick) => (
           <g key={tick}>
             <line
-              x1={LEFT}
-              x2={RIGHT}
+              x1={frame.left}
+              x2={frame.right}
               y1={y(tick)}
               y2={y(tick)}
               className={tick === low ? styles.base : styles.grid}
             />
-            <text x={4} y={y(tick) + 4} className={styles.text}>
+            <text x={large ? 0 : 4} y={y(tick) + 4} className={styles.text}>
               {label(tick)}
             </text>
           </g>
@@ -122,11 +146,18 @@ export function WeightChart({
             }
           />
         ))}
+        {points.map((p, index) =>
+          labelled.has(index) ? (
+            <text key={`${p.date}-${index}`} x={x(p.time)} y={y(p.value) - 14} textAnchor="middle" className={styles.value}>
+              {number.format(p.value)}
+            </text>
+          ) : null,
+        )}
         {axis.map((item) => (
           <text
-            key={item.text}
+            key={item.x}
             x={item.x}
-            y={H - 10}
+            y={frame.height - 10}
             textAnchor="middle"
             className={styles.text}
           >

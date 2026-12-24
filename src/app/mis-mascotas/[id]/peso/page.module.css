@@ -1,9 +1,13 @@
 @layer components {
-  .page {
+  .chartCard {
     display: grid;
     gap: var(--space-4);
-    align-content: start;
-    inline-size: 100%;
+    container-type: inline-size;
+  }
+
+  .change,
+  .large {
+    display: none;
   }
 
   .head {
@@ -84,9 +88,61 @@
   }
 
   @media (width >= 64rem) {
-    .page {
-      max-inline-size: 37.5rem;
-      margin-inline: auto;
+    /* El dato, grande y solo; la tarjeta ya dice qué es */
+    .head > :first-child,
+    .label {
+      display: none;
+    }
+
+    .head > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-5);
+      align-items: baseline;
+    }
+
+    .value {
+      font-size: var(--font-size-56);
+    }
+
+    .date {
+      color: var(--color-text-primary);
+      font-size: var(--font-size-16);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .change {
+      display: inline;
+    }
+
+    .table {
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .table th {
+      background: none;
+    }
+
+    .table th,
+    .table td {
+      padding-inline: var(--space-1-5);
+    }
+
+    .table td:last-child {
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  /* La gráfica grande solo donde sus textos se leen */
+  @container (width >= 27rem) {
+    .large {
+      display: block;
+    }
+
+    .compact {
+      display: none;
     }
   }
 }

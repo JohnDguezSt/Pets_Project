@@ -95,7 +95,7 @@ test("cumpleaños: se abre sola una vez, guarda la foto y queda en su galería",
   await expect(page.getByRole("button", { name: "Celebrar a Max" })).toHaveCount(0);
 });
 
-test("carrusel: ver otra foto no cambia la principal; «Usar como principal» sí", async ({ page }) => {
+test("carrusel: ver otra foto no cambia la principal; «Hacer principal» sí", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("carrusel"));
   const id = await registrar(page, "Kira", "Gato", fecha({ anios: -2, dias: -60 }));
   const subir = async (ruta: string, color: string) => {
@@ -120,15 +120,15 @@ test("carrusel: ver otra foto no cambia la principal; «Usar como principal» s�
 
   await page.goto(`/mis-mascotas/${id}?vista=fotos`);
   const pista = carrusel(page, "Kira");
-  const pie = page.locator('[aria-live="polite"]').filter({ hasText: /Foto \d de 3/, visible: true });
-  await expect(pie).toContainText("Foto 1 de 3");
+  const pie = page.locator('[aria-live="polite"]').filter({ hasText: /\d de 3/, visible: true });
+  await expect(pie).toContainText("1 de 3");
   await expect(page.getByText("Principal", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Nueva. Ver foto: 3 meses" })).toBeVisible();
   await sinViolaciones(page);
 
   // La flecha mueve el carrusel; la foto abre la foto en grande y, al cerrar, el carrusel se queda en ella.
   await page.getByRole("button", { name: "Foto siguiente" }).click();
-  await expect(pie).toContainText("Foto 2 de 3");
+  await expect(pie).toContainText("2 de 3");
   await page.getByRole("button", { name: "Festejos" }).click();
   await page.getByRole("button", { name: "2 años: 1 foto" }).click();
   await page.getByRole("dialog", { name: "2 años" }).getByRole("button", { name: /^Foto del/ }).click();
@@ -141,11 +141,11 @@ test("carrusel: ver otra foto no cambia la principal; «Usar como principal» s�
   const original = await page.getByRole("img", { name: "Foto de Kira", exact: true }).getAttribute("src");
   const elegida = await pista.getByRole("img", { name: "Kira, 2 años" }).getAttribute("src");
 
-  await page.getByRole("button", { name: "Usar como principal" }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Hacer principal" }).filter({ visible: true }).click();
   await expect(page.getByText("Principal", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(pie).toContainText("2 años");
   expect(await page.getByRole("img", { name: "Foto de Kira", exact: true }).getAttribute("src")).toBe(elegida);
-  await expect(page.getByRole("button", { name: "Usar como principal" }).filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Hacer principal" }).filter({ visible: true })).toHaveCount(0);
   await expect
     .poll(async () => {
       await page.goto("/mis-mascotas");
