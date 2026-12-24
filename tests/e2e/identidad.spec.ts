@@ -33,8 +33,12 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   await page.getByRole("radio", { name: "Perro", exact: true }).check();
   await expect(raza(page)).toHaveValue("");
 
+  // Todas las razas del catálogo se encuentran escribiendo una parte de su nombre.
+  await raza(page).fill("malamute");
+  await expect(page.getByRole("option", { name: "Alaskan malamute" })).toBeVisible();
+
   // Enter elige la sugerencia resaltada sin cambiar de paso.
-  await raza(page).fill("labra");
+  await raza(page).fill("labrador");
   await raza(page).press("ArrowDown");
   await raza(page).press("Enter");
   await expect(raza(page)).toHaveValue("Labrador retriever");
