@@ -1,0 +1,215 @@
+import { todayIn, toIsoDate, type DatePrecision } from "@/domain/animals/age";
+import { milestoneLabel } from "@/features/celebrations/labels";
+import { slug } from "@/features/documents/document-files";
+import { defaultTitle } from "@/features/documents/views";
+import { formatDose, formatSchedule, lastCivilDay, localParts } from "@/features/treatments/format";
+import { getMessages } from "@/i18n";
+import type { MyData } from "@/server/copy";
+import { sheetUrl } from "@/server/documents";
+import { photoUrl } from "@/server/photos";
+import type { Cell, SheetData } from "./workbook";
+
+/** Lo que descarga el dispositivo para armar la copia. */
+export type CopyData = {
+  sheets: SheetData[];
+  /** Fotos: de dónde se bajan y su nombre dentro del ZIP. */
+  photos: { src: string; name: string }[];
+  /** Documentos: sus hojas y la carpeta donde van. */
+  documents: { title: string; petName: string; folder: string; sheets: { isPdf: boolean; src: string }[] }[];
+};
+
+/** Fecha con la precisión que se sabe: «2026-12-23», «2026-12» o «2026». */
+const dateOf = (iso: string | null, precision: DatePrecision | null = "day") =>
+  iso && iso.slice(0, { day: 10, month: 7, year: 4 }[precision ?? "day"]);
+
+/** Convierte lo guardado en hojas con palabras de la app y en la lista de archivos. */
+export function copyData(
+  data: MyData,
+  person: { name: string | null; email: string | null; timeZone: string },
+  /** Fotos que tienen la imagen completa; las más antiguas solo tienen la grande. */
+  hasOriginal: (photoPath: string) => boolean,
+  now: Date,
+): CopyData {
+  const t = getMessages().account.data.copy;
+  const profile = getMessages().animalProfile;
+  const health = getMessages().health;
+  const care = getMessages().treatments;
+  const documents = getMessages().documents;
+  const today = toIsoDate(todayIn(person.timeZone, now));
+
+  const names = new Map(data.animals.map((animal) => [animal.id, animal.name]));
+  const nameOf = (animalId: string) => names.get(animalId) ?? "";
+  // Dos mascotas con el mismo nombre no comparten carpeta.
+  const folders = new Map<string, string>();
+  const unique = uniqueNames();
+  for (const animal of data.animals) folders.set(animal.id, unique(slug(animal.name)));
+  const folderOf = (animalId: string) => folders.get(animalId) ?? "";
+
+  const day = (instant: string) => toIsoDate(todayIn(person.timeZone, new Date(instant)));
+  const moment = (instant: string | null, zone = person.timeZone) => {
+    if (!instant) return null;
+    const { date, time } = localParts(instant, zone);
+    return `${date} ${time}`;
+  };
+  const records = (kind: "vaccine" | "weight" | "note") => data.records.filter((record) => record.kind === kind);
+  const medications = new Map(data.treatments.map((item) => [item.id, item]));
+  const sheet = (key: keyof typeof t.sheets, rows: Cell[][]): SheetData => ({ ...t.sheets[key], rows });
+
+  const uniquePhoto = uniqueNames();
+  const photos = data.photos.map((photo) => {
+    const path = `${photo.animal_id}/${photo.id}`;
+    const taken = photo.taken_on ?? day(photo.created_at);
+    const name = `${uniquePhoto(`${t.folders.photos}/${folderOf(photo.animal_id)}/${taken}`)}.webp`;
+    return {
+      src: photoUrl(path, hasOriginal(path) ? "original" : "grande"),
+      name,
+      row: [
+        nameOf(photo.animal_id),
+        photo.taken_on,
+        day(photo.created_at),
+        photo.milestone && photo.milestone_number ? milestoneLabel({ kind: photo.milestone, number: photo.milestone_number }) : null,
+        name,
+      ],
+    };
+  });
+  const uniqueDocument = uniqueNames();
+  const papers = data.documents.map((item) => {
+    const title = item.title ?? defaultTitle(item.kind, item.issued_precision === "day" ? item.issued_on : null, today);
+    return {
+      title,
+      petName: nameOf(item.animal_id),
+      folder: uniqueDocument(`${t.folders.documents}/${folderOf(item.animal_id)}/${slug(title)}`),
+      sheets: item.sheets.map(({ id, isPdf }) => ({
+        isPdf,
+        src: sheetUrl(item.animal_id, id, isPdf ? "archivo.pdf" : "hoja.webp"),
+      })),
+      row: [
+        nameOf(item.animal_id),
+        title,
+        documents.kinds[item.kind],
+        dateOf(item.issued_on, item.issued_precision),
+        item.provider,
+        day(item.created_at),
+        item.sheets.length,
+      ],
+    };
+  });
+
+  return {
+    sheets: [
+      sheet("account", [[person.name, person.email, person.timeZone, today]]),
+      sheet(
+        "pets",
+        data.animals.map((animal) => [
+          animal.name,
+          animal.taxon.common_name_es,
+          animal.breed,
+          animal.sex && profile.sexValues[animal.sex],
+          animal.sterilized && profile.sterilizedValues[animal.sterilized],
+          dateOf(animal.birth_date, animal.birth_date_precision),
+          animal.arrived_on,
+          animal.distinguishing_marks,
+          animal.health_alerts,
+          animal.microchip,
+          t.petStatus[animal.status],
+          dateOf(animal.deceased_on, animal.deceased_precision),
+          animal.farewell_words,
+          animal.archived_at && day(animal.archived_at),
+        ]),
+      ),
+      sheet(
+        "vaccines",
+        records("vaccine").map((record) => [
+          nameOf(record.animal_id),
+          record.vaccine?.vaccine_name ?? null,
+          dateOf(record.occurred_on, record.occurred_precision),
+          record.vaccine?.next_due_on ?? null,
+          record.vaccine?.administered_by ?? null,
+          record.note,
+          t.recordStatus[record.status],
+        ]),
+      ),
+      sheet(
+        "treatments",
+        data.treatments.map((item) => {
+          const schedule = {
+            doseAmount: Number(item.dose_amount),
+            doseUnit: item.dose_unit,
+            doseUnitOther: item.dose_unit_other,
+            schedule: item.schedule,
+            intervalHours: item.interval_hours,
+            times: item.times.map((time) => time.slice(0, 5)),
+            weekdays: item.weekdays,
+          };
+          return [
+            nameOf(item.animal_id),
+            item.medication,
+            formatDose(schedule.doseAmount, schedule.doseUnit, schedule.doseUnitOther),
+            formatSchedule(schedule),
+            item.route && care.routesLower[item.route]!,
+            item.starts_at_local.slice(0, 10),
+            lastCivilDay({
+              startsAtLocal: item.starts_at_local,
+              endsBeforeLocal: item.ends_before_local,
+              durationDays: item.duration_days,
+            }),
+            item.prescribed_by,
+            item.instructions,
+            t.treatmentStatus[item.status],
+          ];
+        }),
+      ),
+      sheet(
+        "doses",
+        data.doses.map((dose) => {
+          const treatment = medications.get(dose.treatment_id);
+          return [
+            nameOf(dose.animal_id),
+            treatment?.medication ?? null,
+            moment(dose.scheduled_at, treatment?.time_zone),
+            t.doseStatus[dose.status],
+            moment(dose.given_at, treatment?.time_zone),
+            dose.skip_reason && care.detail.skipReasons[dose.skip_reason],
+            dose.extra ? t.yes : null,
+            dose.note,
+          ];
+        }),
+      ),
+      sheet(
+        "weights",
+        records("weight").map((record) => [
+          nameOf(record.animal_id),
+          dateOf(record.occurred_on, record.occurred_precision),
+          record.weight && Number(record.weight.value),
+          record.weight && health.units[record.weight.unit],
+          record.weight && health.methods[record.weight.method],
+          record.note,
+          t.recordStatus[record.status],
+        ]),
+      ),
+      sheet(
+        "notes",
+        records("note").map((record) => [
+          nameOf(record.animal_id),
+          dateOf(record.occurred_on, record.occurred_precision),
+          record.note,
+          t.recordStatus[record.status],
+        ]),
+      ),
+      sheet("photos", photos.map((photo) => photo.row)),
+      sheet("documents", papers.map((paper) => paper.row)),
+    ],
+    photos: photos.map(({ src, name }) => ({ src, name })),
+    documents: papers.map(({ title, petName, folder, sheets }) => ({ title, petName, folder, sheets })),
+  };
+}
+
+/** «michi», «michi-2», «michi-3»… */
+function uniqueNames() {
+  const used = new Map<string, number>();
+  return (name: string) => {
+    const times = (used.get(name) ?? 0) + 1;
+    used.set(name, times);
+    return times === 1 ? name : `${name}-${times}`;
+  };
+}

@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { getMessages } from "@/i18n";
 import styles from "./Button.module.css";
 
@@ -13,7 +13,7 @@ type ButtonProps = {
   /** Texto durante la carga, por ejemplo «Guardando…». Por defecto, «Cargando…». */
   loadingLabel?: string;
   children: ReactNode;
-} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "style">;
+} & Omit<ComponentProps<"button">, "style">;
 
 /** Botón nativo con variantes cerradas. `type` es "button" salvo que se indique "submit". */
 export function Button({

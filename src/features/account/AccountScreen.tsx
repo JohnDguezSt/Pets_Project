@@ -13,13 +13,14 @@ import { getMyAccount } from "@/server/account";
 import { getCurrentUser } from "@/server/auth";
 import styles from "./Account.module.css";
 
-export type AccountSection = "profile" | "security" | "notices";
+export type AccountSection = "profile" | "security" | "notices" | "data";
 type Tone = "violet" | "teal" | "amber";
 
-const sections: { key: AccountSection; href: "/cuenta/perfil" | "/cuenta/seguridad" | "/cuenta/avisos"; icon: IconName; tone: Tone }[] = [
+const sections: { key: AccountSection; href: "/cuenta/perfil" | "/cuenta/seguridad" | "/cuenta/avisos" | "/cuenta/datos"; icon: IconName; tone: Tone }[] = [
   { key: "profile", href: "/cuenta/perfil", icon: "user", tone: "violet" },
   { key: "security", href: "/cuenta/seguridad", icon: "lock", tone: "teal" },
   { key: "notices", href: "/cuenta/avisos", icon: "bell", tone: "amber" },
+  { key: "data", href: "/cuenta/datos", icon: "shieldCheck", tone: "violet" },
 ];
 
 /**
@@ -27,12 +28,25 @@ const sections: { key: AccountSection; href: "/cuenta/perfil" | "/cuenta/segurid
  * izquierda y el contenido a la derecha; en móvil, `/cuenta` es el menú y cada
  * sección es una pantalla con «Volver». «Cerrar sesión» solo está en Perfil.
  */
-export function AccountScreen({ section, menu = false, children }: { section: AccountSection; menu?: boolean; children: ReactNode }) {
+export function AccountScreen({
+  section,
+  menu = false,
+  inner,
+  children,
+}: {
+  section: AccountSection;
+  menu?: boolean;
+  /** Pantalla dentro de una sección: su título y a dónde vuelve. */
+  inner?: { title: string; back: { href: string; label: string } };
+  children: ReactNode;
+}) {
   const t = getMessages().account;
   return (
     <AppShell current="account" tabBar>
       {menu ? (
         <h1 className={styles.title}>{t.title}</h1>
+      ) : inner ? (
+        <ScreenBar back={inner.back}>{inner.title}</ScreenBar>
       ) : (
         <>
           <h1 className={`${styles.title} ${styles.desktopOnly}`}>{t.title}</h1>
@@ -46,7 +60,7 @@ export function AccountScreen({ section, menu = false, children }: { section: Ac
           <Suspense fallback={<WhoLoading />}>
             <Who />
           </Suspense>
-          <AccountMenu current={section} menu={menu} />
+          <AccountMenu current={section} menu={menu} inner={inner !== undefined} />
         </div>
         <div className={menu ? `${styles.content} ${styles.desktopOnly}` : styles.content}>
           <Suspense fallback={<FormLoading />}>{children}</Suspense>
@@ -91,7 +105,7 @@ function WhoLoading() {
   );
 }
 
-function AccountMenu({ current, menu }: { current: AccountSection; menu: boolean }) {
+function AccountMenu({ current, menu, inner }: { current: AccountSection; menu: boolean; inner: boolean }) {
   const t = getMessages().account;
   return (
     <nav aria-label={t.menuLabel}>
@@ -99,16 +113,12 @@ function AccountMenu({ current, menu }: { current: AccountSection; menu: boolean
         {sections.map(({ key, href, icon, tone }) => (
           <li key={key}>
             {/* En /cuenta (el menú en móvil) escritorio muestra Perfil: se marca, pero no es «esta página». */}
-            <Link href={href} className={styles.menuItem} aria-current={key === current ? (menu ? "true" : "page") : undefined}>
+            <Link href={href} className={styles.menuItem} aria-current={key === current ? (menu || inner ? "true" : "page") : undefined}>
               <RowText icon={icon} tone={tone} title={t.sections[key].title} hint={t.sections[key].hint} />
               <Icon name="chevronRight" />
             </Link>
           </li>
         ))}
-        <li className={styles.menuItem}>
-          <RowText icon="shieldCheck" tone="violet" title={t.sections.data.title} hint={t.sections.data.hint} />
-          <span className={styles.soon}>{getMessages().nav.soon}</span>
-        </li>
       </ul>
     </nav>
   );

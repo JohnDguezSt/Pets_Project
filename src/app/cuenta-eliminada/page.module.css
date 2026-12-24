@@ -1,0 +1,24 @@
+@layer components {
+  .end {
+    display: grid;
+    gap: var(--space-4);
+    place-content: center;
+    justify-items: center;
+    max-inline-size: 28.75rem;
+    min-block-size: 100dvb;
+    margin-inline: auto;
+    padding: var(--space-6);
+    text-align: center;
+  }
+
+  .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+  }
+
+  .text {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+}

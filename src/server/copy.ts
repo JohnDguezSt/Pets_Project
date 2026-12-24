@@ -1,0 +1,125 @@
+import "server-only";
+import type { DocumentSheet } from "./documents";
+import { createSupabaseServerClient } from "./supabase";
+
+/** La API entrega como mucho 1000 filas por consulta. */
+const PAGE = 1000;
+
+async function all<Row>(
+  what: string,
+  page: (from: number, to: number) => PromiseLike<{ data: Row[] | null; error: { code: string } | null }>,
+): Promise<Row[]> {
+  const rows: Row[] = [];
+  for (;;) {
+    const { data, error } = await page(rows.length, rows.length + PAGE - 1);
+    if (error || !data) throw new Error(`No se pudo leer ${what}: ${error?.code}`);
+    rows.push(...data);
+    if (data.length < PAGE) return rows;
+  }
+}
+
+/**
+ * Todo lo que guarda la persona, para su copia. No filtra por persona: RLS
+ * solo devuelve lo de los animales con un vínculo vigente suyo.
+ */
+export async function readMyData() {
+  const db = await createSupabaseServerClient();
+  const [animals, records, treatments, doses, photos, documents] = await Promise.all([
+    all("tus mascotas", (from, to) =>
+      db
+        .from("animals")
+        .select(
+          "id, name, status, sex, sterilized, breed, distinguishing_marks, health_alerts, microchip, birth_date, birth_date_precision, arrived_on, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(common_name_es)",
+        )
+        .order("created_at")
+        .order("id")
+        .range(from, to),
+    ),
+    all("el expediente", (from, to) =>
+      db
+        .from("health_records")
+        .select(
+          "id, animal_id, kind, occurred_on, occurred_precision, note, status, vaccine:health_record_vaccines(vaccine_name, next_due_on, administered_by), weight:health_record_weights(value, unit, method)",
+        )
+        .order("occurred_on", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
+    all("los tratamientos", (from, to) =>
+      db
+        .from("treatments")
+        .select(
+          "id, animal_id, medication, instructions, prescribed_by, dose_amount, dose_unit, dose_unit_other, route, schedule, interval_hours, times, weekdays, starts_at_local, ends_before_local, duration_days, time_zone, status",
+        )
+        .order("starts_at_local", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
+    all("las tomas", (from, to) =>
+      db
+        .from("treatment_doses")
+        .select("id, animal_id, treatment_id, scheduled_at, status, extra, given_at, skip_reason, note")
+        .order("scheduled_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
+    all("las fotos", (from, to) =>
+      db
+        .from("animal_photos")
+        .select("id, animal_id, milestone, milestone_number, taken_on, created_at")
+        .order("created_at")
+        .order("id")
+        .range(from, to),
+    ),
+    all("los documentos", (from, to) =>
+      db
+        .from("animal_documents")
+        .select(
+          "id, animal_id, kind, title, issued_on, issued_precision, provider, created_at, files:animal_document_files(id, is_pdf, bytes, position)",
+        )
+        .order("created_at")
+        .order("id")
+        .range(from, to),
+    ),
+  ]);
+  return {
+    animals,
+    records,
+    treatments,
+    doses,
+    photos,
+    documents: documents.map(({ files, ...row }) => ({
+      ...row,
+      sheets: files
+        .toSorted((a, b) => a.position - b.position)
+        .map((file): DocumentSheet => ({ id: file.id, isPdf: file.is_pdf, bytes: file.bytes })),
+    })),
+  };
+}
+
+export type MyData = Awaited<ReturnType<typeof readMyData>>;
+
+export type StoredFile = { bucket: string; path: string; bytes: number };
+
+/** Archivos de la persona y de sus animales, con su tamaño. */
+export async function listMyFiles(): Promise<StoredFile[]> {
+  const db = await createSupabaseServerClient();
+  return all("tus archivos", (from, to) => db.rpc("my_storage_files").range(from, to));
+}
+
+/** Cuánto hay de cada cosa. */
+export async function countMyData(): Promise<{ pets: number; past: number; photos: number; documents: number }> {
+  const db = await createSupabaseServerClient();
+  const head = { count: "exact", head: true } as const;
+  const results = await Promise.all([
+    db.from("animals").select("id", head),
+    db.from("animals").select("id", head).neq("status", "active"),
+    db.from("animal_photos").select("id", head),
+    db.from("animal_documents").select("id", head),
+  ]);
+  const [pets = 0, past = 0, photos = 0, documents = 0] = results.map(({ count, error }) => {
+    if (error) throw new Error(`No se pudo contar lo guardado: ${error.code}`);
+    return count ?? 0;
+  });
+  return { pets, past, photos, documents };
+}

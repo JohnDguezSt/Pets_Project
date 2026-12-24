@@ -16,9 +16,10 @@ import {
 } from "@/server/account";
 import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser, requireUser } from "@/server/auth";
+import { deleteMyAccount } from "@/server/delete-account";
 import { parsePhotoCrop, processPhoto } from "@/server/photo-processing";
 import { createSupabaseServerClient } from "@/server/supabase";
-import type { ActionError, PasswordFormState, ProfileFormState } from "./form-state";
+import type { ActionError, DeletionFormState, PasswordFormState, ProfileFormState } from "./form-state";
 import { isOfferedTimeZone } from "./time-zones";
 
 const t = getMessages().account;
@@ -134,6 +135,33 @@ export async function closeOtherSessions(): Promise<ActionError> {
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signOut({ scope: "others" });
   return error ? t.security.sessionsFailed : null;
+}
+
+/** «Eliminar para siempre». Pide la contraseña y la palabra; al terminar ya no hay sesión. */
+export async function deleteAccount(_prev: DeletionFormState, formData: FormData): Promise<DeletionFormState> {
+  const user = await requireUser("/cuenta/datos/eliminar");
+  const password = String(formData.get("password") ?? "");
+  const word = String(formData.get("word") ?? "").trim().toUpperCase();
+  const fieldErrors: DeletionFormState["fieldErrors"] = {};
+  if (!password) fieldErrors.password = getMessages().auth.validation.passwordRequired;
+  if (word !== t.deletion.word) fieldErrors.word = t.deletion.wordMissing;
+  if (fieldErrors.password || fieldErrors.word) return { status: "error", message: formTitle, fieldErrors };
+  if (!user.email) return { status: "error", message: t.deletion.failed };
+
+  const problem = await deleteMyAccount(user.email, password);
+  switch (problem) {
+    case "password":
+      return { status: "error", message: formTitle, fieldErrors: { password: t.deletion.passwordWrong } };
+    case "shared":
+      return { status: "error", message: t.deletion.shared };
+    case "files":
+      return { status: "error", message: t.deletion.filesLeft };
+    case "failed":
+      return { status: "error", message: t.deletion.failed };
+  }
+  // Las pantallas ya visitadas no se quedan en la memoria del navegador.
+  revalidatePath("/", "layout");
+  redirect("/cuenta-eliminada");
 }
 
 async function savePreference(column: "show_celebrations" | "show_remembrances", show: boolean): Promise<ActionError> {
