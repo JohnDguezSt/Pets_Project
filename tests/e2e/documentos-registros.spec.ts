@@ -79,6 +79,8 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
   await expect(campoRegistro(page)).toHaveText(/Rabia · 12 mar 2026/);
   await expect(page.getByRole("radio", { name: "Cartilla" })).toHaveCount(0);
   await page.getByLabel(/^Nombre/).fill("Certificado de rabia");
+  // Guardar se activa al terminar de preparar la hoja: antes de eso, su color aún está cambiando.
+  await expect(page.getByRole("button", { name: "Guardar documento" })).toBeEnabled();
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page).toHaveURL(new RegExp(`/registros/${rabia}\\?documento=`));

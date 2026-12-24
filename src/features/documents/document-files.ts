@@ -1,5 +1,3 @@
-import type { DocumentView } from "./views";
-
 /** «Receta de amoxicilina» → «receta-de-amoxicilina». */
 export const slug = (text: string) =>
   text
@@ -29,6 +27,9 @@ async function asJpeg(image: Blob): Promise<ArrayBuffer> {
   return jpeg.arrayBuffer();
 }
 
+/** Lo que hace falta de un documento para armar sus archivos. */
+type Printable = { title: string; sheets: readonly { isPdf: boolean; src: string }[] };
+
 /** Lado mayor de una hoja en puntos: carta (11 pulgadas). */
 const PAGE_SIDE = 792;
 
@@ -36,7 +37,7 @@ const PAGE_SIDE = 792;
  * Lo que se envía o descarga: las fotos juntas en un solo PDF, que se abre e
  * imprime en cualquier parte, y cada PDF tal como se guardó.
  */
-export async function documentFiles(item: DocumentView, petName: string): Promise<File[]> {
+export async function documentFiles(item: Printable, petName: string): Promise<File[]> {
   const base = `${slug(item.title)}-${slug(petName)}`;
   const photos = item.sheets.filter((sheet) => !sheet.isPdf);
   const pdfs = item.sheets.filter((sheet) => sheet.isPdf);

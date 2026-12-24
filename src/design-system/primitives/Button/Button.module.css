@@ -71,13 +71,22 @@
     --button-text: var(--color-action-danger-text);
   }
 
+  .button[data-variant="dangerOutline"] {
+    --button-bg: var(--color-surface-card);
+    --button-bg-hover: var(--color-status-danger-bg);
+    --button-text: var(--color-status-danger-text);
+    --button-border: var(--color-status-danger-border);
+  }
+
   @media (hover: hover) {
-    .button:hover:not(:disabled) {
+    .button:hover:not(:disabled, [aria-disabled="true"]) {
       background-color: var(--button-bg-hover);
     }
   }
 
-  .button:disabled {
+  /* Con aria-disabled sigue respondiendo: al tocarlo dice qué falta. */
+  .button:disabled,
+  .button[aria-disabled="true"] {
     --button-bg: var(--color-action-disabled-bg);
     --button-text: var(--color-action-disabled-text);
     --button-border: transparent;

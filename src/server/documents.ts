@@ -5,7 +5,7 @@ import type { DatePrecision } from "@/domain/animals/age";
 import type { DocumentKind, Usage } from "@/domain/documents/documents";
 import { createSupabaseServerClient } from "./supabase";
 
-const BUCKET = "animal-documents";
+export const DOCUMENT_BUCKET = "animal-documents";
 /** Archivos posibles de una hoja (los fija la política del bucket). */
 export const SHEET_FILES = ["hoja.webp", "miniatura.webp", "archivo.pdf"] as const;
 export type SheetFile = (typeof SHEET_FILES)[number];
@@ -76,7 +76,7 @@ export async function uploadSheet(animalId: string, files: Partial<Record<SheetF
   const id = randomUUID();
   const results = await Promise.all(
     Object.entries(files).map(([name, bytes]) =>
-      supabase.storage.from(BUCKET).upload(`${animalId}/${id}/${name}`, bytes, {
+      supabase.storage.from(DOCUMENT_BUCKET).upload(`${animalId}/${id}/${name}`, bytes, {
         contentType: name.endsWith(".pdf") ? "application/pdf" : "image/webp",
         upsert: false,
       }),
@@ -94,14 +94,14 @@ export async function removeSheetFiles(animalId: string, sheetIds: readonly stri
   if (sheetIds.length === 0) return;
   const supabase = await createSupabaseServerClient();
   await supabase.storage
-    .from(BUCKET)
+    .from(DOCUMENT_BUCKET)
     .remove(sheetIds.flatMap((id) => SHEET_FILES.map((name) => `${animalId}/${id}/${name}`)));
 }
 
 /** Bytes de un archivo, con la sesión de la persona; null si no puede verlo o no existe. */
 export async function downloadSheet(animalId: string, sheetId: string, file: SheetFile): Promise<Blob | null> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.storage.from(BUCKET).download(`${animalId}/${sheetId}/${file}`);
+  const { data, error } = await supabase.storage.from(DOCUMENT_BUCKET).download(`${animalId}/${sheetId}/${file}`);
   return error ? null : data;
 }
 
@@ -111,7 +111,7 @@ const ABANDONED_MS = 60 * 60 * 1000;
 /** Borra las hojas que se subieron y nunca se guardaron en un documento: ocupan espacio de la persona. */
 export async function removeAbandonedSheets(animalId: string): Promise<void> {
   const supabase = await createSupabaseServerClient();
-  const bucket = supabase.storage.from(BUCKET);
+  const bucket = supabase.storage.from(DOCUMENT_BUCKET);
   const [{ data: folders }, documents] = await Promise.all([bucket.list(animalId, { limit: 1000 }), listDocuments(animalId)]);
   const known = new Set(documents.flatMap((item) => item.sheets.map((sheet) => sheet.id)));
   const abandoned: string[] = [];
