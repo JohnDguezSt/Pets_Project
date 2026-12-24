@@ -24,7 +24,7 @@ import { cleanPdf } from "./clean-pdf";
 import styles from "./Documents.module.css";
 import { takePendingFiles } from "./pending-files";
 import { Sheet } from "./Sheet";
-import { SourceOptions } from "./SourceOptions";
+import { DropZone, SourceOptions } from "./SourceOptions";
 import type { SheetView } from "./views";
 
 type Item = {
@@ -58,6 +58,8 @@ type DocumentFormProps = {
   initialLink: string;
   /** Se llegó desde ese registro: al guardar se regresa a él. */
   origin?: string;
+  /** Va en la ventana del perfil (escritorio): hojas a la izquierda, datos a la derecha. */
+  inWindow?: { onCancel: () => void; onSaved: () => void };
   /** «Editar datos» de un documento guardado. */
   document?: { id: string; title: string; issuedOn: string; provider: string; sheets: SheetView[] };
 };
@@ -140,6 +142,7 @@ function Fields({
   links,
   initialLink,
   origin,
+  inWindow,
   document,
   files: chosen,
   onSaved,
@@ -282,6 +285,7 @@ function Fields({
     }
     const notice = document ? "documento-cambios" : joinsCard ? "cartilla" : "documento";
     onSaved();
+    inWindow?.onSaved();
     const back = origin && input.link === initialLink ? `${origin}?` : `/mis-mascotas/${animalId}?vista=documentos&`;
     startTransition(() => router.push(`${back}documento=${result.id}&aviso=${notice}`));
     return true;
@@ -297,7 +301,7 @@ function Fields({
     if (!done) setSaving(null);
   };
 
-  if (items.length === 0 && !started) {
+  if (items.length === 0 && !started && !inWindow) {
     return (
       <div className={styles.start}>
         {notices.map((notice) => (
@@ -312,67 +316,76 @@ function Fields({
   const errors = (problem.status === "error" && problem.fieldErrors) || {};
   return (
     <>
-      <form ref={formRef} className={styles.form} noValidate onSubmit={(event) => void onSubmit(event)}>
+      <form
+        ref={formRef}
+        className={inWindow ? `${styles.form} ${styles.inWindow}` : styles.form}
+        noValidate
+        onSubmit={(event) => void onSubmit(event)}
+      >
         {problem.status === "error" ? (
           <div data-form-message tabIndex={-1}>
             <Alert tone="danger" title={problem.message} announce="polite" />
           </div>
         ) : null}
 
-        <div role="group" aria-labelledby={`${uid}sheets`} className={styles.sheetsField}>
-          <h2 id={`${uid}sheets`} className={styles.label}>
-            {t.form.sheets}
-          </h2>
-          <ul role="list" className={styles.sheets}>
-            {items.map((item, index) => (
-              <li key={item.key} className={styles.sheetItem}>
-                <button
-                  type="button"
-                  className={styles.sheetButton}
-                  aria-label={t.form.sheet(index + 1)}
-                  aria-haspopup="dialog"
-                  aria-busy={(!item.saved && !item.blob) || undefined}
-                  disabled={saving !== null || (!item.saved && !item.blob)}
-                  onClick={() => setTouched(item.key)}
-                >
-                  {item.image ? (
-                    // Privada o todavía en el dispositivo: no pasa por la optimización de Next.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.image} alt="" className={styles.thumb} />
-                  ) : item.isPdf ? (
-                    <span className={styles.pdf}>
-                      <Icon name="fileText" />
-                      {t.pdf}
-                    </span>
-                  ) : (
-                    <span className={styles.waiting} />
-                  )}
-                </button>
-                <span className={styles.sheetNumber}>{item.isPdf ? item.size : !item.saved && !item.blob ? "…" : index + 1}</span>
-              </li>
-            ))}
-            {items.length < MAX_SHEETS ? (
-              <li className={styles.sheetItem}>
-                <button
-                  type="button"
-                  className={styles.addSheet}
-                  aria-haspopup="dialog"
-                  disabled={saving !== null}
-                  onClick={() => {
-                    setReplacing(false);
-                    setAdding(true);
-                  }}
-                >
-                  <Icon name="camera" />
-                  {t.form.another}
-                </button>
-              </li>
-            ) : null}
-          </ul>
-          <p className={styles.hint} role="status">
-            {preparing ? t.form.preparing : items.length > 0 ? t.form.sheetsHint(items.length, MAX_SHEETS) : t.form.sheetsEmpty}
-          </p>
-        </div>
+        {inWindow && items.length === 0 ? (
+          <DropZone disabled={saving !== null} onFiles={receive} />
+        ) : (
+          <div role="group" aria-labelledby={`${uid}sheets`} className={styles.sheetsField}>
+            <h2 id={`${uid}sheets`} className={styles.label}>
+              {t.form.sheets}
+            </h2>
+            <ul role="list" className={styles.sheets}>
+              {items.map((item, index) => (
+                <li key={item.key} className={styles.sheetItem}>
+                  <button
+                    type="button"
+                    className={styles.sheetButton}
+                    aria-label={t.form.sheet(index + 1)}
+                    aria-haspopup="dialog"
+                    aria-busy={(!item.saved && !item.blob) || undefined}
+                    disabled={saving !== null || (!item.saved && !item.blob)}
+                    onClick={() => setTouched(item.key)}
+                  >
+                    {item.image ? (
+                      // Privada o todavía en el dispositivo: no pasa por la optimización de Next.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.image} alt="" className={styles.thumb} />
+                    ) : item.isPdf ? (
+                      <span className={styles.pdf}>
+                        <Icon name="fileText" />
+                        {t.pdf}
+                      </span>
+                    ) : (
+                      <span className={styles.waiting} />
+                    )}
+                  </button>
+                  <span className={styles.sheetNumber}>{item.isPdf ? item.size : !item.saved && !item.blob ? "…" : index + 1}</span>
+                </li>
+              ))}
+              {items.length < MAX_SHEETS ? (
+                <li className={styles.sheetItem}>
+                  <button
+                    type="button"
+                    className={styles.addSheet}
+                    aria-haspopup="dialog"
+                    disabled={saving !== null}
+                    onClick={() => {
+                      setReplacing(false);
+                      setAdding(true);
+                    }}
+                  >
+                    <Icon name="camera" />
+                    {t.form.another}
+                  </button>
+                </li>
+              ) : null}
+            </ul>
+            <p className={styles.hint} role="status">
+              {preparing ? t.form.preparing : items.length > 0 ? t.form.sheetsHint(items.length, MAX_SHEETS) : t.form.sheetsEmpty}
+            </p>
+          </div>
+        )}
 
         {[...notices, ...items.flatMap((item) => (item.note ? [item.note] : []))].map((notice, index) => (
           <Alert key={`${index}${notice}`} tone="warning" announce="polite">
@@ -380,68 +393,83 @@ function Fields({
           </Alert>
         ))}
 
-        <RadioGroup
-          id={`${uid}kind`}
-          name="kind"
-          legend={t.form.kind}
-          appearance="chips"
-          defaultValue={kind}
-          disabled={saving !== null}
-          onValueChange={(value) => setKind(value as DocumentKind)}
-          options={kinds.map((value) => ({ value, label: t.kinds[value], icon: icons[value] }))}
-        />
+        <div className={styles.data}>
+          <RadioGroup
+            id={`${uid}kind`}
+            name="kind"
+            legend={t.form.kind}
+            appearance="chips"
+            defaultValue={kind}
+            disabled={saving !== null}
+            onValueChange={(value) => setKind(value as DocumentKind)}
+            options={kinds.map((value) => ({ value, label: t.kinds[value], icon: icons[value] }))}
+          />
 
-        {joinsCard && !document ? <Alert>{t.form.hasCard(name)}</Alert> : null}
-        {/* Ocultos y no quitados: al volver de «Cartilla» sigue lo escrito. */}
-        <div className={styles.fields} hidden={isCard}>
-          <FormField id={`${uid}title`} label={<>{t.form.name} {optional}</>} error={errors.title}>
-            {(control) => (
-              <Input
-                {...control}
-                name="title"
-                autoComplete="off"
-                maxLength={TITLE_MAX}
-                placeholder={placeholders[kind]}
-                defaultValue={document?.title}
-              />
-            )}
-          </FormField>
-          <FormField id={`${uid}date`} label={t.form.date} error={errors.issuedOn}>
-            {(control) => (
-              <DatePicker
-                {...control}
-                name="issued_on"
-                min="1900-01-01"
-                max={today}
-                today={today}
-                clearable
-                defaultValue={document ? document.issuedOn : today}
-              />
-            )}
-          </FormField>
-          <FormField id={`${uid}provider`} label={<>{t.form.provider} {optional}</>} error={errors.provider}>
-            {(control) => (
-              <Input {...control} name="provider" autoComplete="off" maxLength={PROVIDER_MAX} defaultValue={document?.provider} />
-            )}
-          </FormField>
-          {links.length > 0 ? (
-            <FormField id={`${uid}link`} label={<>{t.form.link} {optional}</>}>
+          {joinsCard && !document ? <Alert>{t.form.hasCard(name)}</Alert> : null}
+          {/* Ocultos y no quitados: al volver de «Cartilla» sigue lo escrito. */}
+          <div className={styles.fields} hidden={isCard}>
+            <FormField id={`${uid}title`} label={<>{t.form.name} {optional}</>} error={errors.title}>
               {(control) => (
-                <Select {...control} name="link" options={links} defaultValue={initialLink} placeholder={t.form.linkChoose} />
+                <Input
+                  {...control}
+                  name="title"
+                  autoComplete="off"
+                  maxLength={TITLE_MAX}
+                  placeholder={placeholders[kind]}
+                  defaultValue={document?.title}
+                />
               )}
             </FormField>
-          ) : null}
+            <FormField id={`${uid}date`} label={t.form.date} error={errors.issuedOn}>
+              {(control) => (
+                <DatePicker
+                  {...control}
+                  name="issued_on"
+                  min="1900-01-01"
+                  max={today}
+                  today={today}
+                  clearable
+                  defaultValue={document ? document.issuedOn : today}
+                />
+              )}
+            </FormField>
+            <FormField id={`${uid}provider`} label={<>{t.form.provider} {optional}</>} error={errors.provider}>
+              {(control) => (
+                <Input {...control} name="provider" autoComplete="off" maxLength={PROVIDER_MAX} defaultValue={document?.provider} />
+              )}
+            </FormField>
+            {links.length > 0 ? (
+              <FormField id={`${uid}link`} label={<>{t.form.link} {optional}</>}>
+                {(control) => (
+                  <Select {...control} name="link" options={links} defaultValue={initialLink} placeholder={t.form.linkChoose} />
+                )}
+              </FormField>
+            ) : null}
+          </div>
         </div>
 
-        <Button
-          type="submit"
-          block
-          disabled={preparing}
-          loading={saving !== null}
-          loadingLabel={saving ? t.form.saving(saving.n, saving.total) : undefined}
-        >
-          {document ? t.form.saveChanges : joinsCard ? t.form.saveCard : t.form.save}
-        </Button>
+        <div className={styles.foot}>
+          {inWindow ? (
+            <>
+              <p className={styles.privacy}>
+                <Icon name="lock" size="sm" />
+                {t.source.private}
+              </p>
+              <Button variant="secondary" disabled={saving !== null} onClick={inWindow.onCancel}>
+                {getMessages().ui.cancel}
+              </Button>
+            </>
+          ) : null}
+          <Button
+            type="submit"
+            block={!inWindow}
+            disabled={preparing}
+            loading={saving !== null}
+            loadingLabel={saving ? t.form.saving(saving.n, saving.total) : undefined}
+          >
+            {document ? t.form.saveChanges : joinsCard ? t.form.saveCard : t.form.save}
+          </Button>
+        </div>
       </form>
 
       <Sheet open={adding} title={replacing ? t.form.replace : t.add} onClose={() => setAdding(false)}>

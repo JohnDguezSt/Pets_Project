@@ -61,6 +61,7 @@
 
   .info {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     align-content: start;
   }
@@ -462,6 +463,22 @@
 
     .name[data-long] {
       font-size: var(--font-size-38);
+    }
+  }
+
+  /* Escritorio angosto: la foto cede sitio y los botones pasan debajo del nombre. */
+  @media (64rem <= width < 80rem) {
+    .profile {
+      grid-template-columns: 19rem minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .nameRow {
+      flex-wrap: wrap;
+    }
+
+    .nameRow > .name {
+      flex-basis: 100%;
     }
   }
 

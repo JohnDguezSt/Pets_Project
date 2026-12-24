@@ -79,7 +79,7 @@ export async function elegir(page: Page, etiqueta: string, opcion: string) {
 }
 
 /** Elige una fecha (AAAA-MM-DD) con el calendario propio: año, mes y día. */
-export async function elegirFecha(page: Page, etiqueta: string, fecha: string) {
+export async function elegirFecha(page: Page, etiqueta: string | RegExp, fecha: string) {
   const [anio, mes, dia] = fecha.split("-").map(Number) as [number, number, number];
   await page.getByLabel(etiqueta, { exact: true }).filter({ visible: true }).click();
   const calendario = page.getByRole("dialog", { name: "Elegir fecha" });

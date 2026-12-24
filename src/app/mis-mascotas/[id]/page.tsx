@@ -26,13 +26,15 @@ import { GalleryProvider, PhotoCaption, PhotoCarousel, PhotoDots } from "@/featu
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
-import { formatRecordDate } from "@/features/health/format";
+import { formatRecordDate, formatWeight } from "@/features/health/format";
 import { HealthTabs, type View } from "@/features/health/HealthTabs";
 import { ActiveCare, ActiveTreatmentsCard, FinishedCare } from "@/features/treatments/CareList";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
+import { RegisterWindow } from "@/features/health/RegisterWindow";
 import { summarize } from "@/features/health/summary";
 import { DocumentsTab } from "@/features/documents/DocumentsTab";
-import { documentViews } from "@/features/documents/views";
+import { linkOptions } from "@/features/documents/links";
+import { documentViews, placeholderTitles } from "@/features/documents/views";
 import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
 import { AppShell } from "@/features/shell/AppShell";
@@ -255,6 +257,7 @@ async function Profile({
   const finished = shownTreatments.some((item) => item.status !== "active");
   const documented = new Set(documents.flatMap((item) => item.recordId ?? []));
   const summary = summarize(records, todayIso);
+  const { lastWeight } = summary;
   const age = birth
     ? formatAge(
         ageFrom(
@@ -545,6 +548,26 @@ async function Profile({
           identity={<Identity animal={{ ...animal, breed: null }} editHref={editHref} />}
           tabs={tabs}
         />
+      ) : animal.canEdit ? (
+        <RegisterWindow
+          animalId={animal.id}
+          name={animal.name}
+          today={todayIso}
+          suggestions={health.vaccineSuggestions[animal.careGroup] ?? health.vaccineSuggestions.otros ?? []}
+          previousWeight={
+            lastWeight?.weight
+              ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day"))
+              : undefined
+          }
+          documents={{
+            hasCard: documents.some((item) => item.kind === "vaccination_card"),
+            links: linkOptions({ records, treatments }, ""),
+            placeholders: placeholderTitles(todayIso),
+          }}
+          saved={records.length}
+        >
+          {profile}
+        </RegisterWindow>
       ) : (
         profile
       )}

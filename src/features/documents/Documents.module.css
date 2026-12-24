@@ -402,6 +402,82 @@
     display: none;
   }
 
+  .data,
+  .foot {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .drop {
+    --icon-size: var(--size-6);
+
+    display: grid;
+    gap: var(--space-2-5);
+    align-content: center;
+    justify-items: center;
+    min-block-size: 17rem;
+    padding: var(--space-6);
+    border: var(--border-width-thick) dashed var(--color-text-link);
+    border-radius: var(--radius-card);
+    background-color: var(--color-pending-bg);
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--duration-base) var(--easing-standard);
+  }
+
+  /* Al pasar los archivos por encima, los hijos no deben cortar el arrastre. */
+  .drop > * {
+    pointer-events: none;
+  }
+
+  .drop[data-over] {
+    background-color: var(--color-tile-violet);
+  }
+
+  .dropIcon {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-16);
+    block-size: var(--size-16);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .dropTitle {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* En la ventana del perfil: hojas a la izquierda y datos a la derecha */
+  .inWindow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .inWindow > :not(.data, .sheetsField, .drop) {
+    grid-column: 1 / -1;
+  }
+
+  .inWindow .sheets {
+    flex-wrap: wrap;
+  }
+
+  .foot > .privacy {
+    flex: 1;
+  }
+
+  .inWindow > .foot {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: end;
+  }
+
   .screen {
     display: grid;
     gap: var(--space-5);
@@ -453,6 +529,10 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-4);
       align-items: start;
+    }
+
+    .inWindow .fields {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     /* El formulario va en una tarjeta centrada, como los demás. */

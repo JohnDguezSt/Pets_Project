@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { MAX_SHEETS } from "@/domain/documents/documents";
 import styles from "@/features/health/RegisterMenu.module.css";
@@ -79,5 +79,54 @@ function Source({
         <Icon name="chevronRight" className={styles.chevron} />
       </button>
     </li>
+  );
+}
+
+/** Escritorio: un lugar para soltar las hojas o elegirlas con un clic. */
+export function DropZone({ disabled, onFiles }: { disabled: boolean; onFiles: (files: File[]) => void }) {
+  const t = getMessages().documents.source;
+  const input = useRef<HTMLInputElement>(null);
+  const [over, setOver] = useState(false);
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        multiple
+        accept={`${PHOTOS},application/pdf,.pdf`}
+        data-testid="document-files"
+        onChange={(event) => {
+          const files = [...(event.currentTarget.files ?? [])];
+          // Permite elegir otra vez el mismo archivo.
+          event.currentTarget.value = "";
+          if (files.length > 0) onFiles(files);
+        }}
+      />
+      <button
+        type="button"
+        className={own.drop}
+        data-over={over || undefined}
+        disabled={disabled}
+        onClick={() => input.current?.click()}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setOver(false);
+          const files = [...event.dataTransfer.files];
+          if (files.length > 0) onFiles(files);
+        }}
+      >
+        <span className={own.dropIcon}>
+          <Icon name="imageUp" />
+        </span>
+        <span className={own.dropTitle}>{t.drop}</span>
+        <span className={own.hint}>{t.dropHint(MAX_SHEETS)}</span>
+      </button>
+    </>
   );
 }

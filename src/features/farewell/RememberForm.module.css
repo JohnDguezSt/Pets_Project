@@ -97,6 +97,7 @@
       border-radius: 0;
     }
   }
+
   /* Con espacio, nacimiento y fallecimiento van lado a lado. */
   @media (width >= 80rem) {
     .dates {
