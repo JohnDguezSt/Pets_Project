@@ -90,6 +90,8 @@ const paths = {
   download: <><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></>,
   archive: <><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></>,
   flame: <><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></>,
+  // Propio: Lucide no tiene alas. Mismo trazo y cuadrícula; un ala y su reflejo.
+  wings: <><path d="M14 20c0-3 0-6 0-9 0-4 3-7 8-7 0 3-1 5-3 6 1 .3 1.7.3 2.5 0-.3 2.5-1.7 4-3.7 4.5.8.4 1.5.4 2.2.2C19 18 17 19.5 14 20Z"/><path d="M14 20c0-3 0-6 0-9 0-4 3-7 8-7 0 3-1 5-3 6 1 .3 1.7.3 2.5 0-.3 2.5-1.7 4-3.7 4.5.8.4 1.5.4 2.2.2C19 18 17 19.5 14 20Z" transform="matrix(-1 0 0 1 24 0)"/></>,
 } as const;
 
 export type IconName = keyof typeof paths;

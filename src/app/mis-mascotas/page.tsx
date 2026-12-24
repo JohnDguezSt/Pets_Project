@@ -99,19 +99,18 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   ]);
   const today = todayIn(timeZone);
   const texts = getMessages().farewell.past;
-  // Quienes ya no están: un enlace discreto, solo si hay alguien.
+  // Quienes ya no están: un botón discreto en la cabecera, solo si hay alguien.
   const pastLink =
     past > 0 ? (
-      <Link href="/mis-mascotas/anteriores" className={farewell.quiet}>
-        <Icon name="heart" />
-        {texts.link(past)}
+      <Link href="/mis-mascotas/anteriores" className={`${farewell.round} ${appear}`} aria-label={texts.link(past)}>
+        <Icon name="wings" />
       </Link>
     ) : null;
 
   if (animals.length === 0) {
     return (
       <>
-        <ShellHeader title={title} subtitle={pastLink} />
+        <ShellHeader title={title} action={pastLink} />
         <section className={`${styles.empty} ${appear}`} aria-labelledby="empty-title">
           <div className={styles.emptyArt} aria-hidden="true">
             <Blob tone="amberSoft" shape={3} className={styles.emptyBlob} />
@@ -145,15 +144,7 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   return (
     <>
       <Celebrations items={celebrations} />
-      <ShellHeader
-        title={title}
-        subtitle={
-          <span className={farewell.counts}>
-            {t.count(animals.length)}
-            {pastLink}
-          </span>
-        }
-      />
+      <ShellHeader title={title} subtitle={t.count(animals.length)} action={pastLink} />
       <PetsViews
         initial={view}
         action={<AddButton compact />}

@@ -175,13 +175,6 @@
     }
   }
 
-  .counts {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-3-5);
-    align-items: center;
-  }
-
   .pastSection {
     display: grid;
     gap: var(--space-3-5);
