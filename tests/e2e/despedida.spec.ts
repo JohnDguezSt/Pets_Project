@@ -99,10 +99,12 @@ test.describe("recorridos", () => {
 
     await page.goto("/mis-mascotas");
     await expect(visible(page, "Aún no tienes mascotas")).toBeVisible();
-    await enlace(page, "Ya no están contigo (1)").click();
-    await expect(page.getByRole("region", { name: "En tu recuerdo" }).getByRole("link", { name: /Max/ })).toBeVisible();
+    await enlace(page, "Recuerdos (1)").click();
+    await expect(page.getByRole("region", { name: "En tu recuerdo" }).getByRole("heading", { name: "Max" })).toBeVisible();
+    // Nadie le puso altar: ni velas ni invitación a ponerlo.
+    await expect(visible(page, /vela|altar/i)).toHaveCount(0);
     await sinViolaciones(page);
-    await page.getByRole("region", { name: "En tu recuerdo" }).getByRole("link", { name: /Max/ }).click();
+    await enlace(page, "Ver su recuerdo").click();
 
     // Corregir: solo el mes, sin palabras.
     await boton(page, "Opciones").click();
@@ -128,11 +130,11 @@ test.describe("recorridos", () => {
     await expect(visible(page, "Max volvió a Mis mascotas")).toBeVisible();
     await expect(page).toHaveURL(/\/mis-mascotas$/);
     await expect(enlace(page, /Max/)).toBeVisible();
-    await expect(visible(page, /Ya no están contigo/)).toHaveCount(0);
+    await expect(visible(page, /Recuerdos/)).toHaveCount(0);
   });
 
-  test("archivar detiene el tratamiento y al volver sigue; mientras, solo se consulta", async ({ page }) => {
-    await crearCuentaConfirmada(page, correoDePrueba("archivar"));
+  test("adoptada: detiene el tratamiento y al volver sigue; mientras, solo se consulta", async ({ page }) => {
+    await crearCuentaConfirmada(page, correoDePrueba("adoptada"));
     const id = await registrarMascota(page, {
       nombre: "Luna",
       especie: "Gato",
@@ -151,12 +153,13 @@ test.describe("recorridos", () => {
     await expect(page).not.toHaveURL(/registrar/);
 
     await abrirOpciones(page, id);
-    await page.getByRole("button", { name: /Ya no vive conmigo/ }).click();
-    await expect(page.getByRole("dialog", { name: "¿Archivar a Luna?" })).toBeVisible();
-    await expect(visible(page, "Todo se conserva y puedes traerla de vuelta")).toBeVisible();
-    await boton(page, "Archivar").click();
-    await expect(visible(page, "Archivaste a Luna")).toBeVisible();
-    await expect(visible(page, "Archivada hoy")).toBeVisible();
+    await page.getByRole("button", { name: /Fue adoptada/ }).click();
+    const ventana = page.getByRole("dialog", { name: "¡Luna tiene nueva familia!" });
+    await expect(ventana.getByText("Si regresa, la traes de vuelta con todo")).toBeVisible();
+    await sinViolaciones(page);
+    await ventana.getByRole("button", { name: "Sí, fue adoptada" }).click();
+    await expect(visible(page, "Luna ya está en tu pared de Adoptados")).toBeVisible();
+    await expect(visible(page, /^En su nuevo hogar desde el /)).toBeVisible();
 
     for (const ruta of ["/", "/agenda"]) {
       await page.goto(ruta);
@@ -165,19 +168,19 @@ test.describe("recorridos", () => {
     }
 
     await page.goto("/mis-mascotas/anteriores");
-    await page.getByRole("button", { name: /Luna/ }).click();
-    await expect(page.getByRole("dialog", { name: "Luna está en tu archivo" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Adoptados" }).getByRole("heading", { name: "Luna" })).toBeVisible();
+    await expect(boton(page, "Volvió conmigo")).toBeVisible();
     await sinViolaciones(page);
-    await enlace(page, "Ver su historial").click();
+    await enlace(page, "Ver su ficha").click();
     await expect(page).toHaveURL(new RegExp(`${id}$`));
-    await expect(page.locator("main").filter({ visible: true }).getByText("Luna está en tu archivo")).toBeVisible();
+    await expect(page.locator("main").filter({ visible: true }).getByText("Luna fue adoptada y está en su nuevo hogar")).toBeVisible();
     await expect(boton(page, "Registrar")).toHaveCount(0);
     await expect(boton(page, "Agregar foto")).toHaveCount(0);
     await sinViolaciones(page);
     await page.getByRole("tab", { name: "Salud" }).click();
     await expect(visible(page, "Amoxicilina")).toBeVisible();
 
-    await boton(page, "Volver a activar").click();
+    await boton(page, "Volvió conmigo").click();
     await expect(visible(page, "Luna volvió a Mis mascotas")).toBeVisible();
     await page.goto(`/mis-mascotas/${id}?vista=salud`);
     await expect(visible(page, "Activos ahora")).toBeVisible();
@@ -231,6 +234,13 @@ test.describe("recorridos", () => {
     await expect(visible(page, "Encendida hasta mañana")).toBeVisible();
     await expect(altar).toHaveAccessibleName(/una vela encendida/);
     await sinViolaciones(page);
+
+    // En la repisa salen las velas de su altar, y ahí también se encienden.
+    await page.goto("/mis-mascotas/anteriores");
+    await expect(visible(page, "Encendida hasta mañana")).toBeVisible();
+    await expect(page.locator("main svg[data-lit]").filter({ visible: true })).toHaveCount(1);
+    await sinViolaciones(page);
+    await enlace(page, "Ver su recuerdo").click();
 
     await enlace(page, "Arreglar altar").click();
     await page.getByRole("group", { name: "Velas" }).getByRole("button", { name: "Ninguna" }).click();
@@ -312,8 +322,8 @@ test.describe("recorridos", () => {
 
     // Solo hay quien ya no está: el enlace sigue a la mano.
     await page.goto("/mis-mascotas");
-    await enlace(page, "Ya no están contigo (1)").click();
-    await expect(enlace(page, "Agregar a alguien más")).toHaveAttribute("href", "/mis-mascotas/anteriores/agregar");
+    await enlace(page, "Recuerdos (1)").click();
+    await expect(enlace(page, "Guardar otro recuerdo")).toHaveAttribute("href", "/mis-mascotas/anteriores/agregar");
 
     // Desde el perfil de una mascota activa se llega a las mismas opciones que en Editar.
     const activa = await registrarMascota(page, { nombre: "Zeus", especie: "Perro" });

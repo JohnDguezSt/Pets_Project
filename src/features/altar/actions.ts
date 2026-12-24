@@ -10,9 +10,10 @@ const failed = getMessages().altar.failed;
 /** null si salió bien, o el mensaje de error. */
 type Result = Promise<string | null>;
 
-function finish(animalId: string, error: unknown): string | null {
+function finish(error: unknown): string | null {
   if (error) return failed;
-  revalidatePath(`/mis-mascotas/${animalId}`, "layout");
+  // También la repisa de «Recuerdos», que muestra sus velas.
+  revalidatePath("/mis-mascotas", "layout");
   return null;
 }
 
@@ -27,19 +28,19 @@ export async function saveAltar(animalId: string, design: AltarDesign): Result {
     p_toys: altar.toys,
     p_details: altar.details,
   });
-  return finish(animalId, error);
+  return finish(error);
 }
 
 export async function lightCandles(animalId: string): Result {
   if (!(await getCurrentUser())) return failed;
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("light_altar_candles", { p_animal_id: animalId });
-  return finish(animalId, error);
+  return finish(error);
 }
 
 export async function removeAltar(animalId: string): Result {
   if (!(await getCurrentUser())) return failed;
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("remove_altar", { p_animal_id: animalId });
-  return finish(animalId, error);
+  return finish(error);
 }

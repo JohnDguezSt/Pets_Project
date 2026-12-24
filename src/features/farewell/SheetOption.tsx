@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/design-system/icons";
 import menu from "@/features/health/RegisterMenu.module.css";
 
+const KIND = { violet: "note", teal: "treatment", amber: "memory", blue: "adopted" } as const;
+
 type OptionProps = {
   icon: IconName;
-  tone: "violet" | "teal";
+  tone: "violet" | "teal" | "amber" | "blue";
   label: string;
   hint?: string;
 } & ({ href: string } | { onClick: () => void; disabled?: boolean });
@@ -13,7 +15,7 @@ type OptionProps = {
 export function SheetOption({ icon, tone, label, hint, ...target }: OptionProps) {
   const content = (
     <>
-      <span className={menu.dot} data-kind={tone === "teal" ? "treatment" : "note"} aria-hidden="true">
+      <span className={menu.dot} data-kind={KIND[tone]} aria-hidden="true">
         <Icon name={icon} />
       </span>
       <span className={menu.text}>

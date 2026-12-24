@@ -42,7 +42,7 @@ export type AnimalDetail = AnimalSummary & {
   photoPath: string | null;
   /** Instante de la última edición; identifica la versión de los datos. */
   updatedAt: string;
-  /** Activa, en tu recuerdo (falleció) o archivada. */
+  /** Activa, en tu recuerdo (falleció) o adoptada («archived»). */
   status: Enums["animal_status"];
   /** Fecha y palabras de la despedida; todo opcional. */
   deceasedOn: string | null;
@@ -56,13 +56,18 @@ export type AnimalDetail = AnimalSummary & {
   canKeep: boolean;
 };
 
-/** Animal que ya no está en la lista: falleció o se archivó. */
+/** Animal que ya no está en la lista: falleció o fue adoptado. */
 export type PastAnimal = Pick<
   AnimalDetail,
   "id" | "name" | "sex" | "photoUrl" | "birthDate" | "birthDatePrecision" | "deceasedOn" | "deceasedPrecision"
 > & {
   status: "deceased" | "archived";
   archivedAt: string | null;
+  careGroup: string;
+  photoLargeUrl: string | null;
+  farewellWords: string | null;
+  /** Las velas de su altar; null si no se le puso (es opcional) o si el altar no lleva. */
+  candles: { count: number; litAt: string | null } | null;
 };
 
 /** Animal de la lista: su foto en miniatura y también en grande, para las tarjetas grandes. */
@@ -119,7 +124,7 @@ export async function listMyPastAnimals(): Promise<PastAnimal[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, sex, status, photo_path, birth_date, birth_date_precision, deceased_on, deceased_precision, archived_at")
+    .select("id, name, sex, status, photo_path, birth_date, birth_date_precision, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(care_group), altar:animal_altars(candles, candles_lit_at)")
     .neq("status", "active")
     .order("archived_at", { ascending: false, nullsFirst: false })
     .order("deceased_on", { ascending: false, nullsFirst: false })
@@ -136,6 +141,10 @@ export async function listMyPastAnimals(): Promise<PastAnimal[]> {
     deceasedOn: row.deceased_on,
     deceasedPrecision: row.deceased_precision,
     archivedAt: row.archived_at,
+    careGroup: row.taxon.care_group,
+    photoLargeUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
+    farewellWords: row.farewell_words,
+    candles: row.altar && row.altar.candles > 0 ? { count: row.altar.candles, litAt: row.altar.candles_lit_at } : null,
   }));
 }
 

@@ -9,7 +9,6 @@ import { AnimalForm } from "@/features/animals/AnimalForm";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ScreenBar } from "@/features/animals/ScreenBar";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
-import { themOf } from "@/features/farewell/them";
 import { formValuesFrom } from "@/features/animals/form-values";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -71,7 +70,7 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
         title: t.editTitle(animal.name),
         back: profileHref,
         photo: animal.photoUrl ? { url: animal.photoUrl, source: original ?? animal.photoUrl } : undefined,
-        aside: <FarewellOptions look="aside" animalId={animal.id} name={animal.name} them={themOf(animal)} />,
+        aside: <FarewellOptions look="aside" animal={animal} />,
       }}
       header={
         <>
@@ -102,7 +101,7 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
       }
     />
     <div className={styles.farewell}>
-      <FarewellOptions look="card" animalId={animal.id} name={animal.name} them={themOf(animal)} />
+      <FarewellOptions look="card" animal={animal} />
     </div>
     </>
   );

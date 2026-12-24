@@ -3,6 +3,10 @@ import { breedSuggestions } from "./breeds.es-MX";
 /** Pronombre de la mascota según su sexo: «despedirla», «despedirlo». */
 type Them = "la" | "lo";
 
+/** «13 años de vida», «unos 13 años de vida», «cerca de un año de vida». */
+const lived = (n: number, one: string, many: string, about: boolean) =>
+  `${n === 1 ? `${about ? "cerca de " : ""}un ${one}` : `${about ? "unos " : ""}${n} ${many}`} de vida`;
+
 /**
  * Textos de la interfaz en español de México (idioma inicial confirmado).
  *
@@ -305,7 +309,7 @@ export const esMX = {
         workbook: "mis-datos.xlsx",
         folders: { photos: "fotos", documents: "documentos" },
         yes: "Sí",
-        petStatus: { active: "Contigo", deceased: "En tu recuerdo", archived: "Archivada" },
+        petStatus: { active: "Contigo", deceased: "En tu recuerdo", archived: "Adoptada" },
         recordStatus: { active: "Vigente", voided: "Anulado" },
         treatmentStatus: { active: "Activo", finished: "Terminado", voided: "Anulado" },
         doseStatus: { pending: "Pendiente", given: "Administrada", skipped: "Omitida", cancelled: "Cancelada" },
@@ -327,7 +331,7 @@ export const esMX = {
               "Estado",
               "Falleció",
               "Palabras de despedida",
-              "Se archivó",
+              "Se adoptó",
             ],
           },
           vaccines: {
@@ -358,7 +362,7 @@ export const esMX = {
       whatTitle: "Se borrará para siempre",
       profile: "Tu perfil y tu acceso a la app",
       pets: (n: number, past: number) =>
-        `${n === 1 ? "1 mascota" : `${n} mascotas`}${past === 0 ? "" : n === 1 ? ", que ya no está contigo" : ", también las que ya no están contigo"}`,
+        `${n === 1 ? "1 mascota" : `${n} mascotas`}${past === 0 ? "" : n === 1 ? ", que está en Recuerdos" : ", también las de Recuerdos"}`,
       records: "Vacunas, tratamientos, peso y notas",
       files: (photos: number, documents: number) =>
         [
@@ -387,22 +391,23 @@ export const esMX = {
   },
   farewell: {
     ask: (name: string) => `¿${name} ya no está contigo?`,
-    askText: (them: Them) => `Puedes despedir${them} o archivar${them}. No se borra nada de su historia.`,
+    askText: (them: Them) => `Puedes guardar su recuerdo o decir que fue ${them === "la" ? "adoptada" : "adoptado"}. No se borra nada de su historia.`,
     options: "Ver opciones",
     what: (name: string) => `¿Qué pasó con ${name}?`,
     died: "Falleció",
     diedHint: "Guarda su recuerdo y todo su historial",
-    leftHome: "Ya no vive conmigo",
-    leftHomeHint: (them: Them) => `${them === "la" ? "La" : "Lo"} archivas y sale de tu lista`,
-    archiveTitle: (name: string) => `¿Archivar a ${name}?`,
-    archivePoints: (them: Them) => [
-      "Su tratamiento activo y sus recordatorios se detienen",
-      "Sale de Mis mascotas, Inicio y la Agenda",
-      `Todo se conserva y puedes traer${them} de vuelta`,
+    adopted: (them: Them) => (them === "la" ? "Fue adoptada" : "Fue adoptado"),
+    adoptedHint: "Ahora vive con otra familia",
+    adoptTitle: (name: string) => `¡${name} tiene nueva familia!`,
+    adoptPoints: (them: Them) => [
+      "Su foto pasa a tu pared de Adoptados",
+      "Conservas su ficha, sus fotos y sus documentos",
+      "Sus tratamientos y recordatorios se detienen",
+      `Si regresa, ${them} traes de vuelta con todo`,
     ],
-    archive: "Archivar",
-    archiving: "Archivando…",
-    archived: (name: string) => `Archivaste a ${name}`,
+    adopt: (them: Them) => (them === "la" ? "Sí, fue adoptada" : "Sí, fue adoptado"),
+    adopting: "Guardando…",
+    adoptedNotice: (name: string) => `${name} ya está en tu pared de Adoptados`,
     failed: "No pudimos guardar el cambio. Vuelve a intentarlo en un momento.",
     form: {
       title: (name: string) => `Despedir a ${name}`,
@@ -441,7 +446,7 @@ export const esMX = {
       words: "Unas palabras para su recuerdo",
     },
     memory: {
-      back: "Volver a Ya no están contigo",
+      back: "Volver a Recuerdos",
       options: "Opciones",
       edit: "Editar fecha y palabras",
       mistake: "Fue un error",
@@ -453,25 +458,51 @@ export const esMX = {
       photos: "Fotos",
       photosTitle: "Sus fotos",
       details: "Sus datos",
-      noHistory: "No hay registros de salud guardados.",
     },
     past: {
-      title: "Ya no están contigo",
+      title: "Recuerdos",
       back: "Volver a Mis mascotas",
-      link: (n: number) => `Ya no están contigo (${n})`,
+      link: (n: number) => `Recuerdos (${n})`,
+      intro: "Su lugar en casa sigue aquí.",
+      addAnother: "Guardar otro recuerdo",
       add: "Agregar a alguien más",
       addFirst: "Guardar el recuerdo de alguien",
       remembered: "En tu recuerdo",
-      archived: "Archivadas",
-      archivedToday: "Archivada hoy",
-      archivedOn: (date: string) => `Archivada el ${date}`,
-      emptyTitle: "Aquí no hay nadie",
-      emptyText: "Si algún día despides o archivas a una mascota, aquí encontrarás su historia completa.",
-      emptyAction: "Ir a Mis mascotas",
-      sheetTitle: (name: string) => `${name} está en tu archivo`,
-      sheetText: (them: Them) => `Puedes ver todo su historial o traer${them} de vuelta a tu lista.`,
-      restore: "Volver a activar",
-      seeHistory: "Ver su historial",
+      seeMemory: "Ver su recuerdo",
+      yearsLived: (years: number, about: boolean) => lived(years, "año", "años", about),
+      monthsLived: (months: number, about: boolean) => lived(months, "mes", "meses", about),
+      adopted: "Adoptados",
+      adoptedIntro: "Encontraron una familia, y tú fuiste parte del camino.",
+      tab: (label: string, n: number) => `${label} · ${n}`,
+      tabs: "Qué recuerdos ver",
+      search: "Buscar por nombre",
+      years: "Ir a un año",
+      noDate: "Sin fecha",
+      found: (n: number) => (n === 1 ? "1 resultado" : `${n} resultados`),
+      noneFound: (query: string) => `No encontramos a «${query}»`,
+      noneFoundHint: "Revisa cómo está escrito su nombre.",
+      seeAll: "Ver a todos",
+      emptyTitle: "Un lugar para recordarlos",
+      emptyText: "Pon aquí la foto, las fechas y unas palabras de quien ya no está, aunque nunca haya estado en la app.",
+      seal: (them: Them) => (them === "la" ? "Adoptada" : "Adoptado"),
+      newHome: "En su nuevo hogar",
+      newHomeSince: (date: string) => `En su nuevo hogar desde el ${date}`,
+      withFamily: (n: number) => `${n} con nueva familia`,
+      adoptedOn: (them: Them, date: string) => `${them === "la" ? "Adoptada" : "Adoptado"} el ${date}`,
+      yourCopy: (them: Them) => `Aquí se quedan contigo sus fotos, su cartilla y todo lo que anotaste mientras ${them} cuidabas.`,
+      copyPoints: [
+        "Conservas lo que registraste mientras vivió contigo.",
+        "Solo tú lo ves, y puedes consultarlo cuando quieras.",
+        "Si regresa, vuelve a Mis mascotas y sigues donde te quedaste.",
+      ],
+      seeRecord: "Ver su ficha",
+      cameBack: "Volvió conmigo",
+      profileNotice: (name: string, them: Them) => `${name} fue ${them === "la" ? "adoptada" : "adoptado"} y está en su nuevo hogar`,
+      noAdoptedTitle: "Aquí van quienes encontraron familia",
+      noAdoptedText:
+        "Si cuidas a una mascota de forma temporal o la das en adopción, abre su perfil, toca «¿Ya no está contigo?» y elige «Fue adoptada». Su foto llega a esta pared con su sello, y conservas su ficha.",
+      noAdoptedAction: "Ir a Mis mascotas",
+      yourPhoto: "Su foto",
       restored: (name: string) => `${name} volvió a Mis mascotas`,
     },
     anniversary: {

@@ -46,7 +46,7 @@ export function HealthTabs({
   /** Cambia cuando se llega de nuevo al perfil (p. ej. tras agregar una foto): entonces manda `initial`. */
   arrival: string;
   summary: ReactNode;
-  /** Tratamientos activos (hito 3); null si ya no puede haberlos: falleció o está archivada. */
+  /** Tratamientos activos (hito 3); null si ya no puede haberlos: falleció o fue adoptada. */
   care: ReactNode | null;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor). */
   history: Record<Exclude<HistoryFilter, "tratamientos">, ReactNode> & { tratamientos: ReactNode | null };

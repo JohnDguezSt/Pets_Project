@@ -225,7 +225,7 @@ async function Profile({
     getDocumentUsage(),
   ]);
   if (!animal) notFound();
-  /** Falleció o está archivada: se consulta, pero ya no se registra. */
+  /** Falleció o fue adoptada: se consulta, pero ya no se registra. */
   const gone = animal.status !== "active";
   const altar = animal.status === "deceased" ? await getAltar(animal.id) : null;
 
@@ -376,7 +376,7 @@ async function Profile({
         <PhotoCarousel className={styles.photo} />
         <div className={styles.heroBar}>
           <Link
-            href={gone ? "/mis-mascotas/anteriores" : "/mis-mascotas"}
+            href={gone ? "/mis-mascotas/anteriores?ver=adoptados" : "/mis-mascotas"}
             className={styles.round}
             aria-label={gone ? getMessages().farewell.memory.back : t.back}
           >
@@ -445,8 +445,8 @@ async function Profile({
 
         {gone ? (
           <div className={styles.archived}>
-            <span>{getMessages().farewell.past.sheetTitle(animal.name)}</span>
-            {animal.isTutor ? <RestoreButton animalId={animal.id} /> : null}
+            <span>{getMessages().farewell.past.profileNotice(animal.name, themOf(animal))}</span>
+            {animal.isTutor ? <RestoreButton animalId={animal.id} size="sm" /> : null}
           </div>
         ) : null}
 
@@ -514,7 +514,7 @@ async function Profile({
                 hasTreatment={treatments.some((item) => item.status === "active")}
               />
               {animal.canEdit ? (
-                <FarewellOptions look="link" animalId={animal.id} name={animal.name} them={themOf(animal)} />
+                <FarewellOptions look="link" animal={animal} />
               ) : null}
             </>,
           )}

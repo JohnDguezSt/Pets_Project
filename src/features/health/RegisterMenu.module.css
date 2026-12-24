@@ -151,6 +151,16 @@
     color: var(--color-action-primary-text);
   }
 
+  .dot[data-kind="memory"] {
+    background-color: var(--color-tile-amber);
+    color: var(--color-text-on-accent);
+  }
+
+  .dot[data-kind="adopted"] {
+    background-color: var(--color-adopted-wall);
+    color: var(--color-adopted-ink-hover);
+  }
+
   .dot[data-kind="danger"] {
     background-color: var(--color-status-danger-bg);
   }

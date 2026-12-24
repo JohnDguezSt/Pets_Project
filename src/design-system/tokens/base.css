@@ -26,8 +26,11 @@
     /* Tinta: barra lateral, acceso y pantalla de éxito */
     --color-night-900: #17172b;
     --color-night-850: #1d1c36;
+    --color-night-820: #262344;
     --color-night-800: #22223a;
+    --color-night-780: #332b50;
     --color-night-750: #25253d;
+    --color-night-740: #463656;
     --color-night-700: #34344f;
     --color-night-600: #4a4a66; /* barra de scroll en zonas de tinta */
     --color-night-500: #8c8ba3;
@@ -38,6 +41,7 @@
     --color-violet-50: #ece8fb;
     --color-violet-100: #e7e2fa;
     --color-violet-250: #c9bcf8;
+    --color-violet-350: #8c76e2;
     --color-violet-400: #8f74f0;
     --color-violet-600: #5b3fc4;
     --color-violet-700: #4a32a6;
@@ -49,6 +53,8 @@
      */
     --color-amber-400: #ffad32;
     --color-amber-100: #ffe3b8;
+    --color-wood-500: #c98a3a; /* marcos del altar */
+    --color-wood-200: #ffd27a;
     --color-teal-400: #36aaa3;
     --color-teal-100: #cdeeeb;
 
@@ -69,9 +75,13 @@
     --color-green-700: #1f6338;
     --color-green-950: #13301d;
     --color-blue-50: #e9f1fa;
+    --color-blue-100: #d8ecfb;
+    --color-blue-200: #b5d9f5;
+    --color-blue-250: #8fbfe4;
     --color-blue-300: #9cc3ea;
     --color-blue-600: #2b6aa6;
     --color-blue-700: #1d5486;
+    --color-blue-800: #17446d;
     --color-blue-950: #12263b;
 
     /* Espaciado: múltiplos de 4 px expresados en rem */

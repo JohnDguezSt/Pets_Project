@@ -84,7 +84,7 @@
     margin-inline: auto;
   }
 
-  /* ---------- Tarjeta con foto o icono: lista de quienes ya no están y aniversario ---------- */
+  /* ---------- Tarjeta con foto o icono: aniversario en Inicio ---------- */
   .past {
     display: flex;
     gap: var(--space-4);
@@ -106,15 +106,6 @@
     .past:hover {
       background-color: var(--color-pending-bg);
     }
-  }
-
-  .pastPhoto {
-    --initial-size: var(--font-size-32);
-
-    flex: none;
-    inline-size: 5rem;
-    block-size: 5rem;
-    border-radius: var(--radius-alert);
   }
 
   .pastIcon {
@@ -143,7 +134,7 @@
     line-height: var(--line-height-120);
   }
 
-  /* Enlace discreto: «Ya no están contigo (1)», «¿Max ya no está contigo?» */
+  /* Enlace discreto: «¿Max ya no está contigo?» */
   .quiet {
     --icon-size: var(--size-5);
 
@@ -173,40 +164,6 @@
     .quiet:hover {
       color: var(--color-action-primary-bg);
     }
-  }
-
-  .pastSection {
-    display: grid;
-    gap: var(--space-3-5);
-    align-content: start;
-  }
-
-  .pastList {
-    display: grid;
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .pastSkeleton {
-    block-size: 6.5rem;
-    border-radius: var(--radius-card);
-  }
-
-  .empty {
-    display: grid;
-    gap: var(--space-3);
-    justify-items: center;
-    padding: var(--space-8) var(--space-5);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-    text-align: center;
-  }
-
-  .empty > p {
-    max-inline-size: 42ch;
   }
 
   /* ---------- Su recuerdo ---------- */
