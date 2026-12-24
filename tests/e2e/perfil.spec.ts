@@ -47,7 +47,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page.getByRole("heading", { level: 1, name: "Editar a Toto" })).toBeVisible();
   await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("Toto");
   await expect(page.getByRole("radio", { name: "Perro", exact: true })).toBeChecked();
-  await expect(page.getByRole("radio", { name: "No lo sé" }).first()).not.toBeChecked();
+  await expect(page.getByRole("group", { name: "Es", exact: true }).getByRole("radio", { name: "No lo sé" })).not.toBeChecked();
   await sinViolaciones(page);
 
   // Cambiar a una especie de la lista, con fecha exacta y datos opcionales.
@@ -55,7 +55,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await page.getByRole("radio", { name: "Otra especie" }).check();
   await elegir(page, "Elige la especie", "Hurón");
   await page.getByRole("radio", { name: "Hembra" }).check();
-  await elegir(page, "¿Sabes cuándo nació?", "La fecha exacta");
+  await page.getByRole("radio", { name: "Fecha exacta", exact: true }).check();
   await elegirFecha(page, "Fecha de nacimiento", "2023-03-15");
   await page.getByRole("group", { name: "¿Está esterilizada?" }).getByRole("radio", { name: "No", exact: true }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
@@ -80,7 +80,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page.locator('input[name="birth_day"]')).toHaveValue("2023-03-15");
 
   // Pasar a «solo mes y año» guarda la fecha con esa precisión.
-  await elegir(page, "¿Sabes cuándo nació?", "El mes y el año");
+  await page.getByRole("radio", { name: "Mes y año", exact: true }).check();
   await elegir(page, "Mes", "Junio");
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("2022");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
@@ -99,7 +99,7 @@ test("editar: los errores se explican y conservan lo escrito", async ({ page }) 
   await page.goto(`/mis-mascotas/${id}/editar`);
 
   await page.getByLabel("Nombre").filter({ visible: true }).fill("");
-  await elegir(page, "¿Sabes cuándo nació?", "Solo el año");
+  await page.getByRole("radio", { name: "Año", exact: true }).check();
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("1850");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 

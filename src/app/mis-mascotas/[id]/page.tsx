@@ -14,6 +14,7 @@ import {
 import { breedKind } from "@/domain/animals/breed";
 import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
+import { AddedNotice } from "@/features/animals/AddedNotice";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
@@ -231,6 +232,7 @@ async function Profile({
   const editHref = `/mis-mascotas/${animal.id}/editar` as const;
   const notice = {
     guardado: t.saved,
+    "guardado-sin-foto": t.savedNoPhoto,
     foto: t.photoSaved,
     fotos: t.photosSaved,
     "sin-foto": t.photoRemoved,
@@ -357,7 +359,16 @@ async function Profile({
     />
   );
 
+  const added = query.aviso === "alta" || query.aviso === "alta-sin-foto";
   const profile = (
+    <>
+    {added ? (
+      <AddedNotice
+        name={animal.name}
+        photoFailed={query.aviso === "alta-sin-foto"}
+        vaccineHref={animal.canEdit ? `/mis-mascotas/${animal.id}/registrar/vacuna` : undefined}
+      />
+    ) : null}
     <div className={`${styles.profile} ${appear}`}>
       <div className={styles.side}>
       <div>
@@ -427,7 +438,7 @@ async function Profile({
         </div>
 
         {notice ? (
-          <Alert tone="success" announce="polite">
+          <Alert tone={query.aviso === "guardado-sin-foto" ? "warning" : "success"} announce="polite">
             {notice}
           </Alert>
         ) : null}
@@ -510,6 +521,7 @@ async function Profile({
         </section>
       </div>
     </div>
+    </>
   );
 
   return (

@@ -31,7 +31,8 @@ const nacio2015 = async (page: Page) => {
 async function abrirOpciones(page: Page, id: string) {
   await page.goto(`/mis-mascotas/${id}/editar`);
   await page.waitForLoadState("networkidle");
-  await boton(page, "Ver opciones").click();
+  // En escritorio el acceso va bajo la tarjeta de la mascota.
+  await page.getByRole("button", { name: /ya no está contigo\?$/ }).filter({ visible: true }).click();
 }
 
 test.describe("reglas", () => {
@@ -249,7 +250,7 @@ test.describe("recorridos", () => {
     test.slow();
     await crearCuentaConfirmada(page, correoDePrueba("recuerdo"));
     await page.goto("/mis-mascotas/nueva");
-    await enlace(page, "¿Ya no está contigo?").click();
+    await enlace(page, "¿Ya no está contigo? Guarda su recuerdo").click();
     await expect(page.getByRole("heading", { level: 1, name: "Guardar su recuerdo" })).toBeVisible();
     await page.waitForLoadState("networkidle");
     await boton(page, "Continuar").click();

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { type FormEvent, useActionState, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
-import styles from "@/features/animals/AnimalForm.module.css";
 import type { AnimalField } from "@/features/animals/form-state";
 import { KindFields, kindErrors } from "@/features/animals/KindFields";
 import { Stepper } from "@/features/animals/Stepper";
@@ -17,6 +16,7 @@ import { rememberAnimal } from "./actions";
 import farewell from "./Farewell.module.css";
 import { DateFields, WordsField } from "./Fields";
 import { REMEMBER_ICONS, type RememberFormState } from "./remember-state";
+import styles from "./RememberForm.module.css";
 
 const LAST_STEP = 3;
 

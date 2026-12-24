@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegir, elegirFecha, nombreDeMes, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { elegir, elegirFecha, nombreDeMes, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Mis mascotas y registrar mascota (por pasos) contra Supabase LOCAL. Crean
@@ -23,6 +23,7 @@ function hoyEnMazatlan() {
 }
 
 test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!»", async ({ page }) => {
+  await page.setViewportSize(TELEFONO);
   await crearCuentaConfirmada(page, correoDePrueba("mascota-minima"));
 
   await expect(page.getByRole("heading", { name: "Aún no tienes mascotas" })).toBeVisible();
@@ -83,6 +84,7 @@ test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!�
 });
 
 test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opcionales", async ({ page }) => {
+  await page.setViewportSize(TELEFONO);
   await crearCuentaConfirmada(page, correoDePrueba("mascota-completa"));
   await page.goto("/mis-mascotas/nueva");
   await page.getByRole("button", { name: "Empezar" }).click();
@@ -113,6 +115,7 @@ test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opci
 });
 
 test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con el error", async ({ page }) => {
+  await page.setViewportSize(TELEFONO);
   await crearCuentaConfirmada(page, correoDePrueba("mascota-errores"));
   await page.goto("/mis-mascotas/nueva");
   await page.getByRole("button", { name: "Empezar" }).click();

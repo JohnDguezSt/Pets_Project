@@ -27,8 +27,16 @@ export type Alta = {
   identidad?: (page: Page) => Promise<void>;
 };
 
-/** Recorre «Registrar mascota» por pasos hasta guardar (paso 4). Devuelve el identificador. */
+/** Tamaño de teléfono: ahí «Registrar mascota» va por pasos. */
+export const TELEFONO = { width: 412, height: 839 };
+
+/**
+ * Recorre «Registrar mascota» por pasos, en tamaño de teléfono, hasta guardar
+ * (paso 4), y regresa al tamaño que tenía. Devuelve el identificador.
+ */
 export async function registrarMascota(page: Page, alta: Alta): Promise<string> {
+  const antes = page.viewportSize();
+  await page.setViewportSize(TELEFONO);
   await page.goto("/mis-mascotas/nueva");
   await page.getByRole("button", { name: "Empezar" }).click();
   await page.getByLabel("Nombre").filter({ visible: true }).fill(alta.nombre);
@@ -52,6 +60,7 @@ export async function registrarMascota(page: Page, alta: Alta): Promise<string> 
     await page.getByRole("button", { name: "Omitir este paso" }).click();
   }
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/foto\?alta=1$/);
+  if (antes) await page.setViewportSize(antes);
   return new URL(page.url()).pathname.split("/")[2]!;
 }
 

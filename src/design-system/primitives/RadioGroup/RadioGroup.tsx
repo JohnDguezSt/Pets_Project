@@ -9,6 +9,8 @@ export type RadioOption = {
   hint?: ReactNode;
   /** Icono decorativo delante del texto (solo en `chips`). */
   icon?: IconName;
+  /** Icono que solo se ve en los cuadros de `tiles`; sin él se usa `icon`. */
+  tileIcon?: IconName;
 };
 
 type RadioGroupProps = {
@@ -26,6 +28,8 @@ type RadioGroupProps = {
   orientation?: "vertical" | "horizontal";
   /** `chips`: opciones en píldora (estilo «Paw Light»); `segments`: pocas y cortas, en una sola barra. Siguen siendo radios nativos. */
   appearance?: "radios" | "chips" | "segments";
+  /** Con `chips`: en escritorio son cuadros con el icono arriba, a todo el ancho. */
+  tiles?: boolean;
   /** Avisa del valor elegido; solo desde un Client Component (p. ej. para mostrar campos que dependen de él). */
   onValueChange?: (value: string) => void;
 };
@@ -43,6 +47,7 @@ export function RadioGroup({
   disabled,
   orientation = "vertical",
   appearance = "radios",
+  tiles = false,
   onValueChange,
 }: RadioGroupProps) {
   const hintId = hint ? `${id}-hint` : undefined;
@@ -57,7 +62,7 @@ export function RadioGroup({
           {hint}
         </p>
       ) : null}
-      <div className={styles.options} data-orientation={orientation} data-appearance={appearance}>
+      <div className={styles.options} data-orientation={orientation} data-appearance={appearance} data-tiles={tiles || undefined}>
         {options.map((option, index) => {
           const optionId = `${id}-${index}`;
           const optionHintId = option.hint ? `${optionId}-hint` : undefined;
@@ -78,6 +83,9 @@ export function RadioGroup({
               />
               <label htmlFor={optionId} className={styles.label}>
                 {option.icon ? <Icon name={option.icon} className={styles.optionIcon} /> : null}
+                {tiles && !option.icon && option.tileIcon ? (
+                  <Icon name={option.tileIcon} className={`${styles.optionIcon} ${styles.tileIcon}`} />
+                ) : null}
                 {option.label}
                 {option.hint ? (
                   <span id={optionHintId} className={styles.optionHint}>

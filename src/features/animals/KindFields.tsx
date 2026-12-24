@@ -29,6 +29,7 @@ export function KindFields({
   errors,
   catalog,
   hint,
+  wide = false,
 }: {
   /** Prefijo de los ids, único por formulario. */
   uid: string;
@@ -37,6 +38,8 @@ export function KindFields({
   catalog: SpeciesCatalog;
   /** Muestra la ayuda del nombre. */
   hint: boolean;
+  /** Escritorio en una página: especies en cuadros y la raza siempre a la vista. */
+  wide?: boolean;
 }) {
   const t = getMessages().animalForm;
   const id = (name: string) => `${uid}${name}`;
@@ -53,9 +56,9 @@ export function KindFields({
         icon: quickPickIcon(taxon.slug),
       })),
     ...(otherAnimal
-      ? [{ value: otherAnimal.id, label: t.quickLabels.animal ?? otherAnimal.name, hint: t.otherAnimalHint }]
+      ? [{ value: otherAnimal.id, label: t.quickLabels.animal ?? otherAnimal.name, hint: t.otherAnimalHint, tileIcon: "search" as const }]
       : []),
-    { value: OTHER_SPECIES, label: t.otherSpecies, hint: t.otherSpeciesHint },
+    { value: OTHER_SPECIES, label: t.otherSpecies, hint: t.otherSpeciesHint, tileIcon: "squirrel" as const },
   ];
 
   // Al cambiar de especie la raza se vacía; si se vuelve a la guardada, reaparece.
@@ -82,6 +85,7 @@ export function KindFields({
         name="taxon"
         legend={t.species}
         appearance="chips"
+        tiles={wide}
         options={speciesOptions}
         defaultValue={values.taxonChoice}
         error={listed ? undefined : errors.taxon}
@@ -105,8 +109,16 @@ export function KindFields({
         </FormField>
       ) : null}
       <Checkbox id={id("taxon_uncertain")} name="taxon_uncertain" label={t.uncertain} defaultChecked={values.uncertain} />
-      {breed === "none" ? null : (
-        <div key={species} className="enter">
+      {breed === "none" ? (
+        wide && !species ? (
+          <div className={`${styles.breed} ${styles.wideOnly}`}>
+            <FormField id={id("breed_wait")} label={<OptionalLabel>{t.breedLabels.breed}</OptionalLabel>}>
+              {(control) => <Input {...control} disabled placeholder={t.breedWait} />}
+            </FormField>
+          </div>
+        ) : null
+      ) : (
+        <div key={species} className={`${styles.breed} enter`}>
           <FormField
             id={id("breed")}
             label={<OptionalLabel>{t.breedLabels[breed]}</OptionalLabel>}

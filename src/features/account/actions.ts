@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import type { PhotoFormState } from "@/features/animals/photo-actions";
+import type { PhotoFormState } from "@/features/animals/store-photo";
 import { authErrorMessage } from "@/features/auth/error-message";
 import { newPassword } from "@/features/auth/schemas";
 import { getMessages } from "@/i18n";

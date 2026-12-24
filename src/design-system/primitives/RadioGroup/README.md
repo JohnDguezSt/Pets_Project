@@ -9,6 +9,7 @@
 | `options` | `{ value, label, hint? }[]` |
 | `defaultValue`, `hint`, `error`, `required`, `disabled` | opcionales |
 | `orientation` | `vertical` (por defecto) · `horizontal` |
+| `tiles` | con `chips`: en escritorio, cuadros con el icono arriba a todo el ancho (`tileIcon` = icono solo para el cuadro) |
 
 **Estados:** normal, foco, seleccionado, error (icono + texto), deshabilitado.
 

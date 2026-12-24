@@ -573,6 +573,7 @@ export const esMX = {
     photoChange: "Cambiar foto",
     photoAlt: (name: string) => `Foto de ${name}`,
     photoSaved: "Foto guardada.",
+    savedNoPhoto: "Guardamos sus datos, pero no la foto. Vuelve a agregarla.",
     photosSaved: "Fotos guardadas.",
     photoRemoved: "Quitaste la foto.",
     notFoundTitle: "No encontramos este animal",
@@ -796,6 +797,12 @@ export const esMX = {
   },
   /** Pantalla «¡Listo!» al terminar el registro. */
   animalDone: {
+    /** Escritorio: aviso en el perfil en vez de la pantalla. */
+    noticeTitle: (name: string) => `¡Listo! ${name} ya está en Mis mascotas`,
+    noticeText: "Si tienes su cartilla a la mano, registra su última vacuna.",
+    noticeNoPhoto: "No pudimos guardar su foto. Vuelve a agregarla desde aquí.",
+    noticeVaccine: "Registrar vacuna",
+    noticeClose: "Cerrar aviso",
     title: "¡Listo!",
     text: (name: string) => `La información de ${name} se guardó correctamente.`,
     view: "Ver mi mascota",
@@ -814,6 +821,29 @@ export const esMX = {
   },
   animalForm: {
     title: "Registrar mascota",
+    /** Todo en una página (escritorio). */
+    page: {
+      title: "Nueva mascota",
+      register: "Registrar mascota",
+      registerName: (name: string) => `Registrar a ${name}`,
+      who: "¿Quién es?",
+      birth: "Nacimiento",
+      birthAsk: "¿Cuándo nació?",
+      birthOptions: { year: "Año", month: "Mes y año", day: "Fecha exacta" },
+      sex: "Sexo",
+      sexIs: "Es",
+      identity: "Señas e identificación",
+      past: "¿Ya no está contigo? Guarda su recuerdo",
+      previewName: "Su nombre",
+      previewHint: "Así se verá en Mis mascotas",
+      addPhoto: "Agregar foto",
+      changePhoto: "Cambiar o encuadrar foto",
+      photoWindow: "Encuadra la foto",
+      usePhoto: "Usar esta foto",
+      photoNote: "Quitamos la ubicación y otros datos ocultos.",
+      photoLater: "Se guarda junto con los demás cambios.",
+      photoUnreadable: "No pudimos abrir esa foto. Prueba con otra en JPEG, PNG o WebP.",
+    },
     intro: "Solo el nombre y la especie son obligatorios. Si no sabes algo, déjalo así.",
     introTitle: "¿Nueva mascota?",
     introText: "Registra sus datos y comienza a cuidar de ella. Solo el nombre y la especie son obligatorios.",
@@ -883,6 +913,7 @@ export const esMX = {
     sterilizedOptions: { yes: "Sí", no: "No", unknown: "No lo sé" },
     /** Etiqueta según la especie (domain/animals/breed.ts). */
     breedLabels: { breed: "Raza", variety: "Variedad", either: "Raza o variedad" },
+    breedWait: "Primero elige su especie",
     breedHint: "Escríbela o elige una. Si no la sabes, déjala vacía.",
     varietyHint: "Por ejemplo, su color o tipo. Si no la sabes, déjala vacía.",
     /** Sugerencias por especie; siempre se puede escribir otra. */

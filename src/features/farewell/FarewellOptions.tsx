@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Alert } from "@/design-system/patterns";
+import { Icon } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { Sheet } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
@@ -14,9 +15,10 @@ import { useChange } from "./useChange";
 
 /**
  * «¿Max ya no está contigo?», para despedir o archivar: una tarjeta al final de
- * Editar (`card`) o un enlace discreto al final del Resumen (`link`).
+ * Editar (`card`), un enlace discreto al final del Resumen (`link`) o bajo la
+ * tarjeta de Editar en escritorio (`aside`).
  */
-export function FarewellOptions({ animalId, name, them, look }: { animalId: string; name: string; them: Them; look: "card" | "link" }) {
+export function FarewellOptions({ animalId, name, them, look }: { animalId: string; name: string; them: Them; look: "card" | "link" | "aside" }) {
   const t = getMessages().farewell;
   const [open, setOpen] = useState(false);
   const [archiving, setArchiving] = useState(false);
@@ -28,8 +30,9 @@ export function FarewellOptions({ animalId, name, them, look }: { animalId: stri
   };
   return (
     <>
-      {look === "link" ? (
-        <button type="button" className={styles.quiet} data-center="" aria-haspopup="dialog" onClick={start}>
+      {look !== "card" ? (
+        <button type="button" className={styles.quiet} data-center={look === "link" ? "" : undefined} aria-haspopup="dialog" onClick={start}>
+          {look === "aside" ? <Icon name="heart" /> : null}
           {t.ask(name)}
         </button>
       ) : (

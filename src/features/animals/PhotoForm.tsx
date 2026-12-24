@@ -20,7 +20,7 @@ import { takePendingPhoto } from "@/features/gallery/pending-photo";
 import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
 import { PhotoCropper, type PreviewShape } from "./PhotoCropper";
-import type { PhotoFormState } from "./photo-actions";
+import type { PhotoFormState } from "./store-photo";
 import { readTakenOn } from "./photo-date";
 import { type EditablePhoto, openPhoto, prepareUpload, reducePhoto, rotatePhoto } from "./reduce-photo";
 import { Stepper } from "./Stepper";
