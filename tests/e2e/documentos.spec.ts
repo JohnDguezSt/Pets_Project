@@ -48,6 +48,9 @@ const pdf = (nombre: string, buffer: Buffer) => ({ name: nombre, mimeType: "appl
 
 type Archivo = { name: string; mimeType: string; buffer: Buffer };
 
+/** En escritorio se agregan en la ventana del perfil (ventana-registros.spec.ts); aquí, las pantallas del teléfono. */
+const TELEFONO = { width: 390, height: 844 };
+
 /** Elige archivos en «Agregar documento» (ventana o pantalla). */
 async function elegirArchivos(page: Page, opcion: RegExp, archivos: Archivo[]) {
   const selector = page.waitForEvent("filechooser");
@@ -78,6 +81,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   });
   await crearCuentaConfirmada(page, correoDePrueba("documentos"));
   const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  await page.setViewportSize(TELEFONO);
   await abrirPestana(page, id);
   await expect(page.getByRole("tab", { name: "Documentos" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("heading", { name: "Empieza por su cartilla" })).toBeVisible();
@@ -145,6 +149,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
 test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("documentos-receta"));
   const id = await registrarMascota(page, { nombre: "Luna", especie: "Gato" });
+  await page.setViewportSize(TELEFONO);
   await page.goto(`/mis-mascotas/${id}`);
   await page.getByRole("button", { name: "Registrar", exact: true }).click();
   await page.getByRole("link", { name: /Documento/ }).click();
@@ -214,6 +219,7 @@ test("PDF: se comprime y pierde sus datos ocultos sin tocar el texto", async ({ 
 
   await crearCuentaConfirmada(page, correoDePrueba("documentos-pdf"));
   const id = await registrarMascota(page, { nombre: "Kira", especie: "Perro" });
+  await page.setViewportSize(TELEFONO);
   await abrirPestana(page, id);
   await page.getByRole("button", { name: "Agregar documento" }).click();
   await elegirArchivos(page, /Elegir un PDF/, [pdf("analisis.pdf", original)]);

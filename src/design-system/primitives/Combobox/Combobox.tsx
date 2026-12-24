@@ -13,6 +13,7 @@ type ComboboxProps = {
   suggestions: readonly string[];
   defaultValue?: string;
   maxLength?: number;
+  placeholder?: string;
   required?: boolean;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean | "true" | "false";
@@ -38,6 +39,7 @@ export function Combobox({
   suggestions,
   defaultValue = "",
   maxLength,
+  placeholder,
   required,
   "aria-describedby": describedBy,
   "aria-invalid": invalid,
@@ -110,6 +112,7 @@ export function Combobox({
         name={name}
         value={value}
         maxLength={maxLength}
+        placeholder={placeholder}
         required={required}
         autoComplete="off"
         role="combobox"

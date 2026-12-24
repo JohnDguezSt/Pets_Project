@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { RememberForm } from "@/features/farewell/RememberForm";
-import { FormLoading } from "@/features/forms/FormLoading";
+import { PageFormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyTimeZone, getSpeciesCatalog } from "@/server/animals";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: getMessages().farewell.remember.title
 export default function RememberPage() {
   return (
     <AppShell current="pets" calm>
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<PageFormLoading />}>
         <Remember />
       </Suspense>
     </AppShell>

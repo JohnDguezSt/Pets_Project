@@ -4,6 +4,7 @@ import { type ReactNode, useActionState, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
 import {
+  Button,
   Checkbox,
   Combobox,
   DatePicker,
@@ -36,8 +37,10 @@ type HealthFormProps = {
   /** Sugerencias de nombres de vacuna según el grupo de cuidado. */
   suggestions?: readonly string[];
   initialValues?: HealthFormValues;
-  /** Barra de la pantalla (volver y título). */
-  header: ReactNode;
+  /** Barra de la pantalla (volver y título). En la ventana no hay. */
+  header?: ReactNode;
+  /** Va en la ventana del perfil (escritorio): dos columnas y «Cancelar». */
+  inWindow?: { onCancel: () => void; previousWeight?: string };
   /** Texto del botón; por defecto «Guardar vacuna/peso/nota». */
   submitLabel?: string;
 };
@@ -50,6 +53,7 @@ export function HealthForm({
   suggestions = [],
   initialValues,
   header,
+  inWindow,
   submitLabel,
 }: HealthFormProps) {
   const t = getMessages().health;
@@ -60,9 +64,15 @@ export function HealthForm({
   });
   const formRef = useRef<HTMLFormElement>(null);
   useFocusResult(formRef, state);
+  const disclaimer = (
+    <p className={styles.info}>
+      <Icon name="info" size="sm" />
+      {t.disclaimer}
+    </p>
+  );
 
   return (
-    <div className={styles.screen}>
+    <div className={inWindow ? styles.window : styles.screen}>
       {header}
       <form ref={formRef} action={action} noValidate className={styles.form}>
         <FormMessage state={state} />
@@ -73,14 +83,19 @@ export function HealthForm({
           suggestions={suggestions}
           values={state.values ?? {}}
           errors={state.fieldErrors ?? {}}
+          inWindow={inWindow !== undefined}
+          previousWeight={inWindow?.previousWeight}
         />
-        {kind === "vaccine" ? (
-          <p className={styles.info}>
-            <Icon name="info" size="sm" />
-            {t.disclaimer}
-          </p>
-        ) : null}
+        {kind === "vaccine" && !inWindow ? disclaimer : null}
         <div className={styles.actions}>
+          {inWindow ? (
+            <>
+              {kind === "vaccine" ? disclaimer : null}
+              <Button variant="secondary" onClick={inWindow.onCancel}>
+                {getMessages().ui.cancel}
+              </Button>
+            </>
+          ) : null}
           <SubmitButton block="mobile" pendingLabel={t.saving}>
             {submitLabel ?? t.save[kind]}
           </SubmitButton>
@@ -96,9 +111,11 @@ type FieldsProps = {
   suggestions: readonly string[];
   values: HealthFormValues;
   errors: Partial<Record<HealthField, string>>;
+  inWindow: boolean;
+  previousWeight?: string;
 };
 
-function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
+function Fields({ kind, today, suggestions, values, errors, inWindow, previousWeight }: FieldsProps) {
   const t = getMessages().health;
   const uid = useId();
   const id = (name: string) => `${uid}${name}`;
@@ -140,9 +157,54 @@ function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
           {...control}
           name="note"
           maxLength={2000}
-          rows={kind === "note" ? 6 : 3}
-          placeholder={kind === "note" ? undefined : t.notePlaceholders[kind]}
+          rows={kind === "note" ? 6 : inWindow ? 2 : 3}
+          placeholder={kind === "note" && !inWindow ? undefined : t.notePlaceholders[kind]}
           defaultValue={values.note}
+        />
+      )}
+    </FormField>
+  );
+
+  const administeredBy = (
+    <FormField
+      id={id("administered_by")}
+      label={
+        <>
+          {t.administeredBy} {optional}
+        </>
+      }
+      error={errors.administeredBy}
+    >
+      {(control) => (
+        <Input
+          {...control}
+          name="administered_by"
+          autoComplete="off"
+          maxLength={120}
+          placeholder={inWindow ? t.administeredByExample : undefined}
+          defaultValue={values.administeredBy}
+        />
+      )}
+    </FormField>
+  );
+  const nextDue = (
+    <FormField
+      id={id("next_due")}
+      label={inWindow ? <>{t.nextDue} {optional}</> : t.nextDue}
+      hint={t.nextDueHint}
+      error={errors.nextDue}
+      required={!inWindow}
+    >
+      {(control) => (
+        <DatePicker
+          {...control}
+          name="next_due"
+          min="1900-01-01"
+          max={`${Number(today.slice(0, 4)) + 10}-12-31`}
+          today={today}
+          defaultValue={values.nextDue}
+          clearable={inWindow}
+          onValueChange={inWindow ? (value) => setHasNext(value !== "") : undefined}
         />
       )}
     </FormField>
@@ -156,7 +218,7 @@ function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
         <FormField
           id={id("vaccine_name")}
           label={t.vaccineName}
-          hint={t.vaccineNameHint}
+          hint={inWindow ? undefined : t.vaccineNameHint}
           error={errors.vaccineName}
           required
         >
@@ -165,15 +227,17 @@ function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
               {...control}
               name="vaccine_name"
               maxLength={80}
+              placeholder={inWindow ? t.vaccineNameHint.replace(/\.$/, "") : undefined}
               suggestions={suggestions}
               defaultValue={values.vaccineName}
             />
           )}
         </FormField>
       ) : null}
+      {kind === "vaccine" && inWindow ? administeredBy : null}
 
       {kind === "weight" ? (
-        <>
+        <div className={styles.group}>
           <FormField
             id={id("value")}
             label={t.weightValue}
@@ -187,6 +251,7 @@ function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
                 inputMode="decimal"
                 autoComplete="off"
                 maxLength={11}
+                placeholder={inWindow ? "0.0" : undefined}
                 className={styles.bigNumber}
                 defaultValue={values.value}
                 end={
@@ -209,51 +274,79 @@ function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
               label: t.units[value],
             }))}
           />
-        </>
+          {previousWeight ? <p className={styles.previous}>{previousWeight}</p> : null}
+        </div>
       ) : null}
 
       {kind === "weight" ? (
         // Maqueta, sección 14: el peso solo pide el día (por defecto, hoy).
-        <FormField
-          id={id("date_day")}
-          label={t.measuredOn}
-          error={errors.date}
-          required
-        >
-          {(control) => (
-            <>
-              <input type="hidden" name="date_precision" value="day" />
-              <DatePicker
-                {...control}
-                name="date_day"
-                min="1900-01-01"
-                max={today}
-                today={today}
-                defaultValue={defaultDay}
-              />
-            </>
-          )}
-        </FormField>
-      ) : (
-        <div className={styles.dateRow}>
-          <FormField id={id("date_precision")} label={dateLabel}>
+        <div className={styles.group}>
+          <FormField
+            id={id("date_day")}
+            label={t.measuredOn}
+            error={errors.date}
+            required
+          >
             {(control) => (
-              <Select
-                {...control}
-                name="date_precision"
-                defaultValue={precision}
-                onValueChange={setPrecision}
-                options={(["day", "month", "year"] as const).map((value) => ({
-                  value,
-                  label: t.dateOptions[value],
-                }))}
-              />
+              <>
+                <input type="hidden" name="date_precision" value="day" />
+                <DatePicker
+                  {...control}
+                  name="date_day"
+                  min="1900-01-01"
+                  max={today}
+                  today={today}
+                  defaultValue={defaultDay}
+                />
+              </>
             )}
           </FormField>
+          <RadioGroup
+            id={id("method")}
+            name="method"
+            legend={t.method}
+            appearance="chips"
+            defaultValue={values.method ?? "scale"}
+            options={(["scale", "vet", "estimate"] as const).map((value) => ({
+              value,
+              label: t.methods[value],
+            }))}
+          />
+        </div>
+      ) : (
+        <div className={styles.dateRow}>
+          {inWindow && precision === "day" ? (
+            <input type="hidden" name="date_precision" value="day" />
+          ) : (
+            <FormField id={id("date_precision")} label={dateLabel}>
+              {(control) => (
+                <Select
+                  {...control}
+                  name="date_precision"
+                  defaultValue={precision}
+                  onValueChange={setPrecision}
+                  options={(["day", "month", "year"] as const).map((value) => ({
+                    value,
+                    label: t.dateOptions[value],
+                  }))}
+                />
+              )}
+            </FormField>
+          )}
           {precision === "day" ? (
             <FormField
               id={id("date_day")}
               label={dayLabel}
+              hint={
+                inWindow ? (
+                  <>
+                    {t.dayUnknown}{" "}
+                    <button type="button" className={styles.linkButton} onClick={() => setPrecision("month")}>
+                      {t.dayUnknownAction}
+                    </button>
+                  </>
+                ) : undefined
+              }
               error={errors.date}
               required
             >
@@ -317,7 +410,14 @@ function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
         </div>
       )}
 
-      {kind === "vaccine" ? (
+      {kind === "vaccine" && inWindow ? (
+        <>
+          {/* Aquí basta con poner la fecha: no hay casilla que marcar antes. */}
+          {hasNext ? <input type="hidden" name="has_next" value="on" /> : null}
+          {nextDue}
+        </>
+      ) : null}
+      {kind === "vaccine" && !inWindow ? (
         <>
           <Checkbox
             id={id("has_next")}
@@ -326,60 +426,9 @@ function Fields({ kind, today, suggestions, values, errors }: FieldsProps) {
             defaultChecked={hasNext}
             onChange={(event) => setHasNext(event.currentTarget.checked)}
           />
-          {hasNext ? (
-            <FormField
-              id={id("next_due")}
-              label={t.nextDue}
-              hint={t.nextDueHint}
-              error={errors.nextDue}
-              required
-            >
-              {(control) => (
-                <DatePicker
-                  {...control}
-                  name="next_due"
-                  min="1900-01-01"
-                  max={`${Number(today.slice(0, 4)) + 10}-12-31`}
-                  today={today}
-                  defaultValue={values.nextDue}
-                />
-              )}
-            </FormField>
-          ) : null}
-          <FormField
-            id={id("administered_by")}
-            label={
-              <>
-                {t.administeredBy} {optional}
-              </>
-            }
-            error={errors.administeredBy}
-          >
-            {(control) => (
-              <Input
-                {...control}
-                name="administered_by"
-                autoComplete="off"
-                maxLength={120}
-                defaultValue={values.administeredBy}
-              />
-            )}
-          </FormField>
+          {hasNext ? nextDue : null}
+          {administeredBy}
         </>
-      ) : null}
-
-      {kind === "weight" ? (
-        <RadioGroup
-          id={id("method")}
-          name="method"
-          legend={t.method}
-          appearance="chips"
-          defaultValue={values.method ?? "scale"}
-          options={(["scale", "vet", "estimate"] as const).map((value) => ({
-            value,
-            label: t.methods[value],
-          }))}
-        />
       ) : null}
 
       {kind === "note" ? null : noteField}

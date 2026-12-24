@@ -415,6 +415,21 @@
     }
   }
 
+  /* Escritorio angosto: junto a la foto solo cabe una columna. */
+  @media (64rem <= width < 80rem) {
+    .tabsRow {
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      flex-basis: 100%;
+    }
+
+    .summary {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   /* Pantallas anchas (sección 17): tres columnas; la nota ocupa dos y la próxima vacuna toda la fila. */
   @media (width >= 100rem) {
     .summary {

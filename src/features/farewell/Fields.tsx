@@ -21,7 +21,7 @@ export function DateFields({
   uid: string;
   /** Distingue los campos cuando un formulario pide dos fechas. */
   prefix?: string;
-  legend: string;
+  legend: ReactNode;
   values: FarewellValues;
   errors: FarewellFormState["fieldErrors"];
   today: string;
@@ -89,7 +89,21 @@ export function DateFields({
 }
 
 /** Las palabras de despedida, con lo que llevan escrito. */
-export function WordsField({ id, label, defaultValue, error }: { id: string; label: string; defaultValue?: string; error?: string }) {
+export function WordsField({
+  id,
+  label,
+  hint = getMessages().farewell.form.wordsHint,
+  placeholder,
+  defaultValue,
+  error,
+}: {
+  id: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  placeholder?: string;
+  defaultValue?: string;
+  error?: string;
+}) {
   const [length, setLength] = useState([...(defaultValue ?? "")].length);
   return (
     <FormField
@@ -97,7 +111,7 @@ export function WordsField({ id, label, defaultValue, error }: { id: string; lab
       label={label}
       hint={
         <span className={styles.counted}>
-          <span>{getMessages().farewell.form.wordsHint}</span>
+          <span>{hint}</span>
           <span>
             {length}/{WORDS_MAX}
           </span>
@@ -109,6 +123,7 @@ export function WordsField({ id, label, defaultValue, error }: { id: string; lab
         <Textarea
           {...control}
           name="words"
+          placeholder={placeholder}
           maxLength={WORDS_MAX}
           defaultValue={defaultValue}
           onChange={(event) => setLength([...event.target.value].length)}

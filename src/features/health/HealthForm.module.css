@@ -1,5 +1,7 @@
 @layer components {
   .screen,
+  .window,
+  .group,
   .form {
     display: grid;
     gap: var(--space-5);
@@ -58,6 +60,57 @@
     margin-block-start: var(--space-2);
   }
 
+  .previous {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .linkButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-link);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* En la ventana del perfil: dos columnas; notas, avisos y botones, a todo lo ancho */
+  .window > .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .window > .form > :is(.actions, [data-form-message], :has(> textarea), :has(textarea)) {
+    grid-column: 1 / -1;
+  }
+
+  .window .group {
+    align-content: start;
+  }
+
+  .window .bigNumber {
+    text-align: start;
+  }
+
+  .window .dateRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .window .actions {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: end;
+    margin-block-start: 0;
+  }
+
+  .window .info {
+    flex: 1;
+    align-items: center;
+  }
+
   /* Escritorio: el formulario va en una tarjeta centrada, como editar */
   @media (width >= 64rem) {
     .screen {
@@ -69,13 +122,13 @@
       background-color: var(--color-surface-card);
     }
 
-    .dateRow {
+    .screen .dateRow {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-4);
       align-items: start;
     }
 
-    .actions {
+    .screen .actions {
       justify-items: end;
     }
   }

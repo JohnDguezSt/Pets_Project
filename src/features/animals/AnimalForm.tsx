@@ -14,10 +14,11 @@ import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
 import { type AnimalField, type AnimalFormState, type AnimalFormValues, ALERTS_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { formatAge } from "./format-age";
-import { KindFields, kindErrors, OptionalLabel } from "./KindFields";
-import { type FormPhoto, LiveCard, type LivePet } from "./LiveCard";
+import { ByWidth, KindFields, kindErrors, OptionalLabel } from "./KindFields";
+import { LiveCard, type LivePet } from "./LiveCard";
 import { quickPickIcon } from "./species-icon";
 import { Stepper } from "./Stepper";
+import { appendPage, type FormPhoto, isWide } from "./useFormPhoto";
 import farewell from "@/features/farewell/Farewell.module.css";
 import styles from "./AnimalForm.module.css";
 
@@ -47,9 +48,6 @@ type AnimalFormProps = FieldsProps & {
   /** Escritorio, al editar: título, a dónde vuelve, foto guardada y lo que va bajo la tarjeta. */
   page?: { title: string; back: string; photo?: { url: string; source: string }; aside: ReactNode };
 };
-
-/** Escritorio: todo en una página. Igual que en AnimalForm.module.css. */
-const isWide = () => window.matchMedia("(width >= 64rem)").matches;
 
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
 const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, alerts: 4, microchip: 4 };
@@ -124,15 +122,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
 
   /** En la página de escritorio la foto va en el mismo envío. */
   const action = (formData: FormData) => {
-    if (isWide()) {
-      formData.set("one_page", "1");
-      if (photo) {
-        formData.set("photo", photo.blob, "foto.jpg");
-        formData.set("crop", photo.crop);
-        if (photo.takenOn) formData.set("takenOn", photo.takenOn);
-        if (photo.reframe) formData.set("reframe", "1");
-      }
-    }
+    if (isWide()) appendPage(formData, photo);
     dispatch(formData);
   };
 
@@ -509,16 +499,6 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
           </div>
         ) : null}
       </section>
-    </>
-  );
-}
-
-/** Texto distinto en móvil y en la página de escritorio; solo se ve (y se lee) uno. */
-function ByWidth({ phone, wide }: { phone: string; wide: string }) {
-  return (
-    <>
-      <span className={styles.phoneOnly}>{phone}</span>
-      <span className={styles.wideOnly}>{wide}</span>
     </>
   );
 }

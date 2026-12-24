@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
+import { useRegisterWindow } from "@/features/health/RegisterWindow";
 import { getMessages } from "@/i18n";
 import { leavePendingFiles } from "./pending-files";
 import { Sheet } from "./Sheet";
@@ -30,9 +31,13 @@ export function AddDocument({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const openWindow = useRegisterWindow();
+  const start = () => {
+    if (!openWindow("document", query === "tipo=cartilla" ? "vaccination_card" : "prescription")) setOpen(true);
+  };
   return (
     <>
-      <Button variant={variant} size={size} className={className} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Button variant={variant} size={size} className={className} aria-haspopup="dialog" onClick={start}>
         {icon ? <Icon name={icon} /> : null}
         {label}
       </Button>

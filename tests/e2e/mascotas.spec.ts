@@ -143,7 +143,10 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
   await elegirFecha(page, "Fecha de nacimiento", `${hoy.year - 1}-01-15`);
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
-  await page.locator('input[name="birth_day"]').evaluate((input, futuro) => ((input as HTMLInputElement).value = futuro), `${hoy.year + 1}-01-15`);
+  // En el momento del envío: antes, la tarjeta viva podría volver a pintar el campo con la fecha buena.
+  await page.locator('input[name="birth_day"]').evaluate((input, futuro) => {
+    window.addEventListener("submit", () => ((input as HTMLInputElement).value = futuro), { capture: true, once: true });
+  }, `${hoy.year + 1}-01-15`);
   await page.getByRole("button", { name: "Guardar y seguir" }).click();
 
   const fecha = page.getByLabel("Fecha de nacimiento", { exact: true }).filter({ visible: true });

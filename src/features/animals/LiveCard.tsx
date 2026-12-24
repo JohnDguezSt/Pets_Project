@@ -1,19 +1,13 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Blob } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
-import { type PhotoDraft, PhotoWindow } from "./PhotoWindow";
-import { readTakenOn } from "./photo-date";
-import { type EditablePhoto, openPhoto } from "./reduce-photo";
 import styles from "./LiveCard.module.css";
+import { type FormPhoto, useFormPhoto } from "./useFormPhoto";
 
 /** Lo que se sabe hasta ahora de la mascota, ya en palabras. */
 export type LivePet = { name: string; species?: string; icon: IconName; detail: string };
-
-/** Foto elegida en la tarjeta; se envía con el formulario. */
-export type FormPhoto = PhotoDraft & { takenOn: string | null; reframe: boolean };
 
 /**
  * Tarjeta de la mascota que se arma mientras se escribe (escritorio): foto,
@@ -32,33 +26,7 @@ export function LiveCard({
   onPhoto: (photo: FormPhoto) => void;
 }) {
   const t = getMessages().animalForm.page;
-  const input = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState<EditablePhoto | null>(null);
-  const origin = useRef<{ takenOn: string | null; reframe: boolean }>({ takenOn: null, reframe: false });
-  const [opening, startOpening] = useTransition();
-  const [failed, setFailed] = useState(false);
-
-  const show = (load: () => Promise<{ opened: EditablePhoto | null; takenOn: string | null }>, reframe: boolean) => {
-    setFailed(false);
-    startOpening(async () => {
-      const { opened, takenOn } = await load().catch(() => ({ opened: null, takenOn: null }));
-      if (opened) {
-        origin.current = { takenOn, reframe };
-        setOpen(opened);
-      } else setFailed(true);
-    });
-  };
-
-  const choose = () => input.current?.click();
-  const start = () => {
-    // Con foto guardada se abre directo en el encuadre; ahí mismo se puede elegir otra.
-    if (!saved || photo) return choose();
-    show(async () => {
-      const response = await fetch(saved.source);
-      return { opened: response.ok ? await openPhoto(await response.blob()) : null, takenOn: null };
-    }, true);
-  };
-
+  const { start, opening, failed, picker } = useFormPhoto({ source: saved?.source, photo, onPhoto });
   const url = photo?.url ?? saved?.url;
   return (
     <div className={styles.card}>
@@ -99,34 +67,7 @@ export function LiveCard({
           </p>
         ) : null}
       </div>
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        hidden
-        data-testid="form-photo"
-        onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
-          // Permite elegir otra vez la misma foto.
-          event.currentTarget.value = "";
-          if (!file) return;
-          show(async () => {
-            const [opened, takenOn] = await Promise.all([openPhoto(file), readTakenOn(file)]);
-            return { opened, takenOn };
-          }, false);
-        }}
-      />
-      <PhotoWindow
-        photo={open}
-        opening={opening}
-        onChooseOther={choose}
-        onClose={() => setOpen(null)}
-        onUse={(draft) => {
-          if (photo) URL.revokeObjectURL(photo.url);
-          onPhoto({ ...draft, ...origin.current });
-          setOpen(null);
-        }}
-      />
+      {picker}
     </div>
   );
 }

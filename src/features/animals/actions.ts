@@ -4,12 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { todayIn } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
-import { findMyAnimalByMicrochip, getMyAnimal, getMyTimeZone } from "@/server/animals";
+import { findMyAnimalByMicrochip, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
 import type { AnimalField, AnimalFormState, AnimalFormValues } from "./form-state";
 import { type AnimalInput, animalSchema, readAnimalForm } from "./schemas";
-import { storePhoto, takenOnOf } from "./store-photo";
+import { saveFormPhoto } from "./store-photo";
 
 const t = getMessages().animalForm;
 
@@ -67,23 +67,6 @@ function databaseError(code: string, values: AnimalFormValues, attempt: number):
     default:
       return { ...base, message: t.errors.unexpected };
   }
-}
-
-/**
- * Guarda la foto que se agregó en el mismo formulario (escritorio), si la hay.
- * Devuelve false si no se pudo: los datos ya quedaron guardados y se avisa en el perfil.
- */
-async function saveFormPhoto(animalId: string, formData: FormData): Promise<boolean> {
-  if (!formData.has("photo")) return true;
-  // Al reencuadrar se reemplaza la principal; cuál es lo dice la base, no el formulario.
-  const current =
-    formData.get("reframe") === "1" ? (await getMyAnimal(animalId))?.photoPath?.split("/")[1] : undefined;
-  const stored = await storePhoto(
-    animalId,
-    formData,
-    current ? { replaces: current } : { main: true, takenOn: await takenOnOf(formData.get("takenOn")) },
-  );
-  return typeof stored === "string";
 }
 
 /**

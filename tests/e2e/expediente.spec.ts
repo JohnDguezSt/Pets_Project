@@ -24,6 +24,9 @@ async function comoPersona(correo: string) {
   return supabase;
 }
 
+/** En escritorio se registra en una ventana (ventana-registros.spec.ts); aquí, las pantallas del teléfono. */
+const TELEFONO = { width: 390, height: 844 };
+
 /** Abre la hoja «¿Qué quieres registrar?» y elige un tipo. */
 async function abrirRegistro(page: Page, tipo: "Vacuna" | "Peso" | "Nota") {
   await page.getByRole("button", { name: "Registrar", exact: true }).click();
@@ -36,6 +39,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   const correo = correoDePrueba("expediente");
   await crearCuentaConfirmada(page, correo);
   const maxId = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  await page.setViewportSize(TELEFONO);
   await page.goto(`/mis-mascotas/${maxId}`);
 
   // La hoja: Tratamiento y Documento también se pueden registrar.

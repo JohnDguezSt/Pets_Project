@@ -60,7 +60,8 @@ async function conDatos(page: Page) {
   await page.goto(`/mis-mascotas/${id}?vista=documentos`);
   await boton(page, "Agregar documento").click();
   const selector = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: /Elegir fotos/ }).click();
+  // Teléfono: «Elegir fotos»; escritorio: la zona de la ventana.
+  await page.getByRole("button", { name: /Elegir fotos|Arrastra aquí/ }).click();
   await (await selector).setFiles([{ name: "1.jpg", mimeType: "image/jpeg", buffer: await imagen("#36aaa3") }]);
   await expect(page.getByRole("radio", { name: "Cartilla" })).toBeChecked();
   await boton(page, "Guardar documento").click();

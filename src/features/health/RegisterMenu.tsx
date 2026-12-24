@@ -2,26 +2,13 @@
 
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { Icon, type IconName } from "@/design-system/icons";
+import { Icon } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { getMessages } from "@/i18n";
 import styles from "./RegisterMenu.module.css";
-
-type Option = {
-  path: string;
-  kind: "vaccine" | "treatment" | "weight" | "note" | "document";
-  icon: IconName;
-};
-
-/** Lo que se puede registrar; también lo usan las «Acciones rápidas» de Inicio. */
-export const registerOptions: readonly Option[] = [
-  { path: "registrar/vacuna", kind: "vaccine", icon: "syringe" },
-  { path: "registrar/tratamiento", kind: "treatment", icon: "pill" },
-  { path: "registrar/peso", kind: "weight", icon: "weight" },
-  { path: "registrar/nota", kind: "note", icon: "stickyNote" },
-  { path: "documentos/nuevo", kind: "document", icon: "fileText" },
-];
+import { useRegisterWindow } from "./RegisterWindow";
+import { registerOptions } from "./register-options";
 
 export type RegisterAnimal = {
   id: string;
@@ -34,7 +21,7 @@ export type RegisterAnimal = {
  * 14). En el perfil ya se sabe la mascota (`animalId`); desde Inicio o la
  * Agenda (`animals`), con más de una mascota primero se elige para cuál.
  * Es un `<dialog>` modal: el navegador atrapa el foco, Esc lo cierra y el
- * foco vuelve al botón.
+ * foco vuelve al botón. En el perfil de escritorio abre la ventana de registro.
  */
 export function RegisterMenu({
   animalId: fixed,
@@ -52,13 +39,16 @@ export function RegisterMenu({
   const [picked, setPicked] = useState<string | undefined>(undefined);
   const animalId = single ?? picked;
   const close = () => dialogRef.current?.close();
+  const openWindow = useRegisterWindow();
 
   return (
     <>
       <Button
         block={block}
         aria-haspopup="dialog"
-        onClick={() => dialogRef.current?.showModal()}
+        onClick={() => {
+          if (!openWindow("vaccine")) dialogRef.current?.showModal();
+        }}
       >
         <Icon name="plus" />
         {t.register}
