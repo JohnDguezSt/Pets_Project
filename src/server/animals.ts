@@ -42,8 +42,27 @@ export type AnimalDetail = AnimalSummary & {
   photoPath: string | null;
   /** Instante de la última edición; identifica la versión de los datos. */
   updatedAt: string;
-  /** La persona tiene un vínculo de tutor activo: puede editar. */
+  /** Activa, en tu recuerdo (falleció) o archivada. */
+  status: Enums["animal_status"];
+  /** Fecha y palabras de la despedida; todo opcional. */
+  deceasedOn: string | null;
+  deceasedPrecision: DatePrecision | null;
+  farewellWords: string | null;
+  /** La persona es su tutora vigente. */
+  isTutor: boolean;
+  /** Tutora de un animal activo: puede cambiar sus datos y registrar. */
   canEdit: boolean;
+  /** Puede agregar fotos y documentos: también de quien falleció, no de quien está archivado. */
+  canKeep: boolean;
+};
+
+/** Animal que ya no está en la lista: falleció o se archivó. */
+export type PastAnimal = Pick<
+  AnimalDetail,
+  "id" | "name" | "sex" | "photoUrl" | "birthDate" | "birthDatePrecision" | "deceasedOn" | "deceasedPrecision"
+> & {
+  status: "deceased" | "archived";
+  archivedAt: string | null;
 };
 
 /** Animal de la lista: su foto en miniatura y también en grande, para las tarjetas grandes. */
@@ -87,8 +106,41 @@ export async function listMyAnimals(): Promise<AnimalListItem[]> {
   }));
 }
 
+/** Cuántos ya no están (fallecieron o se archivaron). */
+export async function countMyPastAnimals(): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  const { count, error } = await supabase.from("animals").select("id", { count: "exact", head: true }).neq("status", "active");
+  if (error) throw new Error(`No se pudieron contar los animales: ${error.code}`);
+  return count ?? 0;
+}
+
+/** Quienes ya no están: primero lo más reciente. */
+export async function listMyPastAnimals(): Promise<PastAnimal[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("animals")
+    .select("id, name, sex, status, photo_path, birth_date, birth_date_precision, deceased_on, deceased_precision, archived_at")
+    .neq("status", "active")
+    .order("archived_at", { ascending: false, nullsFirst: false })
+    .order("deceased_on", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
+  return data.map((row) => ({
+    id: row.id,
+    name: row.name,
+    sex: row.sex,
+    status: row.status === "archived" ? "archived" : "deceased",
+    photoUrl: row.photo_path ? photoUrl(row.photo_path, "miniatura") : null,
+    birthDate: row.birth_date,
+    birthDatePrecision: row.birth_date_precision,
+    deceasedOn: row.deceased_on,
+    deceasedPrecision: row.deceased_precision,
+    archivedAt: row.archived_at,
+  }));
+}
+
 /**
- * Un animal visible para la persona, o null si no existe o no es suyo: las
+ * Un animal visible para la persona, esté activo o no, o null si no existe o no es suyo: las
  * dos situaciones se ven igual para no revelar qué identificadores existen.
  */
 export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
@@ -98,10 +150,9 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     supabase
       .from("animals")
       .select(
-        "id, name, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, distinguishing_marks, health_alerts, microchip, taxon:taxa(slug, common_name_es, care_group)",
+        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, distinguishing_marks, health_alerts, microchip, taxon:taxa(slug, common_name_es, care_group)",
       )
       .eq("id", id)
-      .eq("status", "active")
       .maybeSingle(),
     // RLS de bonds: cada persona solo ve los suyos.
     supabase
@@ -115,6 +166,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
   if (animal.error) throw new Error(`No se pudo leer el animal: ${animal.error.code}`);
   if (!animal.data) return null;
   const row = animal.data;
+  const isTutor = (bond.data?.length ?? 0) > 0;
   return {
     id: row.id,
     name: row.name,
@@ -136,7 +188,13 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     photoPath: row.photo_path,
     photoUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
     updatedAt: row.updated_at,
-    canEdit: (bond.data?.length ?? 0) > 0,
+    status: row.status,
+    deceasedOn: row.deceased_on,
+    deceasedPrecision: row.deceased_precision,
+    farewellWords: row.farewell_words,
+    isTutor,
+    canEdit: isTutor && row.status === "active",
+    canKeep: isTutor && row.status !== "archived",
   };
 }
 

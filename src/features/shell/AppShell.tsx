@@ -16,6 +16,8 @@ type AppShellProps = {
   tabBar?: boolean;
   /** Sin márgenes en móvil: la pantalla ocupa todo (p. ej. «¡Listo!» en tinta). */
   bleed?: boolean;
+  /** Pantallas de despedida y recuerdo: entran solo con un fundido. */
+  calm?: boolean;
   children: ReactNode;
 };
 
@@ -38,7 +40,7 @@ const account: NavItem = { section: "account", href: "/cuenta", icon: "user", la
  * escritorio y barra inferior en móvil. Lo que aún no existe (Comunidad)
  * se ve marcado «Pronto» y no es un enlace: no lleva a ninguna parte (decisión del responsable, opción B).
  */
-export function AppShell({ current, tabBar = false, bleed = false, children }: AppShellProps) {
+export function AppShell({ current, tabBar = false, bleed = false, calm = false, children }: AppShellProps) {
   const t = getMessages().nav;
   const sideItem = (item: NavItem) => (
     <li key={item.section}>
@@ -67,7 +69,7 @@ export function AppShell({ current, tabBar = false, bleed = false, children }: A
         </Suspense>
       </nav>
 
-      <ScreenMotion>
+      <ScreenMotion calm={calm}>
         <main className={styles.main} data-tab-bar={tabBar || undefined} data-bleed={bleed || undefined}>
           {children}
         </main>

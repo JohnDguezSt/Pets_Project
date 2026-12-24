@@ -42,7 +42,7 @@ async function EditDocument({ params }: PageProps<"/mis-mascotas/[id]/documentos
     listTreatments(id),
   ]);
   const document = documents.find((item) => item.id === documento);
-  if (!animal || !animal.canEdit || !document) notFound();
+  if (!animal || !animal.canKeep || !document) notFound();
   const today = toIsoDate(todayIn(timeZone));
 
   return (

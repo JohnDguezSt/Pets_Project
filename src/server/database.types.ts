@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "animal_document_files": {
+            "animal_altars": {
+                  Row: {
+                    "animal_id": string,"candles": number,"candles_lit_at": string | null,"created_at": string,"details": (string)[],"flowers": string | null,"toys": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"candles"?: number,"candles_lit_at"?: string | null,"created_at"?: string,"details"?: (string)[],"flowers"?: string | null,"toys"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "animal_id"?: string,"candles"?: number,"candles_lit_at"?: string | null,"created_at"?: string,"details"?: (string)[],"flowers"?: string | null,"toys"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "animal_altars_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: true
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"animal_document_files": {
                   Row: {
                     "bytes": number,"created_at": string,"document_id": string,"id": string,"is_pdf": boolean,"position": number
                   }
@@ -469,6 +489,9 @@ isOneToOne: false
 "finish_treatment":
 { Args: { "p_treatment_id": string }; Returns: undefined
                            },
+"light_altar_candles":
+{ Args: { "p_animal_id": string }; Returns: undefined
+                           },
 "mark_dose":
 { Args: { "p_dose_id": string,"p_extra"?: boolean,"p_given_at"?: string,"p_note"?: string,"p_skip_reason"?: Database["public"]['Enums']["dose_skip_reason"],"p_status": Database["public"]['Enums']["dose_status"] }; Returns: string
                            },
@@ -485,8 +508,14 @@ isOneToOne: false
 "record_health":
 { Args: { "p_animal_id": string,"p_details"?: Json,"p_kind": Database["public"]['Enums']["health_record_kind"],"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"] }; Returns: string
                            },
+"remove_altar":
+{ Args: { "p_animal_id": string }; Returns: undefined
+                           },
 "restore_animal":
 { Args: { "p_animal_id": string }; Returns: undefined
+                           },
+"set_altar":
+{ Args: { "p_animal_id": string,"p_candles"?: number,"p_details"?: (string)[],"p_flowers"?: string,"p_toys"?: (string)[] }; Returns: undefined
                            },
 "set_photo_cover":
 { Args: { "p_animal_id": string,"p_photo_id": string }; Returns: undefined

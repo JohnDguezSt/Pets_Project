@@ -42,7 +42,7 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
     listTreatments(id),
     searchParams,
   ]);
-  if (!animal || !animal.canEdit) notFound();
+  if (!animal || !animal.canKeep) notFound();
   const today = toIsoDate(todayIn(timeZone));
 
   // «Adjuntar documento» desde un registro o tratamiento: ya viene elegido.

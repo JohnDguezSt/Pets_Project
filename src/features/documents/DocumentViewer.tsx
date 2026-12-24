@@ -19,12 +19,15 @@ export function DocumentViewer({
   animalId,
   petName,
   document: opened,
+  canEdit = true,
   onClose,
 }: {
   animalId: string;
   petName: string;
   /** Documento abierto, o null si está cerrado. */
   document: DocumentView | null;
+  /** Puede cambiar sus datos o eliminarlo; enviarlo y descargarlo, siempre. */
+  canEdit?: boolean;
   onClose: () => void;
 }) {
   const t = getMessages().documents.viewer;
@@ -258,12 +261,16 @@ export function DocumentViewer({
             disabled={busy !== null}
             onClick={() => void use("download")}
           />
-          <li>
-            <Link href={`/mis-mascotas/${animalId}/documentos/${item.id}/editar`} className={menu.option}>
-              <OptionContent icon="pencil" label={t.edit} />
-            </Link>
-          </li>
-          <Option icon="trash" label={t.delete} danger onClick={() => setPanel("delete")} />
+          {canEdit ? (
+            <>
+              <li>
+                <Link href={`/mis-mascotas/${animalId}/documentos/${item.id}/editar`} className={menu.option}>
+                  <OptionContent icon="pencil" label={t.edit} />
+                </Link>
+              </li>
+              <Option icon="trash" label={t.delete} danger onClick={() => setPanel("delete")} />
+            </>
+          ) : null}
         </ul>
         {message ? (
           <p role="alert" className={styles.message}>

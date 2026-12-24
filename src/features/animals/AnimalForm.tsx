@@ -4,17 +4,17 @@ import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { Blob, FormField } from "@/design-system/patterns";
-import { Button, Checkbox, Combobox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
-import { breedKind } from "@/domain/animals/breed";
+import { Button, Checkbox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
 import { formatMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
-import { type AnimalField, type AnimalFormState, type AnimalFormValues, BREED_MAX, ALERTS_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
-import { quickPickIcon } from "./species-icon";
+import { type AnimalField, type AnimalFormState, type AnimalFormValues, ALERTS_MAX, MARKS_MAX } from "./form-state";
+import { KindFields, kindErrors, OptionalLabel } from "./KindFields";
 import { Stepper } from "./Stepper";
+import farewell from "@/features/farewell/Farewell.module.css";
 import styles from "./AnimalForm.module.css";
 
 type FieldsProps = {
@@ -85,13 +85,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   };
 
   const validateFirstStep = (): boolean => {
-    const data = new FormData(formRef.current ?? undefined);
-    const name = String(data.get("name") ?? "").trim();
-    const taxon = String(data.get("taxon") ?? "");
-    const listed = String(data.get("taxon_listed") ?? "");
-    const errors: Partial<Record<AnimalField, string>> = {};
-    if (!name) errors.name = t.validation.nameRequired;
-    if (!taxon || (taxon === OTHER_SPECIES && !listed)) errors.taxon = t.validation.speciesRequired;
+    const errors = kindErrors(new FormData(formRef.current ?? undefined));
     setClientErrors(errors);
     if (Object.keys(errors).length === 0) return true;
     // Espera a que se pinten los errores para llevar el foco al primero.
@@ -164,6 +158,10 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
             {t.start}
             <Icon name="arrowRight" />
           </Button>
+          <Link href="/mis-mascotas/anteriores/agregar" className={`${farewell.quiet} ${styles.introPast}`}>
+            <Icon name="heart" />
+            {t.introPast}
+          </Link>
         </section>
       ) : null}
 
@@ -232,30 +230,8 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
   // dos formularios con los mismos ids romperían la asociación de etiquetas.
   const uid = useId();
   const id = (name: string) => `${uid}${name}`;
-  const [species, setSpecies] = useState(values.taxonChoice ?? "");
   const [precision, setPrecision] = useState(values.birthPrecision ?? "unknown");
   const [sex, setSex] = useState(values.sex ?? "");
-
-  const listed = species === OTHER_SPECIES;
-  const otherAnimal = catalog.quickPicks.find((taxon) => taxon.slug === "animal");
-  const speciesOptions = [
-    ...catalog.quickPicks
-      .filter((taxon) => taxon !== otherAnimal)
-      .map((taxon) => ({
-        value: taxon.id,
-        label: t.quickLabels[taxon.slug] ?? taxon.name,
-        icon: quickPickIcon(taxon.slug),
-      })),
-    ...(otherAnimal
-      ? [{ value: otherAnimal.id, label: t.quickLabels.animal ?? otherAnimal.name, hint: t.otherAnimalHint }]
-      : []),
-    { value: OTHER_SPECIES, label: t.otherSpecies, hint: t.otherSpeciesHint },
-  ];
-
-  // Al cambiar de especie la raza se vacía; si se vuelve a la guardada, reaparece.
-  const speciesSlug = catalog.quickPicks.find((taxon) => taxon.id === species)?.slug ?? "";
-  const breed = species ? breedKind(speciesSlug) : "none";
-  const breedSuggestions = t.breedSuggestions[speciesSlug] ?? [];
 
   const birthError = errors.birth;
   const monthError = birthError === t.validation.birthMonthRequired ? birthError : undefined;
@@ -285,66 +261,7 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
   return (
     <>
       <div className={styles.step} hidden={hiddenUnless(1)}>
-        <FormField
-          id={id("name")}
-          label={t.name}
-          hint={wizard ? t.nameHint : undefined}
-          error={errors.name}
-          required
-        >
-          {(control) => (
-            <Input {...control} name="name" autoComplete="off" maxLength={60} defaultValue={values.name} />
-          )}
-        </FormField>
-
-        <RadioGroup
-          id={id("taxon")}
-          name="taxon"
-          legend={t.species}
-          appearance="chips"
-          options={speciesOptions}
-          defaultValue={values.taxonChoice}
-          error={listed ? undefined : errors.taxon}
-          onValueChange={setSpecies}
-          required
-        />
-        {listed ? (
-          <FormField id={id("taxon_listed")} label={t.speciesList} error={errors.taxon} required>
-            {(control) => (
-              <Select
-                {...control}
-                name="taxon_listed"
-                defaultValue={values.taxonListed ?? ""}
-                placeholder={t.speciesListPlaceholder}
-                options={catalog.groups.map((group) => ({
-                  label: group.name,
-                  options: group.taxa.map((taxon) => ({ value: taxon.id, label: taxon.name })),
-                }))}
-              />
-            )}
-          </FormField>
-        ) : null}
-        <Checkbox id={id("taxon_uncertain")} name="taxon_uncertain" label={t.uncertain} defaultChecked={values.uncertain} />
-        {breed === "none" ? null : (
-          <div key={species} className="enter">
-            <FormField
-              id={id("breed")}
-              label={<OptionalLabel>{t.breedLabels[breed]}</OptionalLabel>}
-              hint={breedSuggestions.length > 0 ? t.breedHint : t.varietyHint}
-              error={errors.breed}
-            >
-              {(control) => (
-                <Combobox
-                  {...control}
-                  name="breed"
-                  maxLength={BREED_MAX}
-                  suggestions={breedSuggestions}
-                  defaultValue={species === values.taxonChoice ? values.breed : undefined}
-                />
-              )}
-            </FormField>
-          </div>
-        )}
+        <KindFields uid={uid} values={values} errors={errors} catalog={catalog} hint={wizard} />
       </div>
 
       {/* Al editar, el orden sigue la maqueta de escritorio: sexo y esterilización antes del nacimiento. */}
@@ -518,15 +435,6 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
           </div>
         ) : null}
       </div>
-    </>
-  );
-}
-
-/** «Raza (opcional)»: la marca va dentro de la etiqueta, en peso normal. */
-function OptionalLabel({ children }: { children: string }) {
-  return (
-    <>
-      {children} <span className={styles.optional}>({getMessages().ui.optional})</span>
     </>
   );
 }

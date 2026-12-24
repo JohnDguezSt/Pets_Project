@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Icon } from "@/design-system/icons";
 import { appear, Blob, Loading, Skeleton } from "@/design-system/patterns";
@@ -13,10 +14,12 @@ import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/anima
 import { PetsViews } from "@/features/animals/PetsViews";
 import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
+import farewell from "@/features/farewell/Farewell.module.css";
 import { AppShell } from "@/features/shell/AppShell";
 import { ShellHeader } from "@/features/shell/ShellHeader";
 import { getMessages } from "@/i18n";
-import { type AnimalSummary, getMyTimeZone, listMyAnimals } from "@/server/animals";
+import { type AnimalSummary, countMyPastAnimals, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./page.module.css";
 
@@ -25,22 +28,24 @@ const t = getMessages().myPets;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
 /** Mis mascotas (M-01): los animales con los que la persona tiene un vínculo activo. */
-export default function MyPetsPage() {
+export default function MyPetsPage({ searchParams }: PageProps<"/mis-mascotas">) {
   return (
     <AppShell current="pets" tabBar>
       <Suspense fallback={<MyPetsLoading view="mosaic" />}>
-        <MyPetsInChosenView />
+        <MyPetsInChosenView searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );
 }
 
 /** Lee la vista elegida antes que los datos, para que el esqueleto ya sea el de esa vista. */
-async function MyPetsInChosenView() {
+type Props = Pick<PageProps<"/mis-mascotas">, "searchParams">;
+
+async function MyPetsInChosenView({ searchParams }: Props) {
   const view = parsePetsView((await cookies()).get(PETS_VIEW_COOKIE)?.value);
   return (
     <Suspense fallback={<MyPetsLoading view={view} />}>
-      <MyPets view={view} />
+      <MyPets view={view} searchParams={searchParams} />
     </Suspense>
   );
 }
@@ -84,15 +89,28 @@ function MyPetsLoading({ view }: { view: PetsView }) {
   );
 }
 
-async function MyPets({ view }: { view: PetsView }) {
+async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   const user = await requireUser("/mis-mascotas");
-  const [animals, timeZone] = await Promise.all([listMyAnimals(), getMyTimeZone(user.id)]);
+  const [animals, timeZone, past, query] = await Promise.all([
+    listMyAnimals(),
+    getMyTimeZone(user.id),
+    countMyPastAnimals(),
+    searchParams,
+  ]);
   const today = todayIn(timeZone);
+  const texts = getMessages().farewell.past;
+  // Quienes ya no están: un botón discreto en la cabecera, solo si hay alguien.
+  const pastLink =
+    past > 0 ? (
+      <Link href="/mis-mascotas/anteriores" className={`${farewell.round} ${appear}`} aria-label={texts.link(past)}>
+        <Icon name="wings" />
+      </Link>
+    ) : null;
 
   if (animals.length === 0) {
     return (
       <>
-        <ShellHeader title={title} />
+        <ShellHeader title={title} action={pastLink} />
         <section className={`${styles.empty} ${appear}`} aria-labelledby="empty-title">
           <div className={styles.emptyArt} aria-hidden="true">
             <Blob tone="amberSoft" shape={3} className={styles.emptyBlob} />
@@ -122,16 +140,18 @@ async function MyPets({ view }: { view: PetsView }) {
   };
 
   const celebrations = await listCelebrations(animals, today);
+  const back = animals.find((animal) => animal.id === query.volvio);
   return (
     <>
       <Celebrations items={celebrations} />
-      <ShellHeader title={title} subtitle={t.count(animals.length)} />
+      <ShellHeader title={title} subtitle={t.count(animals.length)} action={pastLink} />
       <PetsViews
         initial={view}
         action={<AddButton compact />}
         mosaic={<PetMosaic animals={animals} ageOf={ageOf} />}
         list={<PetList animals={animals} ageOf={ageOf} />}
       />
+      <ArrivalToast message={back ? texts.restored(back.name) : null} />
     </>
   );
 }

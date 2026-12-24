@@ -46,8 +46,8 @@ export function HealthTabs({
   /** Cambia cuando se llega de nuevo al perfil (p. ej. tras agregar una foto): entonces manda `initial`. */
   arrival: string;
   summary: ReactNode;
-  /** Tratamientos activos (hito 3). */
-  care: ReactNode;
+  /** Tratamientos activos (hito 3); null si ya no puede haberlos: falleció o está archivada. */
+  care: ReactNode | null;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor). */
   history: Record<Exclude<HistoryFilter, "tratamientos">, ReactNode> & { tratamientos: ReactNode | null };
   /** Su galería (cumpleaños, primer año y más fotos). */
@@ -167,8 +167,12 @@ export function HealthTabs({
       {panel(
         "health",
         <>
-          <h3 className={styles.sectionTitle}>{t.activeTitle}</h3>
-          {care}
+          {care ? (
+            <>
+              <h3 className={styles.sectionTitle}>{t.activeTitle}</h3>
+              {care}
+            </>
+          ) : null}
           <h3 id="historial" className={styles.sectionTitle}>
             {t.historyTitle}
           </h3>

@@ -136,11 +136,20 @@ export async function closeOtherSessions(): Promise<ActionError> {
   return error ? t.security.sessionsFailed : null;
 }
 
-/** Interruptor «Cumpleaños y festejos» de Avisos. */
-export async function setShowCelebrations(show: boolean): Promise<ActionError> {
+async function savePreference(column: "show_celebrations" | "show_remembrances", show: boolean): Promise<ActionError> {
   const user = await getCurrentUser();
   if (!user || typeof show !== "boolean") return t.unexpected;
-  if (!(await updateMyAccount(user.id, { show_celebrations: show }))) return t.unexpected;
+  if (!(await updateMyAccount(user.id, { [column]: show }))) return t.unexpected;
   revalidatePath("/", "layout");
   return null;
+}
+
+/** Interruptor «Cumpleaños y festejos» de Avisos. */
+export async function setShowCelebrations(show: boolean): Promise<ActionError> {
+  return savePreference("show_celebrations", show);
+}
+
+/** Interruptor «Recordar a quienes ya no están» de Avisos; apagado de entrada. */
+export async function setShowRemembrances(show: boolean): Promise<ActionError> {
+  return savePreference("show_remembrances", show);
 }

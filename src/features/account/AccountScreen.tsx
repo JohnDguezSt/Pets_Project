@@ -25,7 +25,7 @@ const sections: { key: AccountSection; href: "/cuenta/perfil" | "/cuenta/segurid
 /**
  * Pantallas de Cuenta (maqueta del hito 5). En escritorio, las secciones a la
  * izquierda y el contenido a la derecha; en móvil, `/cuenta` es el menú y cada
- * sección es una pantalla con «Volver».
+ * sección es una pantalla con «Volver». «Cerrar sesión» solo está en Perfil.
  */
 export function AccountScreen({ section, menu = false, children }: { section: AccountSection; menu?: boolean; children: ReactNode }) {
   const t = getMessages().account;
@@ -47,15 +47,17 @@ export function AccountScreen({ section, menu = false, children }: { section: Ac
             <Who />
           </Suspense>
           <AccountMenu current={section} menu={menu} />
-          <form action={signOut}>
-            <Button type="submit" variant="secondary" block>
-              <Icon name="logOut" />
-              {t.signOut}
-            </Button>
-          </form>
         </div>
         <div className={menu ? `${styles.content} ${styles.desktopOnly}` : styles.content}>
           <Suspense fallback={<FormLoading />}>{children}</Suspense>
+          {section === "profile" ? (
+            <form action={signOut}>
+              <Button type="submit" variant="secondary" block="mobile">
+                <Icon name="logOut" />
+                {t.signOut}
+              </Button>
+            </form>
+          ) : null}
         </div>
       </div>
     </AppShell>

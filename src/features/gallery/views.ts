@@ -120,7 +120,13 @@ const RECENT_YEARS = 5;
 const FRESH_DAYS = 7;
 
 /** Todas las fotos por año y, aparte, las de sus festejos. */
-export function gallerySections(photos: GalleryPhoto[], facts: CelebrationFacts, today: CivilDate): GallerySections {
+export function gallerySections(
+  photos: GalleryPhoto[],
+  facts: CelebrationFacts,
+  today: CivilDate,
+  /** Hasta cuándo cumplió años: hoy, o el día en que falleció. */
+  until: CivilDate = today,
+): GallerySections {
   const freshFrom = new Date(Date.UTC(today.year, today.month - 1, today.day - FRESH_DAYS)).toISOString().slice(0, 10);
   const newest = photos[0];
   const freshId = newest && newest.addedOn >= freshFrom ? newest.id : null;
@@ -145,7 +151,7 @@ export function gallerySections(photos: GalleryPhoto[], facts: CelebrationFacts,
     all.at(-1)!.tiles.push({ photoId: photo.id, label: event ?? date, event, day: date.replace(/( de)? \d{4}$/, "") });
   }
   const basis = yearlyBasis(facts);
-  const reached = yearsReached(facts, today);
+  const reached = yearsReached(facts, until);
   let years: GallerySections["years"] = null;
   if (basis) {
     const withPhoto = photos.flatMap((p) => (p.milestone?.kind === basis.kind ? [p.milestone.number] : []));
@@ -162,7 +168,7 @@ export function gallerySections(photos: GalleryPhoto[], facts: CelebrationFacts,
     if (tiles.length > 0) years = { kind: basis.kind, tiles };
   }
 
-  const monthsDone = monthsReached(facts, today);
+  const monthsDone = monthsReached(facts, until);
   const hasMonthPhotos = photos.some((photo) => photo.milestone?.kind === "month");
   const months =
     monthsDone !== null && (facts.monthly || hasMonthPhotos)

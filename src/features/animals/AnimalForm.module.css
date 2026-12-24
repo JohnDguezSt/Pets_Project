@@ -76,6 +76,10 @@
     line-height: 1.05;
   }
 
+  .introPast {
+    justify-self: center;
+  }
+
   .introTitle:focus {
     outline: none;
   }
@@ -163,7 +167,8 @@
         "art back"
         "art title"
         "art text"
-        "art start";
+        "art start"
+        "art past";
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: var(--space-8);
       align-content: center;
@@ -204,6 +209,11 @@
     .introStart {
       grid-area: start;
       place-self: start;
+    }
+
+    .introPast {
+      grid-area: past;
+      justify-self: start;
     }
 
     /* Editar: avatar a la izquierda y el formulario a la derecha */

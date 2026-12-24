@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { correoDePrueba } from "./helpers/correo";
-import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
-import { elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { cerrarSesion, CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
+import { cambiar, elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Cuenta de la persona contra Supabase LOCAL. Crean cuentas con correo, así
@@ -163,9 +163,8 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await sinViolaciones(page);
   const festejos = page.getByRole("switch", { name: "Cumpleaños y festejos" });
   await expect(festejos).toBeChecked();
-  await festejos.click();
+  await cambiar(festejos);
   await expect(festejos).not.toBeChecked();
-  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(festejos).not.toBeChecked();
 
@@ -174,9 +173,8 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await expect(page.getByText(/Max cumple/)).toHaveCount(0);
 
   await page.goto("/cuenta/avisos");
-  await festejos.click();
+  await cambiar(festejos);
   await expect(festejos).toBeChecked();
-  await page.waitForLoadState("networkidle");
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "¡Max cumple 3 años!" })).toBeVisible();
 });
@@ -201,7 +199,9 @@ test("en el teléfono, Cuenta es un menú y cada sección vuelve a él", async (
     await expect(menu).toBeVisible();
   }
   await sinViolaciones(page);
-  await page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true }).click();
+  // En el menú no está: solo dentro de Perfil.
+  await expect(page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true })).toHaveCount(0);
+  await cerrarSesion(page);
   await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toBeVisible();
   await page.goto("/cuenta");
   await expect(page).toHaveURL(/\/entrar\?siguiente=%2Fcuenta$/);
