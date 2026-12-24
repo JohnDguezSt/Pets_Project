@@ -23,3 +23,21 @@ export function FormLoading({ card = false }: { card?: boolean }) {
     </Loading>
   );
 }
+
+/** Esqueleto del formulario que en escritorio ocupa toda la página: tarjeta de foto y tarjetas de datos. */
+export function PageFormLoading() {
+  return (
+    <Loading label={getMessages().ui.loadingForm} className={`${styles.form} ${styles.page}`}>
+      <div className={styles.bar}>
+        <Skeleton shape="circle" className={styles.round} />
+        <Skeleton shape="line" width="45%" className={styles.title} />
+      </div>
+      <Skeleton className={styles.photo} />
+      <div className={styles.cards}>
+        <Skeleton className={styles.block} />
+        <Skeleton className={styles.block} />
+        <Skeleton className={styles.block} />
+      </div>
+    </Loading>
+  );
+}

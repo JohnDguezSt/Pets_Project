@@ -1,0 +1,17 @@
+@layer components {
+  .note {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .actions {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    gap: var(--space-3);
+    justify-content: flex-start;
+  }
+}

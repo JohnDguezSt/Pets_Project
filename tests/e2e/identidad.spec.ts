@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Raza, señas particulares y microchip contra Supabase LOCAL. Crean cuentas con
@@ -20,6 +20,7 @@ const microchip = (page: Page) => campo(page, /^Número de microchip/);
 test("alta con raza, señas y microchip: se ven en el perfil y se copian", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await crearCuentaConfirmada(page, correoDePrueba("identidad"));
+  await page.setViewportSize(TELEFONO);
   await page.goto("/mis-mascotas/nueva");
   await page.getByRole("button", { name: "Empezar" }).click();
   await campo(page, "Nombre").fill("Luna");
@@ -91,6 +92,7 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
 
 test("omitir el paso guarda sin señas ni microchip; después se agregan desde el perfil", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("identidad-omitir"));
+  await page.setViewportSize(TELEFONO);
   await page.goto("/mis-mascotas/nueva");
   await page.getByRole("button", { name: "Empezar" }).click();
   await campo(page, "Nombre").fill("Kira");

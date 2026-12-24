@@ -99,6 +99,23 @@
 
     /* Celebración de cumpleaños: confeti (lo lee el lienzo), sello con la edad y destellos */
     --color-altar-wall: var(--color-night-850); /* pared del altar */
+    --color-altar-glow-far: var(--color-night-820); /* luz sobre la pared, de lejos a cerca */
+    --color-altar-glow-mid: var(--color-night-780);
+    --color-altar-glow-near: var(--color-night-740);
+    --color-altar-frame: var(--color-wood-500);
+    --color-altar-frame-mat: var(--color-wood-200);
+    --color-altar-frame-back: var(--color-teal-100);
+    --color-altar-ledge: var(--color-violet-350); /* canto de la repisa */
+    --color-altar-cloth: var(--color-violet-700);
+    --color-altar-trim: var(--color-amber-400);
+    --color-altar-years: var(--color-amber-100);
+    --color-adopted-wall: var(--color-blue-200); /* pared de adoptados */
+    --color-adopted-photo: var(--color-blue-100); /* fondo de quien no tiene foto */
+    --color-adopted-line: var(--color-blue-250);
+    --color-adopted-ink: var(--color-blue-700); /* sello y botones */
+    --color-adopted-ink-hover: var(--color-blue-800);
+    --color-adopted-panel: var(--color-blue-600); /* zócalo */
+    --color-adopted-peg: var(--color-wood-500);
     --color-confetti-1: var(--color-amber-400);
     --color-confetti-2: var(--color-teal-400);
     --color-confetti-3: var(--color-violet-250);

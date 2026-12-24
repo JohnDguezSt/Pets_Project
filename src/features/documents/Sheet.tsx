@@ -16,6 +16,7 @@ export function Sheet({
   lead,
   onClose,
   locked = false,
+  wide = false,
   children,
 }: {
   open: boolean;
@@ -25,6 +26,8 @@ export function Sheet({
   onClose: () => void;
   /** Mientras algo se guarda no se puede cerrar. */
   locked?: boolean;
+  /** Ventana ancha en escritorio (p. ej. para encuadrar una foto). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -47,6 +50,7 @@ export function Sheet({
     <dialog
       ref={ref}
       className={styles.sheet}
+      data-wide={wide || undefined}
       aria-labelledby={titleId}
       onCancel={(event) => {
         if (locked) event.preventDefault();

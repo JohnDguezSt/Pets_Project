@@ -77,7 +77,14 @@
     transition: opacity var(--motion-glow) var(--easing-standard);
   }
 
-  .drawing[data-lit] .halo {
+  /* Una vela suelta, de pie en la repisa de «Recuerdos» */
+  .standing {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+
+  :is(.drawing, .standing)[data-lit] .halo {
     opacity: 0.9;
     animation: halo calc(var(--motion-halo) * (1 + 0.12 * var(--beat, 0))) ease-in-out calc(var(--motion-halo) * -0.37 * var(--beat, 0)) infinite;
   }
@@ -151,7 +158,7 @@
   @media (prefers-reduced-motion: reduce) {
     .flame,
     .drawing[data-lit] .glow,
-    .drawing[data-lit] .halo {
+    :is(.drawing, .standing)[data-lit] .halo {
       animation: none;
     }
   }

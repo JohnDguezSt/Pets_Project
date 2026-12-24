@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { todayIn } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
-import { findMyAnimalByMicrochip, getMyTimeZone } from "@/server/animals";
+import { findMyAnimalByMicrochip, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
 import type { AnimalField, AnimalFormState, AnimalFormValues } from "./form-state";
 import { type AnimalInput, animalSchema, readAnimalForm } from "./schemas";
+import { storePhoto, takenOnOf } from "./store-photo";
 
 const t = getMessages().animalForm;
 
@@ -69,9 +70,27 @@ function databaseError(code: string, values: AnimalFormValues, attempt: number):
 }
 
 /**
+ * Guarda la foto que se agregó en el mismo formulario (escritorio), si la hay.
+ * Devuelve false si no se pudo: los datos ya quedaron guardados y se avisa en el perfil.
+ */
+async function saveFormPhoto(animalId: string, formData: FormData): Promise<boolean> {
+  if (!formData.has("photo")) return true;
+  // Al reencuadrar se reemplaza la principal; cuál es lo dice la base, no el formulario.
+  const current =
+    formData.get("reframe") === "1" ? (await getMyAnimal(animalId))?.photoPath?.split("/")[1] : undefined;
+  const stored = await storePhoto(
+    animalId,
+    formData,
+    current ? { replaces: current } : { main: true, takenOn: await takenOnOf(formData.get("takenOn")) },
+  );
+  return typeof stored === "string";
+}
+
+/**
  * Registra un animal con create_animal(): la base toma la identidad de la
  * sesión (auth.uid()) y crea el animal y el vínculo de tutor en una sola
- * transacción. Aquí no se envía ningún identificador de persona.
+ * transacción. Aquí no se envía ningún identificador de persona. Desde la página
+ * única de escritorio (`one_page`) llega también la foto y se va directo al perfil.
  */
 export async function createAnimal(prev: AnimalFormState, formData: FormData): Promise<AnimalFormState> {
   const parsed = await parseAnimal(prev, formData);
@@ -93,8 +112,11 @@ export async function createAnimal(prev: AnimalFormState, formData: FormData): P
   });
   if (error) return databaseError(error.code, readAnimalForm(formData), prev.attempt + 1);
 
+  const onePage = formData.get("one_page") === "1";
+  const photoSaved = onePage ? await saveFormPhoto(animalId, formData) : true;
   // Vacía la caché del navegador para Mis mascotas y sus perfiles.
   revalidatePath("/mis-mascotas", "layout");
+  if (onePage) redirect(`/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${photoSaved ? "alta" : "alta-sin-foto"}`);
   redirect(`/mis-mascotas/${encodeURIComponent(animalId)}/foto?alta=1`);
 }
 
@@ -140,6 +162,7 @@ export async function updateAnimal(
     return { status: "error", message: t.errors.notAllowed, values, attempt };
   }
 
-  revalidatePath("/mis-mascotas", "layout");
-  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}?aviso=guardado`);
+  const photoSaved = await saveFormPhoto(animalId, formData);
+  revalidatePath("/", "layout");
+  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${photoSaved ? "guardado" : "guardado-sin-foto"}`);
 }

@@ -264,7 +264,8 @@ export function DocumentViewer({
           {canEdit ? (
             <>
               <li>
-                <Link href={`/mis-mascotas/${animalId}/documentos/${item.id}/editar`} className={menu.option}>
+                {/* Se cierra al tocar, no al ocultarse la pantalla: si no, a veces seguía abierto al volver. */}
+                <Link href={`/mis-mascotas/${animalId}/documentos/${item.id}/editar`} className={menu.option} onClick={onClose}>
                   <OptionContent icon="pencil" label={t.edit} />
                 </Link>
               </li>

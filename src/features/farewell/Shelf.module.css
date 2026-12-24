@@ -1,0 +1,801 @@
+/*
+ * «Recuerdos» (maqueta de escritorio, 2026-12-24): la pared, su encabezado y las
+ * repisas de quienes fallecieron. La de adoptados está en Adopted.module.css. Las medidas de la repisa grande van en --u: 1rem cuando cabe, y se
+ * encogen juntas en pantallas más angostas.
+ */
+@layer components {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .wall {
+    --bleed: var(--space-5);
+    --glow-x: 50%;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    margin-block-start: calc(-1 * var(--space-4));
+    margin-inline: calc(-1 * var(--bleed));
+    padding: var(--space-4) var(--bleed) 0;
+    border-end-start-radius: var(--radius-hero);
+    border-end-end-radius: var(--radius-hero);
+    background-color: var(--color-altar-wall);
+    transition: background-color var(--duration-base) var(--easing-standard);
+  }
+
+  /* Adoptados: pared de día, en azules */
+  .wall[data-room="adopted"] {
+    --color-surface-sunken: var(--color-surface-card);
+    --color-border-subtle: var(--color-adopted-line);
+    --color-border-strong: var(--color-adopted-ink);
+    --color-action-primary-bg: var(--color-adopted-ink);
+    --color-action-primary-bg-hover: var(--color-adopted-ink-hover);
+    --color-action-secondary-bg-hover: var(--color-adopted-photo);
+
+    overflow: clip;
+    background-color: var(--color-adopted-wall);
+    color: var(--color-text-primary);
+  }
+
+  .wall[data-look="glow"],
+  .wall[data-look="one"] {
+    overflow: hidden;
+    background-image: radial-gradient(
+      47rem 28rem at var(--glow-x) 56%,
+      var(--color-altar-glow-near) 40%,
+      var(--color-altar-glow-mid) 40.2% 70%,
+      var(--color-altar-glow-far) 70.2% 99.8%,
+      transparent 100%
+    );
+  }
+
+  /* En el teléfono la repisa ocupa todo: el resplandor no se alcanza a leer */
+  @media (width < 64rem) {
+    .wall[data-look="glow"] {
+      background-image: none;
+    }
+  }
+
+  .wall[data-look="many"] {
+    padding-block-end: var(--space-6);
+  }
+
+  .room {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ---------- Encabezado ---------- */
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .titles {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .title {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+  }
+
+  .intro {
+    display: none;
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .back,
+  .add {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    border: var(--border-width-control) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-altar-wall);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+
+  .back {
+    border-color: transparent;
+    background-color: var(--color-text-primary);
+    color: var(--color-altar-wall);
+  }
+
+  .wall[data-room="adopted"] .back {
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .addText {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .add:hover {
+      background-color: var(--color-action-secondary-bg-hover);
+    }
+  }
+
+  /* ---------- Marco ---------- */
+  .fit {
+    container-type: inline-size;
+  }
+
+  .frame {
+    display: block;
+    inline-size: var(--frame);
+    block-size: var(--stand);
+    padding: var(--space-1-5);
+    border: var(--space-1-5) solid var(--color-altar-frame);
+    border-radius: var(--space-3-5);
+    background-color: var(--color-altar-frame-mat);
+    transition: translate var(--duration-base) var(--easing-standard);
+  }
+
+  .frame > * {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--radius-1);
+    background-color: var(--color-altar-frame-back);
+    object-fit: cover;
+  }
+
+  .frame > svg {
+    padding: 27%;
+    color: var(--color-text-on-accent);
+    stroke-width: 1.4;
+  }
+
+  .vacant {
+    display: grid;
+    gap: var(--space-2);
+    place-content: center;
+    justify-items: center;
+    inline-size: var(--frame);
+    block-size: var(--stand);
+    padding: var(--space-2);
+    border: var(--space-1-5) dashed var(--color-border-strong);
+    border-radius: var(--space-3-5);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-140);
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--duration-base) var(--easing-standard);
+  }
+
+  @media (hover: hover) {
+    .vacant:hover {
+      background-color: var(--color-action-secondary-bg-hover);
+    }
+  }
+
+  .candles {
+    display: flex;
+    align-items: end;
+  }
+
+  .candle {
+    inline-size: calc(3.625 * var(--u));
+    block-size: calc(var(--candle) * var(--u));
+  }
+
+  /* ---------- Repisas ---------- */
+  .shelves {
+    --frame: 9.125rem;
+    --stand: 11.375rem;
+    --row: 17.25rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--frame), 1fr));
+    grid-auto-rows: var(--row);
+    margin: 0 calc(-1 * var(--bleed));
+    padding: 0 var(--space-2-5);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 var(--stand),
+      var(--color-altar-ledge) var(--stand) calc(var(--stand) + 0.5625rem),
+      var(--color-altar-cloth) calc(var(--stand) + 0.5625rem) calc(var(--stand) + 4.625rem),
+      transparent calc(var(--stand) + 4.625rem) var(--row)
+    );
+    list-style: none;
+  }
+
+  .shelves[data-small] {
+    --frame: 6.125rem;
+    --stand: 7.625rem;
+    --row: 13.25rem;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .place {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    min-inline-size: 0;
+    text-align: center;
+  }
+
+  @media (hover: hover) {
+    .place:hover .frame {
+      translate: 0 calc(-1 * var(--space-1));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .place:hover .frame {
+      translate: none;
+    }
+  }
+
+  .place > .candles,
+  .place[data-add],
+  .words {
+    display: none;
+  }
+
+  .plaque {
+    display: grid;
+    gap: var(--space-0-5);
+    justify-items: center;
+    max-inline-size: 100%;
+    margin-block-start: 1rem;
+    padding-inline: var(--space-1);
+    line-height: var(--line-height-125);
+  }
+
+  .name {
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Todo el lugar abre su recuerdo: el marco y la placa */
+  .name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--space-3-5);
+  }
+
+  .name:focus-visible {
+    outline: none;
+  }
+
+  .name:focus-visible::after {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(-1 * var(--focus-ring-offset));
+  }
+
+  .years {
+    color: var(--color-altar-years);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Uno solo (y el marco vacío) ---------- */
+  .one {
+    --frame: 10.625rem;
+    --stand: 13.25rem;
+    --u: 1rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: calc(-1 * var(--bleed));
+  }
+
+  .scene {
+    display: flex;
+    gap: var(--space-1);
+    align-items: end;
+    justify-content: center;
+  }
+
+  .ledge {
+    position: relative;
+    display: block;
+    block-size: 1.25rem;
+    background-color: var(--color-altar-ledge);
+  }
+
+  .ledge::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline: 0;
+    block-size: 1.625rem;
+    background: radial-gradient(circle at 1.25rem 0, var(--color-altar-trim) 1.1875rem, transparent 1.25rem) 0 0 / 2.5rem 1.625rem repeat-x;
+  }
+
+  .story {
+    display: grid;
+    gap: var(--space-3);
+    padding: 2.625rem var(--bleed) var(--space-6);
+    background-color: var(--color-altar-cloth);
+  }
+
+  .storyName {
+    font-size: var(--font-size-38);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-100);
+    overflow-wrap: anywhere;
+  }
+
+  .storyYears {
+    color: var(--color-altar-years);
+    font-family: var(--font-display);
+    font-size: var(--font-size-19);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-120);
+  }
+
+  .storyWords {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-semibold);
+    -webkit-line-clamp: 6;
+    line-height: var(--line-height-140);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+  }
+
+  .actions > .light {
+    --button-bg: var(--color-text-primary);
+    --button-bg-hover: var(--color-tile-violet);
+    --button-text: var(--color-altar-wall);
+  }
+
+  .one[data-empty] > .story {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .one[data-empty] p {
+    max-inline-size: 60ch;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .emptyTitle {
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  /* ---------- Muchas: pestañas, buscador y años ---------- */
+  .tools {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    margin-inline: calc(-1 * var(--bleed));
+    padding: var(--space-2-5) var(--bleed);
+    background-color: inherit;
+  }
+
+  /* Con poca altura (teléfono acostado) taparía las repisas. */
+  @media (height >= 40rem) {
+    .tools {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--layer-sticky);
+      border-end-start-radius: var(--radius-hero);
+      border-end-end-radius: var(--radius-hero);
+    }
+  }
+
+  .tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-inline-size: 28.75rem;
+    padding: var(--space-1);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    isolation: isolate;
+  }
+
+  .tabs::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-1);
+    inset-inline-start: var(--space-1);
+    z-index: var(--layer-base);
+    inline-size: calc(50% - var(--space-1));
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    transition: translate var(--motion-indicator) var(--easing-standard);
+  }
+
+  .wall[data-room="adopted"] .tabs::before {
+    translate: 100% 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tabs::before {
+      transition: none;
+    }
+  }
+
+  .tab {
+    --icon-size: var(--size-5);
+
+    position: relative;
+    z-index: var(--layer-base);
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--size-control-md);
+    padding: var(--space-1) var(--space-1-5);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    cursor: pointer;
+  }
+
+  .tab[aria-pressed="true"] {
+    color: var(--color-action-primary-text);
+  }
+
+  .search {
+    min-inline-size: 0;
+  }
+
+  .jumps {
+    display: flex;
+    gap: var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .jumps > button {
+    flex: none;
+    min-block-size: var(--size-control-md);
+    padding-inline: var(--space-2-5);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: background-color var(--duration-base) var(--easing-standard);
+  }
+
+  @media (hover: hover) {
+    .jumps > button:hover {
+      background-color: var(--color-action-secondary-bg-hover);
+    }
+  }
+
+  .yearList {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .year {
+    scroll-margin-block-start: 12.5rem;
+  }
+
+  .yearTitle {
+    margin-block-end: var(--space-3);
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .yearTitle > span {
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .none {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+    padding: var(--space-12) var(--space-5);
+    text-align: center;
+  }
+
+  /* ---------- Mientras carga ---------- */
+  .loading {
+    display: flex;
+    gap: var(--space-6);
+    justify-content: center;
+    padding-block-end: var(--space-10);
+  }
+
+  .loadingFrame {
+    inline-size: 9.125rem;
+    block-size: 11.375rem;
+    border-radius: var(--space-3-5);
+  }
+
+  @media (width >= 40rem) {
+    .shelves[data-small] {
+      --frame: 8.25rem;
+      --stand: 9.875rem;
+      --row: 16.375rem;
+
+      grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr));
+      padding-inline: var(--bleed);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .wall {
+      --bleed: var(--space-8);
+
+      margin-block-start: calc(-1 * var(--space-8));
+      padding-block-start: var(--space-8);
+    }
+
+    .wall[data-look="one"] {
+      --glow-x: 38%;
+    }
+
+    .title {
+      font-size: var(--font-size-38);
+    }
+
+    .intro {
+      display: block;
+    }
+
+    .add {
+      grid-auto-flow: column;
+      gap: var(--space-2);
+      inline-size: auto;
+      block-size: var(--size-button);
+      padding-inline: var(--space-6);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .addText {
+      display: inline;
+    }
+
+    /* Entre cuatro y ocho: las mismas repisas, más grandes */
+    .shelves:not([data-small], [data-big]) {
+      --frame: 12rem;
+      --stand: 15rem;
+      --row: 21.25rem;
+
+      padding-inline: var(--bleed);
+    }
+
+    /* Hasta tres: una repisa de lado a lado */
+    .shelves[data-big] {
+      --u: min(1rem, calc(100cqi / 80));
+
+      position: relative;
+      grid-template-rows: auto 1.25rem auto;
+      grid-template-columns: repeat(var(--places), auto);
+      grid-auto-rows: auto;
+      gap: 0 calc(2.125 * var(--u));
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+
+    .shelves[data-big]::before,
+    .shelves[data-big]::after {
+      content: "";
+      position: absolute;
+      inset: 0 -100vw;
+      grid-column: 1 / -1;
+    }
+
+    .shelves[data-big]::before {
+      grid-row: 3 / 4;
+      background: radial-gradient(circle at 1.25rem 0, var(--color-altar-trim) 1.1875rem, transparent 1.25rem) 50% 0 / 2.5rem 1.625rem repeat-x;
+      background-color: var(--color-altar-cloth);
+    }
+
+    .shelves[data-big]::after {
+      grid-row: 2 / 3;
+      background-color: var(--color-altar-ledge);
+    }
+
+    .shelves[data-big] > .place {
+      --frame: calc(15 * var(--u));
+      --stand: calc(18.375 * var(--u));
+
+      z-index: var(--layer-base);
+      grid-template-rows: subgrid;
+      grid-template-columns: auto auto;
+      grid-row: 1 / -1;
+      align-items: end;
+      align-content: normal;
+    }
+
+    .shelves[data-big] > .place:first-child {
+      --frame: calc(18.125 * var(--u));
+      --stand: calc(22.125 * var(--u));
+    }
+
+    .shelves[data-big] > .place[data-add] {
+      --frame: calc(10.625 * var(--u));
+      --stand: calc(12.75 * var(--u));
+
+      display: grid;
+    }
+
+    .shelves[data-big] :is(.frame, .vacant),
+    .one :is(.frame, .vacant) {
+      padding: var(--space-2);
+      border-width: 0.5625rem;
+      border-radius: var(--radius-4);
+    }
+
+    .shelves[data-big] :is(.frame, .vacant, .plaque) {
+      grid-column: 2;
+    }
+
+    .place > .candles {
+      display: flex;
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    .shelves[data-big] .plaque {
+      grid-row: 3;
+      gap: var(--space-1-5);
+      align-self: start;
+      inline-size: calc(var(--frame) + 2 * var(--u));
+      max-inline-size: none;
+      margin-inline: calc(-1 * var(--u));
+      padding-block: 1.75rem var(--space-8);
+      margin-block-start: 0;
+    }
+
+    .shelves[data-big] .name {
+      font-size: var(--font-size-26);
+      font-weight: var(--font-weight-extrabold);
+    }
+
+    .shelves[data-big] .years {
+      font-family: var(--font-display);
+      font-size: var(--font-size-17);
+    }
+
+    .words {
+      display: -webkit-box;
+      overflow: hidden;
+      font-weight: var(--font-weight-semibold);
+      -webkit-line-clamp: 3;
+      line-height: var(--line-height-140);
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+    }
+
+    /* Uno solo: sus palabras junto al marco, sobre la repisa */
+    .one {
+      --u: min(1rem, calc(100cqi / 80));
+      --frame: calc(20.625 * var(--u));
+      --stand: calc(25.25 * var(--u));
+
+      margin-inline: 0;
+    }
+
+    .one:not([data-empty]) {
+      grid-template-rows: auto 1.25rem 4.625rem;
+      grid-template-columns: auto minmax(0, 35rem);
+      column-gap: calc(3 * var(--u));
+      justify-content: center;
+    }
+
+    .one:not([data-empty])::after {
+      content: "";
+      grid-row: 3;
+      grid-column: 1 / -1;
+      margin-inline: -100vw;
+      background-color: var(--color-altar-cloth);
+    }
+
+    .ledge {
+      z-index: var(--layer-base);
+      grid-row: 2;
+      grid-column: 1 / -1;
+      margin-inline: -100vw;
+    }
+
+    .ledge::after {
+      z-index: var(--layer-base);
+      background-position-x: 50%;
+    }
+
+    .one:not([data-empty]) > .story {
+      grid-row: 1;
+      grid-column: 2;
+      gap: var(--space-3-5);
+      align-content: center;
+      padding: 0 0 var(--space-8);
+      background: none;
+    }
+
+    .one[data-empty] {
+      --frame: calc(15.625 * var(--u));
+      --stand: calc(19 * var(--u));
+    }
+
+    .one[data-empty] > .story {
+      margin-inline: calc(-1 * var(--bleed));
+    }
+
+    .storyName {
+      font-size: clamp(2.75rem, 5.3cqi, 4.25rem);
+    }
+
+    .storyYears {
+      font-size: var(--font-size-24);
+    }
+
+    .storyWords {
+      font-size: var(--font-size-24);
+      -webkit-line-clamp: 4;
+      line-height: var(--line-height-130);
+    }
+
+    .tools {
+      grid-template-columns: 25rem minmax(12rem, 1fr) auto;
+      gap: var(--space-3-5);
+      align-items: center;
+    }
+
+    .tab {
+      font-size: var(--font-size-16);
+    }
+
+    .jumps {
+      max-inline-size: 28rem;
+    }
+
+    .year {
+      scroll-margin-block-start: 5.5rem;
+    }
+
+    .loadingFrame {
+      inline-size: 15rem;
+      block-size: 18.375rem;
+    }
+  }
+}

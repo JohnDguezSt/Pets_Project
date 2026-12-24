@@ -14,6 +14,7 @@ import {
 import { breedKind } from "@/domain/animals/breed";
 import { formatMicrochip } from "@/domain/animals/microchip";
 import { AdSlot } from "@/features/ads/AdSlot";
+import { AddedNotice } from "@/features/animals/AddedNotice";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { factsOf } from "@/features/celebrations/model";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
@@ -224,13 +225,14 @@ async function Profile({
     getDocumentUsage(),
   ]);
   if (!animal) notFound();
-  /** Falleció o está archivada: se consulta, pero ya no se registra. */
+  /** Falleció o fue adoptada: se consulta, pero ya no se registra. */
   const gone = animal.status !== "active";
   const altar = animal.status === "deceased" ? await getAltar(animal.id) : null;
 
   const editHref = `/mis-mascotas/${animal.id}/editar` as const;
   const notice = {
     guardado: t.saved,
+    "guardado-sin-foto": t.savedNoPhoto,
     foto: t.photoSaved,
     fotos: t.photosSaved,
     "sin-foto": t.photoRemoved,
@@ -357,7 +359,16 @@ async function Profile({
     />
   );
 
+  const added = query.aviso === "alta" || query.aviso === "alta-sin-foto";
   const profile = (
+    <>
+    {added ? (
+      <AddedNotice
+        name={animal.name}
+        photoFailed={query.aviso === "alta-sin-foto"}
+        vaccineHref={animal.canEdit ? `/mis-mascotas/${animal.id}/registrar/vacuna` : undefined}
+      />
+    ) : null}
     <div className={`${styles.profile} ${appear}`}>
       <div className={styles.side}>
       <div>
@@ -365,7 +376,7 @@ async function Profile({
         <PhotoCarousel className={styles.photo} />
         <div className={styles.heroBar}>
           <Link
-            href={gone ? "/mis-mascotas/anteriores" : "/mis-mascotas"}
+            href={gone ? "/mis-mascotas/anteriores?ver=adoptados" : "/mis-mascotas"}
             className={styles.round}
             aria-label={gone ? getMessages().farewell.memory.back : t.back}
           >
@@ -427,15 +438,15 @@ async function Profile({
         </div>
 
         {notice ? (
-          <Alert tone="success" announce="polite">
+          <Alert tone={query.aviso === "guardado-sin-foto" ? "warning" : "success"} announce="polite">
             {notice}
           </Alert>
         ) : null}
 
         {gone ? (
           <div className={styles.archived}>
-            <span>{getMessages().farewell.past.sheetTitle(animal.name)}</span>
-            {animal.isTutor ? <RestoreButton animalId={animal.id} /> : null}
+            <span>{getMessages().farewell.past.profileNotice(animal.name, themOf(animal))}</span>
+            {animal.isTutor ? <RestoreButton animalId={animal.id} size="sm" /> : null}
           </div>
         ) : null}
 
@@ -503,13 +514,14 @@ async function Profile({
                 hasTreatment={treatments.some((item) => item.status === "active")}
               />
               {animal.canEdit ? (
-                <FarewellOptions look="link" animalId={animal.id} name={animal.name} them={themOf(animal)} />
+                <FarewellOptions look="link" animal={animal} />
               ) : null}
             </>,
           )}
         </section>
       </div>
     </div>
+    </>
   );
 
   return (

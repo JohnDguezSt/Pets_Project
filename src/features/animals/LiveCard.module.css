@@ -1,0 +1,124 @@
+@layer components {
+  .card {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    aspect-ratio: 1 / 1.12;
+    border-radius: var(--radius-hero);
+    background-color: var(--color-accent-teal);
+  }
+
+  .blob {
+    inset-block-start: 10%;
+    inline-size: 82%;
+    block-size: 62%;
+  }
+
+  .circle {
+    --icon-size: 4.5rem;
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 9.375rem;
+    block-size: 9.375rem;
+    margin-block-start: -22%;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-action-primary-bg);
+  }
+
+  .photo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .species {
+    --icon-size: var(--size-icon-sm);
+
+    position: absolute;
+    inset-block-start: var(--space-4);
+    inset-inline-start: var(--space-4);
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .glass {
+    position: absolute;
+    inset-inline: var(--space-3-5);
+    inset-block-end: var(--space-3-5);
+    display: grid;
+    gap: var(--space-0-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-glass-bg);
+    color: var(--color-glass-text);
+    backdrop-filter: blur(var(--blur-glass));
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    .glass {
+      background-color: var(--color-glass-bg-solid);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background-color: var(--color-glass-bg-solid);
+      backdrop-filter: none;
+    }
+  }
+
+  .name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .detail {
+    color: var(--color-glass-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .button {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--size-target-touch);
+    margin-block-start: var(--space-2-5);
+    padding: var(--space-1) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-glass-action-bg);
+    color: var(--color-glass-action-text);
+    font: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  .button:disabled {
+    cursor: progress;
+  }
+}

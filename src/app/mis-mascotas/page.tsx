@@ -99,11 +99,11 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   ]);
   const today = todayIn(timeZone);
   const texts = getMessages().farewell.past;
-  // Quienes ya no están: un botón discreto en la cabecera, solo si hay alguien.
+  // Recuerdos (fallecieron o fueron adoptados): un botón discreto en la cabecera, solo si hay alguien.
   const pastLink =
     past > 0 ? (
       <Link href="/mis-mascotas/anteriores" className={`${farewell.round} ${appear}`} aria-label={texts.link(past)}>
-        <Icon name="wings" />
+        <Icon name="heartFrame" />
       </Link>
     ) : null;
 

@@ -166,6 +166,61 @@
     display: none;
   }
 
+  .options[data-appearance="chips"] .tileIcon {
+    display: none;
+  }
+
+  /* Cuadros (escritorio): icono arriba y texto abajo, a todo el ancho */
+  @media (width >= 64rem) {
+    .options[data-tiles] {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-2-5);
+    }
+
+    .options[data-tiles] .label {
+      display: grid;
+      flex: 1;
+      gap: var(--space-2);
+      align-content: center;
+      justify-items: center;
+      min-block-size: 6.125rem;
+      padding: var(--space-2) var(--space-1);
+      border-color: var(--color-border-subtle);
+      border-radius: var(--radius-panel);
+      background-color: var(--color-surface-page);
+      line-height: var(--line-height-120);
+      text-align: center;
+      transition:
+        background-color var(--duration-base) var(--easing-standard),
+        color var(--duration-base) var(--easing-standard);
+    }
+
+    .options[data-tiles] .optionIcon,
+    .options[data-tiles] .radio:checked + .label .optionIcon {
+      --icon-size: 2rem;
+
+      display: block;
+    }
+
+    /* El cuadro lleno y su icono ya marcan la elección; en contraste forzado, un borde. */
+    .options[data-tiles] .radio:checked + .label::before {
+      display: none;
+    }
+
+    @media (forced-colors: active) {
+      .options[data-tiles] .radio:checked + .label {
+        outline: var(--border-width-thick) solid Highlight;
+      }
+    }
+  }
+
+  @media (width >= 96rem) {
+    .options[data-tiles] {
+      grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+    }
+  }
+
   /* Barra de opciones del mismo ancho; la elegida se rellena de violeta. */
   .options[data-appearance="segments"] {
     display: grid;

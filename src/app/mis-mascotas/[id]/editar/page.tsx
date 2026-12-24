@@ -9,7 +9,6 @@ import { AnimalForm } from "@/features/animals/AnimalForm";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { ScreenBar } from "@/features/animals/ScreenBar";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
-import { themOf } from "@/features/farewell/them";
 import { formValuesFrom } from "@/features/animals/form-values";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -19,8 +18,9 @@ import {
   getSpeciesCatalog,
 } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { signedPhotoUrls } from "@/server/photos";
 import styles from "./page.module.css";
-import { FormLoading } from "@/features/forms/FormLoading";
+import { PageFormLoading } from "@/features/forms/FormLoading";
 
 const t = getMessages().animalProfile;
 
@@ -32,7 +32,7 @@ export default function EditAnimalPage(
 ) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<PageFormLoading />}>
         <Edit {...props} />
       </Suspense>
     </AppShell>
@@ -50,6 +50,10 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
   // Sin vínculo de tutor tampoco se ofrece editar; la base lo impediría de todos modos.
   if (!animal || !animal.canEdit) notFound();
 
+  // Para reencuadrar en la página de escritorio: la original si existe; si no, la grande.
+  const original = animal.photoPath
+    ? (await signedPhotoUrls([animal.photoPath], "original")).get(animal.photoPath)
+    : undefined;
   const today = todayIn(timeZone);
   const profileHref = `/mis-mascotas/${animal.id}`;
   return (
@@ -62,6 +66,12 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
       catalog={catalog}
       today={toIsoDate(today)}
       initialValues={formValuesFrom(animal, catalog, today)}
+      page={{
+        title: t.editTitle(animal.name),
+        back: profileHref,
+        photo: animal.photoUrl ? { url: animal.photoUrl, source: original ?? animal.photoUrl } : undefined,
+        aside: <FarewellOptions look="aside" animal={animal} />,
+      }}
       header={
         <>
           <ScreenBar
@@ -90,7 +100,9 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
         </>
       }
     />
-    <FarewellOptions look="card" animalId={animal.id} name={animal.name} them={themOf(animal)} />
+    <div className={styles.farewell}>
+      <FarewellOptions look="card" animal={animal} />
+    </div>
     </>
   );
 }

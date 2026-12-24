@@ -80,6 +80,19 @@ export async function prepareUpload(photo: EditablePhoto, crop: Crop): Promise<{
   return { blob, crop: [Math.round(sx), Math.round(sy), side].join(",") };
 }
 
+/** Lado de la vista previa del recorte en el formulario. */
+const PREVIEW_SIDE = 960;
+
+/** Vista previa (URL blob:) del cuadrado elegido; el recorte que se guarda lo hace el servidor. */
+export async function cropPreview(photo: EditablePhoto, crop: Crop): Promise<string | null> {
+  const { sx, sy, size } = cropRect(photo, crop);
+  const side = Math.min(PREVIEW_SIDE, Math.max(1, Math.round(size)));
+  const { canvas, context } = newCanvas(side, side);
+  if (!context) return null;
+  context.drawImage(photo.canvas, sx, sy, size, size, 0, 0, side, side);
+  return (await withUrl(canvas))?.url ?? null;
+}
+
 /**
  * Reduce la foto en el navegador antes de enviarla cuando no se pudo abrir en
  * el editor: menos datos móviles y por debajo del límite de Vercel. Si el

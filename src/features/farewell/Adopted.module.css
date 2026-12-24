@@ -1,0 +1,402 @@
+/* Pared de adoptados (maqueta de «Recuerdos», 2026-12-24): fotos instantáneas colgadas de un hilo, con su sello. */
+@layer components {
+  .hung {
+    --photo: 9.75rem;
+    --row: 16.125rem;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: var(--row);
+    margin: 0 calc(-1 * var(--bleed));
+    padding: 0 var(--space-3);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 0.75rem,
+      var(--color-surface-card) 0.75rem 0.9375rem,
+      transparent 0.9375rem var(--row)
+    );
+    list-style: none;
+  }
+
+  .hung[data-small] {
+    --photo: 6.5rem;
+    --row: 12rem;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline: var(--space-2-5);
+  }
+
+  .hung[data-alone] {
+    --photo: 14.625rem;
+    --row: 22rem;
+
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .place {
+    --turn: -2.4deg;
+
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    padding-block-start: 0.875rem;
+  }
+
+  .place:nth-child(5n + 2) {
+    --turn: 1.8deg;
+  }
+
+  .place:nth-child(5n + 3) {
+    --turn: -1.2deg;
+  }
+
+  .place:nth-child(5n + 4) {
+    --turn: 2.2deg;
+  }
+
+  .place:nth-child(5n) {
+    --turn: -1.7deg;
+  }
+
+  /* La pinza */
+  .place::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    z-index: var(--layer-sticky);
+    inline-size: 0.75rem;
+    block-size: 1.875rem;
+    border-radius: var(--radius-1);
+    background-color: var(--color-adopted-peg);
+  }
+
+  .polaroid {
+    --edge: 0.5625rem;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    inline-size: var(--photo);
+    max-inline-size: 100%;
+    padding: var(--edge) var(--edge) var(--space-2-5);
+    border: 0;
+    border-radius: 0.3125rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font: inherit;
+    line-height: var(--line-height-125);
+    text-align: center;
+    rotate: var(--turn, -2deg);
+    transform-origin: 50% 0;
+    transition: rotate var(--duration-base) var(--easing-standard);
+  }
+
+  .told > .polaroid {
+    padding-block-end: 0.875rem;
+    outline: var(--border-width-control) solid var(--color-border-subtle);
+  }
+
+  .hung[data-small] .polaroid {
+    --edge: 0.4375rem;
+  }
+
+  button.polaroid {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    button.polaroid:hover {
+      rotate: 0deg;
+    }
+  }
+
+  .photo {
+    display: block;
+    overflow: hidden;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    border-radius: 0.1875rem;
+    background-color: var(--color-adopted-photo);
+  }
+
+  .photo > * {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .photo > svg {
+    padding: 27%;
+    stroke-width: 1.4;
+  }
+
+  .photo[data-vacant] {
+    border: 0.1875rem dashed var(--color-adopted-line);
+    color: var(--color-adopted-panel);
+  }
+
+  .name {
+    max-inline-size: 100%;
+    margin-block-start: var(--space-2-5);
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .since {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .polaroid[data-big] .name {
+    margin-block-start: var(--space-3);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  /* Sobre la esquina de la foto */
+  .seal {
+    --seal: 5.5rem;
+
+    position: absolute;
+    inset-block-start: calc(var(--photo) - 0.88 * var(--seal));
+    inset-inline-end: -0.5rem;
+    inline-size: var(--seal);
+    block-size: var(--seal);
+    font-family: var(--font-display);
+    rotate: -13deg;
+  }
+
+  [data-alone] .seal {
+    --seal: 7.25rem;
+
+    inset-inline-end: -1.125rem;
+  }
+
+  .stamp {
+    position: absolute;
+    inset-block-start: calc(var(--photo) - 1.875rem);
+    inset-inline-end: -0.1875rem;
+    padding: var(--space-1) 0.3125rem;
+    border: var(--border-width-thick) solid var(--color-adopted-ink);
+    border-radius: var(--radius-1);
+    background-color: var(--color-surface-card);
+    color: var(--color-adopted-ink);
+    font-family: var(--font-display);
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-100);
+    rotate: -7deg;
+  }
+
+  .skirting {
+    display: block;
+    block-size: 4.5rem;
+    margin-inline: calc(-1 * var(--bleed));
+    border-block-start: 0.75rem solid var(--color-surface-card);
+    background: repeating-linear-gradient(90deg, var(--color-adopted-panel) 0 5.75rem, var(--color-adopted-ink) 5.75rem 6rem);
+  }
+
+  /* ---------- Junto a la foto ---------- */
+  .story {
+    display: grid;
+    gap: var(--space-3);
+    align-content: center;
+    padding-block-end: var(--space-6);
+  }
+
+  .story[data-center] {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .storyName {
+    font-size: var(--font-size-38);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-100);
+    overflow-wrap: anywhere;
+  }
+
+  .emptyTitle {
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .storySince {
+    color: var(--color-adopted-ink-hover);
+    font-family: var(--font-display);
+    font-size: var(--font-size-19);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-125);
+  }
+
+  .storyText {
+    max-inline-size: 35rem;
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+  }
+
+  /* ---------- Ventanas: la foto con su sello y qué pasa con su ficha ---------- */
+  .told {
+    --photo: 11.25rem;
+
+    display: grid;
+    gap: var(--space-6);
+    justify-items: center;
+    padding-block: var(--space-1) var(--space-3);
+  }
+
+  .told .seal {
+    --seal: 6.25rem;
+
+    inset-block-start: calc(var(--photo) - 0.75 * var(--seal));
+    inset-inline-end: -1.25rem;
+  }
+
+  .toldText {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .toldTitle {
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .choices {
+    display: flex;
+    flex-flow: column-reverse;
+    gap: var(--space-2-5);
+  }
+
+  @media (width >= 40rem) {
+    .hung:not([data-small], [data-alone]) {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 18rem));
+      justify-content: center;
+    }
+
+    .hung[data-small] {
+      --photo: 9.75rem;
+      --row: 15.625rem;
+
+      grid-template-columns: repeat(auto-fill, minmax(10.75rem, 1fr));
+      padding-inline: var(--bleed);
+    }
+
+    .hung[data-small] .polaroid {
+      --edge: 0.625rem;
+    }
+
+    .hung[data-small] .name {
+      font-size: var(--font-size-17);
+    }
+
+    .hung[data-small] .since {
+      font-size: var(--font-size-14);
+    }
+
+    .stamp {
+      inset-block-start: calc(var(--photo) - 2.125rem);
+      inset-inline-end: var(--space-1);
+      font-size: var(--font-size-13);
+    }
+
+    .choices {
+      flex-flow: row wrap;
+      justify-content: end;
+    }
+
+    .told {
+      --photo: 13.125rem;
+
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 2.75rem;
+      align-items: center;
+      padding-inline: var(--space-3) var(--space-1);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .hung:not([data-small]) {
+      --photo: 18.125rem;
+      --row: 26.5rem;
+    }
+
+    .hung:not([data-small], [data-alone]) {
+      grid-template-columns: repeat(auto-fit, minmax(19.5rem, 22.5rem));
+    }
+
+    .hung:not([data-small]) .polaroid {
+      --edge: 0.9375rem;
+
+      padding-block-end: var(--space-5);
+    }
+
+    .hung:not([data-small]) .name {
+      margin-block-start: 1.125rem;
+      font-size: var(--font-size-28);
+    }
+
+    .hung:not([data-small]) .since {
+      font-size: var(--font-size-16);
+    }
+
+    .hung .seal,
+    [data-alone] .seal {
+      --seal: 8rem;
+
+      inset-block-start: calc(var(--photo) - 0.75 * var(--seal));
+      inset-inline-end: -1.375rem;
+    }
+
+    .one {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      margin-inline: calc(-1 * var(--bleed));
+      background: linear-gradient(to bottom, transparent 0.75rem, var(--color-surface-card) 0.75rem 0.9375rem, transparent 0.9375rem);
+    }
+
+    .one > .hung {
+      --photo: min(20.625rem, 34vw - 8rem);
+      --row: 29rem;
+
+      justify-items: end;
+      margin: 0;
+      padding: 0 var(--space-10) 0 var(--bleed);
+      background: none;
+    }
+
+    .one > .story {
+      gap: var(--space-3-5);
+      padding: 0 var(--bleed) var(--space-12) var(--space-6);
+    }
+
+    .storyName {
+      font-size: clamp(2.75rem, 4.5vw, 4.25rem);
+    }
+
+    .storySince {
+      font-size: var(--font-size-24);
+    }
+
+    .skirting {
+      block-size: 6rem;
+    }
+  }
+}

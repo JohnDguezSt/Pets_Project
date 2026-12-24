@@ -34,7 +34,46 @@
     block-size: var(--size-button);
   }
 
+  .cards {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .block {
+    block-size: 7rem;
+    border-radius: var(--radius-card);
+  }
+
+  .photo {
+    display: none;
+  }
+
   @media (width >= 64rem) {
+    .page {
+      grid-template-columns: clamp(15rem, 26vw, 26.875rem) minmax(0, 1fr);
+      gap: var(--space-5) 1.75rem;
+      align-items: start;
+    }
+
+    .page .bar {
+      grid-column: 1 / -1;
+    }
+
+    .page .title {
+      max-inline-size: 18rem;
+    }
+
+    .photo {
+      display: block;
+      block-size: auto;
+      aspect-ratio: 1 / 1.12;
+      border-radius: var(--radius-hero);
+    }
+
+    .page .block {
+      block-size: 14rem;
+    }
+
     .form[data-card] {
       max-inline-size: 37.5rem;
       margin-inline: auto;

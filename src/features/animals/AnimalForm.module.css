@@ -128,11 +128,26 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  /* Pasos ocultos: `hidden` debe ganar al display de estas clases. */
-  .intro[hidden],
-  .form[hidden],
-  .step[hidden] {
+  .cards {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  /* Solo de la página de escritorio */
+  .pageBar,
+  .aside,
+  .cardTitle,
+  .wideOnly {
     display: none;
+  }
+
+  /* Pasos que no tocan: solo existen en móvil; en escritorio se ve todo. */
+  @media (width < 64rem) {
+    .intro[data-off],
+    .form[data-off],
+    .step[data-off] {
+      display: none;
+    }
   }
 
   .actions {
@@ -141,108 +156,128 @@
     margin-block-start: var(--space-2);
   }
 
-  /* Escritorio: el alta y la edición van en tarjetas centradas (maqueta, sección 6). */
+  /* Escritorio: todo en una página, con la tarjeta viva a la izquierda. */
   @media (width >= 64rem) {
-    .wizard,
-    .edit {
-      position: relative;
-      margin-inline: auto;
+    .bar,
+    .intro,
+    .phoneHeader,
+    .phoneOnly,
+    .actions {
+      display: none;
+    }
+
+    .wideOnly {
+      display: revert;
+    }
+
+    .form {
+      grid-template-columns: clamp(15rem, 26vw, 26.875rem) minmax(0, 1fr);
+      gap: var(--space-5) 1.75rem;
+      align-items: start;
+    }
+
+    /* El título y «Registrar» siguen a la vista al bajar. */
+    .pageBar {
+      position: sticky;
+      z-index: var(--layer-sticky);
+      inset-block-start: 0;
+      display: flex;
+      grid-column: 1 / -1;
+      gap: var(--space-3-5);
+      align-items: center;
+      margin-block: calc(-1 * var(--space-2-5));
+      padding-block: var(--space-2-5);
+      background-color: var(--color-surface-page);
+    }
+
+    .pageTitle {
+      flex: 1;
+      min-inline-size: 0;
+      font-size: var(--font-size-38);
+      font-weight: var(--font-weight-extrabold);
+      line-height: var(--line-height-110);
+      overflow-wrap: anywhere;
+    }
+
+    .aside {
+      position: sticky;
+      inset-block-start: 5.5rem;
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .cards > * {
+      grid-column: 1 / -1;
+    }
+
+    .step {
+      align-content: start;
+      padding: var(--space-6);
       border: var(--border-width-control) solid var(--color-border-subtle);
-      border-radius: var(--radius-hero);
+      border-radius: var(--radius-card);
       background-color: var(--color-surface-card);
     }
 
-    .wizard {
-      max-inline-size: 37.5rem;
-      padding: var(--space-8);
+    .cardTitle {
+      display: block;
+      font-size: var(--font-size-24);
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-110);
     }
 
-    /* Entrada «¿Nueva mascota?»: arte a la izquierda y texto a la derecha */
-    .wizard[data-intro] {
-      max-inline-size: 53.75rem;
+    .cardTitle .optional {
+      font-family: var(--font-body);
+      font-size: var(--font-size-16);
     }
 
-    .intro {
-      grid-template-areas:
-        "art back"
-        "art title"
-        "art text"
-        "art start"
-        "art past";
+    /* Nombre y raza en la misma fila; la especie, a todo el ancho */
+    .who {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--space-8);
-      align-content: center;
-      align-items: center;
     }
 
-    .intro > .round {
-      grid-area: back;
-      align-self: end;
+    .who > * {
+      grid-column: 1 / -1;
     }
 
-    .introArt {
-      grid-area: art;
-      block-size: 18.75rem;
+    .who > .cardTitle {
+      grid-row: 1;
     }
 
-    .introBlob {
-      inline-size: 16.25rem;
-      block-size: 13.125rem;
+    .who > .cardTitle + * {
+      grid-row: 2;
+      grid-column: 1;
     }
 
-    .introCircle {
-      --icon-size: var(--size-16);
-
-      inline-size: 8.125rem;
-      block-size: 8.125rem;
-    }
-
-    .introTitle {
-      grid-area: title;
-      font-size: 2.75rem;
-    }
-
-    .intro > .secondary {
-      grid-area: text;
-    }
-
-    .introStart {
-      grid-area: start;
-      place-self: start;
-    }
-
-    .introPast {
-      grid-area: past;
-      justify-self: start;
-    }
-
-    /* Editar: avatar a la izquierda y el formulario a la derecha */
-    .edit {
-      grid-template-columns: 12.5rem minmax(0, 1fr);
-      gap: var(--space-5) 1.75rem;
-      align-items: start;
-      max-inline-size: 53.75rem;
-      padding: 1.75rem var(--space-8);
-    }
-
-    :where(.edit) > * {
+    .who > .breed {
+      grid-row: 2;
       grid-column: 2;
     }
 
-    .birthRow {
+    .identity {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-4);
       align-items: start;
     }
 
-    .edit .actions {
-      justify-items: end;
+    .identity > .cardTitle,
+    .identity > .repeated {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Con espacio, nacimiento y sexo van lado a lado. */
+  @media (width >= 80rem) {
+    .cards > .half {
+      grid-column: span 1;
     }
 
-    /* Alta: la acción principal a la derecha y «Omitir» a su izquierda */
-    .wizard .actions {
-      display: flex;
-      flex-direction: row-reverse;
+    /* Al editar son tres: señas, alergias y microchip. */
+    .edit .identity {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 }

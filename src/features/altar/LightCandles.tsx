@@ -9,7 +9,17 @@ import { lightCandles } from "./actions";
 import styles from "./Altar.module.css";
 
 /** «Encender las velas», o cuánto duran si ya lo están. Se apagan solas, sin avisos. */
-export function LightCandles({ animalId, candles, lit }: { animalId: string; candles: number; lit: boolean }) {
+export function LightCandles({
+  animalId,
+  candles,
+  lit,
+  variant,
+}: {
+  animalId: string;
+  candles: number;
+  lit: boolean;
+  variant?: "secondary";
+}) {
   const t = getMessages().altar;
   const [pending, run] = useTransition();
   const { toast, notify } = useToast();
@@ -23,6 +33,7 @@ export function LightCandles({ animalId, candles, lit }: { animalId: string; can
       ) : (
         <Button
           block="mobile"
+          variant={variant}
           loading={pending}
           loadingLabel={t.lighting}
           onClick={() =>
