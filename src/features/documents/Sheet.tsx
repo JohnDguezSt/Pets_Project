@@ -52,8 +52,10 @@ export function Sheet({
         if (locked) event.preventDefault();
       }}
       onClose={onClose}
-      // Tocar fuera de la hoja (el fondo) la cierra.
+      // Tocar fuera de la hoja (el fondo) la cierra. Un enlace también, antes de salir: si no,
+      // al volver a esta pantalla (que Next conserva) podría reabrirse.
       onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest("a")) onClose();
         if (event.target === event.currentTarget && !locked) ref.current?.close();
       }}
     >
