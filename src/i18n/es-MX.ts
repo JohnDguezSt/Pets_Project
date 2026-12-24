@@ -1417,6 +1417,7 @@ export const esMX = {
     toastExtra: "Dosis extra registrada.",
     undo: "Deshacer",
     working: "Guardando…",
+    markSheet: { title: (time: string) => `Toma de las ${time}` },
     skipSheet: {
       title: (time: string) => `Omitir la toma de las ${time}`,
       text: (what: string) => `${what}. Queda registrada como omitida.`,
@@ -1544,6 +1545,22 @@ export const esMX = {
     reviewWarning:
       "Solo recordamos lo que capturaste; no sustituye la indicación de tu veterinario. Los avisos dentro de la app no suenan: si el tratamiento es importante, usa también una alarma de tu teléfono o añádelo a tu calendario.",
     replaceNotice: (name: string) => `Al activarlo terminará el tratamiento actual de «${name}». Las tomas ya registradas no cambian.`,
+    /** Escritorio: todo en una página, con el resumen a la derecha. */
+    page: {
+      name: "Nombre",
+      dose: "Dosis",
+      every: "¿Cada cuándo?",
+      schedules: { times_per_day: "Varias veces al día", interval: "Cada N horas", weekdays: "Ciertos días" },
+      count: "Veces al día",
+      during: "Durante",
+      otherDuration: "Otra duración",
+      untilDate: "Hasta una fecha",
+      soFar: "Así queda",
+      noName: "Escribe el medicamento",
+      noDoses: "Completa el horario y la duración para ver las tomas.",
+      dosesWord: (n: number) => (n === 1 ? "toma" : "tomas"),
+      moreDays: (n: number, last: string) => `y ${n === 1 ? "1 día más" : `${n} días más`}, hasta el ${last}`,
+    },
     validation: {
       formTitle: "Revisa los datos marcados.",
       medicationRequired: "Escribe el nombre del medicamento.",
@@ -1587,6 +1604,26 @@ export const esMX = {
     detail: {
       back: "Volver a Cuidados",
       doseAndSchedule: "Dosis y horario",
+      /** Escritorio: tomas por día y datos en dos columnas. */
+      board: {
+        given: (total: number) => `de ${total}`,
+        givenLabel: "tomas dadas",
+        now: "Ahora",
+        done: "Dada",
+        extra: "Extra",
+        hint: "Toca una toma para marcarla, omitirla o corregirla. Las que faltan se pueden marcar desde una hora antes.",
+        give: (time: string) => `Dar la de las ${time}`,
+        previous: "Días anteriores",
+        next: "Días siguientes",
+        info: "Indicación",
+        pet: "Para",
+        dose: "Dosis",
+        schedule: "Horario",
+        prescribedBy: "La indicó",
+        text: "Como te la dieron",
+        documents: "Documentos y calendario",
+        finish: "Terminar",
+      },
       instructions: "Indicación, como te la dieron",
       prescribedBy: "Indicó",
       period: "Periodo",

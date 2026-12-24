@@ -5,14 +5,18 @@ import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { Icon } from "@/design-system/icons";
 import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
+import { ButtonLink } from "@/design-system/primitives";
+import { toDoseView } from "@/features/agenda/model";
 import { ScreenBar } from "@/features/animals/ScreenBar";
 import { LinkedDocuments } from "@/features/documents/LinkedDocuments";
 import { documentView } from "@/features/documents/views";
 import { AppShell } from "@/features/shell/AppShell";
+import split from "@/features/shell/Split.module.css";
 import { finishTreatment } from "@/features/treatments/actions";
 import { Progress, TreatmentDot } from "@/features/treatments/CareList";
-import { formatRange, formatSchedule, formatTime, lastCivilDay, localParts, formatDayShort } from "@/features/treatments/format";
-import { TreatmentActions } from "@/features/treatments/TreatmentActions";
+import { DoseBoard } from "@/features/treatments/DoseBoard";
+import { formatDose, formatFrequency, formatRange, formatSchedule, formatTime, lastCivilDay, localParts, formatDayShort, plannedDoses } from "@/features/treatments/format";
+import { CalendarButton, FinishButton, TreatmentActions } from "@/features/treatments/TreatmentActions";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -28,7 +32,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Detalle de un tratamiento (maqueta, sección 16): pauta, avance, tomas y acciones. */
+/** Detalle de un tratamiento (maqueta, sección 16): pauta, avance, tomas y acciones. En escritorio, dos columnas. */
 export default function TreatmentPage(props: PageProps<"/mis-mascotas/[id]/tratamientos/[tratamiento]">) {
   return (
     <AppShell current="pets" tabBar>
@@ -83,7 +87,8 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
     .map((item) => documentView(item, today, { records: [], treatments: [treatment] }));
   const start = treatment.startsAtLocal.slice(0, 10);
   const end = lastCivilDay(treatment);
-  const now = new Date().toISOString();
+  const clock = new Date();
+  const now = clock.toISOString();
 
   // Tomas hasta hoy, de la más reciente a la más antigua; «Ver todas» muestra también las que faltan.
   const all = query.tomas === "todas";
@@ -95,11 +100,63 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
   const scheduleText = [formatSchedule(treatment), treatment.route ? t.routesLower[treatment.route] : ""]
     .filter(Boolean)
     .join(", ");
+  const frequency = formatFrequency(treatment);
+  const canAct = active && animal.canEdit;
+  const finish = finishTreatment.bind(null, animal.id, treatment.id);
+  const changeHref = `/mis-mascotas/${animal.id}/registrar/tratamiento?desde=${treatment.id}` as const;
+  const board = doses.map((dose) =>
+    toDoseView(
+      {
+        ...dose,
+        treatmentId: treatment.id,
+        animalId: animal.id,
+        medication: treatment.medication,
+        doseAmount: treatment.doseAmount,
+        doseUnit: treatment.doseUnit,
+        doseUnitOther: treatment.doseUnitOther,
+        timeZone: zone,
+        treatmentActive: active,
+      },
+      { timeZone: zone, now: clock, isTutor: animal.canEdit },
+    ),
+  );
+  const info: [string, string | null][] = [
+    [t.detail.board.pet, animal.name],
+    [
+      t.detail.board.dose,
+      [formatDose(treatment.doseAmount, treatment.doseUnit, treatment.doseUnitOther), treatment.route ? t.routesLower[treatment.route] : ""]
+        .filter(Boolean)
+        .join(", "),
+    ],
+    [t.detail.board.schedule, frequency.charAt(0).toUpperCase() + frequency.slice(1)],
+    [t.detail.period, formatRange(start, end)],
+    [t.detail.board.prescribedBy, treatment.prescribedBy],
+    [t.detail.board.text, treatment.instructions],
+  ];
   const base = `/mis-mascotas/${animal.id}/tratamientos/${treatment.id}`;
 
   return (
     <div className={`${styles.page} ${appear}`}>
-      <ScreenBar back={{ href: `/mis-mascotas/${animal.id}?vista=salud`, label: t.detail.back }}>
+      <ScreenBar
+        back={{ href: `/mis-mascotas/${animal.id}?vista=salud`, label: t.detail.back }}
+        lead={
+          <span className={split.wideOnly}>
+            <TreatmentDot finished={!active} />
+          </span>
+        }
+        actions={
+          canAct ? (
+            <div className={split.wideOnly}>
+              <div className={styles.barActions}>
+                <ButtonLink href={changeHref} variant="secondary">
+                  {t.detail.changeSchedule}
+                </ButtonLink>
+                <FinishButton finish={finish} inBar />
+              </div>
+            </div>
+          ) : null
+        }
+      >
         {treatment.medication}
       </ScreenBar>
 
@@ -109,7 +166,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
         </Alert>
       ) : null}
 
-      <div className={styles.head}>
+      <div className={styles.head} data-active={active || undefined}>
         <TreatmentDot finished={!active} />
         <p className={styles.sub}>
           {t.forAnimal(animal.name)} ·{" "}
@@ -117,79 +174,109 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
         </p>
       </div>
 
-      <Progress item={treatment} today={today} />
+      <div className={split.phoneOnly}>
+        <Progress item={treatment} today={today} />
+      </div>
 
-      <dl className={styles.rows}>
-        <div className={styles.row}>
-          <dt>{t.detail.doseAndSchedule}</dt>
-          <dd>{scheduleText}</dd>
-        </div>
-        <div className={styles.row}>
-          <dt>{t.detail.period}</dt>
-          <dd>{formatRange(start, end)}</dd>
-        </div>
-        {treatment.instructions ? (
-          <div className={styles.row}>
-            <dt>{t.detail.instructions}</dt>
-            <dd>{treatment.instructions}</dd>
+      <div className={styles.columns}>
+        <section className={`${split.wideOnly} ${styles.boardCard}`} aria-label={t.detail.doses}>
+          <DoseBoard doses={board} animalName={animal.name} today={today} given={treatment.given} total={plannedDoses(treatment)} />
+        </section>
+
+        <div className={styles.side}>
+          <section className={`${split.wideOnly} ${styles.infoCard}`} aria-labelledby="info-title">
+            <h2 id="info-title" className={styles.cardTitle}>
+              {t.detail.board.info}
+            </h2>
+            <dl className={styles.info}>
+              {info.map(([label, value]) =>
+                value ? (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ) : null,
+              )}
+            </dl>
+          </section>
+
+          <div className={split.phoneOnly}>
+            <dl className={styles.rows}>
+              <div className={styles.row}>
+                <dt>{t.detail.doseAndSchedule}</dt>
+                <dd>{scheduleText}</dd>
+              </div>
+              <div className={styles.row}>
+                <dt>{t.detail.period}</dt>
+                <dd>{formatRange(start, end)}</dd>
+              </div>
+              {treatment.instructions ? (
+                <div className={styles.row}>
+                  <dt>{t.detail.instructions}</dt>
+                  <dd>{treatment.instructions}</dd>
+                </div>
+              ) : null}
+              {treatment.prescribedBy ? (
+                <div className={styles.row}>
+                  <dt>{t.detail.prescribedBy}</dt>
+                  <dd>{treatment.prescribedBy}</dd>
+                </div>
+              ) : null}
+            </dl>
           </div>
-        ) : null}
-        {treatment.prescribedBy ? (
-          <div className={styles.row}>
-            <dt>{t.detail.prescribedBy}</dt>
-            <dd>{treatment.prescribedBy}</dd>
+          {zone !== myTimeZone ? <p className={styles.note}>{t.detail.timeZoneNote(zone)}</p> : null}
+
+          {animal.isTutor ? (
+            <LinkedDocuments
+              animalId={animal.id}
+              petName={animal.name}
+              documents={attached}
+              canEdit={animal.canKeep}
+              addQuery={treatment.status === "voided" || !animal.canKeep ? undefined : `tratamiento=${treatment.id}`}
+              freshId={typeof query.documento === "string" ? query.documento : undefined}
+              className={split.card}
+              wideTitle={canAct ? t.detail.board.documents : undefined}
+              extra={canAct ? <CalendarButton href={`${base}/calendario`} remaining={remaining} block /> : undefined}
+            />
+          ) : null}
+
+          <div className={split.phoneOnly}>
+            <section className={styles.doses} aria-labelledby="doses-title">
+              <div className={styles.dosesHead}>
+                <h2 id="doses-title" className={styles.dosesTitle}>
+                  {t.detail.doses}
+                </h2>
+                {doses.length > list.length || all ? (
+                  <Link href={all ? base : `${base}?tomas=todas`} className={styles.link} scroll={false}>
+                    {all ? t.detail.showLess : t.detail.showAll(doses.length)}
+                  </Link>
+                ) : null}
+              </div>
+              <ul role="list" className={`${styles.doseList} enterList`}>
+                {list.map((dose) => {
+                  const { date, time } = localParts(dose.scheduledAt, zone);
+                  return (
+                    <li key={dose.id} className={styles.dose} data-status={dose.status}>
+                      <span className={styles.doseDay}>{date === today ? t.detail.today : formatDayShort(date)}</span>
+                      <span className={styles.doseText}>
+                        {dose.extra ? `${t.detail.extra} · ` : ""}
+                        {formatTime(time)} · {doseText(dose, zone)}
+                      </span>
+                      <Icon name={doseIcon[dose.status]} size="sm" className={styles.doseIcon} />
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           </div>
-        ) : null}
-      </dl>
-      {zone !== myTimeZone ? <p className={styles.note}>{t.detail.timeZoneNote(zone)}</p> : null}
 
-      {animal.isTutor ? (
-        <LinkedDocuments
-          animalId={animal.id}
-          petName={animal.name}
-          documents={attached}
-          canEdit={animal.canKeep}
-          addQuery={treatment.status === "voided" || !animal.canKeep ? undefined : `tratamiento=${treatment.id}`}
-          freshId={typeof query.documento === "string" ? query.documento : undefined}
-        />
-      ) : null}
-
-      <section className={styles.doses} aria-labelledby="doses-title">
-        <div className={styles.dosesHead}>
-          <h2 id="doses-title" className={styles.dosesTitle}>
-            {t.detail.doses}
-          </h2>
-          {doses.length > list.length || all ? (
-            <Link href={all ? base : `${base}?tomas=todas`} className={styles.link} scroll={false}>
-              {all ? t.detail.showLess : t.detail.showAll(doses.length)}
-            </Link>
+          {canAct ? (
+            <div className={split.phoneOnly}>
+              <TreatmentActions calendarHref={`${base}/calendario`} changeHref={changeHref} remaining={remaining} finish={finish} />
+            </div>
           ) : null}
         </div>
-        <ul role="list" className={`${styles.doseList} enterList`}>
-          {list.map((dose) => {
-            const { date, time } = localParts(dose.scheduledAt, zone);
-            return (
-              <li key={dose.id} className={styles.dose} data-status={dose.status}>
-                <span className={styles.doseDay}>{date === today ? t.detail.today : formatDayShort(date)}</span>
-                <span className={styles.doseText}>
-                  {dose.extra ? `${t.detail.extra} · ` : ""}
-                  {formatTime(time)} · {doseText(dose, zone)}
-                </span>
-                <Icon name={doseIcon[dose.status]} size="sm" className={styles.doseIcon} />
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {active && animal.canEdit ? (
-        <TreatmentActions
-          calendarHref={`${base}/calendario`}
-          changeHref={`/mis-mascotas/${animal.id}/registrar/tratamiento?desde=${treatment.id}`}
-          remaining={remaining}
-          finish={finishTreatment.bind(null, animal.id, treatment.id)}
-        />
-      ) : null}
+      </div>
     </div>
   );
 }

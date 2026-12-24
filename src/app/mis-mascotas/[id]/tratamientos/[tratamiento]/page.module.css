@@ -124,4 +124,83 @@
   .dose[data-status="given"] .doseIcon {
     color: var(--color-action-primary-bg);
   }
+
+  .columns,
+  .side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .barActions {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  @media (width >= 64rem) {
+    .page {
+      gap: var(--space-6);
+      max-inline-size: none;
+    }
+
+    /* La barra ya lleva el icono; el estado solo se dice si terminó */
+    .head > :first-child,
+    .head[data-active] {
+      display: none;
+    }
+
+    .columns {
+      grid-template-columns: minmax(0, 1fr) clamp(19rem, 38%, 30rem);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .side {
+      gap: var(--space-5);
+    }
+
+    .boardCard,
+    .infoCard {
+      padding: var(--space-6);
+      border: var(--border-width-control) solid var(--color-border-subtle);
+      border-radius: var(--radius-card);
+      background-color: var(--color-surface-card);
+    }
+
+    .cardTitle {
+      font-size: var(--font-size-20);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .info {
+      display: grid;
+      margin: 0;
+    }
+
+    .info > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-4);
+      justify-content: space-between;
+      padding-block: var(--space-3);
+      border-block-end: var(--border-width-control) solid var(--color-border-subtle);
+    }
+
+    .info > div:last-child {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
+
+    .info dt {
+      color: var(--color-text-secondary);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .info dd {
+      margin: 0;
+      font-weight: var(--font-weight-bold);
+      overflow-wrap: anywhere;
+      white-space: pre-line;
+    }
+  }
 }

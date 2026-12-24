@@ -43,15 +43,6 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  .bigNumber {
-    min-block-size: 4.75rem;
-    border-radius: var(--radius-card);
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-38);
-    font-weight: var(--font-weight-extrabold);
-    text-align: center;
-  }
-
   .suffix {
     padding-inline-end: var(--space-4);
     color: var(--color-text-secondary);
@@ -200,19 +191,134 @@
     margin-block-start: var(--space-2);
   }
 
+  /* En el teléfono solo se ve un paso; las tarjetas aparecen en escritorio */
+  .columns,
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+  }
+
+  @media (width < 64rem) {
+    .bigNumber {
+      min-block-size: 4.75rem;
+      border-radius: var(--radius-card);
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-38);
+      font-weight: var(--font-weight-extrabold);
+      text-align: center;
+    }
+  }
+
   @media (width >= 64rem) {
-    .wizard {
-      max-inline-size: 37.5rem;
-      margin-inline: auto;
-      padding: var(--space-8);
-      border: var(--border-width-control) solid var(--color-border-subtle);
-      border-radius: var(--radius-hero);
-      background-color: var(--color-surface-card);
+    .barTitle {
+      font-size: var(--font-size-28);
+      font-weight: var(--font-weight-extrabold);
     }
 
-    .actions {
-      grid-auto-flow: column;
-      justify-content: end;
+    .columns {
+      grid-template-columns: minmax(0, 1fr) clamp(19rem, 38%, 30rem);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .main {
+      gap: var(--space-5);
+    }
+
+    /* Todos los pasos a la vista */
+    .step,
+    .step[hidden] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .step[data-columns] {
+      grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 30%), 1fr));
+      gap: var(--space-4);
+    }
+
+    .step[data-columns="2"] {
+      grid-template-columns: repeat(auto-fit, minmax(max(12rem, 40%), 1fr));
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    /* «Así queda»: tarjeta de tinta que acompaña al formulario */
+    .soFar {
+      --color-action-primary-bg: var(--color-text-primary);
+      --color-action-primary-bg-hover: var(--color-text-secondary);
+      --color-action-primary-text: var(--color-surface-page);
+
+      position: sticky;
+      inset-block-start: var(--space-6);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3-5);
+      padding: var(--space-6);
+      border-radius: var(--radius-card);
+    }
+
+    .soFarName {
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-28);
+      font-weight: var(--font-weight-extrabold);
+      line-height: var(--line-height-110);
+      overflow-wrap: anywhere;
+    }
+
+    .soFarName[data-empty],
+    .muted {
+      color: var(--color-text-secondary);
+    }
+
+    .muted {
+      font-size: var(--font-size-13);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .soFarDose {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .total {
+      font-family: var(--font-family-display);
+      font-size: var(--font-size-20);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .total > b {
+      font-size: var(--font-size-38);
+      font-weight: var(--font-weight-extrabold);
+    }
+
+    .soFarDays {
+      display: grid;
+      gap: var(--space-2);
+      font-size: var(--font-size-13);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .soFarDays > li {
+      display: grid;
+      grid-template-columns: 5.75rem minmax(0, 1fr);
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    .soFarTimes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1-5);
+    }
+
+    .soFarTimes > b {
+      padding: var(--space-0-5) var(--space-2-5);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-surface-sunken);
     }
   }
 }

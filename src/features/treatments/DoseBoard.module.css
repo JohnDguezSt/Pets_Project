@@ -1,0 +1,157 @@
+/* Tomas por día en el detalle de un tratamiento (escritorio) */
+@layer components {
+  .board {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .count {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .count > b {
+    margin-inline-end: var(--space-1-5);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-38);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .bar {
+    display: block;
+    overflow: hidden;
+    block-size: var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+  }
+
+  .fill {
+    display: block;
+    block-size: 100%;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    transition: inline-size var(--duration-base) var(--easing-standard);
+  }
+
+  .pager {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-target-touch);
+    block-size: var(--size-target-touch);
+    padding: 0;
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .round:disabled {
+    color: var(--color-action-disabled-text);
+    cursor: default;
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+    gap: var(--space-4) var(--space-2-5);
+  }
+
+  .day {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .dayName {
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  .dayName[data-today] {
+    color: var(--color-text-link);
+  }
+
+  .dose {
+    display: grid;
+    gap: var(--space-0-5);
+    align-content: center;
+    min-block-size: 4.5rem;
+    padding: var(--space-2) var(--space-1);
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    border-radius: 1.25rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+  }
+
+  button.dose {
+    border-color: var(--color-border-strong);
+    cursor: pointer;
+  }
+
+  .dose > b {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-extrabold);
+  }
+
+  .dose[data-state="given"] {
+    border-color: var(--color-pet-teal-bg);
+    background-color: var(--color-tile-teal);
+    color: var(--color-text-on-accent);
+  }
+
+  .dose[data-state="skipped"] {
+    background-color: var(--color-surface-sunken);
+  }
+
+  .dose[data-state="cancelled"] {
+    border-style: dashed;
+    background-color: var(--color-surface-page);
+    color: var(--color-text-secondary);
+  }
+
+  .dose[data-state="now"] {
+    border-color: var(--color-action-primary-bg);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hint {
+    flex: 1 1 14rem;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Una semana completa por renglón cuando cabe */
+  @container (inline-size >= 31rem) {
+    .days {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+}

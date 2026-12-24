@@ -207,6 +207,31 @@ export function parseTreatmentForm(values: TreatmentFormValues, today: string, u
   };
 }
 
+/**
+ * Tomas por día (horas locales) de un horario, para verlas mientras se llena el
+ * formulario. Misma cuenta que private.treatment_slots(), que es la que manda al
+ * activar. Null si el horario aún no está completo.
+ */
+export function slotsByDay(values: TreatmentFormValues, today: string): [date: string, times: string[]][] | null {
+  // El nombre y la cantidad no cambian las horas.
+  const parsed = parseTreatmentForm({ ...values, medication: "-", instructions: "", prescribedBy: "", doseAmount: "1", doseUnit: "tablet" }, today);
+  if (!parsed.ok) return null;
+  const { input } = parsed;
+  const first = input.first_time ?? "00:00";
+  const times = input.times ?? [first];
+  const step = input.schedule === "interval" && (input.interval_hours ?? 0) > 24 ? input.interval_hours! / 24 : 1;
+  const from = `${input.starts_on}T${first}`;
+  const before = input.duration_days ? `${addDays(input.starts_on, input.duration_days)}T${first}` : `${addDays(input.ends_on!, 1)}T00:00`;
+  const days: [string, string[]][] = [];
+  for (let date = input.starts_on; `${date}T00:00` < before; date = addDays(date, step)) {
+    const weekday = new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+    if (input.weekdays && !input.weekdays.includes(weekday)) continue;
+    const list = times.filter((time) => `${date}T${time}` >= from && `${date}T${time}` < before);
+    if (list.length > 0) days.push([date, list]);
+  }
+  return days;
+}
+
 /** Lee el formulario tal como llegó, sin interpretarlo. */
 export function readTreatmentForm(formData: FormData): TreatmentFormValues {
   const get = (name: string) => {

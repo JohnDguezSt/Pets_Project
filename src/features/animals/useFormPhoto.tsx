@@ -2,6 +2,7 @@
 
 import { type ReactNode, useRef, useState, useTransition } from "react";
 import { type PhotoDraft, PhotoWindow } from "./PhotoWindow";
+import type { PreviewShape } from "./PhotoCropper";
 import { readTakenOn } from "./photo-date";
 import { type EditablePhoto, openPhoto } from "./reduce-photo";
 
@@ -26,11 +27,14 @@ export function useFormPhoto({
   source,
   photo,
   onPhoto,
+  previews,
 }: {
   /** Foto guardada que se puede reencuadrar, al editar. */
   source?: string;
   photo: FormPhoto | null;
   onPhoto: (photo: FormPhoto) => void;
+  /** Dónde se verá la foto; por defecto, los lugares de una mascota. */
+  previews?: readonly PreviewShape[];
 }): { start: () => void; opening: boolean; failed: boolean; picker: ReactNode } {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<EditablePhoto | null>(null);
@@ -81,6 +85,7 @@ export function useFormPhoto({
       <PhotoWindow
         photo={open}
         opening={opening}
+        previews={previews}
         onChooseOther={choose}
         onClose={() => setOpen(null)}
         onUse={(draft) => {

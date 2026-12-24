@@ -75,13 +75,7 @@ async function conTratamientoYPeso(page: Page, id: string) {
   await boton(page, "Guardar peso").click();
   await expect(page).toHaveURL(/aviso=peso/);
   await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
-  await campo(page, "Medicamento").fill("Amoxicilina");
-  await boton(page, "Continuar").click();
-  await campo(page, "Cantidad en cada toma").fill("1");
-  await boton(page, "Continuar").click();
-  await expect(page.getByText("Paso 3 de 5 · Horario")).toBeVisible();
-  await boton(page, "Continuar").click();
-  await boton(page, "Revisar").click();
+  await campo(page, "Nombre").fill("Amoxicilina");
   await boton(page, "Activar tratamiento").click();
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
 }
@@ -126,7 +120,7 @@ test("descargar una copia: hoja de cálculo, fotos y documentos; se puede elegir
   expect(mascotas).toMatch(/t="inlineStr"><is><t xml:space="preserve">985112003456789</);
   expect(libro.get("xl/worksheets/sheet7.xml")!.toString()).toContain("=1+1 &lt;b&gt;&quot;comió&quot; &amp; durmió&lt;/b&gt;\nmuy bien");
 
-  expect(libro.get("xl/worksheets/sheet4.xml")!.toString()).toContain("1 tableta cada 12 horas, a las 8:00 y 20:00");
+  expect(libro.get("xl/worksheets/sheet4.xml")!.toString()).toContain("1 tableta 2 veces al día, a las 8:00 y 20:00");
   expect(libro.get("xl/worksheets/sheet5.xml")!.toString().match(/>Pendiente</g)).toHaveLength(14);
   expect(libro.get("xl/worksheets/sheet6.xml")!.toString()).toContain("<v>4.2</v>");
 

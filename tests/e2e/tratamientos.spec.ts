@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegir, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { elegir, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Tratamientos (hito 3, PR B; maqueta sección 16): crear por pasos, pestaña
@@ -16,10 +16,11 @@ test.use({ timezoneId: "America/Mazatlan" });
 
 const continuar = (page: import("@playwright/test").Page) => page.getByRole("button", { name: "Continuar" }).click();
 
-test("crear, consultar, calendario, cambiar horario y terminar", async ({ page, request, playwright }) => {
+test("teléfono: crear por pasos, consultar, calendario, cambiar horario y terminar", async ({ page, request, playwright }) => {
   const correo = correoDePrueba("tratamiento");
   await crearCuentaConfirmada(page, correo);
   const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  await page.setViewportSize(TELEFONO);
 
   // Salud vacía y «Registrar» ofrece Tratamiento (ya no «Pronto»).
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
@@ -71,7 +72,7 @@ test("crear, consultar, calendario, cambiar horario y terminar", async ({ page, 
   // Detalle.
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Amoxicilina 250 mg" })).toBeVisible();
-  await expect(page.getByText(/0 de 14 tomas/)).toBeVisible();
+  await expect(page.getByText(/0 de 14 tomas ·/)).toBeVisible();
   await expect(page.getByText(/1 tableta cada 12 horas, a las 8:00 y 20:00, por la boca/)).toBeVisible();
   await sinViolaciones(page);
   const detalle = page.url().split("?")[0]!;
@@ -137,6 +138,73 @@ test("crear, consultar, calendario, cambiar horario y terminar", async ({ page, 
   await ventana.getByRole("button", { name: "Terminar tratamiento" }).click();
   await expect(page.getByText("Tratamiento terminado. Las tomas que faltaban se cancelaron.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Añadir a mi calendario" })).toBeHidden();
+});
+
+test("escritorio: crear en una página, ver las tomas y marcarlas en el detalle", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("tratamiento-ancho"));
+  const id = await registrarMascota(page, { nombre: "Nala", especie: "Perro" });
+  await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
+  const resumen = page.getByRole("complementary", { name: "Así queda" });
+  const activar = resumen.getByRole("button", { name: "Activar tratamiento" });
+
+  // Lo que falta se marca aquí mismo; Enter no activa por descuido.
+  await activar.click();
+  await expect(page.getByText("Escribe el nombre del medicamento.")).toBeVisible();
+  await page.getByLabel("Nombre", { exact: true }).fill("Amoxicilina");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/registrar\/tratamiento$/);
+
+  // El resumen acompaña cada cambio.
+  await expect(resumen.getByText("Amoxicilina")).toBeVisible();
+  await expect(resumen.getByText("14 tomas")).toBeVisible();
+  await page.getByRole("radio", { name: "10 días" }).check({ force: true });
+  await expect(resumen.getByText("20 tomas")).toBeVisible();
+  await expect(resumen.getByText(/^y 3 días más/)).toBeVisible();
+  await page.getByRole("radio", { name: "Otra duración" }).check({ force: true });
+  await page.getByLabel("Número de días").fill("9");
+  await page.getByRole("radio", { name: "Cada N horas" }).check({ force: true });
+  await elegir(page, "Cada", "8 horas");
+  await elegir(page, "Primera toma", "0:00");
+  await expect(resumen.getByText("27 tomas")).toBeVisible();
+  await elegir(page, "Vía (opcional)", "Por la boca");
+  await expect(resumen.getByText("1 tableta · por la boca")).toBeVisible();
+  await sinViolaciones(page);
+  await activar.click();
+
+  // Detalle: la base creó las mismas 27 tomas; la de las 0:00 ya se puede dar.
+  await expect(page.getByText("Tratamiento activado.")).toBeVisible();
+  await expect(page.getByText("0 de 27", { exact: true })).toBeVisible();
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: /^Dar la de las / }).click();
+  await expect(page.getByText("1 de 27", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await expect(page.getByText("0 de 27", { exact: true })).toBeVisible();
+
+  // Tocar una toma: marcarla u omitirla, y después corregirla.
+  await page.getByRole("button", { name: /^0:00/ }).click();
+  await page.getByRole("dialog", { name: "Toma de las 0:00" }).getByRole("button", { name: "Omitir" }).click();
+  const omitir = page.getByRole("dialog", { name: "Omitir la toma de las 0:00" });
+  await sinViolaciones(page);
+  await omitir.getByRole("button", { name: "Omitir toma" }).click();
+  await page.getByRole("button", { name: /^0:00\s*Omitida/ }).click();
+  const corregir = page.getByRole("dialog", { name: "Corregir la toma de las 0:00" });
+  await corregir.getByRole("radio", { name: "Aún no (volver a pendiente)" }).check();
+  await corregir.getByRole("button", { name: "Guardar corrección" }).click();
+  await expect(corregir).toBeHidden();
+  await expect(page.getByRole("button", { name: /^0:00\s*Omitida/ })).toHaveCount(0);
+
+  // Más de 7 días: se recorren por grupos.
+  await page.getByRole("button", { name: "Días siguientes" }).click();
+  await expect(page.getByRole("button", { name: "Días siguientes" })).toBeDisabled();
+
+  // Las acciones viven en la barra y en la columna derecha.
+  await expect(page.getByRole("link", { name: "Cambiar horario" })).toBeVisible();
+  await page.getByRole("button", { name: "Añadir a mi calendario" }).click();
+  await page.getByRole("dialog", { name: "Añadir a tu calendario" }).getByRole("button", { name: "Ahora no" }).click();
+  await page.getByRole("button", { name: "Terminar tratamiento" }).click();
+  await page.getByRole("dialog", { name: "¿Terminar el tratamiento?" }).getByRole("button", { name: "Terminar tratamiento" }).click();
+  await expect(page.getByText("Tratamiento terminado. Las tomas que faltaban se cancelaron.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cambiar horario" })).toBeHidden();
 });
 
 async function cookies(page: import("@playwright/test").Page) {

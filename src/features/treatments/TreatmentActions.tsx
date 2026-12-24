@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useRef } from "react";
+import { type MouseEvent, useActionState, useId, useRef } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
@@ -10,11 +10,13 @@ import { getMessages } from "@/i18n";
 import type { FinishState } from "./actions";
 import styles from "./TreatmentActions.module.css";
 
-/**
- * Acciones de un tratamiento activo (maqueta, sección 16): añadir al
- * calendario (hoja con aviso), cambiar horario (terminar + nuevo, D3) y
- * terminar antes (ventana de confirmación).
- */
+const closeOnBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+};
+
+type Finish = (state: FinishState, formData: FormData) => Promise<FinishState>;
+
+/** Acciones de un tratamiento activo en el teléfono (maqueta, sección 16). */
 export function TreatmentActions({
   calendarHref,
   changeHref,
@@ -25,32 +27,31 @@ export function TreatmentActions({
   changeHref: string;
   /** Tomas pendientes por delante (las que lleva el archivo). */
   remaining: number;
-  finish: (state: FinishState, formData: FormData) => Promise<FinishState>;
+  finish: Finish;
 }) {
   const t = getMessages().treatments;
-  const uid = useId();
-  const calendarRef = useRef<HTMLDialogElement>(null);
-  const finishRef = useRef<HTMLDialogElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const [state, action] = useActionState(finish, { status: "idle", attempt: 0 });
-  useFocusResult(formRef, state);
-  const closeOnBackdrop = (event: React.MouseEvent<HTMLDialogElement>) => {
-    if (event.target === event.currentTarget) event.currentTarget.close();
-  };
-
   return (
     <div className={styles.actions}>
-      <Button variant="secondary" block aria-haspopup="dialog" onClick={() => calendarRef.current?.showModal()}>
-        <Icon name="calendar" />
-        {t.detail.addToCalendar}
-      </Button>
+      <CalendarButton href={calendarHref} remaining={remaining} block />
       <ButtonLink href={changeHref} variant="ghost" block>
         {t.detail.changeSchedule}
       </ButtonLink>
-      <Button variant="ghost" block aria-haspopup="dialog" onClick={() => finishRef.current?.showModal()}>
-        {t.detail.finish}
-      </Button>
+      <FinishButton finish={finish} />
+    </div>
+  );
+}
 
+/** Añadir al calendario: hoja con aviso y descarga del archivo. */
+export function CalendarButton({ href, remaining, block = false }: { href: string; remaining: number; block?: boolean }) {
+  const t = getMessages().treatments;
+  const uid = useId();
+  const calendarRef = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <Button variant="secondary" block={block} aria-haspopup="dialog" onClick={() => calendarRef.current?.showModal()}>
+        <Icon name="calendar" />
+        {t.detail.addToCalendar}
+      </Button>
       <dialog ref={calendarRef} className={styles.sheet} aria-labelledby={`${uid}cal-title`} onClick={closeOnBackdrop}>
         <div className={styles.content}>
           <span className={styles.grab} aria-hidden="true" />
@@ -68,7 +69,7 @@ export function TreatmentActions({
                 <Icon name="info" size="sm" />
                 {t.calendar.info}
               </p>
-              <ButtonLink href={calendarHref} block download prefetch={false} onClick={() => calendarRef.current?.close()}>
+              <ButtonLink href={href} block download prefetch={false} onClick={() => calendarRef.current?.close()}>
                 <Icon name="calendar" />
                 {t.calendar.download}
               </ButtonLink>
@@ -81,7 +82,30 @@ export function TreatmentActions({
           </Button>
         </div>
       </dialog>
+    </>
+  );
+}
 
+/** Terminar antes, con confirmación. `inBar`: botón corto con borde rojo, en la barra de escritorio. */
+export function FinishButton({ finish, inBar = false }: { finish: Finish; inBar?: boolean }) {
+  const t = getMessages().treatments;
+  const uid = useId();
+  const finishRef = useRef<HTMLDialogElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, action] = useActionState(finish, { status: "idle", attempt: 0 });
+  useFocusResult(formRef, state);
+  return (
+    <>
+      <Button
+        variant={inBar ? "secondary" : "ghost"}
+        block={!inBar}
+        className={inBar ? styles.finish : undefined}
+        aria-label={inBar ? t.detail.finish : undefined}
+        aria-haspopup="dialog"
+        onClick={() => finishRef.current?.showModal()}
+      >
+        {inBar ? t.detail.board.finish : t.detail.finish}
+      </Button>
       <dialog
         ref={finishRef}
         className={styles.dialog}
@@ -105,6 +129,6 @@ export function TreatmentActions({
           </Button>
         </form>
       </dialog>
-    </div>
+    </>
   );
 }
