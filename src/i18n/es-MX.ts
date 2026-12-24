@@ -1,3 +1,5 @@
+import { breedSuggestions } from "./breeds.es-MX";
+
 /** Pronombre de la mascota según su sexo: «despedirla», «despedirlo». */
 type Them = "la" | "lo";
 
@@ -778,44 +780,7 @@ export const esMX = {
     breedHint: "Escríbela o elige una. Si no la sabes, déjala vacía.",
     varietyHint: "Por ejemplo, su color o tipo. Si no la sabes, déjala vacía.",
     /** Sugerencias por especie; siempre se puede escribir otra. */
-    breedSuggestions: {
-      perro: [
-        "Mestizo",
-        "Beagle",
-        "Border collie",
-        "Bóxer",
-        "Bulldog francés",
-        "Chihuahua",
-        "Cocker spaniel",
-        "Dachshund (salchicha)",
-        "Golden retriever",
-        "Husky siberiano",
-        "Labrador retriever",
-        "Pastor alemán",
-        "Pitbull",
-        "Pomerania",
-        "Poodle (caniche)",
-        "Pug",
-        "Rottweiler",
-        "Schnauzer",
-        "Shih tzu",
-        "Xoloitzcuintle",
-        "Yorkshire terrier",
-      ],
-      gato: [
-        "Mestizo",
-        "Angora turco",
-        "Azul ruso",
-        "Bengalí",
-        "British shorthair",
-        "Maine coon",
-        "Persa",
-        "Ragdoll",
-        "Siamés",
-        "Sphynx",
-      ],
-      conejo: ["Mestizo", "Angora", "Belier", "Cabeza de león", "Holandés", "Rex"],
-    } as Record<string, readonly string[]>,
+    breedSuggestions,
     marks: "Señas particulares",
     marksHint: "Manchas, cicatrices, color de ojos, forma de la cola…",
     alerts: "Alergias y condiciones",
