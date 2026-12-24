@@ -149,3 +149,13 @@ export function OptionalLabel({ children }: { children: string }) {
     </>
   );
 }
+
+/** Texto distinto en móvil y en la página de escritorio; solo se ve (y se lee) uno. */
+export function ByWidth({ phone, wide }: { phone: string; wide: string }) {
+  return (
+    <>
+      <span className={styles.phoneOnly}>{phone}</span>
+      <span className={styles.wideOnly}>{wide}</span>
+    </>
+  );
+}

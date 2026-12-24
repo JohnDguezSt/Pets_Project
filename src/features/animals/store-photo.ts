@@ -3,7 +3,7 @@ import "server-only";
 import { parseCivilDate, todayIn, toIsoDate } from "@/domain/animals/age";
 import { MAX_MILESTONE_PHOTOS } from "@/domain/celebrations/celebrations";
 import { getMessages } from "@/i18n";
-import { getMyTimeZone } from "@/server/animals";
+import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import { addPhotoRow, type NewPhoto } from "@/server/gallery";
 import { parsePhotoCrop, processPhoto } from "@/server/photo-processing";
@@ -56,4 +56,21 @@ export async function storePhoto(animalId: string, formData: FormData, options: 
   // Al reencuadrar, los archivos anteriores se borran al final, para no quedarse sin foto si algo falla.
   if (options.replaces) await removePhotoFiles(`${animalId}/${options.replaces}`);
   return photoPath.split("/")[1]!;
+}
+
+/**
+ * Guarda la foto que se agregó en el mismo formulario (escritorio), si la hay.
+ * Devuelve false si no se pudo: los datos ya quedaron guardados y se avisa en el perfil.
+ */
+export async function saveFormPhoto(animalId: string, formData: FormData): Promise<boolean> {
+  if (!formData.has("photo")) return true;
+  // Al reencuadrar se reemplaza la principal; cuál es lo dice la base, no el formulario.
+  const current =
+    formData.get("reframe") === "1" ? (await getMyAnimal(animalId))?.photoPath?.split("/")[1] : undefined;
+  const stored = await storePhoto(
+    animalId,
+    formData,
+    current ? { replaces: current } : { main: true, takenOn: await takenOnOf(formData.get("takenOn")) },
+  );
+  return typeof stored === "string";
 }

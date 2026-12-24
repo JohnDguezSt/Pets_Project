@@ -1,67 +1,110 @@
+/* «Guardar su recuerdo». La página y los pasos son los de AnimalForm.module.css; aquí, su marco y sus fechas. */
 @layer components {
-  .wizard {
-    display: grid;
-    gap: var(--space-5);
-    inline-size: 100%;
+  .dates {
+    align-items: start;
   }
 
-  .form,
-  .step {
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  .step[hidden] {
-    display: none;
-  }
-
-  .bar {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-  }
-
-  .barTitle {
-    flex: 1;
-    font-size: var(--font-size-20);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .round {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: var(--size-round-button);
-    block-size: var(--size-round-button);
-    padding: 0;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
+  .card {
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: var(--radius-hero);
+    background-color: var(--color-altar-wall);
     color: var(--color-text-primary);
+  }
+
+  /* Las medidas van en --u: 1rem cuando cabe, y se encogen juntas. */
+  .stand {
+    --u: min(1rem, calc(100cqi / 26.875));
+    --frame: calc(14.75 * var(--u));
+    --stand: calc(17.8125 * var(--u));
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: calc(2.125 * var(--u));
+    background-image: radial-gradient(
+      28.125rem 23.75rem at 50% 55%,
+      var(--color-altar-glow-near) 40%,
+      var(--color-altar-glow-mid) 40.2% 70%,
+      var(--color-altar-glow-far) 70.2% 99.8%,
+      transparent 100%
+    );
+  }
+
+  .stand button {
+    font: inherit;
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
   }
 
-  .actions {
-    display: grid;
-    gap: var(--space-2);
-    margin-block-start: var(--space-2);
+  .stand button[class]:not(:has(img)) {
+    background-color: transparent;
   }
 
-  /* Escritorio: tarjeta centrada; la acción principal a la derecha y «Omitir» a su izquierda */
+  .ledge {
+    block-size: 1.25rem;
+    background-color: var(--color-altar-ledge);
+  }
+
+  .story {
+    display: grid;
+    gap: var(--space-1-5);
+    justify-items: center;
+    padding: 2.625rem var(--space-6) 1.75rem;
+    background:
+      radial-gradient(circle at 1.25rem 0, var(--color-altar-trim) 1.1875rem, transparent 1.25rem) 50% 0 / 2.5rem 1.625rem repeat-x,
+      var(--color-altar-cloth);
+    text-align: center;
+  }
+
+  .name {
+    max-inline-size: 100%;
+    font-family: var(--font-display);
+    font-size: var(--font-size-38);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .years {
+    color: var(--color-altar-years);
+    font-family: var(--font-display);
+    font-size: var(--font-size-19);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .words {
+    display: -webkit-box;
+    max-inline-size: 100%;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-semibold);
+    -webkit-line-clamp: 6;
+    line-height: var(--line-height-140);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+  }
+
+  .failed {
+    font-weight: var(--font-weight-semibold);
+  }
+
   @media (width >= 64rem) {
-    .wizard {
-      position: relative;
-      max-inline-size: 37.5rem;
-      margin-inline: auto;
-      padding: var(--space-8);
-      border: var(--border-width-control) solid var(--color-border-subtle);
-      border-radius: var(--radius-hero);
-      background-color: var(--color-surface-card);
+    /* Las dos fechas ya van en la misma tarjeta */
+    .dates > section {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+    }
+  }
+  /* Con espacio, nacimiento y fallecimiento van lado a lado. */
+  @media (width >= 80rem) {
+    .dates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .actions {
-      display: flex;
-      flex-direction: row-reverse;
+    .dates > h2 {
+      grid-column: 1 / -1;
     }
   }
 }

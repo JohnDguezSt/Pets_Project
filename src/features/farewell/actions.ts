@@ -8,6 +8,7 @@ import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser, requireUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
 import { animalSchema, readAnimalForm } from "@/features/animals/schemas";
+import { saveFormPhoto } from "@/features/animals/store-photo";
 import { type ActionError, type FarewellFormState, type FarewellPrecision, WORDS_MAX } from "./form-state";
 import { cleanWords, type ParsedDate, parseDate, readDateForm } from "./form-values";
 import type { RememberFormState } from "./remember-state";
@@ -59,7 +60,8 @@ function isBefore(date: ParsedDate, precision: FarewellPrecision, other: ParsedD
 
 /**
  * «Guardar su recuerdo»: registra a quien falleció antes de tener cuenta y lo
- * despide en seguida. Sigue con su foto, sin festejo.
+ * despide en seguida. En el teléfono sigue con su foto, sin festejo; desde la
+ * página única de escritorio (`one_page`) la foto llega con los datos.
  */
 export async function rememberAnimal(prev: RememberFormState, formData: FormData): Promise<RememberFormState> {
   const user = await requireUser("/mis-mascotas/anteriores/agregar");
@@ -110,9 +112,14 @@ export async function rememberAnimal(prev: RememberFormState, formData: FormData
     p_deceased_precision: died.iso && death.precision !== "none" ? death.precision : undefined,
     p_words: words || undefined,
   });
+  const onePage = formData.get("one_page") === "1";
+  const photoSaved = onePage ? await saveFormPhoto(animalId, formData) : true;
   revalidatePath("/", "layout");
+  const memory = `/mis-mascotas/${encodeURIComponent(animalId)}`;
   // Ya se registró: si faltó despedirlo, se termina en su pantalla y no se registra dos veces.
-  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}/${farewellError ? "despedir" : "foto?alta=1"}`);
+  if (farewellError) redirect(`${memory}/despedir`);
+  if (onePage) redirect(photoSaved ? memory : `${memory}?aviso=guardado-sin-foto`);
+  redirect(`${memory}/foto?alta=1`);
 }
 
 async function change(name: "archive_animal" | "restore_animal", animalId: string): Promise<ActionError> {

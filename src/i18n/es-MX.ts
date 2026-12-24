@@ -444,6 +444,18 @@ export const esMX = {
       stepNames: ["Nombre, especie y raza", "Sus fechas (opcional)", "Unas palabras (opcional)", "Su foto (opcional)"],
       born: "¿Cuándo nació?",
       words: "Unas palabras para su recuerdo",
+      wordsPlaceholder: "Cómo era, qué le gustaba, lo que quieras recordar",
+      page: {
+        save: "Guardar recuerdo",
+        dates: "Sus fechas",
+        born: "Nació",
+        died: "Falleció",
+        words: "Unas palabras",
+        wordsLabel: "Solo las ves tú",
+        previewName: "Su nombre",
+        previewYears: "Sus años",
+        addPhoto: "Agregar su foto",
+      },
     },
     memory: {
       back: "Volver a Recuerdos",
