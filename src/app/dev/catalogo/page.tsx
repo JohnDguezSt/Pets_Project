@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Cluster, Container, Grid, Stack } from "@/design-system/layout";
 import { Alert, EmptyState, FormField } from "@/design-system/patterns";
-import { Button, ButtonLink, Card, Checkbox, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { Button, ButtonLink, Card, Checkbox, Combobox, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { SwitchSample } from "./SwitchSample";
 import { AdBanner } from "@/features/ads/AdBanner";
 import { AdSlot } from "@/features/ads/AdSlot";
@@ -57,7 +57,7 @@ export default function CatalogPage() {
           )}
         </Specimen>
 
-        <Specimen title="FormField + Input + Select + DatePicker">
+        <Specimen title="FormField + Input + Select + Combobox + DatePicker">
           {(theme) => (
             <Stack gap="lg">
               <FormField id={`name-${theme}`} label="Nombre" required hint="Como lo llamas en casa.">
@@ -88,6 +88,15 @@ export default function CatalogPage() {
                       { value: "fish", label: "Pez" },
                       { value: "other", label: "Otro", disabled: true },
                     ]}
+                  />
+                )}
+              </FormField>
+              <FormField id={`breed-${theme}`} label="Raza" hint="Escríbela o elige una.">
+                {(control) => (
+                  <Combobox
+                    {...control}
+                    name="breed"
+                    suggestions={["Beagle", "Bulldog francés", "Chihuahua", "Golden retriever", "Husky", "Labrador", "Poodle", "Pug"]}
                   />
                 )}
               </FormField>

@@ -54,6 +54,9 @@ export function Combobox({
   const query = fold(value);
   const matches = suggestions.filter((item) => fold(item).includes(query) && fold(item) !== query);
   const visible = open && matches.length > 0;
+  // Al cerrar, la lista se desvanece con lo último que mostró, sin cambiar de contenido ni de alto.
+  const [shown, setShown] = useState(matches);
+  if (visible && shown.join("\n") !== matches.join("\n")) setShown(matches);
 
   const close = () => {
     setOpen(false);
@@ -61,7 +64,7 @@ export function Combobox({
   };
 
   const choose = (index: number) => {
-    const item = matches[index];
+    const item = shown[index];
     if (item !== undefined) setValue(item);
     close();
     inputRef.current?.focus();
@@ -140,7 +143,7 @@ export function Combobox({
         className={styles.list}
         onMouseDown={(event) => event.preventDefault()}
       >
-        {matches.map((item, index) => (
+        {shown.map((item, index) => (
           <div
             key={item}
             id={`${optionPrefix}-${index}`}

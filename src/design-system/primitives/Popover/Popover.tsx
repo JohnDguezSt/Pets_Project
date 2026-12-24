@@ -24,6 +24,12 @@ type PopoverProps = {
 /** Separación entre el campo y el panel, y margen mínimo con el borde de la pantalla. */
 const GAP = 8;
 const EDGE = 8;
+/** Hacia arriba, la sombra inferior del panel cae hacia el campo: se le deja su propio sitio. */
+const GAP_ABOVE = 16;
+/** Alto con el que una lista recortada sigue siendo cómoda (unas tres opciones): no hace falta cambiarla de lado. */
+const COMFORTABLE = 160;
+/** Por debajo de esto solo se vería el borde del panel. */
+const USABLE = 48;
 
 /**
  * Panel flotante de las listas y el calendario (maqueta, sección 13).
@@ -33,7 +39,12 @@ const EDGE = 8;
  * libre: se abre hacia abajo si cabe (o si hay más sitio abajo) y hacia
  * arriba si no; se alinea a la izquierda del campo o, si no cabe, a la
  * derecha. Si tampoco cabe a lo alto, se acorta y muestra la barra de scroll.
- * Se recoloca al hacer scroll o cambiar el tamaño de la ventana.
+ *
+ * Mientras está abierto sigue al campo cuadro a cuadro. En el teléfono el campo
+ * se mueve sin avisar con un solo evento (sale el teclado, la página se desliza,
+ * la lista se filtra), así que compara medidas en vez de esperar eventos. Una
+ * vez abierto conserva su lado, para no saltar al escribir, salvo que deje de
+ * servir.
  */
 export function Popover({
   id,
@@ -66,6 +77,7 @@ export function Popover({
     }
     if (!panel.matches(":popover-open")) panel.showPopover();
 
+    let side: "top" | "bottom" | undefined;
     const place = () => {
       const box = anchor.getBoundingClientRect();
       const viewport = window.visualViewport;
@@ -74,14 +86,21 @@ export function Popover({
       const top = viewport?.offsetTop ?? 0;
 
       if (matchWidth) panel.style.minInlineSize = `${box.width}px`;
-      // Alto natural (con el tope de su CSS), sin límite de espacio.
+      // Alto natural (con el tope de su CSS), sin límite de espacio. Medir puede
+      // mover el scroll del panel: se devuelve a su sitio al terminar.
+      const scrolled = panel.scrollTop;
       panel.style.setProperty("--popover-available", "100vh");
       const natural = panel.offsetHeight;
       const below = top + height - box.bottom - GAP - EDGE;
-      const above = box.top - top - GAP - EDGE;
-      const down = natural <= below || below >= above;
+      const above = box.top - top - GAP_ABOVE - EDGE;
+      const current = side === "top" ? above : below;
+      const other = side === "top" ? below : above;
+      const keep = side && (natural <= current || (natural > other && current >= COMFORTABLE));
+      if (!keep) side = natural <= below || below >= above ? "bottom" : "top";
+      const down = side === "bottom";
       const available = Math.max(0, down ? below : above);
       panel.style.setProperty("--popover-available", `${available}px`);
+      panel.scrollTop = scrolled;
       const panelHeight = Math.min(natural, available);
       const panelWidth = panel.offsetWidth;
 
@@ -89,27 +108,48 @@ export function Popover({
       if (left + panelWidth > width - EDGE) left = box.right - panelWidth;
       left = Math.max(EDGE, Math.min(left, width - EDGE - panelWidth));
 
-      panel.style.insetBlockStart = `${down ? box.bottom + GAP : box.top - GAP - panelHeight}px`;
+      panel.style.insetBlockStart = `${down ? box.bottom + GAP : box.top - GAP_ABOVE - panelHeight}px`;
       panel.style.insetInlineStart = `${left}px`;
-      panel.dataset.placement = down ? "bottom" : "top";
+      panel.style.visibility = available < USABLE ? "hidden" : "";
+      panel.dataset.placement = side;
+    };
+
+    /** Todo lo que cambia la posición: campo, parte visible de la pantalla y contenido del panel. */
+    const measure = () => {
+      const box = anchor.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      return [
+        box.top,
+        box.left,
+        box.width,
+        box.height,
+        document.documentElement.clientWidth,
+        viewport?.height ?? window.innerHeight,
+        viewport?.offsetTop ?? 0,
+        panel.scrollHeight,
+      ].join();
     };
 
     place();
     placedRef.current?.(panel);
+
+    let last = measure();
+    let frame = requestAnimationFrame(function follow() {
+      if (measure() !== last) {
+        place();
+        last = measure();
+      }
+      frame = requestAnimationFrame(follow);
+    });
 
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (panel.contains(target) || anchor.contains(target)) return;
       dismissRef.current();
     };
-    window.addEventListener("scroll", place, { capture: true, passive: true });
-    window.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("resize", place);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
-      window.removeEventListener("scroll", place, { capture: true });
-      window.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("resize", place);
+      cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open, anchorRef, matchWidth, ref]);

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** Controles propios (maqueta, sección 13): nada usa el aspecto del navegador. */
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -110,4 +110,84 @@ test("las casillas y las opciones no usan el aspecto del navegador", async ({ pa
     .evaluateAll((inputs) => inputs.map((input) => getComputedStyle(input).appearance));
   expect(appearance.length).toBeGreaterThan(0);
   expect(appearance.every((value) => value === "none")).toBe(true);
+});
+
+/** Simula el teclado del teléfono: solo encoge la parte visible de la pantalla (visualViewport). */
+const teclado = (page: Page, alto: number) =>
+  page.evaluate((alto) => {
+    const vista = window.visualViewport!;
+    Object.defineProperty(vista, "height", { configurable: true, get: () => window.innerHeight - alto });
+    vista.dispatchEvent(new Event("resize"));
+  }, alto);
+
+/** La lista queda junto al campo sin taparlo: 8 px por debajo o 16 px por encima (ahí cae su sombra). */
+const pegadaA = (lista: Locator, campo: Locator) =>
+  expect
+    .poll(async () => {
+      const [panel, caja] = [(await lista.boundingBox())!, (await campo.boundingBox())!];
+      return (await lista.getAttribute("data-placement")) === "top"
+        ? caja.y - (panel.y + panel.height) - 16
+        : panel.y - (caja.y + caja.height) - 8;
+    })
+    .toBeCloseTo(0, 0);
+
+for (const lado of ["top", "bottom"] as const) {
+  test(`con el teclado abierto, la lista filtrada sigue pegada al campo (${lado})`, async ({ page }) => {
+    const raza = page.getByLabel("Raza").first();
+    const lista = page.getByRole("listbox", { name: "Raza" });
+    const pegada = () => pegadaA(lista, raza);
+
+    await raza.evaluate((campo, lado) => {
+      const caja = campo.getBoundingClientRect();
+      window.scrollBy(0, lado === "top" ? caja.bottom - window.innerHeight + 16 : caja.top - 80);
+    }, lado);
+    await raza.click();
+    await expect(lista).toHaveAttribute("data-placement", lado);
+    await pegada();
+
+    // Sale el teclado y el navegador sube el campo para que se vea.
+    await teclado(page, 300);
+    await raza.evaluate((campo) => window.scrollBy(0, campo.getBoundingClientRect().top - 250));
+    await pegada();
+
+    await raza.pressSequentially("g");
+    await expect(lista.getByRole("option")).toHaveCount(4);
+    await pegada();
+    await raza.pressSequentially("o");
+    await expect(lista.getByRole("option")).toHaveCount(1);
+    await pegada();
+
+    // Nada queda debajo del teclado.
+    const panel = (await lista.boundingBox())!;
+    expect(panel.y).toBeGreaterThanOrEqual(0);
+    expect(panel.y + panel.height).toBeLessThanOrEqual(await page.evaluate(() => window.visualViewport!.height));
+
+    await lista.getByRole("option", { name: "Golden retriever" }).click();
+    await expect(raza).toHaveValue("Golden retriever");
+    await expect(lista).toBeHidden();
+  });
+}
+
+test("una lista recortada por falta de espacio se puede recorrer hasta el final", async ({ page }) => {
+  const raza = page.getByLabel("Raza").first();
+  const lista = page.getByRole("listbox", { name: "Raza" });
+  await raza.evaluate((campo) => window.scrollBy(0, campo.getBoundingClientRect().top - 200));
+  await teclado(page, await page.evaluate(() => window.innerHeight - 460));
+  await raza.click();
+  await expect(lista).toBeVisible();
+  await lista.evaluate((panel) => panel.scrollTo(0, panel.scrollHeight));
+  await page.waitForTimeout(200);
+  expect(await lista.evaluate((panel) => panel.scrollHeight - panel.clientHeight - panel.scrollTop)).toBeLessThan(2);
+});
+
+test("el calendario se recoloca cuando se cierra el teclado", async ({ page }) => {
+  const fecha = page.getByLabel("Fecha aproximada de nacimiento").first();
+  const calendario = page.getByRole("dialog", { name: "Elegir fecha" }).first();
+  await fecha.evaluate((campo) => window.scrollBy(0, campo.getBoundingClientRect().top - 100));
+  await teclado(page, 350);
+  await fecha.click();
+  await expect(calendario).toBeVisible();
+  await teclado(page, 0);
+  await pegadaA(calendario, fecha);
+  expect(await calendario.evaluate((panel) => panel.scrollHeight - panel.clientHeight)).toBeLessThan(2);
 });
