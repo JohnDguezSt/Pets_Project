@@ -59,7 +59,12 @@ type DocumentFormProps = {
   /** Se llegó desde ese registro: al guardar se regresa a él. */
   origin?: string;
   /** Va en la ventana del perfil (escritorio): hojas a la izquierda, datos a la derecha. */
-  inWindow?: { onCancel: () => void; onSaved: () => void };
+  inWindow?: {
+    onCancel: () => void;
+    onSaved: () => void;
+    /** Es del registro que se está viendo: al guardar no cambia de pantalla. */
+    stays?: boolean;
+  };
   /** «Editar datos» de un documento guardado. */
   document?: { id: string; title: string; issuedOn: string; provider: string; sheets: SheetView[] };
 };
@@ -286,6 +291,7 @@ function Fields({
     const notice = document ? "documento-cambios" : joinsCard ? "cartilla" : "documento";
     onSaved();
     inWindow?.onSaved();
+    if (inWindow?.stays) return true;
     const back = origin && input.link === initialLink ? `${origin}?` : `/mis-mascotas/${animalId}?vista=documentos&`;
     startTransition(() => router.push(`${back}documento=${result.id}&aviso=${notice}`));
     return true;
@@ -444,6 +450,8 @@ function Fields({
                   <Select {...control} name="link" options={links} defaultValue={initialLink} placeholder={t.form.linkChoose} />
                 )}
               </FormField>
+            ) : initialLink ? (
+              <input type="hidden" name="link" value={initialLink} />
             ) : null}
           </div>
         </div>

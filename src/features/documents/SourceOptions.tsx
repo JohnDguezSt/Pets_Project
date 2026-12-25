@@ -83,7 +83,20 @@ function Source({
 }
 
 /** Escritorio: un lugar para soltar las hojas o elegirlas con un clic. */
-export function DropZone({ disabled, onFiles }: { disabled: boolean; onFiles: (files: File[]) => void }) {
+export function DropZone({
+  disabled = false,
+  compact = false,
+  title,
+  hint,
+  onFiles,
+}: {
+  disabled?: boolean;
+  /** Más baja, para ir junto a otros datos. */
+  compact?: boolean;
+  title?: string;
+  hint?: string;
+  onFiles: (files: File[]) => void;
+}) {
   const t = getMessages().documents.source;
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -106,6 +119,7 @@ export function DropZone({ disabled, onFiles }: { disabled: boolean; onFiles: (f
       <button
         type="button"
         className={own.drop}
+        data-compact={compact || undefined}
         data-over={over || undefined}
         disabled={disabled}
         onClick={() => input.current?.click()}
@@ -124,8 +138,8 @@ export function DropZone({ disabled, onFiles }: { disabled: boolean; onFiles: (f
         <span className={own.dropIcon}>
           <Icon name="imageUp" />
         </span>
-        <span className={own.dropTitle}>{t.drop}</span>
-        <span className={own.hint}>{t.dropHint(MAX_SHEETS)}</span>
+        <span className={own.dropTitle}>{title ?? t.drop}</span>
+        <span className={own.hint}>{hint ?? t.dropHint(MAX_SHEETS)}</span>
       </button>
     </>
   );

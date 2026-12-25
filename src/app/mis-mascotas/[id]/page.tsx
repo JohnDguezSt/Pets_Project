@@ -27,6 +27,8 @@ import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
 import { HealthSummaryCards, HistoryList } from "@/features/health/HealthParts";
 import { formatRecordDate, formatWeight } from "@/features/health/format";
+import { recordViews } from "@/features/health/record-view";
+import { RecordWindow } from "@/features/health/RecordWindow";
 import { HealthTabs, type View } from "@/features/health/HealthTabs";
 import { ActiveCare, ActiveTreatmentsCard, FinishedCare } from "@/features/treatments/CareList";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
@@ -34,7 +36,7 @@ import { RegisterWindow } from "@/features/health/RegisterWindow";
 import { summarize } from "@/features/health/summary";
 import { DocumentsTab } from "@/features/documents/DocumentsTab";
 import { linkOptions } from "@/features/documents/links";
-import { documentViews, placeholderTitles } from "@/features/documents/views";
+import { documentView, documentViews, placeholderTitles } from "@/features/documents/views";
 import { formatAge } from "@/features/animals/format-age";
 import { formatBirth } from "@/features/animals/format-birth";
 import { placeholderTone, speciesIcon } from "@/features/animals/species-icon";
@@ -42,7 +44,7 @@ import { AppShell } from "@/features/shell/AppShell";
 import { StickyColumn } from "@/features/shell/StickyColumn";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
-import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
+import { type AnimalDetail, getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { getDocumentUsage, listDocuments } from "@/server/documents";
 import { listPhotos } from "@/server/gallery";
@@ -214,7 +216,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -223,6 +225,7 @@ async function Profile({
     getMyTimeZone(user.id).then((zone) => listPhotos(id, zone)),
     listDocuments(id),
     getDocumentUsage(),
+    getMyPartyId(user.id),
   ]);
   if (!animal) notFound();
   /** Falleció o fue adoptada: se consulta, pero ya no se registra. */
@@ -553,6 +556,9 @@ async function Profile({
     </>
   );
 
+  const suggestions = health.vaccineSuggestions[animal.careGroup] ?? health.vaccineSuggestions.otros ?? [];
+  const placeholders = placeholderTitles(todayIso);
+
   return (
     <GalleryProvider
       key={animal.id}
@@ -564,39 +570,57 @@ async function Profile({
       today={todayIso}
       initialId={typeof query.foto === "string" ? query.foto : undefined}
     >
-      {animal.status === "deceased" ? (
-        <Memory
-          animal={animal}
-          altar={altar}
-          photos={views}
-          notice={notice}
-          altarRemoved={query.aviso === "sin-altar"}
-          identity={<Identity animal={{ ...animal, breed: null }} editHref={editHref} />}
-          tabs={tabs}
-        />
-      ) : animal.canEdit ? (
-        <RegisterWindow
-          animalId={animal.id}
-          name={animal.name}
-          today={todayIso}
-          suggestions={health.vaccineSuggestions[animal.careGroup] ?? health.vaccineSuggestions.otros ?? []}
-          previousWeight={
-            lastWeight?.weight
-              ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day"))
-              : undefined
-          }
-          documents={{
-            hasCard: documents.some((item) => item.kind === "vaccination_card"),
-            links: linkOptions({ records, treatments }, ""),
-            placeholders: placeholderTitles(todayIso),
-          }}
-          saved={records.length}
-        >
-          {profile}
-        </RegisterWindow>
-      ) : (
-        profile
-      )}
+      <RecordWindow
+        animalId={animal.id}
+        name={animal.name}
+        records={recordViews(records, {
+          partyId,
+          timeZone,
+          documentsOf: (recordId) =>
+            documents
+              .filter((item) => item.recordId === recordId)
+              .map((item) => documentView(item, todayIso, { records, treatments: [] })),
+        })}
+        today={todayIso}
+        suggestions={suggestions}
+        placeholders={placeholders}
+        canEdit={animal.canEdit}
+        documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
+      >
+        {animal.status === "deceased" ? (
+          <Memory
+            animal={animal}
+            altar={altar}
+            photos={views}
+            notice={notice}
+            altarRemoved={query.aviso === "sin-altar"}
+            identity={<Identity animal={{ ...animal, breed: null }} editHref={editHref} />}
+            tabs={tabs}
+          />
+        ) : animal.canEdit ? (
+          <RegisterWindow
+            animalId={animal.id}
+            name={animal.name}
+            today={todayIso}
+            suggestions={suggestions}
+            previousWeight={
+              lastWeight?.weight
+                ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day"))
+                : undefined
+            }
+            documents={{
+              hasCard: documents.some((item) => item.kind === "vaccination_card"),
+              links: linkOptions({ records, treatments }, ""),
+              placeholders: placeholders,
+            }}
+            saved={records.length}
+          >
+            {profile}
+          </RegisterWindow>
+        ) : (
+          profile
+        )}
+      </RecordWindow>
     </GalleryProvider>
   );
 }

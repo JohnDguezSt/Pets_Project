@@ -26,8 +26,8 @@ export function Sheet({
   onClose: () => void;
   /** Mientras algo se guarda no se puede cerrar. */
   locked?: boolean;
-  /** Ventana ancha en escritorio (p. ej. para encuadrar una foto). */
-  wide?: boolean;
+  /** Ventana ancha en escritorio (p. ej. para encuadrar una foto); «md», un poco menos. */
+  wide?: boolean | "md";
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -53,9 +53,12 @@ export function Sheet({
       data-wide={wide || undefined}
       aria-labelledby={titleId}
       onCancel={(event) => {
-        if (locked) event.preventDefault();
+        if (locked && event.target === event.currentTarget) event.preventDefault();
       }}
-      onClose={onClose}
+      // React también avisa aquí cuando se cierra una ventana abierta desde esta.
+      onClose={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
       // Tocar fuera de la hoja (el fondo) la cierra. Un enlace también, antes de salir: si no,
       // al volver a esta pantalla (que Next conserva) podría reabrirse.
       onClick={(event) => {

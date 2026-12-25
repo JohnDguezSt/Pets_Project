@@ -140,3 +140,10 @@ export function formatWeightChange(first: HealthRecord, last: HealthRecord): str
       : t.thanIn((first.occurredOn.slice(0, 4) === last.occurredOn.slice(0, 4) ? formats.monthLong : formats.monthYear).format(date));
   return change === 0 ? t.same(when) : change > 0 ? t.more(amount, when) : t.less(amount, when);
 }
+
+/** Título del registro: el nombre de la vacuna, el peso o «Nota». */
+export function recordTitle(record: Pick<HealthRecord, "kind" | "vaccine" | "weight">): string {
+  if (record.kind === "vaccine" && record.vaccine) return record.vaccine.name;
+  if (record.kind === "weight" && record.weight) return formatWeight(record.weight);
+  return getMessages().health.detail.kinds[record.kind];
+}
