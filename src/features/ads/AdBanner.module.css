@@ -31,6 +31,12 @@
   }
 
   @media (width >= 64rem) {
+    .banner[data-slim] {
+      inline-size: 100%;
+      max-inline-size: 20rem;
+      justify-self: center;
+    }
+
     .banner[data-large] {
       aspect-ratio: 3 / 2;
     }

@@ -17,7 +17,8 @@ function iconButton(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
   const control = target.closest<HTMLElement>("button, a, summary, [role='button']");
   if (!control?.ariaLabel || !control.querySelector("svg") || control.querySelector("img")) return null;
-  return control.textContent?.trim() ? null : control;
+  // innerText: un texto oculto por el tamaño de la pantalla no cuenta.
+  return control.innerText.trim() ? null : control;
 }
 
 /**

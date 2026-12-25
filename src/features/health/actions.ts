@@ -29,6 +29,25 @@ export async function recordHealth(
   prev: HealthFormState,
   formData: FormData,
 ): Promise<HealthFormState> {
+  return save(animalId, kind, prev, formData, `/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${slugByKind[kind]}`);
+}
+
+/** El peso que se registra en la pantalla Peso (escritorio): se queda ahí. */
+export async function recordWeightHere(
+  animalId: string,
+  prev: HealthFormState,
+  formData: FormData,
+): Promise<HealthFormState> {
+  return save(animalId, "weight", prev, formData, `/mis-mascotas/${encodeURIComponent(animalId)}/peso?aviso=peso`);
+}
+
+async function save(
+  animalId: string,
+  kind: HealthKind,
+  prev: HealthFormState,
+  formData: FormData,
+  next: `/mis-mascotas/${string}`,
+): Promise<HealthFormState> {
   const values = readHealthForm(formData);
   const attempt = prev.attempt + 1;
   const base = { status: "error" as const, values, attempt };
@@ -58,9 +77,7 @@ export async function recordHealth(
   if (error) return { ...base, ...writeError(error.code, t.errors.notAllowed) };
 
   revalidatePath("/mis-mascotas", "layout");
-  redirect(
-    `/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${slugByKind[kind]}`,
-  );
+  redirect(next);
 }
 
 /** Traduce el código de error de la base a un mensaje en el formulario. */

@@ -141,14 +141,7 @@ test.describe("recorridos", () => {
       datos: async (p) => p.getByRole("radio", { name: "Hembra" }).check(),
     });
     await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
-    await page.waitForLoadState("networkidle");
-    await page.getByLabel("Medicamento").filter({ visible: true }).fill("Amoxicilina");
-    await boton(page, "Continuar").click();
-    await page.getByLabel("Cantidad en cada toma").filter({ visible: true }).fill("1");
-    await boton(page, "Continuar").click();
-    await expect(visible(page, "Paso 3 de 5 · Horario")).toBeVisible();
-    await boton(page, "Continuar").click();
-    await boton(page, "Revisar").click();
+    await page.getByLabel("Nombre", { exact: true }).fill("Amoxicilina");
     await boton(page, "Activar tratamiento").click();
     await expect(page).not.toHaveURL(/registrar/);
 

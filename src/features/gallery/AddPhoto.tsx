@@ -13,7 +13,7 @@ type AddPhotoProps = {
   animalId: string;
   /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
   milestone?: string;
-  /** `icon`: sobre la foto, en el teléfono. `name`: junto al nombre, en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
+  /** `icon`: sobre la foto, en el teléfono. `name`: en la tarjeta de la mascota, en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
   look: "icon" | "name" | "tab" | "tile" | "sheet" | "memory";
   /** Nombre completo cuando el texto visible no basta. */
   label?: string;
@@ -75,7 +75,7 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
         </button>
       ) : (
         <Button
-          variant={look === "memory" ? "secondary" : undefined}
+          variant={look === "memory" || look === "name" ? "secondary" : undefined}
           size={look === "name" ? "sm" : undefined}
           block={look === "memory" ? "mobile" : look === "sheet"}
           className={className}

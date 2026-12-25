@@ -12,6 +12,7 @@ export function AdSlot({
   slot,
   today,
   large = false,
+  slim = false,
   className,
 }: {
   slot: Slot;
@@ -19,10 +20,12 @@ export function AdSlot({
   today: string;
   /** 3:2 en escritorio (arriba de Inicio); 12:5 en los demás casos. */
   large?: boolean;
+  /** Franja baja en escritorio (al final del perfil). */
+  slim?: boolean;
   className?: string;
 }) {
   const campaign = bannerFor(slot, today);
-  if (campaign) return <AdBanner campaign={campaign} large={large} className={className} />;
+  if (campaign) return <AdBanner campaign={campaign} large={large} slim={slim} className={className} />;
   if (!SHOW_HOUSE_AD) return null;
 
   const t = getMessages().ads;
@@ -33,6 +36,7 @@ export function AdSlot({
       className={className ? `${styles.house} ${className}` : styles.house}
       data-tone={houseTone[slot]}
       data-large={large || undefined}
+      data-slim={slim || undefined}
     >
       <span className={styles.tag}>{t.label}</span>
       <span className={styles.art} aria-hidden="true">

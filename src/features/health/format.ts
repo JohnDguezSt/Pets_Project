@@ -1,6 +1,6 @@
 import type { DatePrecision } from "@/domain/animals/age";
 import { getMessages, locale } from "@/i18n";
-import type { WeightDetails } from "@/server/health";
+import type { HealthRecord, WeightDetails } from "@/server/health";
 
 /** Fecha civil AAAA-MM-DD como instante en UTC: ninguna zona la mueve de día. */
 const civil = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -28,6 +28,8 @@ const formats = {
     year: "numeric",
     timeZone: "UTC",
   }),
+  dayMonthLong: new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }),
+  monthLong: new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }),
   month: new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }),
 };
 
@@ -119,4 +121,22 @@ export function gramsTo(grams: number, unit: WeightDetails["unit"]): number {
     : unit === "lb"
       ? grams / 453.59237
       : grams;
+}
+
+/**
+ * Cuánto cambió respecto al primer peso, sin juzgarlo: «0.9 kg más que en
+ * junio». Si no es del mismo año, dice el año; si es del mismo mes, el día.
+ */
+export function formatWeightChange(first: HealthRecord, last: HealthRecord): string {
+  const t = getMessages().health.weightPage;
+  const { unit } = last.weight!;
+  const change = Number((gramsTo(last.weight!.grams, unit) - gramsTo(first.weight!.grams, unit)).toFixed(unit === "g" ? 0 : 2));
+  const about = first.weight!.method === "estimate" || last.weight!.method === "estimate" ? "~" : "";
+  const amount = `${about}${number.format(Math.abs(change))} ${getMessages().health.units[unit]}`;
+  const date = civil(first.occurredOn);
+  const when =
+    first.occurredOn.slice(0, 7) === last.occurredOn.slice(0, 7)
+      ? t.thanOn(formats.dayMonthLong.format(date))
+      : t.thanIn((first.occurredOn.slice(0, 4) === last.occurredOn.slice(0, 4) ? formats.monthLong : formats.monthYear).format(date));
+  return change === 0 ? t.same(when) : change > 0 ? t.more(amount, when) : t.less(amount, when);
 }

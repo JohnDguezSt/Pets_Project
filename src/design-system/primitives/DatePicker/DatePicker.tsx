@@ -21,6 +21,8 @@ import {
 import styles from "./DatePicker.module.css";
 
 type DatePickerProps = {
+  /** «24 dic 2026» en vez de «24 de diciembre de 2026», donde el campo es angosto. */
+  short?: boolean;
   /** id del campo (lo da FormField). La etiqueta `<label for>` lo nombra. */
   id: string;
   /** Nombre con el que viaja la fecha (AAAA-MM-DD) en el formulario. */
@@ -56,6 +58,7 @@ const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale) + 
  * cerrar y volver al campo. Al abrir, el foco va al día elegido.
  */
 export function DatePicker({
+  short = false,
   id,
   name,
   defaultValue,
@@ -86,6 +89,7 @@ export function DatePicker({
 
   const formats = useMemo(
     () => ({
+      short: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }),
       long: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }),
       month: new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }),
       monthYear: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }),
@@ -220,7 +224,7 @@ export function DatePicker({
       >
         <Icon name="calendar" className={styles.icon} />
         <span className={styles.value} data-placeholder={value ? undefined : true}>
-          {value ? formats.long.format(asDate(value)) : t.placeholder}
+          {value ? formats[short ? "short" : "long"].format(asDate(value)) : t.placeholder}
         </span>
         <Icon name="chevronDown" size="sm" className={styles.chevron} />
       </button>

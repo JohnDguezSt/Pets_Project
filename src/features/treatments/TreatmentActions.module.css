@@ -4,6 +4,12 @@
     gap: var(--space-2);
   }
 
+  /* «Terminar» en la barra de escritorio */
+  .finish.finish {
+    border-color: var(--color-status-danger-border);
+    color: var(--color-status-danger-text);
+  }
+
   .dialog,
   .sheet {
     padding: 0;

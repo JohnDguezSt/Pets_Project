@@ -88,6 +88,15 @@
     --color-tile-teal: var(--color-teal-100);
     --color-tile-violet: var(--color-violet-100);
 
+    /* Tarjeta de la mascota en su perfil (escritorio): fondo, manchas y datos; texto siempre en tinta */
+    --color-pet-amber-bg: var(--color-amber-400);
+    --color-pet-amber-blob: var(--color-amber-200);
+    --color-pet-amber-tile: var(--color-amber-100);
+    --color-pet-teal-bg: var(--color-teal-300);
+    --color-pet-teal-blob: var(--color-teal-200);
+    --color-pet-teal-tile: var(--color-teal-50);
+    --color-pet-drawing: var(--color-ink-0);
+
     /* Fondos de mascota sin foto: la inicial va en tinta */
     --color-placeholder-1: var(--color-amber-400);
     --color-placeholder-2: var(--color-teal-400);

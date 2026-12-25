@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Icon } from "@/design-system/icons";
 import { appear } from "@/design-system/patterns";
 import { Avatar } from "@/features/shell/Account";
 import { getMessages } from "@/i18n";
@@ -8,6 +6,7 @@ import { getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./Account.module.css";
 import { AccountCard } from "./AccountScreen";
+import { PhotoLink } from "./PhotoLink";
 import { ProfileForm } from "./ProfileForm";
 import { RemovePhoto } from "./RemovePhoto";
 
@@ -30,10 +29,7 @@ export async function ProfileSection({ returnTo }: { returnTo: string }) {
           <Avatar name={account?.display_name} email={user.email} photoPath={account?.photo_path} className={styles.avatar} />
           <div className={styles.whoText}>
             <div className={styles.links}>
-              <Link href="/cuenta/foto" className={styles.link}>
-                <Icon name="camera" />
-                {account?.photo_path ? t.profile.photoChange : t.profile.photoAdd}
-              </Link>
+              <PhotoLink hasPhoto={Boolean(account?.photo_path)} />
               {account?.photo_path ? <RemovePhoto /> : null}
             </div>
             <p className={styles.muted}>{t.profile.photoHint}</p>

@@ -55,6 +55,37 @@ const periodOf = (time: string): Period => (time < "12:00" ? "morning" : time < 
 /** Con cuánta anticipación se ofrece «Administrada» (minutos). */
 const EARLY_MINUTES = 60;
 
+/** Hasta cuándo se ofrece marcar una toma: un poco antes de su hora. */
+const markableUntil = (now: Date) => new Date(now.getTime() + EARLY_MINUTES * 60000).toISOString();
+
+/** Una toma de la Agenda o del detalle de su tratamiento, con lo que se puede hacer con ella. */
+export function toDoseView(
+  dose: Omit<AgendaDose, "route" | "period" | "note">,
+  { timeZone, now, isTutor }: { timeZone: string; now: Date; isTutor: boolean },
+): TodayDose {
+  const { date, time } = localParts(dose.scheduledAt, timeZone);
+  const tutor = isTutor && dose.treatmentActive;
+  return {
+    kind: "dose",
+    id: dose.id,
+    animalId: dose.animalId,
+    treatmentId: dose.treatmentId,
+    medication: dose.medication,
+    dose: formatDose(dose.doseAmount, dose.doseUnit, dose.doseUnitOther),
+    time,
+    date,
+    timeZone,
+    period: periodOf(time),
+    status: dose.status,
+    extra: dose.extra,
+    givenTime: dose.givenAt ? localParts(dose.givenAt, timeZone).time : null,
+    skipReason: dose.skipReason,
+    late: dose.status === "pending" && dose.scheduledAt < now.toISOString(),
+    canMark: tutor && dose.status === "pending" && dose.scheduledAt <= markableUntil(now),
+    canCorrect: tutor && (dose.status === "given" || dose.status === "skipped"),
+  };
+}
+
 /** Arma la Agenda: hoy (por mañana, tarde y noche) y los 14 días siguientes. */
 export function buildAgenda(input: {
   doses: readonly AgendaDose[];
@@ -66,34 +97,13 @@ export function buildAgenda(input: {
 }): AgendaData {
   const { timeZone, today, now } = input;
   const canMark = new Set(input.animals.filter((animal) => animal.canMark).map((animal) => animal.id));
-  const soon = new Date(now.getTime() + EARLY_MINUTES * 60000).toISOString();
-  const nowIso = now.toISOString();
 
   const doses: TodayDose[] = [];
   const byDay = new Map<string, Map<string, UpcomingRow & { kind: "dose" }>>();
   for (const dose of input.doses) {
     const { date, time } = localParts(dose.scheduledAt, timeZone);
     if (date === today) {
-      const tutor = canMark.has(dose.animalId) && dose.treatmentActive;
-      doses.push({
-        kind: "dose",
-        id: dose.id,
-        animalId: dose.animalId,
-        treatmentId: dose.treatmentId,
-        medication: dose.medication,
-        dose: formatDose(dose.doseAmount, dose.doseUnit, dose.doseUnitOther),
-        time,
-        date,
-        timeZone,
-        period: periodOf(time),
-        status: dose.status,
-        extra: dose.extra,
-        givenTime: dose.givenAt ? localParts(dose.givenAt, timeZone).time : null,
-        skipReason: dose.skipReason,
-        late: dose.status === "pending" && dose.scheduledAt < nowIso,
-        canMark: tutor && dose.status === "pending" && dose.scheduledAt <= soon,
-        canCorrect: tutor && dose.status !== "pending",
-      });
+      doses.push(toDoseView(dose, { timeZone, now, isTutor: canMark.has(dose.animalId) }));
     } else if (date > today && !dose.extra) {
       const rows = byDay.get(date) ?? new Map();
       const row = rows.get(dose.treatmentId) ?? {

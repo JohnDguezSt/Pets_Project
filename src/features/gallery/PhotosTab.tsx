@@ -44,8 +44,7 @@ export function PhotosTab({
           <h3 className={styles.headTitle}>{t.title}</h3>
           <p className={styles.headCount}>{t.count(views.length)}</p>
         </div>
-        {/* En escritorio se oculta si ya está junto al nombre; en el recuerdo no lo está. */}
-        {canEdit ? <AddPhoto animalId={animalId} look="tab" className={canAddDates ? styles.addInTab : undefined} /> : null}
+        {canEdit ? <AddPhoto animalId={animalId} look="tab" /> : null}
       </div>
 
       <PhotoFilter

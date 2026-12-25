@@ -6,7 +6,7 @@ import { Button } from "@/design-system/primitives";
 import { Sheet } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
 import { type Crop, centeredCrop } from "./crop";
-import { PhotoCropper } from "./PhotoCropper";
+import { PhotoCropper, type PreviewShape } from "./PhotoCropper";
 import { cropPreview, type EditablePhoto, prepareUpload, rotatePhoto } from "./reduce-photo";
 import styles from "./PhotoWindow.module.css";
 
@@ -23,6 +23,7 @@ export type PhotoDraft = {
 export function PhotoWindow({
   photo,
   opening,
+  previews,
   onChooseOther,
   onUse,
   onClose,
@@ -30,6 +31,7 @@ export function PhotoWindow({
   /** Foto abierta, o null si la ventana está cerrada. */
   photo: EditablePhoto | null;
   opening: boolean;
+  previews?: readonly PreviewShape[];
   onChooseOther: () => void;
   onUse: (draft: PhotoDraft) => void;
   onClose: () => void;
@@ -41,7 +43,7 @@ export function PhotoWindow({
   return (
     <Sheet open={photo !== null} title={t.photoWindow} wide onClose={onClose}>
       {last ? (
-        <Framing key={last.url} opened={last} opening={opening} onChooseOther={onChooseOther} onUse={onUse} onClose={onClose} />
+        <Framing key={last.url} opened={last} opening={opening} previews={previews} onChooseOther={onChooseOther} onUse={onUse} onClose={onClose} />
       ) : null}
     </Sheet>
   );
@@ -50,12 +52,14 @@ export function PhotoWindow({
 function Framing({
   opened,
   opening,
+  previews,
   onChooseOther,
   onUse,
   onClose,
 }: {
   opened: EditablePhoto;
   opening: boolean;
+  previews?: readonly PreviewShape[];
   onChooseOther: () => void;
   onUse: (draft: PhotoDraft) => void;
   onClose: () => void;
@@ -94,6 +98,7 @@ function Framing({
       onReset={() => setCrop(centeredCrop(photo))}
       onChooseOther={onChooseOther}
       busy={busy}
+      previews={previews}
       footer={
         <>
           <p className={styles.note} role={failed ? "alert" : undefined}>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import split from "@/features/shell/Split.module.css";
 import { getMessages } from "@/i18n";
 import { AddDocument } from "./AddDocument";
 import { DocumentCard } from "./DocumentCard";
@@ -16,6 +17,9 @@ export function LinkedDocuments({
   addQuery,
   freshId,
   canEdit = true,
+  className,
+  wideTitle,
+  extra,
 }: {
   animalId: string;
   petName: string;
@@ -24,14 +28,26 @@ export function LinkedDocuments({
   addQuery?: string;
   freshId?: string;
   canEdit?: boolean;
+  className?: string;
+  /** Título en escritorio, cuando la tarjeta lleva algo más. */
+  wideTitle?: string;
+  /** Otra acción junto a «Adjuntar documento» (solo escritorio). */
+  extra?: ReactNode;
 }) {
   const t = getMessages().documents;
   const [openId, setOpenId] = useState<string | null>(null);
   if (documents.length === 0 && !addQuery) return null;
   return (
-    <section className={styles.linked} aria-labelledby="linked-title">
+    <section className={className ? `${styles.linked} ${className}` : styles.linked} aria-labelledby="linked-title">
       <h3 id="linked-title" className={styles.linkedTitle}>
-        {t.title}
+        {wideTitle ? (
+          <>
+            <span className={split.phoneOnly}>{t.title}</span>
+            <span className={split.wideOnly}>{wideTitle}</span>
+          </>
+        ) : (
+          t.title
+        )}
       </h3>
       {documents.length > 0 ? (
         <ul role="list" className={`${styles.list} enterList`}>
@@ -45,6 +61,7 @@ export function LinkedDocuments({
         <p className={styles.linkedEmpty}>{t.linkedEmpty}</p>
       )}
       {addQuery ? <AddDocument animalId={animalId} label={t.attach} icon="plus" variant="secondary" query={addQuery} /> : null}
+      {extra ? <div className={split.wideOnly}>{extra}</div> : null}
       <DocumentViewer
         animalId={animalId}
         petName={petName}

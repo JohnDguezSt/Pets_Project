@@ -405,43 +405,45 @@
       flex: 1;
     }
 
+    .tabsRow[data-sticky] {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: var(--layer-sticky);
+      margin-block: calc(-1 * var(--space-3-5)) 0;
+      padding-block: var(--space-3-5) var(--space-1-5);
+      background-color: var(--color-surface-page);
+    }
+
+    /* La próxima vacuna ocupa la fila; lo demás se reparte el ancho (maqueta del perfil). */
     .summary {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    /* La próxima vacuna ocupa la fila; la nota, una columna (sección 17). */
-    .summary > [data-wide]:has([data-next]) {
-      grid-column: 1 / -1;
-    }
-  }
-
-  /* Escritorio angosto: junto a la foto solo cabe una columna. */
-  @media (64rem <= width < 80rem) {
-    .tabsRow {
+      display: flex;
       flex-wrap: wrap;
+      gap: var(--space-3);
     }
 
-    .tabs {
+    .summary > li {
+      display: grid;
+      flex: 1 1 13.5rem;
+      min-inline-size: 0;
+    }
+
+    .summary > li:has([data-next]) {
       flex-basis: 100%;
     }
 
-    .summary {
-      grid-template-columns: minmax(0, 1fr);
+    .summary > li:not(:has([data-next])) .chevron {
+      display: none;
     }
   }
 
-  /* Pantallas anchas (sección 17): tres columnas; la nota ocupa dos y la próxima vacuna toda la fila. */
-  @media (width >= 100rem) {
-    .summary {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Escritorio angosto: «Registrar» queda como icono para que quepan las cuatro pestañas. */
+  @media (64rem <= width < 80rem) {
+    .tabsRow {
+      gap: var(--space-2);
     }
 
-    .summary > [data-wide]:not(:has([data-next])) {
-      grid-column: span 2;
-    }
-
-    .card {
-      min-block-size: var(--size-24);
+    .tab {
+      padding-inline: var(--space-1);
     }
   }
 }

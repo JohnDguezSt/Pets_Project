@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { correoDePrueba } from "./helpers/correo";
 import { cerrarSesion, CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
-import { cambiar, elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { cambiar, elegir, elegirFecha, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Cuenta de la persona contra Supabase LOCAL. Crean cuentas con correo, así
@@ -50,18 +50,29 @@ test("foto: agregar, cambiar y quitar; nadie más la puede ver", async ({ page, 
   await crearCuentaConfirmada(page, correoDePrueba("foto-cuenta"));
   await page.goto("/cuenta/perfil");
   const foto = page.locator('main img[src^="/fotos/cuenta/"]').filter({ visible: true }).first();
-  const subir = async (enlace: string, color: string) => {
-    await page.getByRole("link", { name: enlace }).click();
+  const subir = async (enlace: string, color: string, enVentana: boolean) => {
     const buffer = await sharp({ create: { width: 900, height: 600, channels: 3, background: color } }).jpeg().toBuffer();
-    await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
+    const archivo = { name: "foto.jpg", mimeType: "image/jpeg", buffer };
+    if (enVentana) {
+      // Escritorio: se elige y encuadra en una ventana, sin cambiar de pantalla.
+      const selector = page.waitForEvent("filechooser");
+      await page.getByRole("link", { name: enlace }).click();
+      await (await selector).setFiles(archivo);
+      await expect(page.getByRole("dialog", { name: "Encuadra la foto" })).toBeVisible();
+      await sinViolaciones(page);
+    } else {
+      await page.getByRole("link", { name: enlace }).click();
+      await expect(page).toHaveURL(/\/cuenta\/foto$/);
+      await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles(archivo);
+    }
     await expect(page.getByText("Círculo").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("Tarjeta", { exact: true }).filter({ visible: true })).toHaveCount(0);
-    await page.getByRole("button", { name: "Guardar foto" }).click();
+    await page.getByRole("button", { name: enVentana ? "Usar esta foto" : "Guardar foto" }).click();
     await expect(page.getByText("Tu foto se guardó.")).toBeVisible();
     return (await foto.getAttribute("src"))!;
   };
 
-  const primera = await subir("Agregar foto", "#36aaa3");
+  const primera = await subir("Agregar foto", "#36aaa3", true);
   const respuesta = await page.request.get(primera);
   expect(respuesta.ok()).toBe(true);
   expect(respuesta.headers()["cache-control"]).toContain("private");
@@ -74,7 +85,11 @@ test("foto: agregar, cambiar y quitar; nadie más la puede ver", async ({ page, 
   expect((await otra.request.get(primera)).status()).toBe(404);
   await otra.close();
 
-  const segunda = await subir("Cambiar foto", "#ffad32");
+  const escritorio = page.viewportSize()!;
+  await page.setViewportSize(TELEFONO);
+  await page.goto("/cuenta/perfil");
+  const segunda = await subir("Cambiar foto", "#ffad32", false);
+  await page.setViewportSize(escritorio);
   expect(segunda).not.toBe(primera);
   expect((await page.request.get(primera)).status()).toBe(404);
 

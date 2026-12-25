@@ -200,12 +200,63 @@
     cursor: pointer;
   }
 
+  /* ---------- Franja bajo la foto (escritorio) ---------- */
+  .strip {
+    display: none;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--size-target-touch);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  .strip .captionError {
+    color: inherit;
+    white-space: normal;
+  }
+
+  .stripDots {
+    display: flex;
+    gap: 0.3125rem;
+  }
+
+  .stripDots > span {
+    inline-size: 0.4375rem;
+    block-size: 0.4375rem;
+    border-radius: var(--radius-pill);
+    background-color: currentcolor;
+    transition: inline-size var(--motion-indicator) var(--easing-standard);
+    scale: 0.75;
+  }
+
+  .stripDots > [data-active] {
+    inline-size: 1.25rem;
+    scale: 1;
+  }
+
+  .stripMain {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+  }
+
+  button.stripMain {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
   /* En el teléfono no cabe «Foto 2 de 6»: queda para lectores de pantalla. */
   @media (width < 64rem) {
-    .caption[data-placement="wide"] {
-      display: none;
-    }
-
     .captionPosition {
       position: absolute;
       inline-size: var(--border-width-thin);
@@ -217,12 +268,13 @@
   }
 
   @media (width >= 64rem) {
-    .caption[data-placement="compact"] {
+    .caption,
+    .dots {
       display: none;
     }
 
-    .captionDetail > :nth-child(2)::before {
-      content: " · ";
+    .strip {
+      display: flex;
     }
 
     .age {
@@ -235,11 +287,6 @@
       inset-block-start: calc(50% - var(--size-round-button) / 2);
       display: grid;
       transition: opacity var(--motion-tab-in) var(--easing-standard);
-    }
-
-    /* Ya hay un «Agregar foto» junto al nombre, siempre a la vista. */
-    .addInTab {
-      display: none;
     }
 
     .arrow[data-side="previous"] {
@@ -585,6 +632,13 @@
     .months {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: var(--space-2-5);
+    }
+  }
+
+  /* Columna angosta: los puntos no caben entre la fecha y la principal */
+  @media (width < 75rem) {
+    .stripDots {
+      display: none;
     }
   }
 }

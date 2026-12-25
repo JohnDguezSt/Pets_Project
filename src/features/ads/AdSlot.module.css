@@ -176,4 +176,49 @@
       font-size: 3.8cqi;
     }
   }
+
+  /* Al final del perfil en escritorio: una franja de 78 px */
+  @media (width >= 64rem) {
+    .house[data-slim] {
+      display: flex;
+      align-items: center;
+      block-size: 4.875rem;
+      aspect-ratio: auto;
+      border-radius: var(--radius-panel);
+    }
+
+    .house[data-slim] .blob {
+      inset-block-start: -2.125rem;
+      inset-inline-end: -1.5rem;
+      inline-size: 9.375rem;
+      block-size: 8.75rem;
+    }
+
+    .house[data-slim] .circleLg {
+      inset-block: auto var(--space-2);
+      inset-inline-end: var(--space-5);
+      inline-size: 2.875rem;
+      block-size: 2.875rem;
+    }
+
+    .house[data-slim] :is(.circleSm, .cta) {
+      display: none;
+    }
+
+    .house[data-slim] .text {
+      gap: 0;
+      max-inline-size: calc(100% - 7.5rem);
+      block-size: auto;
+      padding-inline: var(--space-5);
+    }
+
+    .house[data-slim] .kicker {
+      font-size: var(--font-size-12);
+    }
+
+    .house[data-slim] .title {
+      font-size: var(--font-size-24);
+      line-height: var(--line-height-110);
+    }
+  }
 }
