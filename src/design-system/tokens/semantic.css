@@ -132,14 +132,8 @@
     --color-tile-teal: var(--color-teal-100);
     --color-tile-violet: var(--theme-tint);
 
-    /* Tarjeta de la mascota en su perfil (escritorio): fondo, manchas y datos; texto siempre en tinta */
-    --color-pet-amber-bg: var(--color-amber-400);
-    --color-pet-amber-blob: var(--color-amber-200);
-    --color-pet-amber-tile: var(--color-amber-100);
+    /* Días con dosis en el tablero de tratamientos */
     --color-pet-teal-bg: var(--color-teal-300);
-    --color-pet-teal-blob: var(--color-teal-200);
-    --color-pet-teal-tile: var(--color-teal-50);
-    --color-pet-drawing: var(--color-ink-0);
 
     /* Fondos de mascota sin foto: la inicial va en tinta */
     --color-placeholder-1: var(--color-amber-400);
@@ -328,8 +322,6 @@
     --size-calendar: var(--size-80);
     --size-calendar-day: var(--size-10);
     --size-scrollbar: var(--space-2-5);
-    --size-profile-photo: var(--size-75);
-    --size-profile-photo-lg: var(--size-130);
     --size-avatar-lg: var(--size-24);
 
     /* Radios: formas muy redondeadas; botones y campos en píldora */

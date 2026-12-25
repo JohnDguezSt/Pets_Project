@@ -53,7 +53,7 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
   await expect(page.getByRole("link", { name: /Próxima vacuna.*Rabia/ })).toBeVisible();
 
   // Las invitaciones del Resumen abren la misma ventana.
-  await page.getByRole("link", { name: /Registra su peso/ }).click();
+  await page.getByRole("link", { name: /Anota su peso/ }).click();
   await ventana(page).getByLabel("Peso", { exact: true }).fill("12.1");
   await ventana(page).getByRole("button", { name: "Guardar peso" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Peso guardado." })).toBeVisible();
@@ -115,7 +115,7 @@ test("documento: se sueltan o eligen las hojas y queda en su pestaña", async ({
 test("en el teléfono sigue abriendo sus pantallas", async ({ page }) => {
   const id = await perfil(page, "ventana-telefono");
   await page.setViewportSize({ width: 390, height: 844 });
-  await abrir(page);
+  await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("dialog", { name: "¿Qué quieres registrar?" }).getByRole("link", { name: /^Peso/ }).click();
   await expect(page).toHaveURL(new RegExp(`${id}/registrar/peso$`));
 });

@@ -1,5 +1,9 @@
 @layer components {
-  .tab,
+  .tab {
+    display: grid;
+    gap: var(--space-3-5);
+  }
+
   .start,
   .form {
     display: grid;
@@ -12,251 +16,98 @@
 
   /* ---------- Encabezado y tarjetas de arriba ---------- */
   .head {
-    display: grid;
-    gap: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+    align-items: center;
+    justify-content: space-between;
   }
 
   .headTitle {
-    font-size: var(--font-size-24);
+    padding-inline-start: var(--space-2);
+    font-size: 1.375rem;
     font-weight: var(--font-weight-bold);
+    line-height: 1.15;
   }
 
   .top {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.375rem), 1fr));
     gap: var(--space-3);
   }
 
   .tile {
-    display: grid;
-    grid-template-columns: var(--size-16) minmax(0, 1fr);
+    display: flex;
     gap: var(--space-3-5);
     align-items: center;
-    padding: var(--space-3) var(--space-3-5);
-    border-radius: var(--radius-card);
-    background-color: var(--color-tile-violet);
-    color: var(--color-text-on-accent);
+    min-block-size: 6.75rem;
+    padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-block);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-secondary);
+    font-family: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
   }
 
   .tile[data-tone="report"] {
-    background-color: var(--color-tile-amber);
-  }
-
-  .tileText {
-    display: grid;
-    gap: var(--space-1-5);
-    justify-items: start;
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
+    background-color: var(--color-highlight-soft);
+    color: var(--color-highlight-text);
   }
 
   .tileTitle {
-    font-size: 1.125rem;
+    display: block;
+    margin-block-end: 0.1875rem;
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-19);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
+    line-height: 1.15;
+  }
+
+  .tile[data-tone="report"] .tileTitle {
+    color: inherit;
+  }
+
+  @media (hover: hover) {
+    .tile:hover {
+      outline: var(--border-width-thick) solid var(--color-action-primary-bg);
+      outline-offset: calc(-1 * var(--border-width-thick));
+    }
+  }
+
+  .sheetIcon {
+    --icon-size: 1.3125rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    color: var(--color-menu-bg);
   }
 
   /* ---------- Hojas: foto, PDF o dibujo ---------- */
   .thumb,
   .pdf,
   .waiting,
-  .drawn {
-    display: block;
-    inline-size: 100%;
-    aspect-ratio: 3 / 4;
-    border-radius: 0.625rem;
-  }
-
-  .thumb {
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    background-color: var(--color-skeleton);
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .pdf {
-    display: grid;
-    gap: var(--space-0-5);
-    place-content: center;
-    justify-items: center;
-    background-color: var(--color-tile-teal);
-    color: var(--color-text-on-accent);
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .tile[data-tone="report"] > .pdf {
-    background-color: var(--color-surface-card);
-  }
-
-  .waiting {
-    background-color: var(--color-skeleton);
-    animation: sheet-wait var(--duration-shimmer) var(--easing-standard) infinite alternate;
-  }
-
-  @keyframes sheet-wait {
-    to {
-      background-color: var(--color-skeleton-shine);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .waiting {
-      animation: none;
-    }
-  }
-
-  .drawn {
-    --sheet-tone: var(--color-brand-primary);
-
-    display: grid;
-    grid-template-rows: 0.8fr repeat(4, 0.4fr);
-    gap: 9%;
-    padding: 12% 10%;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    background-color: var(--color-surface-card);
-  }
-
-  .drawn[data-kind="prescription"] {
-    --sheet-tone: var(--color-accent-teal);
-  }
-
-  .drawn[data-kind="study"] {
-    --sheet-tone: var(--color-accent-amber);
-  }
-
-  .drawn > i {
-    inline-size: 82%;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-border-subtle);
-  }
-
-  .drawn > i:first-child {
-    inline-size: 100%;
-    background-color: var(--sheet-tone);
-  }
-
-  .drawn > i:nth-child(odd):not(:first-child) {
-    inline-size: 60%;
-  }
-
-  /* ---------- Sin documentos ---------- */
-  .empty {
-    display: grid;
-    gap: var(--space-3);
-    justify-items: center;
-    padding: 1.875rem var(--space-6);
-    border-radius: var(--radius-hero);
-    background-color: var(--color-tile-violet);
-    color: var(--color-text-on-accent);
-    font-weight: var(--font-weight-semibold);
-    text-align: center;
-  }
-
-  .empty > p {
-    max-inline-size: 44ch;
-  }
-
-  .emptyTitle {
-    font-size: 1.6875rem;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-  }
-
-  .fan {
-    display: flex;
-    margin-block: var(--space-3) var(--space-1);
-  }
-
-  .fan > .drawn {
-    inline-size: 5.125rem;
-    margin-inline: -0.5625rem;
-    rotate: -7deg;
-  }
-
-  .fan > :nth-child(2) {
-    z-index: var(--layer-sticky);
-    rotate: 0deg;
-    translate: 0 -0.5625rem;
-  }
-
-  .fan > :nth-child(3) {
-    rotate: 7deg;
-  }
-
   /* ---------- Lista ---------- */
-  .filters {
-    display: flex;
-    gap: var(--space-2);
-    margin: calc(-1 * var(--space-1));
-    padding: var(--space-1);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .filter {
-    flex: none;
-    min-block-size: var(--size-target-touch);
-    padding-inline: var(--space-3);
-    border: var(--border-width-control) solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    font-family: inherit;
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-  }
-
-  .filter[aria-pressed="true"] {
-    border-color: var(--color-action-primary-bg);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
-  }
-
   .list {
     display: grid;
-    gap: var(--space-2-5);
+    gap: var(--space-2);
   }
 
-  .card {
-    display: grid;
-    grid-template-columns: 3.375rem minmax(0, 1fr) auto;
-    gap: var(--space-3-5);
-    align-items: center;
-    inline-size: 100%;
-    block-size: 100%;
-    padding: var(--space-3);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    font-family: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
-
-  .card[data-fresh] {
-    border-color: var(--color-action-primary-bg);
-    background-color: var(--color-pending-bg);
-  }
-
-  .cardText {
-    display: grid;
-    gap: var(--space-0-5);
+  .nothing {
+    padding: var(--space-2) var(--space-3-5);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
     font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
-    overflow-wrap: anywhere;
-  }
-
-  .cardTitle {
-    color: var(--color-text-primary);
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-17);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
   }
 
   .cardLink {
@@ -273,6 +124,9 @@
 
   /* ---------- Dentro de un registro o tratamiento ---------- */
   .linked {
+    /* Sobre una tarjeta blanca, el renglón necesita su propio fondo. */
+    --row-bg: var(--color-surface-page);
+
     display: grid;
     gap: var(--space-2-5);
   }
@@ -288,28 +142,17 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  .chevron {
-    color: var(--color-text-secondary);
-  }
-
-  .none,
   .almostFull {
     display: flex;
     gap: var(--space-2-5);
     padding: var(--space-3) var(--space-3-5);
     border-radius: 1.25rem;
-    background-color: var(--color-pending-bg);
-    color: var(--color-pending-text);
+    background-color: var(--color-highlight-soft);
+    color: var(--color-highlight-text);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-130);
   }
 
-  .almostFull {
-    background-color: var(--color-tile-amber);
-    color: var(--color-text-on-accent);
-  }
-
-  .none > svg,
   .almostFull > svg {
     flex: none;
   }
@@ -318,8 +161,9 @@
     display: flex;
     gap: var(--space-2);
     align-items: center;
+    padding-inline-start: var(--space-2);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-semibold);
   }
 
@@ -489,47 +333,7 @@
     inline-size: 100%;
   }
 
-  /* En el teléfono la pestaña ya dice «Documentos»: el título queda para el lector de pantalla. */
-  @media (width < 64rem) {
-    .headTitle {
-      position: absolute;
-      inline-size: 1%;
-      overflow: clip;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-  }
-
   @media (width >= 64rem) {
-    .head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .headTitle {
-      font-size: var(--font-size-28);
-    }
-
-    .top,
-    .list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-3-5);
-    }
-
-    .linked > .list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .tile {
-      grid-template-columns: 4.875rem minmax(0, 1fr);
-      padding: var(--space-4);
-    }
-
-    .tileTitle {
-      font-size: 1.3125rem;
-    }
-
     .fields {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-4);

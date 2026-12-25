@@ -1,8 +1,7 @@
 "use client";
 
-import { type ReactNode, startTransition, useState } from "react";
-import { Icon } from "@/design-system/icons";
-import { SwapMotion } from "@/design-system/patterns";
+import { type ReactNode, useState } from "react";
+import { Chips, SwapMotion } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import styles from "./Gallery.module.css";
 
@@ -36,20 +35,12 @@ export function PhotoFilter({
   if (events === null) return <div className={styles.sections}>{all}</div>;
   return (
     <>
-      <div role="group" aria-label={t.filterLabel} className={styles.filters}>
-        {OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            className={styles.filter}
-            aria-pressed={value === option.value}
-            onClick={() => startTransition(() => setValue(option.value))}
-          >
-            <Icon name={option.icon} />
-            {t.filters[option.value]}
-          </button>
-        ))}
-      </div>
+      <Chips
+        label={t.filterLabel}
+        options={OPTIONS.map((option) => ({ ...option, label: t.filters[option.value] }))}
+        value={value}
+        onChange={setValue}
+      />
       <SwapMotion key={value}>
         <div className={styles.sections}>{value === "all" ? all : events}</div>
       </SwapMotion>

@@ -27,14 +27,14 @@ test("perfil: muestra lo registrado y ofrece completar lo que falta", async ({ p
   await page.getByRole("link", { name: /Luna/ }).click();
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1, name: "Luna" })).toBeVisible();
-  await expect(datos(page)).not.toContainText("Nacimiento");
+  await expect(datos(page)).not.toContainText("Edad");
   await expect(page.getByRole("link", { name: "Agregar nacimiento" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agregar sexo" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agregar esterilización" })).toBeVisible();
-  // En el teléfono, un aviso junta lo que falta.
+  // Un aviso junta lo que falta.
   const escritorio = page.viewportSize()!;
   await page.setViewportSize(TELEFONO);
-  await expect(page.getByText("Faltan 3 datos: nacimiento, sexo y esterilización.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Falta: nacimiento, sexo y esterilización.").filter({ visible: true })).toBeVisible();
   await page.setViewportSize(escritorio);
   await sinViolaciones(page);
 
@@ -69,10 +69,10 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page.getByRole("heading", { level: 1, name: "Toto Grande" })).toBeVisible();
   // Bajo el nombre ya no va «especie · edad» (la edad está en su bloque); la especie se comprueba al editar.
   await expect(page.getByText(/^Hurón · /)).toHaveCount(0);
-  await expect(datos(page)).toContainText("NacimientoNació el 15 de marzo de 2023");
+  await expect(datos(page)).toContainText("Nacimiento15 mar 2023");
   await expect(datos(page)).toContainText("SexoHembra");
   await expect(datos(page)).toContainText("EsterilizadaNo");
-  await expect(page.getByText(/Faltan? \d+ datos?/).filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByText(/^Falta:/).filter({ visible: true })).toHaveCount(0);
   await sinViolaciones(page);
 
   // Al volver a editar, la especie de la lista y la fecha siguen cargadas.
@@ -88,7 +88,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await elegir(page, "Mes", "Junio");
   await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("2022");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(datos(page)).toContainText("NacimientoNació en junio de 2022");
+  await expect(datos(page)).toContainText("Nacimientojunio de 2022");
 
   // El botón de volver regresa al perfil sin cambios.
   await page.getByRole("link", { name: "Editar datos" }).first().click();

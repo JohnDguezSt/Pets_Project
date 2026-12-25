@@ -13,6 +13,7 @@ import styles from "./Gallery.module.css";
 /** Pestaña «Fotos» del perfil: todas por fecha, o solo sus cumpleaños y su primer año (maqueta de la galería). */
 export function PhotosTab({
   animalId,
+  name,
   sections,
   views,
   start,
@@ -21,6 +22,7 @@ export function PhotosTab({
   canAddDates = canEdit,
 }: {
   animalId: string;
+  name: string;
   sections: GallerySections;
   views: PhotoView[];
   /** Con qué se abre: «Festejos» si se llega a la foto de uno. */
@@ -54,11 +56,11 @@ export function PhotosTab({
           all.length > 0 ? (
             all.map((group) => (
               <section key={group.year}>
-                <h3 className={styles.sectionTitle}>{group.year}</h3>
+                <h4 className={styles.sectionTitle}>{group.year}</h4>
                 <ul role="list" className={styles.grid}>
-                  {group.tiles.map((tile) => (
+                  {group.tiles.map((tile, index) => (
                     <li key={tile.photoId}>
-                      <PhotoThumb id={tile.photoId} label={tile.label} fresh={tile.photoId === freshId} />
+                      <PhotoThumb id={tile.photoId} label={tile.label} shape={index % 2 === 0 ? 0 : 1} fresh={tile.photoId === freshId} />
                       <span className={styles.day}>{tile.day}</span>
                       <PhotoMark id={tile.photoId} event={tile.event} fresh={tile.photoId === freshId} />
                     </li>
@@ -68,8 +70,9 @@ export function PhotosTab({
             ))
           ) : (
             <div className={styles.none}>
-              <h3 className={styles.noneTitle}>{t.emptyTitle}</h3>
-              <p>{t.emptyText}</p>
+              <h4 className={styles.noneTitle}>{canAddDates ? t.emptyTitle(name) : t.emptyMemoryTitle}</h4>
+              <p>{canAddDates ? t.emptyText : t.emptyMemoryText}</p>
+              {canEdit ? <AddPhoto animalId={animalId} look="tab" /> : null}
             </div>
           )
         }
@@ -80,7 +83,7 @@ export function PhotosTab({
                 <section className={styles.invite}>
                   <Icon name="cake" />
                   <div>
-                    <h3 className={styles.sectionTitle}>{t.noDateTitle}</h3>
+                    <h4 className={styles.sectionTitle}>{t.noDateTitle}</h4>
                     <p>{t.noDateText}</p>
                   </div>
                   <ButtonLink href={`/mis-mascotas/${animalId}/editar`} variant="secondary" size="sm">
@@ -91,7 +94,7 @@ export function PhotosTab({
 
               {years ? (
                 <section>
-                  <h3 className={styles.sectionTitle}>{years.kind === "home" ? t.homeYears : t.birthdays}</h3>
+                  <h4 className={styles.sectionTitle}>{years.kind === "home" ? t.homeYears : t.birthdays}</h4>
                   <ul role="list" className={styles.years}>
                     {years.tiles.map((tile) => (
                       <li key={tile.milestone.number}>
@@ -121,7 +124,7 @@ export function PhotosTab({
 
               {months ? (
                 <section>
-                  <h3 className={styles.sectionTitle}>{t.firstYear}</h3>
+                  <h4 className={styles.sectionTitle}>{t.firstYear}</h4>
                   <ul role="list" className={styles.months}>
                     {months.map((tile) => {
                       const label = milestoneLabel(tile.milestone);

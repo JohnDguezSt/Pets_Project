@@ -10,6 +10,7 @@ import {
   useTransition,
 } from "react";
 import { Icon } from "@/design-system/icons";
+import { blobClip } from "@/design-system/patterns";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
@@ -98,6 +99,7 @@ export function GalleryProvider({
     photos,
     shown: Math.min(shown, Math.max(0, photos.length - 1)),
     mainId,
+    chosenId: chosen?.id ?? null,
     setShown: (index) => {
       setFailed(false);
       setShown(index);
@@ -180,7 +182,14 @@ export function GalleryProvider({
 }
 
 /** La foto grande del perfil; con más de una, un carrusel que se desliza. */
-export function PhotoCarousel({ className }: { className?: string }) {
+export function PhotoCarousel({
+  className,
+  showAge = false,
+}: {
+  className?: string;
+  /** La edad de ese día sobre la foto; en el perfil va en su pie (PhotoCaption). */
+  showAge?: boolean;
+}) {
   const t = getMessages().gallery;
   const { animalId, name, photos, shown, mainId, setShown, go, view, setTrack } = useGallery();
   const mainAlt = getMessages().animalProfile.photoAlt(name);
@@ -198,7 +207,7 @@ export function PhotoCarousel({ className }: { className?: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setShown solo usa funciones de estado.
   }, [many]);
 
-  const age = photos[shown]?.age;
+  const age = showAge ? photos[shown]?.age : null;
   // Con clave: al cambiar de foto, la edad entra de nuevo.
   const legend = age ? (
     <span key={`${shown}${age}`} className={styles.age}>
@@ -283,73 +292,42 @@ export function PhotoDots() {
   );
 }
 
-/** Puntos a la vista en la franja de escritorio; con más fotos, la ventana de puntos avanza. */
-const STRIP_DOTS = 5;
+/** Puntos a la vista en el pie; con más fotos, la ventana de puntos avanza. */
+const CAPTION_DOTS = 5;
 
-/** Franja bajo la foto en escritorio: su fecha, cuál es y si es la principal. */
-export function PhotoStrip() {
+/** Pie de la foto que se ve: su fecha, la edad de ese día y cuál es. Con más de una, permite hacerla la principal. */
+export function PhotoCaption() {
   const t = getMessages().gallery;
-  const { photos, shown, mainId, canEdit, choose, choosing, failed } = useGallery();
+  const { photos, shown, mainId, canEdit, choose, choosing, failed, chosenId } = useGallery();
   const photo = photos[shown];
-  if (!photo) return null;
+  if (!photo) return <p className={styles.caption}>{t.noPhoto}</p>;
   const many = photos.length > 1;
-  const from = Math.max(0, Math.min(shown - 2, photos.length - STRIP_DOTS));
+  const from = Math.max(0, Math.min(shown - 2, photos.length - CAPTION_DOTS));
+  const about = photo.detail ? photo.title : photo.age;
   return (
-    <div className={styles.strip}>
+    <div className={styles.caption}>
       <span aria-live="polite">
-        <b>{photo.title}</b>
-        {many ? ` · ${t.positionShort(shown + 1, photos.length)}` : null}
+        {photo.date}
+        {about ? ` · ${about}` : null}
+        {many ? <span className="visuallyHidden">. {t.position(shown + 1, photos.length)}</span> : null}
         {failed ? <span className={styles.captionError}>{t.mainFailed}</span> : null}
       </span>
+      {many && canEdit && photo.id !== mainId ? (
+        <button type="button" className={`${styles.makeMain} enter`} disabled={choosing} onClick={() => choose(photo.id)}>
+          {t.makeMain}
+        </button>
+      ) : many && photo.id === chosenId ? (
+        <span className={`${styles.isMain} enter`}>
+          <Icon name="check" size="sm" />
+          {t.main}
+        </span>
+      ) : null}
       {many ? (
-        <span className={styles.stripDots} aria-hidden="true">
-          {photos.slice(from, from + STRIP_DOTS).map((item, index) => (
+        <span className={styles.captionDots} aria-hidden="true" data-testid="photo-dots">
+          {photos.slice(from, from + CAPTION_DOTS).map((item, index) => (
             <span key={item.id} data-active={from + index === shown || undefined} />
           ))}
         </span>
-      ) : null}
-      {photo.id === mainId ? (
-        <span className={styles.stripMain}>
-          <Icon name="check" size="sm" />
-          {t.main}
-        </span>
-      ) : canEdit ? (
-        <button type="button" className={styles.stripMain} disabled={choosing} onClick={() => choose(photo.id)}>
-          {t.makeMain}
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-/**
- * Pie de la foto que se ve: qué es y si es la principal. Solo con más de una
- * foto. Va bajo el nombre en móvil; en escritorio está PhotoStrip.
- */
-export function PhotoCaption() {
-  const t = getMessages().gallery;
-  const { photos, shown, mainId, canEdit, choose, choosing, failed } = useGallery();
-  const photo = photos[shown];
-  if (photos.length < 2 || !photo) return null;
-  return (
-    <div className={styles.caption}>
-      <div aria-live="polite">
-        <b className={styles.captionTitle}>{photo.title}</b>
-        <span className={styles.captionDetail}>
-          {photo.detail ? <span>{photo.detail}</span> : null}
-          <span className={styles.captionPosition}>{t.position(shown + 1, photos.length)}</span>
-        </span>
-        {failed ? <span className={styles.captionError}>{t.mainFailed}</span> : null}
-      </div>
-      {photo.id === mainId ? (
-        <span className={styles.main}>
-          <Icon name="check" size="sm" />
-          {t.main}
-        </span>
-      ) : canEdit ? (
-        <button type="button" className={styles.useAsMain} disabled={choosing} onClick={() => choose(photo.id)}>
-          {t.useAsMain}
-        </button>
       ) : null}
     </div>
   );
@@ -359,10 +337,13 @@ export function PhotoCaption() {
 export function PhotoThumb({
   id,
   label,
+  shape,
   fresh = false,
 }: {
   id: string;
   label: string;
+  /** Con forma orgánica (alterna entre las dos); sin ella, cuadrada y redondeada. */
+  shape?: 0 | 1;
   fresh?: boolean;
 }) {
   const t = getMessages().gallery;
@@ -377,20 +358,21 @@ export function PhotoThumb({
       data-fresh={isNew || undefined}
       aria-label={isNew ? `${t.fresh}. ${t.see(label)}` : t.see(label)}
       aria-haspopup="dialog"
+      data-organic={shape !== undefined || undefined}
       onClick={() => view(photo.id)}
     >
       {/* Foto privada: no pasa por la optimización de Next. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={photo.thumbnail} alt="" loading="lazy" />
+      <img src={photo.thumbnail} alt="" loading="lazy" style={shape === undefined ? undefined : { clipPath: blobClip(shape) }} />
     </button>
   );
 }
 
-/** Bajo la fecha: «Nueva», o el festejo al que pertenece. */
+/** Bajo la fecha: «Nueva», el festejo al que pertenece o la edad de ese día. */
 export function PhotoMark({ id, event, fresh }: { id: string; event: string | null; fresh: boolean }) {
-  const { added } = useGallery();
+  const { added, photos } = useGallery();
   const isNew = fresh || added.has(id);
-  if (!isNew && !event) return null;
+  if (!isNew && !event) return <span className={styles.ageThen}>{photos.find((photo) => photo.id === id)?.age}</span>;
   return (
     <span className={styles.mark}>
       <Icon name={isNew ? "sparkles" : "cake"} size="sm" />

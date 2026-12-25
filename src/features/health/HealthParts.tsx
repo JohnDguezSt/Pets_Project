@@ -1,7 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
+import { TreatmentDot, treatmentHref } from "@/features/treatments/CareList";
+import { lastCivilDay, localParts, progressText } from "@/features/treatments/format";
 import type { HealthRecord } from "@/server/health";
+import type { Treatment } from "@/server/treatments";
+import { ArtDot, EntryRow } from "./EntryRow";
 import {
   formatDayInMonth,
   formatRecordDate,
@@ -20,6 +25,10 @@ const icons: Record<HealthRecord["kind"], IconName> = {
 
 export const recordHref = (record: Pick<HealthRecord, "id" | "animalId">) =>
   `/mis-mascotas/${record.animalId}/registros/${record.id}` as const;
+
+export function SectionTitle({ children }: { children: ReactNode }) {
+  return <h3 className={styles.sectionTitle}>{children}</h3>;
+}
 
 /** Círculo de color con el icono del tipo de registro. */
 export function KindDot({
@@ -44,71 +53,35 @@ export function KindDot({
   );
 }
 
-type CardProps = {
+/** Cuadro blanco con lo último de cada cosa. */
+function LatestCard({ href, kind, label, value, meta, text }: {
   href: string;
   kind: HealthRecord["kind"];
   label: string;
   value: string;
-  meta?: string;
+  meta: string;
   text?: boolean;
-  next?: boolean;
-  wide?: boolean;
-};
-
-function SummaryCard({
-  href,
-  kind,
-  label,
-  value,
-  meta,
-  text,
-  next,
-  wide,
-}: CardProps) {
-  return (
-    <li data-wide={wide || undefined}>
-      <Link href={href} className={styles.card} data-next={next || undefined}>
-        <KindDot kind={kind} />
-        <span className={styles.cardText}>
-          <span className={styles.cardLabel}>{label}</span>
-          <span
-            className={`${styles.cardValue} ${text ? styles.clip : ""}`}
-            data-text={text || undefined}
-          >
-            {value}
-          </span>
-          {meta ? <span className={styles.cardMeta}>{meta}</span> : null}
-        </span>
-        <Icon name="chevronRight" className={styles.chevron} />
-      </Link>
-    </li>
-  );
-}
-
-/** Tarjeta punteada de lo que falta: dice qué hacer y abre el formulario (maqueta, sección 17). */
-function AddCard({ href, icon, label, value, meta }: { href: string; icon: IconName; label: string; value: string; meta: string }) {
+}) {
   return (
     <li>
-      <Link href={href} className={styles.card} data-add="">
-        <span className={styles.dot} data-voided="" aria-hidden="true">
-          <Icon name={icon} />
+      <Link href={href} className={styles.latest}>
+        <span className={styles.latestIcon} aria-hidden="true">
+          <Icon name={icons[kind]} />
         </span>
-        <span className={styles.cardText}>
-          <span className={styles.cardLabel}>{label}</span>
-          <span className={styles.cardValue}>{value}</span>
-          <span className={styles.cardMeta}>{meta}</span>
+        <span className={styles.latestLabel}>{label}</span>
+        <span className={styles.latestValue} data-clip={text || undefined}>
+          {value}
         </span>
-        <Icon name="plus" className={styles.chevron} />
+        <span className={styles.latestLabel}>{meta}</span>
       </Link>
     </li>
   );
 }
 
 /**
- * Resumen de salud del perfil (maqueta, secciones 14 y 17). Primero lo
- * registrado; quien puede editar ve además, punteado, lo que falta (vacuna,
- * próxima fecha, peso, tratamiento) con un enlace a registrarlo. Quien solo
- * consulta, sin registros, ve un aviso.
+ * Resumen de salud del perfil: la próxima vacuna y lo último de cada cosa.
+ * Quien puede editar ve además, punteado, lo que falta, con un enlace a
+ * registrarlo. Quien solo consulta, sin registros, ve un aviso.
  */
 export function HealthSummaryCards({
   animalId,
@@ -116,7 +89,6 @@ export function HealthSummaryCards({
   today,
   canEdit,
   hideEmpty = false,
-  hasTreatment = false,
 }: {
   animalId: string;
   summary: HealthSummary;
@@ -124,86 +96,81 @@ export function HealthSummaryCards({
   canEdit: boolean;
   /** Sin registros pero con otra tarjeta arriba (p. ej. tratamientos): no decir «Aún no hay registros». */
   hideEmpty?: boolean;
-  /** Ya hay un tratamiento activo (se muestra arriba): no invitar a agregar otro. */
-  hasTreatment?: boolean;
 }) {
   const t = getMessages().health;
   const add = t.summary.add;
   const { nextVaccine, lastVaccine, lastWeight, lastNote } = summary;
+  const due = nextVaccine?.vaccine?.nextDueOn;
   const register = (slug: string) => `/mis-mascotas/${animalId}/registrar/${slug}`;
 
   if (!canEdit && !nextVaccine && !lastVaccine && !lastWeight && !lastNote) {
-    if (hideEmpty) return null;
-    return (
-      <div className={styles.empty}>
-        <p className={styles.emptyTitle}>{t.summary.emptyTitle}</p>
-        <p className={styles.emptyText}>
-          {canEdit ? t.summary.emptyText : t.summary.emptyReadOnly}
-        </p>
-      </div>
-    );
+    return hideEmpty ? null : <p className={styles.note}>{t.summary.emptyReadOnly}</p>;
   }
 
   const shortDate = (record: HealthRecord) =>
     formatRecordDate(record.occurredOn, record.precision, "short");
 
   return (
-    <ul role="list" className={`${styles.summary} enterList`}>
-      {nextVaccine?.vaccine?.nextDueOn ? (
-        <SummaryCard
+    <>
+      {nextVaccine?.vaccine && due ? (
+        <EntryRow
           href={recordHref(nextVaccine)}
-          kind="vaccine"
-          next
-          wide
-          label={t.summary.nextVaccine}
-          value={nextVaccine.vaccine.name}
-          meta={`${formatRecordDate(nextVaccine.vaccine.nextDueOn, "day")} · ${formatUntil(nextVaccine.vaccine.nextDueOn, today)}`}
-        />
+          lead={<ArtDot icon="syringe" />}
+          tone="highlight"
+          kicker={t.summary.nextVaccine}
+          title={nextVaccine.vaccine.name}
+          tag={formatUntil(due, today).replace(/^./, (letter) => letter.toLocaleUpperCase("es-MX"))}
+        >
+          {formatRecordDate(due, "day")}
+        </EntryRow>
+      ) : canEdit ? (
+        <EntryRow href={register("vacuna")} lead={<ArtDot icon="syringe" />} tone="add" title={add.nextVaccine.title}>
+          {add.nextVaccine.text}
+        </EntryRow>
       ) : null}
-      {lastVaccine?.vaccine ? (
-        <SummaryCard
-          href={recordHref(lastVaccine)}
-          kind="vaccine"
-          label={t.summary.lastVaccine}
-          value={lastVaccine.vaccine.name}
-          meta={[shortDate(lastVaccine), lastVaccine.vaccine.administeredBy]
-            .filter(Boolean)
-            .join(" · ")}
-        />
+      {lastVaccine || lastWeight || lastNote ? (
+        <ul role="list" className={`${styles.latestList} enterList`}>
+          {lastVaccine?.vaccine ? (
+            <LatestCard
+              href={recordHref(lastVaccine)}
+              kind="vaccine"
+              label={t.summary.lastVaccine}
+              value={lastVaccine.vaccine.name}
+              meta={shortDate(lastVaccine)}
+            />
+          ) : null}
+          {lastWeight?.weight ? (
+            <LatestCard
+              href={`/mis-mascotas/${animalId}/peso`}
+              kind="weight"
+              label={t.summary.lastWeight}
+              value={formatWeight(lastWeight.weight)}
+              meta={summary.weights.length >= 3 ? `${shortDate(lastWeight)} · ${t.summary.seeChart}` : shortDate(lastWeight)}
+            />
+          ) : null}
+          {lastNote?.note ? (
+            <LatestCard
+              href={recordHref(lastNote)}
+              kind="note"
+              text
+              label={t.summary.lastNote}
+              value={lastNote.note}
+              meta={shortDate(lastNote)}
+            />
+          ) : null}
+        </ul>
       ) : null}
-      {lastWeight?.weight ? (
-        <SummaryCard
-          href={`/mis-mascotas/${animalId}/peso`}
-          kind="weight"
-          label={t.summary.lastWeight}
-          value={formatWeight(lastWeight.weight)}
-          meta={[
-            shortDate(lastWeight),
-            t.methodsLower[lastWeight.weight.method],
-            summary.weights.length >= 3 ? t.summary.seeChart : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        />
+      {canEdit && !lastWeight ? (
+        <EntryRow href={register("peso")} lead={<ArtDot icon="weight" />} tone="add" title={add.weight.title}>
+          {add.weight.text}
+        </EntryRow>
       ) : null}
-      {lastNote?.note ? (
-        <SummaryCard
-          href={recordHref(lastNote)}
-          kind="note"
-          wide
-          text
-          label={t.summary.lastNote}
-          value={lastNote.note}
-          meta={shortDate(lastNote)}
-        />
+      {canEdit && !lastNote ? (
+        <EntryRow href={register("nota")} lead={<ArtDot icon="stickyNote" />} tone="add" title={add.note.title}>
+          {add.note.text}
+        </EntryRow>
       ) : null}
-      {canEdit && !lastVaccine ? <AddCard href={register("vacuna")} icon="syringe" {...add.vaccine} /> : null}
-      {canEdit && lastVaccine && !nextVaccine?.vaccine?.nextDueOn ? (
-        <AddCard href={register("vacuna")} icon="calendar" {...add.nextVaccine} />
-      ) : null}
-      {canEdit && !lastWeight ? <AddCard href={register("peso")} icon="weight" {...add.weight} /> : null}
-      {canEdit && !hasTreatment ? <AddCard href={register("tratamiento")} icon="pill" {...add.treatment} /> : null}
-    </ul>
+    </>
   );
 }
 
@@ -251,87 +218,92 @@ export function describe(record: HealthRecord): {
   }
 }
 
-/** Historial por mes, lo más reciente arriba (maqueta, sección 14). */
+/** El día en que terminó un tratamiento. */
+const endOf = (item: Treatment) => (item.finishedAt ? localParts(item.finishedAt, item.timeZone).date : lastCivilDay(item));
+
+/** Historial por mes, lo más reciente arriba: registros y tratamientos terminados. */
 export function HistoryList({
   records,
+  treatments,
   documented,
+  today,
 }: {
   records: readonly HealthRecord[];
+  /** Los terminados; van en el mes en que terminaron. */
+  treatments: readonly Treatment[];
   /** Registros con algún documento adjunto. */
   documented: ReadonlySet<string>;
+  today: string;
 }) {
   const t = getMessages().health;
-  const groups: { key: string; label: string; records: HealthRecord[] }[] = [];
-  for (const record of records) {
-    const group = historyGroup(record.occurredOn, record.precision);
+  const entries = [
+    ...records.map((record) => ({ on: record.occurredOn, precision: record.precision, record, treatment: null })),
+    ...treatments.map((treatment) => ({ on: endOf(treatment), precision: "day" as const, record: null, treatment })),
+  ].sort((a, b) => b.on.localeCompare(a.on));
+  const groups: { key: string; label: string; entries: typeof entries }[] = [];
+  for (const entry of entries) {
+    const group = historyGroup(entry.on, entry.precision);
     const last = groups.at(-1);
-    if (last?.key === group.key) last.records.push(record);
-    else groups.push({ ...group, records: [record] });
+    if (last?.key === group.key) last.entries.push(entry);
+    else groups.push({ ...group, entries: [entry] });
   }
+
+  const row = (record: HealthRecord) => {
+    const voided = record.status === "voided";
+    const { title, meta, text } = describe(record);
+    const next = record.vaccine?.nextDueOn;
+    const tags = [
+      voided ? t.history.voided : record.version > 1 ? t.history.corrected : null,
+      next && !voided ? t.history.next(formatRecordDate(next, "day", "short")) : null,
+      documented.has(record.id) ? t.history.withDocument : null,
+    ].filter((tag) => tag !== null);
+    return (
+      <EntryRow
+        href={recordHref(record)}
+        compact
+        lead={<KindDot kind={record.kind} voided={voided} size="sm" />}
+        kicker={t.detail.kinds[record.kind]}
+        title={title}
+        text={text}
+        voided={voided}
+      >
+        <span className={styles.meta}>
+          {meta}
+          {tags.map((tag) => (
+            <span key={tag} className={styles.badge}>
+              {tag}
+            </span>
+          ))}
+        </span>
+      </EntryRow>
+    );
+  };
 
   return (
     <div className={`${styles.history} enterList`}>
       {groups.map((group) => (
-        <section
-          key={group.key}
-          className={styles.month}
-          aria-labelledby={`mes-${group.key}`}
-        >
+        <section key={group.key} aria-labelledby={`mes-${group.key}`}>
           <h4 id={`mes-${group.key}`} className={styles.monthTitle}>
             {group.label}
           </h4>
           <ul role="list" className={styles.month}>
-            {group.records.map((record) => {
-              const voided = record.status === "voided";
-              const { title, meta, text } = describe(record);
-              const next = record.vaccine?.nextDueOn;
-              return (
-                <li key={record.id}>
-                  <Link
-                    href={recordHref(record)}
-                    className={styles.item}
-                    data-voided={voided || undefined}
+            {group.entries.map(({ record, treatment }) => (
+              <li key={(record ?? treatment).id}>
+                {record ? (
+                  row(record)
+                ) : (
+                  <EntryRow
+                    href={treatmentHref(treatment)}
+                    compact
+                    lead={<TreatmentDot size="sm" />}
+                    kicker={t.detail.kinds.treatment}
+                    title={treatment.medication}
                   >
-                    <KindDot kind={record.kind} voided={voided} size="sm" />
-                    <span className={styles.itemText}>
-                      <span
-                        className={`${styles.itemTitle} ${text ? styles.clip : ""}`}
-                        data-text={text || undefined}
-                      >
-                        {title}
-                      </span>
-                      <span className={styles.itemMeta}>{meta}</span>
-                      {voided || record.version > 1 || (next && !voided) || documented.has(record.id) ? (
-                        <span className={styles.tags}>
-                          {voided ? (
-                            <span className={styles.badge} data-tone="voided">
-                              {t.history.voided}
-                            </span>
-                          ) : null}
-                          {!voided && record.version > 1 ? (
-                            <span className={styles.badge}>
-                              {t.history.corrected}
-                            </span>
-                          ) : null}
-                          {next && !voided ? (
-                            <span className={styles.badge} data-tone="next">
-                              {t.history.next(
-                                formatRecordDate(next, "day", "short"),
-                              )}
-                            </span>
-                          ) : null}
-                          {documented.has(record.id) ? (
-                            <span className={styles.badge} data-tone="document">
-                              {t.detail.withDocument}
-                            </span>
-                          ) : null}
-                        </span>
-                      ) : null}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+                    {progressText(treatment, today)}
+                  </EntryRow>
+                )}
+              </li>
+            ))}
           </ul>
         </section>
       ))}

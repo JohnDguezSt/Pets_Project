@@ -84,7 +84,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await page.setViewportSize(TELEFONO);
   await abrirPestana(page, id);
   await expect(page.getByRole("tab", { name: "Documentos" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("heading", { name: "Empieza por su cartilla" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Cartilla.*Toma foto a cada hoja/ })).toBeVisible();
   await sinViolaciones(page);
 
   await page.getByRole("button", { name: "Agregar documento" }).click();
@@ -109,7 +109,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await expect(page.getByRole("status").filter({ hasText: "Hojas agregadas a su cartilla." })).toBeVisible();
   await expect(page.getByText(/3 hojas · actualizada el/)).toBeVisible();
 
-  await page.getByRole("button", { name: "Ver cartilla" }).click();
+  await page.getByRole("button", { name: /^Cartilla.*3 hojas/ }).click();
   const visor = page.getByRole("dialog", { name: "Cartilla de vacunación" });
   const hoja = visor.getByRole("img", { name: "Hoja 1 de 3" });
   await expect(hoja).toBeVisible();
@@ -141,7 +141,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   const pregunta = page.getByRole("dialog", { name: "¿Eliminar este documento?" });
   await sinViolaciones(page);
   await pregunta.getByRole("button", { name: "Eliminar" }).click();
-  await expect(page.getByRole("heading", { name: "Empieza por su cartilla" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Cartilla.*Toma foto a cada hoja/ })).toBeVisible();
   // Se borró de verdad, no solo de la lista.
   expect((await page.request.get(respuesta.url())).status()).toBe(404);
 });
@@ -151,7 +151,7 @@ test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", a
   const id = await registrarMascota(page, { nombre: "Luna", especie: "Gato" });
   await page.setViewportSize(TELEFONO);
   await page.goto(`/mis-mascotas/${id}`);
-  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("link", { name: /Documento/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Documento de Luna" })).toBeVisible();
 
@@ -192,7 +192,7 @@ test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", a
 
   // Volver a «Registrar → Documento» empieza de cero.
   await page.getByRole("tab", { name: "Resumen" }).click();
-  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("link", { name: /Documento/ }).click();
   await expect(page.getByRole("button", { name: /Tomar foto/ }).filter({ visible: true })).toBeVisible();
 });

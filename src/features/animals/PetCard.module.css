@@ -2,141 +2,137 @@
   .link {
     display: block;
     block-size: 100%;
-    color: inherit;
+    border-radius: var(--radius-block);
+    color: var(--color-glass-text);
     text-decoration: none;
   }
 
-  .link:focus-visible {
-    outline-offset: calc(var(--focus-ring-offset) * -2);
+  .shape {
+    --carve-radius: 4.625rem;
+    --carve-radius-bottom: 2.25rem;
+    --carve-soft: 0.75rem;
+    --carve-gap: 0.4375rem;
+
+    block-size: 100%;
+  }
+
+  .frame {
+    background-color: var(--color-highlight-soft);
+  }
+
+  .frame::after {
+    position: absolute;
+    inset: 0;
+    background-image: var(--gradient-photo-name);
+    content: "";
   }
 
   .photo {
+    --initial-size: 4.5rem;
+
     position: absolute;
     inset: 0;
+    object-fit: cover;
+    transition: scale var(--motion-card-in) var(--easing-standard);
   }
 
-  /* Sin foto: la inicial un poco arriba, para que el panel no la tape */
-  .photo[data-tone] {
-    padding-block-end: var(--space-12);
-  }
-
-  .species {
-    position: absolute;
-    inset-block-start: var(--space-2);
-    inset-inline-start: var(--space-2);
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
-    max-inline-size: calc(100% - var(--space-4));
-    min-block-size: var(--size-6);
-    padding-inline: var(--space-2);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-on-photo-bg);
-    color: var(--color-on-photo-text);
-    font-size: var(--text-small-size);
-    font-weight: var(--font-weight-bold);
-    white-space: nowrap;
-  }
-
-  /* Una raza larga se corta con «…»: la completa está en el perfil */
-  .species > :last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .species svg {
-    --icon-size: var(--size-icon-sm);
-  }
-
-  /* Panel difuminado: única excepción a «todo sólido» (decisión del responsable) */
-  .glass {
-    position: absolute;
-    inset-inline: var(--space-2);
-    inset-block-end: var(--space-2);
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-    border-radius: var(--radius-alert);
-    background-color: var(--color-glass-bg);
-    color: var(--color-glass-text);
-    backdrop-filter: blur(var(--blur-glass));
-  }
-
-  @supports not (backdrop-filter: blur(1px)) {
-    .glass {
-      background-color: var(--color-glass-bg-solid);
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .glass {
-      background-color: var(--color-glass-bg-solid);
-      backdrop-filter: none;
-    }
+  /* La inicial queda en la parte clara, por encima del degradado. */
+  span.photo {
+    padding-block-end: 16%;
   }
 
   .text {
-    display: grid;
-    flex: 1;
-    min-inline-size: 0;
+    position: absolute;
+    inset-block-end: 0.8125rem;
+    inset-inline: 0.9375rem 3.25rem;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-125);
   }
 
   .name {
     display: -webkit-box;
     overflow: hidden;
-    font-size: var(--font-size-16);
+    font-size: var(--font-size-21);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
+    line-height: 1.15;
     overflow-wrap: break-word;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
 
-  .meta {
-    color: var(--color-glass-text-secondary);
-    font-size: var(--text-small-size);
-    font-weight: var(--font-weight-semibold);
+  .notice {
+    position: absolute;
+    inset-block-start: var(--space-3-5);
+    inset-inline-start: 50%;
+    translate: -50% 0;
   }
 
   .go {
+    --icon-size: 1.1875rem;
+
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
     display: grid;
-    flex: none;
     place-items: center;
-    inline-size: var(--size-control-sm);
-    block-size: var(--size-control-sm);
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
     border-radius: var(--radius-pill);
-    background-color: var(--color-glass-action-bg);
-    color: var(--color-glass-action-text);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
   }
 
   .go svg {
-    --icon-size: var(--size-icon-sm);
+    transition: translate var(--motion-indicator);
   }
 
-  /* En las tarjetas grandes crecen el nombre y la flecha */
-  @container (width >= 26rem) {
-    .name {
-      font-size: var(--font-size-28);
+  @media (hover: hover) {
+    .link:hover .photo {
+      scale: 1.04;
     }
 
-    .go {
-      inline-size: var(--size-control-md);
-      block-size: var(--size-control-md);
+    .link:hover .go svg {
+      translate: 0.125rem 0;
     }
   }
 
-  @media (width < 48rem) {
-    @container (width >= 17rem) {
-      .name {
-        font-size: var(--font-size-24);
-      }
+  @media (width >= 43.75rem) {
+    .shape {
+      --carve-radius: 5.25rem;
+      --carve-radius-bottom: 2.375rem;
+    }
 
-      .go {
-        inline-size: var(--size-control-md);
-        block-size: var(--size-control-md);
-      }
+    .link[data-big] .shape {
+      --carve-radius: 8.125rem;
+      --carve-radius-bottom: 3.25rem;
+      --carve-soft: 1rem;
+      --carve-gap: 0.5625rem;
+    }
+
+    .link[data-big] .text {
+      inset-block-end: var(--space-6);
+      inset-inline: 1.75rem 5.625rem;
+      font-size: var(--font-size-18);
+    }
+
+    .link[data-big] .name {
+      font-size: var(--font-size-42);
+    }
+
+    .link[data-big] .photo {
+      --initial-size: 7rem;
+    }
+
+    .link[data-big] .go {
+      inline-size: 3.25rem;
+      block-size: 3.25rem;
+    }
+
+    .link[data-big] .notice {
+      inset-block-start: var(--space-5);
+      font-size: var(--font-size-14);
     }
   }
 }

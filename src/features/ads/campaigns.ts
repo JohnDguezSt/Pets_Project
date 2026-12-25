@@ -20,7 +20,7 @@
  * Mientras tanto la lista está vacía y solo se ve «Anúnciate aquí».
  */
 
-export type AdSlot = "home" | "petProfile" | "petsEmpty";
+export type AdSlot = "home" | "petProfile";
 
 export type AdCampaign = {
   id: string;
@@ -51,7 +51,6 @@ export const ADS_CONTACT_EMAIL = "anuncios@example.com";
 export const houseTone: Record<AdSlot, "amber" | "teal"> = {
   home: "amber",
   petProfile: "teal",
-  petsEmpty: "amber",
 };
 
 /** La campaña activa para un lugar en la fecha dada (AAAA-MM-DD), o null. */

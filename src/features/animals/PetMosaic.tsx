@@ -2,65 +2,87 @@ import type { CSSProperties } from "react";
 import { Skeleton } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import type { AnimalListItem } from "@/server/animals";
-import { narrowMosaic, type Tile, wideMosaic } from "./mosaic";
+import { bigTiles, WIDE_COLUMNS, wideFillers } from "./mosaic";
+import type { PetNotices } from "./pet-notices";
 import { PetCard } from "./PetCard";
+import { AddPet, MemoriesCard } from "./PetFillers";
 import styles from "./PetMosaic.module.css";
 
-const area = ({ column, row, columns, rows }: Tile) => `${row} / ${column} / span ${rows} / span ${columns}`;
+export type PetsShown = {
+  animals: readonly AnimalListItem[];
+  /** Edad ya escrita, por mascota; null si no se sabe. */
+  ages: Readonly<Record<string, string | null>>;
+  notices: PetNotices;
+  /** Cuántas hay en Recuerdos. */
+  past: number;
+  /** Con una búsqueda se ven solo las que coinciden, sin fotos grandes ni huecos. */
+  searching?: boolean;
+};
 
-/** Lugar de cada tarjeta en móvil y en pantallas anchas, y el ancho que ocupa su foto (cuadrada). */
-function places(count: number) {
-  const narrow = narrowMosaic(count);
-  return wideMosaic(count).map((wide, i) => ({
-    style: { "--tile-narrow": area(narrow[i]!), "--tile-wide": area(wide) } as CSSProperties,
-    photoSizes: `(width >= 48rem) ${wide.rows === 2 ? "50vw" : "25vw"}, ${narrow[i]!.columns === 2 ? "100vw" : narrow[i]!.rows === 2 ? "85vw" : "50vw"}`,
-  }));
-}
-
-/**
- * Mis mascotas en mosaico: una o dos ocupan media pantalla cada una; con tres
- * o más, cuadrícula sin huecos. `ageOf` da la edad ya escrita, o null.
- */
-export function PetMosaic({ animals, ageOf }: { animals: AnimalListItem[]; ageOf: (animal: AnimalListItem) => string | null }) {
-  const tiles = places(animals.length);
-  return (
-    <ul
-      role="list"
-      aria-label={getMessages().myPets.listLabel}
-      className={`${styles.grid} enterList`}
-      data-halves={animals.length <= 2 || undefined}
-    >
-      {animals.map((animal, i) => (
-        <li key={animal.id} className={styles.tile} style={tiles[i]!.style}>
-          <PetCard animal={animal} age={ageOf(animal)} photoSizes={tiles[i]!.photoSizes} />
-        </li>
-      ))}
-    </ul>
+/** Tamaño de los dos huecos para cada cantidad de columnas; el CSS usa la que toca. */
+function fillerSizes(count: number): CSSProperties {
+  return Object.fromEntries(
+    WIDE_COLUMNS.flatMap((columns) => {
+      const { add, memories } = wideFillers(count, columns);
+      return [
+        [`--add-span-${columns}`, add.span],
+        [`--add-tall-${columns}`, Number(add.tall)],
+        [`--memories-span-${columns}`, memories.span],
+        [`--memories-tall-${columns}`, Number(memories.tall)],
+      ];
+    }),
   );
 }
 
-const skeletonWidths = [
-  ["45%", "25%"],
-  ["70%", "40%"],
-  ["60%", "45%"],
-  ["55%", "45%"],
-  ["65%", "30%"],
-] as const;
+/** Mis mascotas en mosaico: dos columnas en celular; en pantallas anchas, la primera en grande y sin huecos. */
+export function PetMosaic({ animals, ages, notices, past, searching = false }: PetsShown) {
+  const big = searching ? 0 : bigTiles(animals.length);
+  return (
+    <div className={styles.frame}>
+      <ul
+        role="list"
+        aria-label={getMessages().myPets.listLabel}
+        className={`${styles.grid} enterList`}
+        data-searching={searching || undefined}
+        style={fillerSizes(animals.length)}
+      >
+        {animals.map((animal, i) => (
+          <li key={animal.id} className={styles.tile} data-big={i < big || undefined}>
+            <PetCard
+              animal={animal}
+              age={ages[animal.id] ?? null}
+              notice={notices[animal.id]}
+              big={i < big}
+              photoSizes={`(width >= 43.75rem) ${i < big ? "50vw" : "25vw"}, 50vw`}
+            />
+          </li>
+        ))}
+        {searching ? null : (
+          <>
+            <li className={styles.filler} data-filler="add" data-even={animals.length % 2 === 0 || undefined}>
+              <AddPet />
+            </li>
+            <li className={styles.filler} data-filler="memories">
+              <MemoriesCard count={past} />
+            </li>
+          </>
+        )}
+      </ul>
+    </div>
+  );
+}
 
 /** El mosaico mientras llegan los datos (aún no se sabe cuántas mascotas hay). */
 export function PetMosaicSkeleton() {
-  const tiles = places(skeletonWidths.length);
   return (
-    <div className={styles.grid}>
-      {skeletonWidths.map(([name, meta], i) => (
-        <div key={i} className={styles.tile} style={tiles[i]!.style}>
-          <Skeleton className={styles.skeletonPhoto} />
-          <span className={styles.skeletonBar}>
-            <Skeleton shape="line" onCard width={name} />
-            <Skeleton shape="line" onCard width={meta} className={styles.skeletonMeta} />
-          </span>
-        </div>
-      ))}
+    <div className={styles.frame}>
+      <div className={styles.grid}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className={styles.tile}>
+            <Skeleton className={styles.skeleton} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

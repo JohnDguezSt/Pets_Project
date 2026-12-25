@@ -1,64 +1,33 @@
-/** Lugar de una tarjeta en la cuadrícula (empieza en 1). */
-export type Tile = { column: number; row: number; columns: number; rows: number };
-
-const BIG = { columns: 2, rows: 2 };
-const TALL = { columns: 1, rows: 2 };
-const SMALL = { columns: 1, rows: 1 };
-
 /**
- * Franjas de 4 columnas × 2 filas que se llenan por completo con 3 a 6
- * mascotas. No hay tarjetas apaisadas: las fotos son cuadradas y se cortarían.
+ * Cómo se llena el mosaico de Mis mascotas en pantallas anchas (maqueta
+ * aprobada el 25 dic 2026): la primera foto ocupa 2 × 2 (con dos mascotas, las
+ * dos) y lo que falta para cerrar la cuadrícula lo ocupan «Registrar mascota»
+ * y «Recuerdos». En celular son dos columnas y no hace falta calcular nada.
  */
-const BANDS: Record<number, (typeof BIG)[]> = {
-  3: [BIG, TALL, TALL],
-  4: [BIG, TALL, SMALL, SMALL],
-  5: [BIG, SMALL, SMALL, SMALL, SMALL],
-  6: [TALL, SMALL, SMALL, TALL, SMALL, SMALL],
-};
 
-/** Mosaico de 4 columnas (tableta y escritorio): sin huecos con cualquier cantidad. */
-export function wideMosaic(count: number): Tile[] {
-  // Una o dos mascotas: media pantalla cada una.
-  if (count <= 2) return Array.from({ length: count }, (_, i) => ({ column: 1 + i * 2, row: 1, ...BIG }));
+/** Columnas posibles; cuál toca según el ancho lo decide el CSS. */
+export const WIDE_COLUMNS = [4, 5, 6, 7, 8] as const;
 
-  const bands = Math.ceil(count / 6);
-  return Array.from({ length: bands }, (_, band) => {
-    const size = Math.floor(count / bands) + (band < count % bands ? 1 : 0);
-    const top = 1 + band * 2;
-    let column = 1;
-    let half = false; // la columna actual ya tiene una tarjeta chica arriba
-    const tiles = BANDS[size]!.map((shape) => {
-      const tile = { column, row: half ? top + 1 : top, ...shape };
-      if (shape === SMALL) half = !half;
-      if (!half) column += shape.columns;
-      // Las franjas pares van en espejo, para que la grande no quede siempre a la izquierda.
-      return band % 2 ? { ...tile, column: 6 - tile.column - shape.columns } : tile;
-    });
-    // De izquierda a derecha, para que el orden de lectura y del teclado siga lo que se ve.
-    return tiles.sort((a, b) => a.column - b.column || a.row - b.row);
-  }).flat();
-}
+/** Columnas que ocupa y si es tan alta como una foto (si no, es una banda baja). */
+export type Filler = { span: number; tall: boolean };
 
-/** Mosaico de 2 columnas (móvil): dos mascotas lado a lado; con más, bloques de tres (una alta y dos chicas) o pares. */
-export function narrowMosaic(count: number): Tile[] {
-  if (count === 1) return [{ column: 1, row: 1, ...BIG }];
-  if (count === 2) return [1, 2].map((column) => ({ column, row: 1, ...TALL }));
+export const bigTiles = (count: number) => (count === 2 ? 2 : 1);
 
-  const tiles: Tile[] = [];
-  let row = 1;
-  let tallColumn = 1;
-  while (tiles.length < count) {
-    const left = count - tiles.length;
-    if (left === 2 || left === 4) {
-      tiles.push({ column: 1, row, ...SMALL }, { column: 2, row, ...SMALL });
-      row += 1;
-    } else {
-      const other = 3 - tallColumn;
-      const top = [{ column: tallColumn, row, ...TALL }, { column: other, row, ...SMALL }];
-      tiles.push(...top.sort((a, b) => a.column - b.column), { column: other, row: row + 1, ...SMALL });
-      row += 2;
-      tallColumn = other;
-    }
+export function wideFillers(count: number, columns: number): { add: Filler; memories: Filler } {
+  const big = bigTiles(count);
+  const side = columns - 2 * big;
+  const small = count - big;
+  const holes: number[] = [];
+  if (small < 2 * side) {
+    // Huecos junto a la foto grande: los de su primera fila y los de la segunda.
+    holes.push(side - small, side - Math.max(0, small - side));
+  } else {
+    const last = (small - 2 * side) % columns;
+    if (last > 0) holes.push(columns - last);
   }
-  return tiles;
+  const [first = 0, second = 0] = holes.filter((size) => size > 0);
+  if (second > 0) return { add: { span: first, tall: true }, memories: { span: second, tall: true } };
+  if (first > 1) return { add: { span: Math.ceil(first / 2), tall: true }, memories: { span: Math.floor(first / 2), tall: true } };
+  if (first === 1) return { add: { span: 1, tall: true }, memories: { span: columns, tall: false } };
+  return { add: { span: Math.ceil(columns / 2), tall: false }, memories: { span: Math.floor(columns / 2), tall: false } };
 }

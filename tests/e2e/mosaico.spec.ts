@@ -1,33 +1,36 @@
 import { expect, test } from "@playwright/test";
-import { narrowMosaic, type Tile, wideMosaic } from "../../src/features/animals/mosaic";
+import { bigTiles, WIDE_COLUMNS, wideFillers } from "../../src/features/animals/mosaic";
 import { correoDePrueba } from "./helpers/correo";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
-/** Cada celda del rectángulo está ocupada exactamente una vez: ni huecos ni tarjetas encimadas. */
-function celdas(tiles: Tile[]) {
-  return tiles.flatMap((t) =>
-    Array.from({ length: t.columns * t.rows }, (_, i) => `${t.row + Math.floor(i / t.columns)}:${t.column + (i % t.columns)}`),
-  );
+/** Acomoda las piezas como `grid-auto-flow: dense` y devuelve las celdas vacías. */
+function huecos(count: number, columns: number): number {
+  const { add, memories } = wideFillers(count, columns);
+  const big = bigTiles(count);
+  const pieces = [
+    ...Array.from({ length: count }, (_, i) => (i < big ? [2, 2] : [1, 1])),
+    [add.span, 1],
+    [memories.span, 1],
+  ] as [number, number][];
+  const rows: boolean[][] = [];
+  const row = (r: number) => (rows[r] ??= Array.from({ length: columns }, () => false));
+  for (const [width, height] of pieces) {
+    const cells = (r: number, c: number) =>
+      Array.from({ length: width * height }, (_, i) => [r + Math.floor(i / width), c + (i % width)] as const);
+    place: for (let r = 0; ; r++)
+      for (let c = 0; c + width <= columns; c++)
+        if (cells(r, c).every(([y, x]) => !row(y)[x])) {
+          for (const [y, x] of cells(r, c)) row(y)[x] = true;
+          break place;
+        }
+  }
+  return rows.flat().filter((taken) => !taken).length;
 }
 
-test.describe("mosaico (reglas puras)", () => {
-  for (const [nombre, mosaico, columnas] of [
-    ["ancho", wideMosaic, 4],
-    ["móvil", narrowMosaic, 2],
-  ] as const) {
-    test(`${nombre}: sin huecos ni encimadas de 2 a 60 mascotas`, () => {
-      for (let n = 2; n <= 60; n++) {
-        const tiles = mosaico(n);
-        const ocupadas = celdas(tiles);
-        const filas = Math.max(...tiles.map((t) => t.row + t.rows - 1));
-        expect(tiles).toHaveLength(n);
-        expect(new Set(ocupadas).size, `encimadas con ${n}`).toBe(ocupadas.length);
-        expect(ocupadas, `huecos con ${n}`).toHaveLength(filas * columnas);
-        expect(tiles.every((t) => t.column >= 1 && t.column + t.columns - 1 <= columnas)).toBe(true);
-      }
-    });
-  }
+test("mosaico ancho: sin huecos de 1 a 60 mascotas, con cualquier número de columnas", () => {
+  for (const columns of WIDE_COLUMNS)
+    for (let n = 1; n <= 60; n++) expect(huecos(n, columns), `${n} mascotas en ${columns} columnas`).toBe(0);
 });
 
 test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
@@ -43,18 +46,19 @@ test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
   });
 
   const lista = page.getByRole("list", { name: "Tus animales" });
+  const mascotas = lista.getByRole("listitem").filter({ hasText: /Hela|Zeus/ });
   const cajas = async () => {
     await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
-    return Promise.all((await lista.getByRole("listitem").all()).map(async (li) => (await li.boundingBox())!));
+    return Promise.all((await mascotas.all()).map(async (li) => (await li.boundingBox())!));
   };
 
   // Escritorio: lado a lado, del mismo tamaño y dentro de la pantalla.
   await page.goto("/mis-mascotas");
-  await expect(lista.getByRole("listitem")).toHaveCount(2);
+  await expect(mascotas).toHaveCount(2);
   let [a, b] = await cajas();
   expect(a!.y).toBe(b!.y);
   expect(Math.abs(a!.width - b!.width)).toBeLessThan(1);
-  expect(a!.width).toBeGreaterThan(500);
+  expect(a!.width).toBeGreaterThan(400);
   expect(b!.y + b!.height).toBeLessThanOrEqual(900);
 
   // Móvil: también en dos columnas, y caben sobre la barra inferior.
@@ -64,7 +68,7 @@ test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
   expect(b!.x).toBeGreaterThan(a!.x + a!.width);
   const barra = (await page.getByRole("navigation").filter({ visible: true }).boundingBox())!;
   expect(b!.y + b!.height).toBeLessThanOrEqual(barra.y);
-  await expect(page.getByRole("link", { name: "Registrar mascota" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Agregar mascota" })).toBeVisible();
   await sinViolaciones(page);
 
   // Lista: foto y datos; en pantalla ancha, dos columnas.
@@ -74,7 +78,7 @@ test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
   await expect(lista.getByRole("listitem").filter({ hasText: "Zeus" })).toContainText("Macho");
   [a, b] = await cajas();
   expect(a!.y).toBe(b!.y);
-  expect(a!.height).toBeGreaterThan(120);
+  expect(a!.height).toBeGreaterThan(100);
   await sinViolaciones(page);
   await page.setViewportSize({ width: 1100, height: 900 });
   [a, b] = await cajas();

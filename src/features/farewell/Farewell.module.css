@@ -269,6 +269,13 @@
 
   .facts dd {
     margin: 0;
+    white-space: pre-line;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   .photos {

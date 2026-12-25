@@ -72,7 +72,8 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   const id = new URL(page.url()).pathname.split("/")[2]!;
   await page.goto(`/mis-mascotas/${id}`);
   const datos = page.getByRole("region", { name: "Datos básicos" });
-  await expect(datos).toContainText("RazaLabrador retriever");
+  await expect(page.getByText("Labrador retriever", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Señas y microchip" }).click();
   await expect(datos).toContainText("900 0000 0012 3456");
   await expect(datos).toContainText("Oreja doblada");
   await page.getByRole("button", { name: "Copiar número de microchip" }).click();
@@ -80,11 +81,11 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("900000000123456");
   await sinViolaciones(page);
 
-  // Mis mascotas: la raza en lugar de la especie, en mosaico y en lista.
+  // Mis mascotas: sobre la foto solo nombre y edad; la raza, en la lista.
   await page.goto("/mis-mascotas");
-  const tarjeta = page.getByRole("list", { name: "Tus animales" }).getByRole("listitem");
-  await expect(tarjeta.getByText("Labrador retriever")).toBeVisible();
-  await expect(tarjeta.getByRole("link")).toHaveAccessibleName(/Perro: Labrador retriever/);
+  const tarjeta = page.getByRole("list", { name: "Tus animales" }).getByRole("listitem").filter({ hasText: "Luna" });
+  await expect(tarjeta).toBeVisible();
+  await expect(tarjeta.getByText("Labrador retriever")).toHaveCount(0);
   await page.getByRole("button", { name: "Lista" }).click();
   await expect(tarjeta.getByText("Labrador retriever")).toBeVisible();
   await sinViolaciones(page);
@@ -107,14 +108,14 @@ test("omitir el paso guarda sin señas ni microchip; después se agregan desde e
   const id = new URL(page.url()).pathname.split("/")[2]!;
   await page.goto(`/mis-mascotas/${id}`);
   // No suman al aviso de datos pendientes.
-  await expect(page.getByText("Faltan 3 datos: nacimiento, sexo y esterilización.").filter({ visible: true })).toBeVisible();
-  await page.getByRole("link", { name: /Agrega su raza, señas o microchip/ }).click();
+  await expect(page.getByText("Falta: nacimiento, sexo y esterilización.").filter({ visible: true })).toBeVisible();
+  await page.getByRole("link", { name: /Agregar señas o microchip/ }).click();
   await raza(page).fill("Mezcla de casa");
   await microchip(page).fill("ab12cd34e");
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   const datos = page.getByRole("region", { name: "Datos básicos" });
-  await expect(datos).toContainText("RazaMezcla de casa");
+  await expect(page.getByRole("main").getByText("Mezcla de casa", { exact: true }).filter({ visible: true })).toBeVisible();
   await expect(datos).toContainText("AB12CD34E");
 
   // Vaciar los datos los quita.
@@ -123,7 +124,7 @@ test("omitir el paso guarda sin señas ni microchip; después se agregan desde e
   await raza(page).fill("");
   await microchip(page).fill("");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByRole("link", { name: /Agrega su raza, señas o microchip/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Agregar señas o microchip/ })).toBeVisible();
 });
 
 test("microchip repetido: avisa entre mis mascotas y deja guardar; de otra cuenta no dice nada", async ({ browser }) => {

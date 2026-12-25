@@ -1,0 +1,12 @@
+@layer components {
+  .notice {
+    padding: var(--space-1) 0.6875rem;
+    border-radius: var(--space-3-5);
+    background-color: var(--color-highlight);
+    color: var(--color-highlight-text);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    white-space: nowrap;
+  }
+}

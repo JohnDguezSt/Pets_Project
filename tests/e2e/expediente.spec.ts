@@ -29,7 +29,7 @@ const TELEFONO = { width: 390, height: 844 };
 
 /** Abre la hoja «¿Qué quieres registrar?» y elige un tipo. */
 async function abrirRegistro(page: Page, tipo: "Vacuna" | "Peso" | "Nota") {
-  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Registro rápido" }).click();
   const hoja = page.getByRole("dialog", { name: "¿Qué quieres registrar?" });
   await expect(hoja).toBeVisible();
   await hoja.getByRole("link", { name: new RegExp(`^${tipo}`) }).click();
@@ -43,7 +43,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   await page.goto(`/mis-mascotas/${maxId}`);
 
   // La hoja: Tratamiento y Documento también se pueden registrar.
-  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Registro rápido" }).click();
   const hoja = page.getByRole("dialog", { name: "¿Qué quieres registrar?" });
   await expect(hoja.getByRole("link", { name: /Tratamiento/ })).toBeVisible();
   await expect(hoja.getByRole("link", { name: /Documento/ })).toBeVisible();

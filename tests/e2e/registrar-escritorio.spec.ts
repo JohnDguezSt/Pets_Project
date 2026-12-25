@@ -60,7 +60,7 @@ test("registrar en una página: la tarjeta se arma, la foto va incluida y «¡Li
   await anio.press("Enter");
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\?aviso=alta$/);
   await expect(page.getByRole("img", { name: "Foto de Kira" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Datos básicos" })).toContainText("Alaskan malamute");
+  await expect(page.getByRole("main").getByText("Alaskan malamute", { exact: true }).filter({ visible: true })).toBeVisible();
   const aviso = page.getByRole("status").filter({ hasText: "¡Listo! Kira ya está en Mis mascotas" });
   await expect(aviso.getByRole("link", { name: "Registrar vacuna" })).toBeVisible();
   await sinViolaciones(page);

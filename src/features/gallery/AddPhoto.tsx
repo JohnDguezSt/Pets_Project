@@ -13,7 +13,7 @@ type AddPhotoProps = {
   animalId: string;
   /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
   milestone?: string;
-  /** `icon`: sobre la foto, en el teléfono. `name`: en la tarjeta de la mascota, en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
+  /** `icon`: solo la cámara, junto a la foto, en celular y tableta. `name`: con texto, en el bloque de la mascota en escritorio (los dos toman el aspecto de `className`). `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
   look: "icon" | "name" | "tab" | "tile" | "sheet" | "memory";
   /** Nombre completo cuando el texto visible no basta. */
   label?: string;
@@ -28,14 +28,6 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
   const input = useRef<HTMLInputElement>(null);
   const open = () => input.current?.click();
   const t = getMessages().gallery;
-  const badge = (
-    <span className={styles.addIcon}>
-      <Icon name="camera" />
-      <span className={styles.addBadge}>
-        <Icon name="plus" size="sm" />
-      </span>
-    </span>
-  );
   const content = children ?? (
     <>
       <Icon name={look === "memory" ? "images" : "camera"} />
@@ -67,7 +59,11 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
       />
       {look === "icon" ? (
         <button type="button" className={className} aria-label={t.addPhoto} onClick={open}>
-          {badge}
+          <Icon name="camera" />
+        </button>
+      ) : look === "name" ? (
+        <button type="button" className={className} onClick={open}>
+          {content}
         </button>
       ) : look === "tile" ? (
         <button type="button" className={styles.add} aria-label={label} onClick={open}>
@@ -75,8 +71,8 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
         </button>
       ) : (
         <Button
-          variant={look === "memory" || look === "name" ? "secondary" : undefined}
-          size={look === "name" ? "sm" : undefined}
+          variant={look === "memory" ? "secondary" : undefined}
+          size={look === "tab" ? "sm" : undefined}
           block={look === "memory" ? "mobile" : look === "sheet"}
           className={className}
           onClick={open}

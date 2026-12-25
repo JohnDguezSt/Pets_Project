@@ -36,6 +36,8 @@ export type GalleryValue = {
   photos: PhotoView[];
   shown: number;
   mainId: string | null;
+  /** La que se acaba de elegir como principal, para confirmarlo. */
+  chosenId: string | null;
   setShown: (index: number) => void;
   go: (index: number) => void;
   /** Abre una foto en grande. */

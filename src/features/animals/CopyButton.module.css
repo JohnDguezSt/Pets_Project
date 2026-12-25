@@ -1,8 +1,24 @@
 @layer components {
-  /* En móvil no cabe junto al número: solo el texto. */
-  @media (width < 64rem) {
-    .icon {
-      display: none;
-    }
+  .copy {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* Cómodo para el dedo sin hacer más alto el renglón. */
+  .button {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target-touch);
+    block-size: var(--size-target-touch);
+    margin: -0.625rem -0.5rem -0.625rem 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    cursor: pointer;
   }
 }

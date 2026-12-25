@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/design-system/icons";
-import { Button } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
 import styles from "./CopyButton.module.css";
 
-/** Copia el número de microchip y lo confirma en el mismo botón. */
+/** Copia el número de microchip y lo confirma ahí mismo. */
 export function CopyButton({ text }: { text: string }) {
   const t = getMessages().animalProfile;
   const [result, setResult] = useState<"copied" | "copyFailed" | null>(null);
@@ -27,16 +26,17 @@ export function CopyButton({ text }: { text: string }) {
   };
 
   return (
-    <>
-      <Button variant="secondary" size="sm" onClick={copy} aria-label={result ? undefined : t.copyMicrochip}>
-        <Icon name={result === "copied" ? "check" : "fileText"} className={styles.icon} />
-        <span key={result} className="enter">
-          {t[result ?? "copy"]}
-        </span>
-      </Button>
-      <span role="status" className="visuallyHidden">
-        {result ? t[result] : ""}
+    <span className={styles.copy}>
+      <span role="status">
+        {result ? (
+          <span key={result} className="enter">
+            {t[result]}
+          </span>
+        ) : null}
       </span>
-    </>
+      <button type="button" className={styles.button} onClick={copy} aria-label={t.copyMicrochip}>
+        <Icon name={result === "copied" ? "check" : "copy"} />
+      </button>
+    </span>
   );
 }

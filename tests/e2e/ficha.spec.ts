@@ -63,7 +63,7 @@ test("alergias en Editar y ficha con lo que se elige", async ({ page }) => {
 
   // Sin nada registrado: la ficha se puede hacer, y no inventa.
   await page.goto(`/mis-mascotas/${id}?vista=documentos`);
-  await page.getByRole("link", { name: "Hacer ficha" }).click();
+  await page.getByRole("link", { name: /^Ficha para el veterinario/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ficha para el veterinario" })).toBeVisible();
   await expect(hoja(page)).toContainText("Alergias y condicionesSin registrar");
   await expect(hoja(page)).toContainText("Sin vacunas registradas.");

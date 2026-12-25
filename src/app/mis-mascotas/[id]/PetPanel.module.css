@@ -1,0 +1,407 @@
+@layer components {
+  .panel {
+    --focus-ring-color: var(--color-panel-text);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3-5);
+    padding: 1.625rem var(--space-6) var(--space-6);
+    border-radius: 3.25rem;
+    background-color: var(--color-panel-bg);
+    color: var(--color-panel-text);
+    transition: background-color var(--motion-indicator);
+  }
+
+  /* ---------- La foto y los botones que encajan en ella ---------- */
+  .hero {
+    --carve-radius: 6.875rem;
+    --carve-radius-bottom: 2.375rem;
+    --carve-soft: 1rem;
+    --carve-gap: 0.5625rem;
+
+    aspect-ratio: 1.12;
+  }
+
+  .frame {
+    background-color: var(--color-highlight-soft);
+  }
+
+  .photo {
+    --initial-size: 6.875rem;
+
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .back,
+  .actions {
+    position: absolute;
+    inset-block-start: 0;
+    display: grid;
+    place-items: center;
+    block-size: var(--size-12);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+  }
+
+  .back {
+    inset-inline-start: 0;
+    inline-size: var(--size-12);
+  }
+
+  .actions {
+    inset-inline-end: 0;
+    grid-auto-flow: column;
+    padding-inline: var(--space-1);
+  }
+
+  .actions > :is(a, button) {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-12);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .back:focus-visible,
+  .actions > :focus-visible {
+    --focus-ring-color: var(--color-panel-inverse-text);
+
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  /* ---------- Sus datos ---------- */
+  .info,
+  .details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .name {
+    margin-block-start: calc(-1 * var(--space-1));
+    font-size: 2.5rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .name[data-fit="md"] {
+    font-size: var(--font-size-32);
+  }
+
+  .name[data-fit="sm"] {
+    font-size: var(--font-size-26);
+  }
+
+  .breed {
+    justify-self: start;
+    margin-block-start: calc(-1 * var(--space-2));
+    color: inherit;
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    text-underline-offset: 0.25em;
+    overflow-wrap: anywhere;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .fact {
+    padding: 0.6875rem var(--space-4) var(--space-3);
+    border-radius: 1.75rem;
+    background-color: var(--color-panel-deep);
+  }
+
+  .fact dt {
+    --icon-size: var(--size-4);
+
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .fact dd {
+    margin: var(--space-0-5) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+
+  /* Toda la tarjeta responde al toque. */
+  .fact:has(a) {
+    position: relative;
+  }
+
+  .fact a {
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+
+  .fact a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+  }
+
+  /* Sin fecha de nacimiento no hay edad: el dato que falta ocupa la fila. */
+  .fact:first-child:nth-last-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .pending {
+    --icon-size: 1.375rem;
+
+    display: flex;
+    gap: var(--space-2-5);
+    align-items: flex-start;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .pending svg {
+    flex: none;
+  }
+
+  .pending a {
+    color: inherit;
+    font-weight: var(--font-weight-bold);
+    text-underline-offset: 0.25em;
+  }
+
+  .alerts {
+    --icon-size: 1.625rem;
+
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-3) 1.125rem;
+    border-radius: var(--radius-row);
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+    line-height: var(--line-height-125);
+  }
+
+  .alerts svg {
+    flex: none;
+  }
+
+  .alerts dl {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .alerts dt,
+  .marks dt {
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .alerts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  /* ---------- Señas y microchip ---------- */
+  .marks {
+    padding: var(--space-0-5) 1.125rem;
+    border-radius: 1.875rem;
+    background-color: var(--color-panel-deep);
+  }
+
+  .marksTitle {
+    --icon-size: 1.125rem;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    inline-size: 100%;
+    min-block-size: var(--size-12);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    font-family: var(--font-body);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-align: start;
+  }
+
+  button.marksTitle {
+    cursor: pointer;
+  }
+
+  .marksTitle svg {
+    transition: rotate var(--motion-indicator);
+  }
+
+  .marksTitle[aria-expanded="true"] svg {
+    rotate: 90deg;
+  }
+
+  .fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--motion-indicator) var(--easing-standard),
+      opacity var(--motion-indicator),
+      visibility var(--motion-indicator);
+  }
+
+  .fold[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .fold > dl {
+    min-block-size: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .fold > dl > div {
+    padding: var(--space-1) 0 var(--space-3);
+  }
+
+  .fold dd {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .marksText {
+    white-space: pre-line;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ---------- Botones ---------- */
+  .button,
+  .addPhoto {
+    --icon-size: 1.1875rem;
+
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.875rem;
+    padding: 0 var(--space-3);
+    border: var(--border-width-thick) solid var(--color-panel-text);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .button[data-look="outline"],
+  .addPhoto {
+    background-color: transparent;
+    color: inherit;
+  }
+
+  .wideActions {
+    display: none;
+  }
+
+  /* ---------- Mientras carga ---------- */
+  .nameLoading {
+    block-size: 2.75rem;
+  }
+
+  .factLoading {
+    block-size: 4.125rem;
+    border-radius: 1.75rem;
+  }
+
+  @media (width < 21.875rem) {
+    .panel {
+      padding-inline: var(--space-4);
+    }
+
+    .fact {
+      padding-inline: var(--space-3);
+    }
+  }
+
+  @media (43.75rem <= width < 64rem) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 1.375rem;
+      align-items: start;
+      padding: 1.875rem;
+    }
+
+    .hero {
+      aspect-ratio: 1;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .panel {
+      padding: 1.75rem 1.625rem;
+    }
+
+    .actions,
+    .marksTitle svg {
+      display: none;
+    }
+
+    .fold {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .wideActions {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .wideActions > * {
+      flex: 1;
+      padding-inline: var(--space-1-5);
+      font-size: var(--font-size-15);
+      white-space: nowrap;
+    }
+  }
+
+  @media (64rem <= width < 72rem) {
+    .fact {
+      padding-inline: var(--space-3);
+    }
+  }
+}

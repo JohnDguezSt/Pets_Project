@@ -27,7 +27,7 @@ test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!�
   await crearCuentaConfirmada(page, correoDePrueba("mascota-minima"));
 
   await page.goto("/mis-mascotas");
-  await expect(page.getByRole("heading", { name: "Aún no tienes mascotas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu primera mascota" })).toBeVisible();
   await sinViolaciones(page);
 
   await page.getByRole("link", { name: "Registrar mascota" }).first().click();
@@ -71,9 +71,8 @@ test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!�
 
   await page.getByRole("link", { name: "Volver a Mis mascotas" }).click();
   const lista = page.getByRole("list", { name: "Tus animales" });
-  await expect(lista.getByRole("listitem")).toHaveCount(1);
+  await expect(lista.getByRole("heading")).toHaveCount(1);
   await expect(lista.getByRole("heading", { name: "Luna" })).toBeVisible();
-  await expect(lista).toContainText("Gato");
   await expect(lista).not.toContainText("Edad sin registrar");
   await sinViolaciones(page);
 
@@ -111,8 +110,9 @@ test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opci
   await expect(page).toHaveURL(/\/foto\?alta=1$/);
   await page.goto("/mis-mascotas");
   const lista = page.getByRole("list", { name: "Tus animales" });
-  await expect(lista).toContainText("Hurón, especie por confirmar");
   await expect(lista).toContainText("Unos 2 años");
+  await page.getByRole("button", { name: "Lista" }).click();
+  await expect(lista).toContainText("Hurón, especie por confirmar");
 });
 
 test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con el error", async ({ page }) => {
@@ -191,7 +191,7 @@ test("otra cuenta no ve el animal, ni siquiera con su identificador", async ({ b
   const b = await contextoB.newPage();
   await crearCuentaConfirmada(b, correoDePrueba("tutor-b"));
   await b.goto("/mis-mascotas");
-  await expect(b.getByRole("heading", { name: "Aún no tienes mascotas" })).toBeVisible();
+  await expect(b.getByRole("heading", { name: "Tu primera mascota" })).toBeVisible();
   await expect(b.getByText("Secreto")).toHaveCount(0);
 
   for (const ruta of [`/mis-mascotas/${id}/foto?alta=1`, `/mis-mascotas/${id}/listo`]) {
