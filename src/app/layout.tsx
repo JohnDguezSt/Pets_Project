@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 // Antes que cualquier componente: declara el orden de las capas de CSS.
 import "@/design-system/styles/index.css";
 import { Tooltips } from "@/design-system/primitives";
+import { colorsScript } from "@/features/theme/apply";
 import { getMessages, locale } from "@/i18n";
 import { bricolage, quicksand } from "./fonts";
 
@@ -19,19 +20,23 @@ export const metadata: Metadata = {
 
 /*
  * Color de la barra del navegador. No puede leer variables CSS, así que
- * repite --color-surface-page (marfil). Un solo aspecto: sin tema oscuro.
+ * repite --color-surface-page (crema). Un solo aspecto: sin tema oscuro.
  */
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
   colorScheme: "light",
-  themeColor: "#f7f5f0",
+  themeColor: "#fbf5ec",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={locale} className={`${quicksand.variable} ${bricolage.variable}`}>
+    <html lang={locale} className={`${quicksand.variable} ${bricolage.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Cambia <html> antes de pintar; por eso arriba se ignora esa diferencia. */}
+        <script dangerouslySetInnerHTML={{ __html: colorsScript }} />
+      </head>
       <body>
         {children}
         <Tooltips />

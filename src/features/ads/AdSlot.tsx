@@ -11,21 +11,21 @@ import styles from "./AdSlot.module.css";
 export function AdSlot({
   slot,
   today,
-  large = false,
   slim = false,
+  block = false,
   className,
 }: {
   slot: Slot;
   /** Fecha civil AAAA-MM-DD de la persona. */
   today: string;
-  /** 3:2 en escritorio (arriba de Inicio); 12:5 en los demás casos. */
-  large?: boolean;
   /** Franja baja en escritorio (al final del perfil). */
   slim?: boolean;
+  /** Bloque grande y redondeado, con el alto que le toque (Inicio). */
+  block?: boolean;
   className?: string;
 }) {
   const campaign = bannerFor(slot, today);
-  if (campaign) return <AdBanner campaign={campaign} large={large} slim={slim} className={className} />;
+  if (campaign) return <AdBanner campaign={campaign} slim={slim} className={className} />;
   if (!SHOW_HOUSE_AD) return null;
 
   const t = getMessages().ads;
@@ -35,8 +35,8 @@ export function AdSlot({
       href={href}
       className={className ? `${styles.house} ${className}` : styles.house}
       data-tone={houseTone[slot]}
-      data-large={large || undefined}
       data-slim={slim || undefined}
+      data-block={block || undefined}
     >
       <span className={styles.tag}>{t.label}</span>
       <span className={styles.art} aria-hidden="true">

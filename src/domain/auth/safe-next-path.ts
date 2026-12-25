@@ -6,7 +6,7 @@
  * devuelve la ruta por defecto, para que nadie pueda usar el inicio de
  * sesión como trampolín hacia otra página (redirección abierta).
  */
-export function safeNextPath(value: unknown, fallback = "/mis-mascotas"): string {
+export function safeNextPath(value: unknown, fallback = "/"): string {
   if (typeof value !== "string") return fallback;
   if (value.length === 0 || value.length > 512) return fallback;
   if (!value.startsWith("/")) return fallback;

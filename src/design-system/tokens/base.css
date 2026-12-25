@@ -23,6 +23,13 @@
     --color-ink-disabled-bg: #e4dfd5;
     --color-ink-disabled: #66625a;
 
+    /* Crema: fondo de página, manchas, renglones y líneas (diseño de bloques) */
+    --color-cream-50: #fbf5ec;
+    --color-cream-75: #f8f3ea;
+    --color-cream-100: #f6ebda;
+    --color-cream-300: #e9dfd0;
+    --color-cream-500: #b9a98e;
+
     /* Tinta: barra lateral, acceso y pantalla de éxito */
     --color-night-900: #17172b;
     --color-night-850: #1d1c36;
@@ -64,6 +71,7 @@
 
     /* Estados: reservados a estados, siempre con icono y texto */
     --color-red-50: #fdeeec;
+    --color-red-150: #f9d5cf;
     --color-red-300: #f2a59c;
     --color-red-600: #b4382c;
     --color-red-700: #96281d;
@@ -116,7 +124,10 @@
     --font-size-14: 0.875rem;
     --font-size-16: 1rem;
     --font-size-17: 1.0625rem;
+    --font-size-15: 0.9375rem;
+    --font-size-18: 1.125rem;
     --font-size-20: 1.25rem;
+    --font-size-21: 1.3125rem;
     --font-size-19: 1.1875rem;
     --font-size-24: 1.5rem;
     --font-size-28: 1.75rem;
@@ -124,7 +135,11 @@
     --font-size-11: 0.6875rem;
     --font-size-12: 0.75rem;
     --font-size-26: 1.625rem;
+    --font-size-30: 1.875rem;
+    --font-size-34: 2.125rem;
     --font-size-38: 2.375rem;
+    --font-size-42: 2.625rem;
+    --font-size-46: 2.875rem;
     --font-size-56: 3.5rem;
     --font-size-64: 4rem;
     --font-size-fluid-heading: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);

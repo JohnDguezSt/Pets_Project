@@ -141,7 +141,6 @@
   .addBadge > svg {
     inline-size: var(--icon-size);
     block-size: var(--icon-size);
-    stroke-width: 3.4;
   }
 
   /* ---------- Pie de la foto ---------- */

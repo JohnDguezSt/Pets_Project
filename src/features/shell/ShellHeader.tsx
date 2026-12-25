@@ -1,7 +1,7 @@
 import { type ReactNode, Suspense } from "react";
 import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
-import { AccountMenu, AccountMenuSkeleton } from "./Account";
+import { AccountLink, AccountLinkSkeleton, AccountMenu, AccountMenuSkeleton } from "./Account";
 import styles from "./ShellHeader.module.css";
 
 /**
@@ -32,6 +32,9 @@ export function ShellHeader({
         <span className={styles.future}>{t.home.future}</span>
       </div>
       {action}
+      <Suspense fallback={<AccountLinkSkeleton />}>
+        <AccountLink />
+      </Suspense>
       <Suspense fallback={<AccountMenuSkeleton />}>
         <AccountMenu />
       </Suspense>

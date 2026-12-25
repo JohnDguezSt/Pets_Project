@@ -299,17 +299,49 @@ isOneToOne: false
                   ]
                 },"parties": {
                   Row: {
-                    "created_at": string,"display_name": string | null,"id": string,"kind": Database["public"]['Enums']["party_kind"],"locale": string,"photo_path": string | null,"show_celebrations": boolean,"show_remembrances": boolean,"time_zone": string | null,"updated_at": string,"user_id": string | null
+                    "color_theme": string,"created_at": string,"display_name": string | null,"id": string,"kind": Database["public"]['Enums']["party_kind"],"locale": string,"photo_path": string | null,"show_celebrations": boolean,"show_remembrances": boolean,"time_zone": string | null,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "color_theme"?: string,"created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "color_theme"?: string,"created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     
+                  ]
+                },"reminder_states": {
+                  Row: {
+                    "archived_at": string | null,"dismissed_at": string | null,"dose_id": string | null,"due_on": string | null,"id": string,"party_id": string,"read_at": string | null,"record_id": string | null,"snoozed_until": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"dismissed_at"?: string | null,"dose_id"?: string | null,"due_on"?: string | null,"id"?: string,"party_id": string,"read_at"?: string | null,"record_id"?: string | null,"snoozed_until"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"dismissed_at"?: string | null,"dose_id"?: string | null,"due_on"?: string | null,"id"?: string,"party_id"?: string,"read_at"?: string | null,"record_id"?: string | null,"snoozed_until"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reminder_states_dose_id_fkey"
+      columns: ["dose_id"]
+isOneToOne: false
+      referencedRelation: "treatment_doses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reminder_states_party_id_fkey"
+      columns: ["party_id"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reminder_states_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: false
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"taxa": {
                   Row: {
@@ -525,6 +557,9 @@ isOneToOne: false
                            },
 "set_photo_milestone":
 { Args: { "p_animal_id": string,"p_milestone"?: Database["public"]['Enums']["photo_milestone"],"p_milestone_number"?: number,"p_photo_id": string }; Returns: undefined
+                           },
+"set_reminder":
+{ Args: { "p_action": string,"p_dose_ids"?: (string)[],"p_record_id"?: string,"p_until"?: string }; Returns: undefined
                            },
 "update_document":
 { Args: { "p_document_id": string,"p_issued_on"?: string,"p_issued_precision"?: Database["public"]['Enums']["date_precision"],"p_kind": Database["public"]['Enums']["document_kind"],"p_provider"?: string,"p_record_id"?: string,"p_title"?: string,"p_treatment_id"?: string }; Returns: undefined

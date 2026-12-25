@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { z } from "zod";
 import type { DatePrecision } from "@/domain/animals/age";
 import { getMyAccount } from "./account";
@@ -85,8 +86,9 @@ export type SpeciesCatalog = {
 /**
  * Animales activos de la persona. No filtra por persona aquí: RLS solo
  * devuelve animales con un vínculo activo suyo (política animals_select_bonded).
+ * Una sola consulta por petición: la piden la página y el botón de registrar.
  */
-export async function listMyAnimals(): Promise<AnimalListItem[]> {
+export const listMyAnimals = cache(async (): Promise<AnimalListItem[]> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
@@ -109,7 +111,7 @@ export async function listMyAnimals(): Promise<AnimalListItem[]> {
     sex: row.sex,
     breed: row.breed,
   }));
-}
+});
 
 /** Cuántos ya no están (fallecieron o se archivaron). */
 export async function countMyPastAnimals(): Promise<number> {

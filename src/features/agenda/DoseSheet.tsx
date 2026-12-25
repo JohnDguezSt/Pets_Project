@@ -7,7 +7,7 @@ import { formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import { correctDose, type DoseResult, markDose } from "./actions";
 import type { TodayDose } from "./model";
-import styles from "./Agenda.module.css";
+import styles from "./DoseSheet.module.css";
 
 const REASONS = ["refused", "forgot", "vomited", "other"] as const;
 

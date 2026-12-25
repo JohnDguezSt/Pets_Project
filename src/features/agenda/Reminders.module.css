@@ -1,0 +1,150 @@
+@layer components {
+  /* ---------- Ventanita y hoja con las opciones de un recordatorio ---------- */
+  .menu {
+    inline-size: 19.375rem;
+    padding: var(--space-2-5);
+    border-radius: 1.625rem;
+  }
+
+  .menuHead {
+    padding: var(--space-2) var(--space-3) var(--space-2-5);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  .menuTitle {
+    display: block;
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-18);
+    line-height: var(--line-height-120);
+  }
+
+  .options {
+    display: grid;
+    gap: var(--space-0-5);
+  }
+
+  .option {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: 2.875rem;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: 1rem;
+    background-color: transparent;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .option > svg {
+    color: var(--color-brand-primary);
+  }
+
+  .option > .more {
+    --icon-size: var(--size-4);
+
+    margin-inline-start: auto;
+  }
+
+  @media (hover: hover) {
+    .option:hover {
+      background-color: var(--color-tint);
+    }
+
+    .option[data-tone="primary"]:hover {
+      background-color: var(--color-action-primary-bg-hover);
+    }
+  }
+
+  .option[data-tone="primary"] {
+    margin-block-end: var(--space-1);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .option[data-tone="primary"] > svg {
+    color: inherit;
+  }
+
+  .option[data-tone="danger"],
+  .option[data-tone="danger"] > svg {
+    color: var(--color-status-danger-text);
+  }
+
+  .hint {
+    padding: var(--space-2) var(--space-3);
+    border-radius: 1rem;
+    margin-block-end: var(--space-1);
+    background-color: var(--color-tint);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+  }
+
+  .separator {
+    block-size: var(--border-width-thin);
+    margin: var(--space-1-5) var(--space-3);
+    background-color: var(--color-block-line);
+  }
+
+  .removeText {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .removeButtons {
+    display: grid;
+    gap: var(--space-2-5);
+    margin-block-start: var(--space-2);
+  }
+
+  .undo {
+    min-block-size: var(--size-target-min);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  /* ---------- Vigencia ---------- */
+  .chip {
+    display: inline-block;
+    flex: none;
+    padding: var(--space-1) 0.6875rem;
+    border-radius: var(--space-3-5);
+    background-color: var(--color-highlight-soft);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+  }
+
+  .chip[data-tone="today"] {
+    background-color: var(--color-tint);
+  }
+
+  .chip[data-tone="later"] {
+    background-color: var(--color-tint-cool);
+  }
+
+  .chip[data-tone="late"] {
+    border: var(--border-width-control) solid var(--color-status-danger-border);
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger-text);
+  }
+}

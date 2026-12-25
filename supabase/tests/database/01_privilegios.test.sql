@@ -32,6 +32,7 @@ select bag_eq(
   $$ values
        ('parties', 'display_name'), ('parties', 'time_zone'), ('parties', 'locale'),
        ('parties', 'photo_path'), ('parties', 'show_celebrations'), ('parties', 'show_remembrances'),
+       ('parties', 'color_theme'),
        ('animals', 'name'), ('animals', 'taxon_id'), ('animals', 'taxon_certainty'),
        ('animals', 'sex'), ('animals', 'birth_date'), ('animals', 'birth_date_precision'),
        ('animals', 'sterilized'), ('animals', 'photo_path'),
@@ -69,6 +70,7 @@ select bag_eq(
             ('delete_document_file'), ('delete_document'), ('document_usage'),
             ('farewell_animal'), ('archive_animal'), ('restore_animal'),
             ('set_altar'), ('light_altar_candles'), ('remove_altar'),
+            ('set_reminder'),
             ('my_storage_files'), ('check_my_account_deletion'), ('delete_my_account') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );

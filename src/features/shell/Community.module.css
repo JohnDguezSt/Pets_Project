@@ -1,0 +1,6 @@
+@layer components {
+  .text {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+}

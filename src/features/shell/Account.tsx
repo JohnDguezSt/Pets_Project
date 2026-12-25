@@ -40,10 +40,31 @@ export async function AccountBox() {
     <div className={styles.box}>
       <Avatar name={account?.display_name} email={user.email} photoPath={account?.photo_path} />
       <div className={styles.boxText}>
-        {account?.display_name ? <span className={styles.name}>{account.display_name}</span> : null}
-        {user.email ? <span className={styles.email}>{user.email}</span> : null}
+        <span className={styles.name}>{account?.display_name || user.email}</span>
+        <span className={styles.email}>{getMessages().nav.accountMenu}</span>
       </div>
     </div>
+  );
+}
+
+/** Avatar que lleva a «Cuenta» en celular y tableta, donde no cabe en el menú. */
+export async function AccountLink() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const account = await getMyAccount(user.id);
+  return (
+    <Link href="/cuenta" className={styles.accountLink} aria-label={getMessages().nav.account}>
+      <Avatar name={account?.display_name} email={user.email} photoPath={account?.photo_path} />
+    </Link>
+  );
+}
+
+/** Mismo lugar mientras se verifica la sesión. */
+export function AccountLinkSkeleton() {
+  return (
+    <span className={styles.accountLink} aria-hidden="true">
+      <Skeleton shape="circle" className={styles.avatar} />
+    </span>
   );
 }
 

@@ -1,0 +1,347 @@
+"use client";
+
+import Link from "next/link";
+import { type ReactNode, startTransition, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
+import { Icon, type IconName } from "@/design-system/icons";
+import { ToastArea, useToast } from "@/design-system/patterns";
+import { Button, Popover } from "@/design-system/primitives";
+import { Sheet } from "@/features/documents/Sheet";
+import { formatDayMonth, formatTime } from "@/features/treatments/format";
+import { getMessages } from "@/i18n";
+import { correctDose, type DoseResult, endTreatment, markDose, type ReminderAction, setReminder } from "./actions";
+import { DoseSheet, type Sheet as DoseSheetState } from "./DoseSheet";
+import type { TodayDose } from "./model";
+import { type DoseReminder, type Reminder, reminderMeta, type RemindersData, SNOOZE, snoozeDoseUntil, snoozeVaccineDay } from "./reminders";
+import { zonedToUtc } from "./zoned";
+import styles from "./Reminders.module.css";
+
+/** Desde este ancho las opciones salen junto al recordatorio; en un celular, en una hoja desde abajo. */
+const BESIDE = "(width >= 43.75rem)";
+/** Hora local a la que vuelve el aviso de una vacuna. */
+const VACCINE_HOUR = "09:00";
+
+type Step = "main" | "snooze" | "delete";
+type Surface = "popover" | "sheet";
+
+export const detailHref = (item: Reminder) =>
+  item.kind === "dose"
+    ? (`/mis-mascotas/${item.animalId}/tratamientos/${item.treatmentId}` as const)
+    : (`/mis-mascotas/${item.animalId}/registros/${item.recordId}` as const);
+
+export const vaccineHref = (item: Reminder) =>
+  `/mis-mascotas/${item.animalId}/registrar/vacuna?nombre=${encodeURIComponent(item.title)}` as const;
+
+/** «8:00»: desde cuándo se puede marcar una toma que aún no toca (una hora antes). */
+export function markableFrom(item: DoseReminder): string {
+  const [hours = 0, minutes = 0] = (item.times[0] ?? "").split(":").map(Number);
+  const from = getMessages().agenda.menu.markableFrom;
+  const time = `${String((hours + 23) % 24).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  return item.days === 0 && hours > 0 ? from.today(formatTime(time)) : from.otherDay;
+}
+
+/**
+ * Opciones de un recordatorio, iguales en Inicio y en la Agenda: marcar,
+ * posponer, leer, archivar, eliminar. En computadora y tableta salen en una
+ * ventanita junto al recordatorio; en celular, en una hoja desde abajo.
+ * Todo se puede deshacer desde el aviso, salvo terminar un tratamiento.
+ */
+export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" | "animals">) {
+  const t = getMessages().agenda;
+  const uid = useId();
+  const { toast, notify: show } = useToast();
+  // Se conserva al cerrar: la ventana sigue mostrando lo mismo mientras sale.
+  const [item, setItem] = useState<Reminder | null>(null);
+  const [surface, setSurface] = useState<Surface>("popover");
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<Step>("main");
+  const [doseSheet, setDoseSheet] = useState<DoseSheetState>(null);
+  const anchor = useRef<HTMLElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [, run] = useTransition();
+  /** Recordatorios que ya se van de la lista mientras el servidor lo confirma. */
+  const [leaving, leave] = useOptimistic<string[], string>([], (keys, key) => [...keys, key]);
+
+  const petName = (animalId: string) => data.animals.find((animal) => animal.id === animalId)?.name ?? "";
+  const what = (dose: TodayDose) => `${dose.medication} · ${petName(dose.animalId)}`;
+  const close = () => setOpen(false);
+  const closeToAnchor = () => {
+    close();
+    anchor.current?.focus();
+  };
+
+  // Al abrir y en cada paso, el foco va a la primera opción.
+  const key = item?.key;
+  useEffect(() => {
+    if (open) list.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+  }, [open, step, key]);
+
+  const notify = (text: string, undo?: () => Promise<{ error: string | null }>) =>
+    show(
+      <>
+        <span>{text}</span>
+        {undo ? <Undo run={undo} onDone={(error) => notify(error ?? t.undone)} /> : null}
+      </>,
+    );
+
+  /** Hace algo con el aviso; `away` si deja de estar en esta lista. */
+  const change = (target: Reminder, action: ReminderAction, text: string, back: ReminderAction | null, { until, away = false }: { until?: string; away?: boolean } = {}) => {
+    const which = target.kind === "dose" ? { doseIds: target.ids } : { recordId: target.recordId };
+    close();
+    run(async () => {
+      if (away) leave(target.key);
+      const { error } = await setReminder({ ...which, action, until });
+      notify(error ?? text, error || !back ? undefined : () => setReminder({ ...which, action: back }));
+    });
+  };
+
+  const unmark = async (id: string) => {
+    const result = await correctDose({ doseId: id, status: "pending" });
+    return { error: result.ok ? null : "message" in result ? result.message : t.errors.unexpected };
+  };
+
+  const mark = (target: DoseReminder) => {
+    close();
+    run(async () => {
+      leave(target.key);
+      const result: DoseResult = await markDose({ doseId: target.view.id, status: "given" });
+      if (result.ok) notify(t.toastGiven(what(target.view)), () => unmark(target.view.id));
+      else if ("already" in result) startTransition(() => setDoseSheet({ kind: "already", dose: target.view, givenTime: result.already.givenAt }));
+      else notify(result.message);
+    });
+  };
+
+  const reopen = (target: DoseReminder) => {
+    close();
+    run(async () => {
+      leave(target.key);
+      const { error } = await unmark(target.view.id);
+      notify(error ?? t.toastUndone);
+    });
+  };
+
+  const finish = (target: DoseReminder) => {
+    close();
+    run(async () => {
+      leave(target.key);
+      const { error } = await endTreatment(target.treatmentId);
+      notify(error ?? t.menu.treatmentEnded(target.title));
+    });
+  };
+
+  const openSheet = (sheet: DoseSheetState) => {
+    close();
+    setDoseSheet(sheet);
+  };
+
+  const openMenu = (next: Reminder, button: HTMLElement) => {
+    if (open && item?.key === next.key) return close();
+    anchor.current = button;
+    setItem(next);
+    setStep("main");
+    setSurface(window.matchMedia(BESIDE).matches ? "popover" : "sheet");
+    setOpen(true);
+  };
+
+  const option = (icon: IconName, label: ReactNode, onClick: () => void, extra: { tone?: "danger" | "primary"; more?: boolean } = {}) => (
+    <button type="button" className={styles.option} data-tone={extra.tone} onClick={onClick}>
+      <Icon name={icon} />
+      {label}
+      {extra.more ? <Icon name="chevronRight" className={styles.more} /> : null}
+    </button>
+  );
+
+  const main = (current: Reminder) => {
+    const dose = current.kind === "dose" ? current : null;
+    const single = dose?.ids.length === 1 ? dose : null;
+    return (
+      <>
+        {current.state === "pending" ? (
+          <>
+            {single?.view.canMark ? option("circleCheck", t.menu.given, () => mark(single), { tone: "primary" }) : null}
+            {dose?.tutor && !dose.view.canMark ? <p className={styles.hint}>{markableFrom(dose)}</p> : null}
+            {!dose && current.tutor ? (
+              <Link href={vaccineHref(current)} className={styles.option} data-tone="primary" onClick={close}>
+                <Icon name="circleCheck" />
+                {t.menu.vaccineGiven}
+              </Link>
+            ) : null}
+            {option("clock", t.menu.snooze, () => setStep("snooze"), { more: true })}
+            {current.snoozed ? option("undo", t.menu.unsnooze, () => change(current, "unsnooze", t.menu.unsnoozed, null)) : null}
+            {current.read ? null : option("eye", t.menu.read, () => change(current, "read", t.menu.readDone, "unread"))}
+            {single?.tutor ? option("ban", t.menu.skip, () => openSheet({ kind: "skip", dose: single.view })) : null}
+          </>
+        ) : null}
+        {current.state === "done" && dose?.view.canCorrect ? (
+          <>
+            {dose.view.extra ? null : option("undo", t.menu.unmark, () => reopen(dose))}
+            {option("pencil", t.correct, () => openSheet({ kind: "correct", dose: dose.view }))}
+          </>
+        ) : null}
+        {current.state === "archived" ? option("rotateCcw", t.menu.restore, () => change(current, "restore", t.menu.restored, "archive", { away: true })) : null}
+        <Link href={detailHref(current)} className={styles.option} onClick={close}>
+          <Icon name="bookOpen" />
+          {dose ? t.menu.seeTreatment : t.menu.seeRecord}
+        </Link>
+        {current.state === "done" ? null : (
+          <>
+            <div className={styles.separator} role="presentation" />
+            {current.state === "pending" ? option("archive", t.menu.archive, () => change(current, "archive", t.menu.archived, "restore", { away: true })) : null}
+            {option(
+              "trash",
+              t.menu.remove,
+              () => {
+                setStep("delete");
+                setSurface("sheet");
+              },
+              { tone: "danger" },
+            )}
+          </>
+        )}
+      </>
+    );
+  };
+
+  const snooze = (current: Reminder) => {
+    const choices =
+      current.kind === "dose"
+        ? SNOOZE.dose.map((minutes) => ({ label: t.menu.snoozeMinutes[minutes], until: () => snoozeDoseUntil(current, minutes, new Date()) }))
+        : SNOOZE.vaccine.map((days) => ({
+            label: t.menu.snoozeDays[days],
+            until: () => zonedToUtc(snoozeVaccineDay(current, days, data.today), VACCINE_HOUR, data.timeZone),
+          }));
+    return (
+      <>
+        {choices.map(({ label, until }) => (
+          <div key={label}>{option("clock", label, () => change(current, "snooze", t.menu.snoozed, "unsnooze", { until: until() }))}</div>
+        ))}
+        <div className={styles.separator} role="presentation" />
+        {option("chevronLeft", t.menu.back, () => setStep("main"))}
+      </>
+    );
+  };
+
+  const remove = (current: Reminder) => {
+    const dismiss = () => change(current, "dismiss", t.menu.removed, "restore", { away: true });
+    const dose = current.kind === "dose" && current.tutor ? current : null;
+    return (
+      <>
+        <p className={styles.removeText}>{dose ? t.menu.removeDoseText : t.menu.removeText}</p>
+        <div className={styles.removeButtons}>
+          {dose ? (
+            <>
+              {dose.ids.length === 1 ? (
+                <Button block variant="secondary" onClick={() => openSheet({ kind: "skip", dose: dose.view })}>
+                  {t.menu.skipOnly}
+                </Button>
+              ) : null}
+              <Button block variant="secondary" onClick={dismiss}>
+                {t.menu.removeOnly}
+              </Button>
+              <Button block variant="danger" onClick={() => finish(dose)}>
+                {t.menu.endTreatment}
+              </Button>
+            </>
+          ) : (
+            <Button block variant="danger" onClick={dismiss}>
+              {t.menu.removeConfirm}
+            </Button>
+          )}
+          <Button block variant="ghost" onClick={close}>
+            {getMessages().ui.cancel}
+          </Button>
+        </div>
+      </>
+    );
+  };
+
+  const heading = item ? (step === "snooze" ? t.menu.snoozeTitle : step === "delete" ? t.menu.removeTitle(item.title) : item.title) : "";
+  const detail = item
+    ? step === "snooze"
+      ? item.kind === "dose"
+        ? t.menu.snoozeDoseText
+        : t.menu.snoozeVaccineText
+      : reminderMeta(item, petName(item.animalId), data.today)
+    : "";
+  const options = item ? (
+    <div ref={list} key={`${item.key}-${step}`} className={`${styles.options} enter`}>
+      {step === "snooze" ? snooze(item) : step === "delete" ? remove(item) : main(item)}
+    </div>
+  ) : null;
+
+  const element = (
+    <>
+      <Popover
+        id={`${uid}menu`}
+        open={open && surface === "popover"}
+        anchorRef={anchor}
+        onDismiss={close}
+        role="dialog"
+        aria-labelledby={`${uid}menu-title`}
+        aria-hidden={surface === "sheet" || undefined}
+        className={styles.menu}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.stopPropagation();
+          closeToAnchor();
+        }}
+      >
+        <div className={styles.menuHead}>
+          <b id={`${uid}menu-title`} className={styles.menuTitle}>
+            {heading}
+          </b>
+          {detail}
+        </div>
+        {surface === "popover" ? options : null}
+      </Popover>
+      <Sheet open={open && surface === "sheet"} title={heading} onClose={close}>
+        {step === "delete" ? null : <p className={styles.removeText}>{detail}</p>}
+        {surface === "sheet" ? options : null}
+      </Sheet>
+      <DoseSheet sheet={doseSheet} what={what} onClose={() => setDoseSheet(null)} onDone={(text, id) => notify(text, id ? () => unmark(id) : undefined)} onSheet={setDoseSheet} />
+      <ToastArea toast={toast} />
+    </>
+  );
+
+  return {
+    element,
+    openMenu,
+    mark,
+    reopen,
+    petName,
+    /** El recordatorio cuya ventanita está abierta. */
+    openKey: open ? item?.key : undefined,
+    isLeaving: (key: string) => leaving.includes(key),
+  };
+}
+
+function Undo({ run, onDone }: { run: () => Promise<{ error: string | null }>; onDone: (error: string | null) => void }) {
+  const [pending, start] = useTransition();
+  return (
+    <button type="button" className={styles.undo} disabled={pending} onClick={() => start(async () => onDone((await run()).error))}>
+      {getMessages().agenda.undo}
+    </button>
+  );
+}
+
+/** Cuándo toca, en pocas palabras: siempre a la vista. */
+export function DueChip({ item, today }: { item: Reminder; today: string }) {
+  const t = getMessages().agenda.chip;
+  if (item.snoozed)
+    return (
+      <span className={styles.chip} data-tone="snoozed">
+        {t.snoozed(item.snoozed.date === today ? formatTime(item.snoozed.time) : formatDayMonth(item.snoozed.date))}
+      </span>
+    );
+  if (item.days < 0) return <span className={styles.chip} data-tone="late">{t.late(-item.days)}</span>;
+  if (item.days === 0)
+    return (
+      <span className={styles.chip} data-tone={item.kind === "dose" && item.late ? "late" : "today"}>
+        {item.kind === "dose" && item.late ? t.now : t.today}
+      </span>
+    );
+  return (
+    <span className={styles.chip} data-tone={item.days > 7 ? "later" : "soon"}>
+      {item.days === 1 ? t.tomorrow : t.inDays(item.days)}
+    </span>
+  );
+}

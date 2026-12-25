@@ -6,3 +6,4 @@ export { Blob } from "./Blob/Blob";
 export { appear, Loading, Skeleton } from "./Skeleton/Skeleton";
 export { NoticeMotion, ScreenMotion, SkeletonMotion, SwapMotion } from "./Motion/Motion";
 export { ToastArea, useToast } from "./Toast/Toast";
+export { Carved, CarvedBlob, useNotch } from "./Carved/Carved";

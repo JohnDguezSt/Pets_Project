@@ -31,12 +31,15 @@ const noDot = (text: string) => text.replace(/\./g, "");
 const civil = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
 const dayMonth = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+const dayMonthShort = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
 const dayShort = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const dayLong = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const dateShort = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /** «18 de diciembre». */
 export const formatDayMonth = (iso: string) => dayMonth.format(civil(iso));
+/** «18 dic». */
+export const formatDayMonthShort = (iso: string) => noDot(dayMonthShort.format(civil(iso)));
 /** «vie 18 dic». */
 export const formatDayShort = (iso: string) => noDot(dayShort.format(civil(iso))).replace(",", "");
 /** «jueves 24 de diciembre». */

@@ -1,0 +1,112 @@
+@layer components {
+  .undo {
+    min-block-size: var(--size-target-min);
+    margin-inline-start: auto;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--color-text-on-ink);
+    font-family: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Hojas y ventana */
+  .dialog,
+  .sheet {
+    padding: 0;
+    border: var(--border-width-control) solid var(--color-border-subtle);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .dialog {
+    inline-size: calc(100% - 2 * var(--space-4));
+    max-inline-size: 28rem;
+    margin: auto;
+    border-radius: var(--radius-hero);
+  }
+
+  .sheet {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 90dvh;
+    margin: auto 0 0;
+    border-width: 0;
+    border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+  }
+
+  @media (width < 64rem) {
+    .sheet {
+      scale: 1;
+      translate: 0 var(--motion-sheet-from);
+      transition-duration: var(--motion-sheet-out);
+    }
+
+    .sheet[open] {
+      translate: 0;
+      transition-duration: var(--motion-sheet-in);
+    }
+
+    @starting-style {
+      .sheet[open] {
+        scale: 1;
+        translate: 0 var(--motion-sheet-from);
+      }
+    }
+  }
+
+  .sheetContent {
+    display: grid;
+    gap: var(--space-3-5);
+    padding: var(--space-5);
+  }
+
+  .grab {
+    justify-self: center;
+    inline-size: 2.75rem;
+    block-size: 0.3125rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border-subtle);
+  }
+
+  .sheetTitle {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .sheetText,
+  .sheetHint {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .sheetHint {
+    font-size: var(--font-size-13);
+  }
+
+  .sheetButtons {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .optional {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (width >= 64rem) {
+    .sheet {
+      inline-size: calc(100% - 2 * var(--space-4));
+      max-inline-size: 30rem;
+      margin: auto;
+      border-width: var(--border-width-control);
+      border-radius: var(--radius-hero);
+    }
+
+    .grab {
+      display: none;
+    }
+  }
+}

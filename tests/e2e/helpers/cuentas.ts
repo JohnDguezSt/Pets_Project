@@ -14,7 +14,7 @@ export async function crearCuentaConfirmada(page: Page, correo: string) {
   await page.goto(enlace);
   await expect(page).toHaveURL(/\/auth\/confirmar\?/);
   await page.getByRole("button", { name: "Confirmar" }).click();
-  await expect(page).toHaveURL(/\/mis-mascotas$/);
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
 }
 
 /** «Cerrar sesión» solo está en Cuenta, dentro de Perfil. */

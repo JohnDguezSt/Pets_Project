@@ -64,7 +64,7 @@ export function AltarScene({
           <rect x="339" y="132" width="122" height="148" rx="7" fill="#ffd27a" />
           <rect x="348" y="141" width="104" height="130" rx="4" fill="#cdeeeb" />
           {pet.photos.length === 0 ? (
-            <g transform="translate(358 164) scale(3.5)" fill="none" stroke="#17172b" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+            <g transform="translate(358 164) scale(3.5)" color="#17172b" fill="none" stroke="#17172b" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
               <IconShape name={pet.icon} />
             </g>
           ) : null}

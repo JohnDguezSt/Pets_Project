@@ -1,0 +1,70 @@
+@layer components {
+  .header {
+    position: relative;
+    min-block-size: 7rem;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--size-11);
+    padding-inline-end: 8.75rem;
+    font-size: var(--font-size-30);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  /* A la derecha sobresale la ilustración del contenedor de mascotas. */
+  .text {
+    padding-inline-end: calc(clamp(7.75rem, 39vw, 11.875rem) + 0.5625rem);
+    margin-block-start: var(--space-1-5);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .corner {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--size-11);
+    color: var(--color-text-secondary);
+  }
+
+  .tag {
+    padding: 0 var(--space-2);
+    border: var(--border-width-control) solid currentcolor;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+  }
+
+  @media (width >= 43.75rem) {
+    .title {
+      font-size: var(--font-size-42);
+    }
+
+    .text {
+      padding-inline-end: 16rem;
+      font-size: var(--font-size-18);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .title {
+      padding-inline-end: 0;
+      font-size: var(--font-size-46);
+    }
+
+    .text {
+      padding-inline-end: calc(clamp(13.75rem, 13.75rem + (100vw - 64rem) * 0.36, 25rem) + 1rem);
+    }
+
+    .corner {
+      display: none;
+    }
+  }
+}

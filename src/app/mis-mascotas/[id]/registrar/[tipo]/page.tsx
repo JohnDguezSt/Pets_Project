@@ -34,8 +34,9 @@ export default function RegisterHealthPage(
 
 async function Register({
   params,
+  searchParams,
 }: PageProps<"/mis-mascotas/[id]/registrar/[tipo]">) {
-  const { id, tipo } = await params;
+  const [{ id, tipo }, { nombre }] = await Promise.all([params, searchParams]);
   const kind = Object.hasOwn(kindBySlug, tipo)
     ? kindBySlug[tipo as keyof typeof kindBySlug]
     : null;
@@ -57,6 +58,8 @@ async function Register({
       suggestions={
         t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros
       }
+      // Desde un recordatorio ya se sabe cuál vacuna es.
+      initialValues={kind === "vaccine" && typeof nombre === "string" ? { vaccineName: nombre.slice(0, 120) } : undefined}
       header={
         <ScreenBar
           back={{ href: `/mis-mascotas/${animal.id}`, label: t.backToProfile }}

@@ -26,7 +26,6 @@ export type CelebrationItem = {
   title: string;
   text: string;
   cardTitle: string;
-  cardText: string;
   /** Etiqueta en la tarjeta pequeña de Inicio; null si el festejo ya pasó. */
   tag: string | null;
   /** Se abre sola: es el día (o el mes). Después queda solo la tarjeta. */
@@ -89,7 +88,6 @@ function describe(animal: AnimalSummary, celebration: Celebration, done: boolean
       : past
         ? t.cardPast(name, cardLabel, when)
         : t.cardToday(name, cardLabel),
-    cardText: kind === "month" ? t.cardThisMonth : t.cardYear,
     tag: past ? null : wholeMonth ? t.tagMonth : kind === "home" ? t.tagHome : t.tagToday,
     opensAlone: !past,
     light: kind === "month",

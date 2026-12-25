@@ -36,9 +36,5 @@
       max-inline-size: 20rem;
       justify-self: center;
     }
-
-    .banner[data-large] {
-      aspect-ratio: 3 / 2;
-    }
   }
 }

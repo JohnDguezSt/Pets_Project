@@ -5,10 +5,10 @@ import { correoDePrueba } from "./helpers/correo";
 import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
- * Agenda (hito 3, PR C; maqueta sección 16): Hoy y Próximos, filtro por
- * mascota, Administrada con Deshacer, Omitir, Corregir y «ya registrada»,
- * contra Supabase LOCAL. Crean cuentas con correo: solo en escritorio, pero
- * con pantalla de teléfono para ver las pestañas.
+ * Agenda (maqueta aprobada el 25 dic 2026): grupos, tira de días, filtros,
+ * marcar y desmarcar, y las opciones de cada aviso (leer, posponer, archivar,
+ * eliminar), iguales en Inicio; contra Supabase LOCAL. Crean cuentas con
+ * correo: solo en escritorio, también con pantalla de teléfono.
  */
 test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== "escritorio", "Recorridos con cuenta: solo en escritorio.");
@@ -19,6 +19,9 @@ test.use({ timezoneId: "America/Mazatlan" });
 /** Fecha civil de hoy en Mazatlán (AAAA-MM-DD). */
 const hoy = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mazatlan" }).format(new Date());
 
+/** Dentro de `dias` días, en fecha civil. */
+const dentroDe = (dias: number) => new Date(Date.parse(hoy()) + dias * 86_400_000).toISOString().slice(0, 10);
+
 async function comoPersona(correo: string) {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     auth: { persistSession: false },
@@ -28,22 +31,45 @@ async function comoPersona(correo: string) {
   return supabase;
 }
 
-const tarjeta = (page: Page, texto: string | RegExp) => page.getByRole("listitem").filter({ hasText: texto });
+type Supabase = Awaited<ReturnType<typeof comoPersona>>;
 
-test("hoy, próximos, filtro, administrada, deshacer, omitir, corregir y ya registrada", async ({ page }) => {
+async function tratamiento(supabase: Supabase, animal: string, input: Record<string, unknown>) {
+  const base = { dose_unit: "tablet", dose_amount: 1, starts_on: hoy(), duration_days: 3, time_zone: "America/Mazatlan" };
+  const { data, error } = await supabase.rpc("create_treatment", { p_animal_id: animal, p_input: { ...base, ...input } });
+  expect(error).toBeNull();
+  return data as string;
+}
+
+async function vacuna(supabase: Supabase, animal: string, nombre: string, proxima: string) {
+  const { error } = await supabase.rpc("record_health", {
+    p_animal_id: animal,
+    p_kind: "vaccine",
+    p_occurred_on: dentroDe(-300),
+    p_occurred_precision: "day",
+    p_details: { vaccine_name: nombre, next_due_on: proxima },
+  });
+  expect(error).toBeNull();
+}
+
+const grupo = (page: Page, nombre: string | RegExp) => page.getByRole("region", { name: nombre });
+const fila = (page: Page, texto: string | RegExp) => page.getByRole("listitem").filter({ hasText: texto });
+const estado = (page: Page, nombre: string) => page.getByRole("group", { name: "Estado" }).getByRole("button", { name: nombre });
+const opcion = (page: Page, nombre: string) => page.getByRole("dialog").getByRole("button", { name: nombre });
+
+test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya estaba registrada", async ({ page }) => {
   const correo = correoDePrueba("agenda");
   await crearCuentaConfirmada(page, correo);
   const max = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
   const luna = await registrarMascota(page, { nombre: "Luna", especie: "Gato" });
 
-  // Sin tratamientos, la Agenda ya funciona (no «Pronto») y lo dice.
+  // Sin cuidados: lo dice y ayuda. «Registrar» pide primero la mascota y luego qué registrar.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/agenda");
   await expect(page.getByRole("heading", { level: 1, name: "Agenda" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agenda" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByText("Nada pendiente para hoy.")).toBeVisible();
-  // El vacío ayuda: «Registrar» pide primero la mascota y luego qué registrar.
-  await page.getByRole("button", { name: "Registrar" }).click();
+  await expect(page.getByText("Hoy no tienes cuidados")).toBeVisible();
+  await expect(page.getByText("No hay nada pendiente")).toBeVisible();
+  await page.getByRole("main").getByRole("button", { name: "Registrar", exact: true }).click();
   const elegir = page.getByRole("dialog", { name: "¿Para qué mascota?" });
   await expect(elegir).toBeVisible();
   await sinViolaciones(page);
@@ -57,57 +83,77 @@ test("hoy, próximos, filtro, administrada, deshacer, omitir, corregir y ya regi
   await expect(queRegistrar).toBeHidden();
 
   const supabase = await comoPersona(correo);
-  const base = { dose_unit: "tablet", starts_on: hoy(), duration_days: 3, time_zone: "America/Mazatlan" };
-  const crear = async (animal: string, input: Record<string, unknown>) => {
-    const { data, error } = await supabase.rpc("create_treatment", { p_animal_id: animal, p_input: { ...base, ...input } });
-    expect(error).toBeNull();
-    return data as string;
-  };
-  await crear(max, { medication: "Amoxicilina", dose_amount: 1, schedule: "interval", interval_hours: 1, first_time: "00:00" });
-  const gotas = await crear(luna, {
+  await tratamiento(supabase, max, { medication: "Amoxicilina", schedule: "times_per_day", times: ["00:00"] });
+  const gotas = await tratamiento(supabase, luna, {
     medication: "Gotas",
     dose_amount: 3,
     dose_unit: "drops",
     schedule: "times_per_day",
     times: ["00:00"],
   });
+  await vacuna(supabase, luna, "Triple felina", dentroDe(5));
+  await vacuna(supabase, max, "Refuerzo", dentroDe(-2));
 
+  // Atrasados, hoy y la semana, cada uno con su vigencia a la vista.
   await page.reload();
-  await expect(page.getByRole("tab", { name: "Hoy" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("group", { name: "Mostrar mascota" }).getByRole("button", { name: "Todas" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  const primera = tarjeta(page, "Amoxicilina · Max").filter({ hasText: "Pendiente desde 0:00" });
-  await expect(primera).toBeVisible();
+  await expect(page.getByText("1 cuidado atrasado y 2 para hoy")).toBeVisible();
+  await expect(grupo(page, "Atrasados").getByText("Atrasada 2 días")).toBeVisible();
+  await expect(grupo(page, "Hoy").getByRole("listitem")).toHaveCount(2);
+  await expect(grupo(page, "Hoy").getByText("Ya es hora")).toHaveCount(2);
+  await expect(grupo(page, "Próximos 7 días").getByText("En 5 días")).toBeVisible();
   await sinViolaciones(page);
 
-  // Administrada: un toque, aviso con Deshacer.
-  await primera.getByRole("button", { name: "Administrada" }).click();
-  await expect(page.getByText("Amoxicilina · Max: administrada.")).toBeVisible();
-  await expect(tarjeta(page, "Amoxicilina · Max").filter({ hasText: /Administrada a las/ })).toHaveCount(1);
-  await page.getByRole("button", { name: "Deshacer" }).click();
-  await expect(page.getByText("Listo, la toma vuelve a estar pendiente.")).toBeVisible();
-  await expect(tarjeta(page, "Amoxicilina · Max").filter({ hasText: /Administrada a las/ })).toHaveCount(0);
+  // Un grupo se pliega.
+  const cabeza = page.getByRole("button", { name: "Hoy 2 recordatorios" });
+  await cabeza.click();
+  await expect(cabeza).toHaveAttribute("aria-expanded", "false");
+  await expect(fila(page, "Amoxicilina")).toBeHidden();
+  await cabeza.click();
+  await expect(fila(page, "Amoxicilina")).toBeVisible();
 
-  // Omitir con motivo.
-  await primera.getByRole("button", { name: "Omitir" }).click();
+  // Marcar con un toque y deshacer desde el aviso.
+  const marcar = page.getByRole("button", { name: "Marcar como hecho: Amoxicilina" });
+  await marcar.click();
+  await expect(page.getByText("Amoxicilina · Max: administrada.")).toBeVisible();
+  await expect(marcar).toHaveCount(0);
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await expect(page.getByText("Listo, quedó como estaba.")).toBeVisible();
+  await expect(marcar).toBeVisible();
+
+  // Marcar y desmarcar después, desde «Hechos».
+  await marcar.click();
+  await expect(marcar).toHaveCount(0);
+  await estado(page, "Hechos").click();
+  await expect(fila(page, "Amoxicilina").getByText(/Administrada a las/)).toBeVisible();
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: "Desmarcar: Amoxicilina" }).click();
+  await expect(page.getByText("Listo, la toma vuelve a estar pendiente.")).toBeVisible();
+  await expect(page.getByText("Aún no marcas nada como hecho")).toBeVisible();
+  await page.getByRole("button", { name: "Ver pendientes" }).click();
+
+  // Omitir con motivo, desde las opciones (en el teléfono, una hoja).
+  await page.getByRole("button", { name: "Más opciones: Amoxicilina" }).click();
+  await expect(page.getByRole("dialog", { name: "Amoxicilina" })).toBeVisible();
+  await sinViolaciones(page);
+  await opcion(page, "Omitir esta toma").click();
   const hoja = page.getByRole("dialog", { name: "Omitir la toma de las 0:00" });
   await expect(hoja).toBeVisible();
   await sinViolaciones(page);
   await hoja.getByRole("radio", { name: "Se me olvidó" }).check();
   await hoja.getByRole("button", { name: "Omitir toma" }).click();
   await expect(hoja).toBeHidden();
-  const omitida = tarjeta(page, "Amoxicilina · Max").filter({ hasText: "Omitida: se me olvidó" });
-  await expect(omitida).toBeVisible();
+  await estado(page, "Hechos").click();
+  await expect(fila(page, "Amoxicilina").getByText("Omitida: se me olvidó")).toBeVisible();
 
-  // Corregir: sí la dio, a otra hora. La versión anterior queda guardada.
-  await omitida.getByRole("button", { name: "Corregir" }).click();
+  // Corregir: sí la dio. La versión anterior queda guardada.
+  await page.getByRole("button", { name: "Más opciones: Amoxicilina" }).click();
+  await opcion(page, "Corregir").click();
   const corregir = page.getByRole("dialog", { name: "Corregir la toma de las 0:00" });
   await corregir.getByRole("radio", { name: "La di", exact: true }).check();
   await corregir.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(page.getByText("Toma corregida.")).toBeVisible();
-  await expect(tarjeta(page, "Amoxicilina · Max").filter({ hasText: "Administrada a las 0:00" })).toBeVisible();
+  await expect(fila(page, "Amoxicilina").getByText("Administrada a las 0:00")).toBeVisible();
+  await estado(page, "Pendientes").click();
 
   // Ya registrada en otro dispositivo: lo dice y no junta registros en silencio.
   const { data: dosis } = await supabase
@@ -118,39 +164,122 @@ test("hoy, próximos, filtro, administrada, deshacer, omitir, corregir y ya regi
     .limit(1)
     .single();
   expect((await supabase.rpc("mark_dose", { p_dose_id: dosis!.id, p_status: "given" })).error).toBeNull();
-  await tarjeta(page, "Gotas · Luna").getByRole("button", { name: "Administrada" }).click();
+  await page.getByRole("button", { name: "Marcar como hecho: Gotas" }).click();
   const ya = page.getByRole("alertdialog", { name: "Esta toma ya está registrada" });
   await expect(ya).toBeVisible();
   await sinViolaciones(page);
   await ya.getByRole("button", { name: "No, dejarla como estaba" }).click();
   await expect(ya).toBeHidden();
 
-  // Filtro por mascota: se conserva al cambiar a Próximos y queda en la dirección.
+  // Filtro por mascota: queda en la dirección y se conserva al recargar.
   await page.getByRole("button", { name: "Luna", exact: true }).click();
-  await expect(tarjeta(page, "Amoxicilina · Max")).toHaveCount(0);
-  await expect(tarjeta(page, "Gotas · Luna").first()).toBeVisible();
-  await page.getByRole("tab", { name: "Próximos" }).click();
-  await expect(page).toHaveURL(new RegExp(`vista=proximos.*mascota=${luna}|mascota=${luna}.*vista=proximos`));
+  await expect(page).toHaveURL(new RegExp(`mascota=${luna}`));
+  await expect(fila(page, "Refuerzo")).toHaveCount(0);
+  await expect(fila(page, "Triple felina")).toBeVisible();
+  await page.reload();
   await expect(page.getByRole("button", { name: "Luna", exact: true })).toHaveAttribute("aria-pressed", "true");
-  const manana = page.getByRole("region", { name: /^Mañana/ });
-  await expect(manana.getByText("Gotas · Luna")).toBeVisible();
-  await expect(manana.getByText("Amoxicilina · Max")).toHaveCount(0);
-  await expect(page.getByText(/último día de Gotas/)).toBeVisible();
-  await sinViolaciones(page);
+  await page.getByRole("button", { name: "Todas", exact: true }).click();
 
-  // Escritorio: Hoy y Próximos lado a lado, sin pestañas.
+  // Por tipo y por texto, sin importar acentos ni mayúsculas.
+  await page.getByRole("button", { name: "Vacunas", exact: true }).click();
+  await expect(fila(page, "Refuerzo")).toBeVisible();
+  await expect(fila(page, "Gotas")).toHaveCount(0);
+  await page.getByRole("button", { name: "Todos", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Buscar recordatorio" }).fill("TRIPLÉ");
+  await expect(fila(page, "Triple felina")).toBeVisible();
+  await expect(fila(page, "Refuerzo")).toHaveCount(0);
+  await page.getByRole("button", { name: "Borrar búsqueda" }).click();
+
+  // La tira de días: mañana tocan las dos tomas, que no se repiten en la lista general.
+  const manana = page.getByRole("group", { name: "Elegir un día" }).getByRole("button").nth(1);
+  await expect(manana).toHaveAccessibleName(/2 cuidados$/);
+  await manana.click();
+  await expect(manana).toHaveAttribute("aria-pressed", "true");
+  await expect(fila(page, "Gotas")).toBeVisible();
+  await expect(fila(page, "Amoxicilina")).toBeVisible();
+  await expect(fila(page, "Refuerzo")).toHaveCount(0);
+  await sinViolaciones(page);
+  await manana.click();
+  await expect(fila(page, "Refuerzo")).toBeVisible();
+
+  // Una vacuna se marca registrando su aplicación, con el nombre ya escrito.
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(page.getByRole("tablist", { name: "Agenda" })).toBeHidden();
-  await expect(page.getByRole("heading", { level: 2, name: "Hoy" })).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Próximos" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Amoxicilina · Max/ })).toBeVisible();
   await sinViolaciones(page);
+  await page.getByRole("link", { name: "Registrar como aplicada: Refuerzo" }).click();
+  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${max}/registrar/vacuna\\?`));
+  await expect(page.locator('input[value="Refuerzo"]').first()).toBeAttached();
+});
 
-  // Inicio: «Próximos cuidados» empieza por las tomas pendientes de hoy y lleva a la Agenda.
+test("las opciones de un aviso: leer, posponer, archivar, restaurar, eliminar y terminar el tratamiento", async ({ page }) => {
+  const correo = correoDePrueba("avisos");
+  await crearCuentaConfirmada(page, correo);
+  const max = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  const supabase = await comoPersona(correo);
+  const pastilla = await tratamiento(supabase, max, { medication: "Pastilla", schedule: "times_per_day", times: ["00:00"] });
+  await vacuna(supabase, max, "Rabia", dentroDe(4));
+
+  // Inicio: sin botón de marcar; al tocar el cuidado salen sus opciones junto a él.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const cuidados = page.getByRole("region", { name: "Próximos cuidados" });
-  await expect(cuidados.getByRole("link", { name: /Amoxicilina · Max.*Pendiente desde/ }).first()).toBeVisible();
-  await expect(cuidados.getByRole("listitem")).toHaveCount(2);
+  const rabia = cuidados.getByRole("button", { name: /^Rabia/ });
+  await expect(cuidados.getByRole("button", { name: /^Pastilla/ })).toContainText("Ya es hora");
+  await expect(rabia).toContainText("En 4 días");
+  await expect(rabia).toContainText("sin leer");
+  await rabia.click();
+  await expect(page.getByRole("dialog", { name: "Rabia" })).toBeVisible();
+  await sinViolaciones(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(rabia).toBeFocused();
+
+  // Leído.
+  await rabia.click();
+  await opcion(page, "Marcar como leído").click();
+  await expect(page.getByText("Marcado como leído")).toBeVisible();
+  await expect(rabia).not.toContainText("sin leer");
+
+  // Pospuesto: cambia el aviso, no la fecha de la vacuna.
+  await rabia.click();
+  await opcion(page, "Posponer").click();
+  await expect(page.getByRole("dialog", { name: "Posponer aviso" })).toBeVisible();
+  await opcion(page, "3 días").click();
+  await expect(rabia).toContainText("Pospuesto:");
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await expect(rabia).toContainText("En 4 días");
+
+  // Archivado: sale de Inicio y se restaura en la Agenda.
+  await rabia.click();
+  await opcion(page, "Archivar").click();
+  await expect(rabia).toHaveCount(0);
   await cuidados.getByRole("link", { name: "Ver agenda" }).click();
   await expect(page).toHaveURL(/\/agenda$/);
+  await estado(page, "Archivados").click();
+  await page.getByRole("button", { name: "Más opciones: Rabia" }).click();
+  await opcion(page, "Restaurar").click();
+  await expect(page.getByText("De vuelta en pendientes")).toBeVisible();
+  await estado(page, "Pendientes").click();
+  await expect(fila(page, "Rabia")).toBeVisible();
+
+  // Eliminado: se quita el aviso, no la vacuna.
+  await page.getByRole("button", { name: "Más opciones: Rabia" }).click();
+  await opcion(page, "Eliminar").click();
+  await expect(page.getByRole("dialog", { name: "¿Eliminar «Rabia»?" })).toBeVisible();
+  await sinViolaciones(page);
+  await opcion(page, "Eliminar recordatorio").click();
+  await expect(fila(page, "Rabia")).toHaveCount(0);
+  await page.reload();
+  await expect(fila(page, "Pastilla")).toBeVisible();
+  await expect(fila(page, "Rabia")).toHaveCount(0);
+  const { count } = await supabase.from("health_records").select("id", { count: "exact", head: true }).eq("animal_id", max);
+  expect(count).toBe(1);
+
+  // De un tratamiento se puede terminar todo; el historial se conserva.
+  await page.getByRole("button", { name: "Más opciones: Pastilla" }).click();
+  await opcion(page, "Eliminar").click();
+  await opcion(page, "Terminar el tratamiento").click();
+  await expect(page.getByText("Pastilla: tratamiento terminado.")).toBeVisible();
+  await expect(page.getByText("No hay nada pendiente")).toBeVisible();
+  const { data } = await supabase.from("treatments").select("status").eq("id", pastilla).single();
+  expect(data!.status).not.toBe("active");
 });

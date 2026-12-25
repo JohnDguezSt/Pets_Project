@@ -1,0 +1,149 @@
+@layer components {
+  .card {
+    overflow: hidden;
+    border-radius: var(--radius-block);
+    background-color: var(--color-tint);
+    container-type: inline-size;
+  }
+
+  .inner,
+  .step {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .inner {
+    padding: 1.125rem var(--space-3-5) var(--space-3);
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding-inline: var(--space-1-5);
+  }
+
+  .headIcon {
+    --icon-size: 1.75rem;
+
+    color: var(--color-brand-primary);
+  }
+
+  .title {
+    font-size: var(--font-size-21);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  .subtitle {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1-5);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .action,
+  .skeleton {
+    inline-size: 100%;
+    min-block-size: 5.75rem;
+    border-radius: 2.5rem;
+  }
+
+  .action {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1) 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-card-out),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .step .action {
+    background-color: var(--color-tint);
+  }
+
+  @media (hover: hover) {
+    .action:hover {
+      background-color: var(--color-surface-card);
+    }
+
+    .step .action:hover {
+      background-color: var(--color-tint-strong);
+    }
+  }
+
+  /* Con espacio: una sola fila, separada por líneas. */
+  @container (width >= 35rem) {
+    .actions {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .actions > li + li {
+      border-inline-start: var(--border-width-thin) solid var(--color-tint-strong);
+    }
+  }
+
+  .art {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.875rem;
+    block-size: 2.875rem;
+    border: var(--border-width-thick) dashed var(--color-brand-primary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-menu-bg);
+  }
+
+  .note {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Botón «+» del menú flotante: su lugar está en el recorte de la barra (AppShell). */
+  .fab {
+    --icon-size: 1.625rem;
+
+    position: absolute;
+    inset-block-start: var(--space-0-5);
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 3.75rem;
+    block-size: 3.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+    cursor: pointer;
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  @media (hover: hover) {
+    button.fab:hover {
+      scale: 1.05;
+    }
+  }
+}

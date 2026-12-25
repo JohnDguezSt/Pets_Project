@@ -1,383 +1,119 @@
 @layer components {
-  /* ---------- Inicio con sesión ---------- */
-  .artCircle {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-ink-50);
-    color: var(--color-text-on-accent);
-  }
-
-  .grid {
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  .hero,
-  .panel {
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-  }
-
-  .hero {
-    position: relative;
-    display: grid;
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  .heroArt {
-    position: relative;
-    min-block-size: 12rem;
-  }
-
-  .heroBlobAmber {
-    inset-block-start: var(--space-8);
-    inset-inline-start: -2rem;
-    inline-size: 18.75rem;
-    block-size: 15.5rem;
-  }
-
-  .heroBlobTeal {
-    inset-block-start: -2.5rem;
-    inset-inline-start: 7.5rem;
-    inline-size: 9.375rem;
-    block-size: 8rem;
-  }
-
-  .heroLg {
-    --icon-size: 4.125rem;
-
-    z-index: var(--layer-sticky);
-    inset-block-start: 3rem;
-    inset-inline-start: 2.5rem;
-    inline-size: 8.125rem;
-    block-size: 8.125rem;
-    background-color: var(--color-surface-card);
-    color: var(--color-brand-primary);
-  }
-
-  .heroSm {
-    --icon-size: 2.75rem;
-
-    z-index: var(--layer-sticky);
-    inset-block-start: 9rem;
-    inset-inline-start: 8.5rem;
-    inline-size: 5.625rem;
-    block-size: 5.625rem;
-    background-color: var(--color-surface-card);
-    color: var(--color-brand-primary);
-  }
-
-  .heroText {
-    position: relative;
-    z-index: var(--layer-sticky);
-    display: grid;
-    gap: var(--space-3);
-    align-content: center;
-    padding: var(--space-5);
-  }
-
-  .heroTitle {
-    font-size: var(--font-size-32);
-    font-weight: var(--font-weight-extrabold);
-    line-height: var(--line-height-110);
-  }
-
-  .heroButton {
-    justify-self: start;
-    white-space: nowrap;
-  }
-
-  .secondary {
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .panel {
-    display: grid;
-    gap: var(--space-4);
-    align-content: start;
-    padding: var(--space-5);
-  }
-
-  .panelHead {
+  .home {
     display: flex;
-    gap: var(--space-3);
-    align-items: center;
+    flex-direction: column;
+    gap: 1.375rem;
   }
 
-  .panelIcon {
-    --icon-size: var(--size-6);
-
-    color: var(--color-brand-primary);
-  }
-
-  .panelTitle {
-    flex: 1;
-    font-size: var(--font-size-20);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .seeAll {
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
-    min-block-size: var(--size-target-touch);
-    font-size: var(--text-caption-size);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .mini {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  .mini > li {
-    container-type: inline-size;
-  }
-
-  .miniCard,
-  .miniAdd {
-    display: grid;
-    block-size: 100%;
-    overflow: hidden;
-    border-radius: var(--radius-panel);
-    color: var(--color-text-primary);
-    text-decoration: none;
-  }
-
-  .miniCard {
-    position: relative;
-    grid-template-rows: 8.75rem auto;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    background-color: var(--color-surface-card);
-  }
-
-  /* «Cumple hoy»: sobre la foto. */
-  .miniTag {
-    position: absolute;
-    inset-block-start: var(--space-1-5);
-    inset-inline-start: var(--space-1-5);
-    display: flex;
-    gap: var(--space-1);
-    align-items: center;
-    min-block-size: 1.75rem;
-    padding-inline: var(--space-2);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-on-photo-bg);
-    color: var(--color-on-photo-text);
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-bold);
-    white-space: nowrap;
-  }
-
-  /* En tarjetas angostas el texto cabe completo sin el icono. */
-  @container (width < 8rem) {
-    .miniTag svg {
-      display: none;
-    }
-  }
-
-  @container (width < 5.5rem) {
-    .miniTag {
-      inset-inline-end: var(--space-1-5);
-      justify-content: center;
-      text-align: center;
-      white-space: normal;
-    }
-  }
-
-  .miniPhoto {
-    --initial-size: var(--font-size-32);
-  }
-
-  .miniBody {
-    display: grid;
-    padding: var(--space-2) var(--space-3) var(--space-3);
-  }
-
-  .miniName {
-    display: -webkit-box;
-    overflow: hidden;
-    font-family: var(--font-display);
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-    overflow-wrap: break-word;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-
-  .miniMeta {
-    color: var(--color-text-secondary);
-    font-size: var(--text-small-size);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .miniAdd {
-    gap: var(--space-2);
-    place-content: center;
-    justify-items: center;
-    min-block-size: 11rem;
-    padding: var(--space-3);
-    border: var(--border-width-thick) dashed var(--color-brand-primary);
-    background-color: var(--color-surface-page);
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-bold);
-    text-align: center;
-  }
-
-  .miniAddIcon {
-    display: grid;
-    place-items: center;
-    inline-size: var(--size-round-button);
-    block-size: var(--size-round-button);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
-  }
-
-
-  /* Esqueletos de carga (maqueta, sección 12): mismos tamaños que lo real */
   .greetingSkeleton {
-    inline-size: min(14rem, 62%);
+    inline-size: min(14rem, 100%);
     block-size: 0.9em;
   }
 
-  .bannerSkeleton {
-    aspect-ratio: 12 / 5;
-    border-radius: var(--radius-card);
+  /* Celular: registro rápido, cuidados, consejos y, al final, el anuncio. */
+  .low {
+    display: contents;
   }
 
-  .miniBodySkeleton {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-3);
+  .quick {
+    order: 1;
   }
 
-  .miniMetaSkeleton {
-    block-size: 0.625rem;
+  .care {
+    order: 2;
   }
 
-  /* Móvil y tableta: lo que llega después (FUTURO) va debajo de los datos reales (maqueta, sección 14) */
-  @media (width < 64rem) {
-    .future {
-      order: 1;
-    }
+  .ad {
+    order: 4;
   }
 
-  /* Banners de la cuadrícula: solo en escritorio */
-  .sideBanner {
-    display: none;
+  .adSkeleton {
+    min-block-size: 11rem;
+    border-radius: var(--radius-block);
   }
 
-  /* Con banner arriba (móvil y tableta), la bienvenida solo se ve en escritorio */
-  .hero[data-mobile-hidden] {
-    display: none;
+  .tips {
+    display: flex;
+    order: 3;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-3) 1.375rem;
+    border: var(--border-width-thick) dashed var(--color-row-dashed);
+    border-radius: var(--radius-row);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
   }
 
-  /*
-   * Móvil: Mis mascotas en carrusel (maqueta, sección 9). Es una lista normal:
-   * se desliza con el dedo y se recorre con Tab.
-   */
-  @media (width < 40rem) {
-    /* Móvil: Mis mascotas sin tarjeta alrededor, para ganar espacio (pedido 2026-12-17) */
-    .panel {
-      padding: 0;
-      border: none;
-      border-radius: 0;
-      background-color: transparent;
-    }
+  .tipsIcon {
+    --icon-size: 1.625rem;
 
-    .mini {
-      grid-template-columns: none;
-      grid-auto-columns: 42%;
-      grid-auto-flow: column;
-      padding-block-end: var(--space-1);
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-    }
-
-    .mini > li {
-      scroll-snap-align: start;
-    }
-
-    .mini > [data-desktop-only] {
-      display: none;
-    }
+    color: var(--color-brand-primary);
   }
 
-  /* Tableta y escritorio: las primeras 3 y «Agregar» */
-  @media (width >= 40rem) {
-    .mini > [data-mobile-only] {
-      display: none;
-    }
+  .tipsText {
+    flex: 1;
   }
 
-  @media (width >= 40rem) {
-    .mini {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .hero {
-      grid-template-columns: 0.85fr 1.15fr;
-    }
-
-    .heroText {
-      padding: var(--space-6) var(--space-8) var(--space-6) 0;
-    }
+  .tipsTitle {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
   }
 
-  @media (width >= 64rem) {
-    .grid {
-      grid-template-columns: repeat(12, minmax(0, 1fr));
+  .tag {
+    padding: 0 var(--space-2);
+    border: var(--border-width-control) solid currentcolor;
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* Tableta: registro rápido a lo ancho; cuidados y anuncio lado a lado. */
+  @media (width >= 43.75rem) {
+    .home {
+      gap: var(--space-6);
+    }
+
+    .low {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
       gap: var(--space-5);
+      align-items: start;
     }
 
-    .celebrations {
+    .quick {
       grid-column: 1 / -1;
     }
+  }
 
-    .hero,
-    .panel {
-      grid-column: span 6;
+  /* Computadora: cuidados a la izquierda, tan altos como lo de la derecha y con su propio scroll. */
+  @media (width >= 64rem) {
+    .home {
+      gap: 1.375rem;
     }
 
-    .future,
-    .quickActions,
-    .nextCare,
-    .sideBanner {
-      grid-column: span 4;
+    .low {
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) clamp(18.125rem, 32%, 27.5rem);
+      align-items: stretch;
     }
 
-    .sideBanner {
-      display: block;
+    .quick {
+      grid-column: 2;
     }
 
-    .futureWide {
-      grid-column: span 8;
+    .care {
+      grid-row: 1 / 3;
+      grid-column: 1;
+      block-size: 0;
+      min-block-size: 100%;
     }
 
-    .topBanner {
-      display: none;
-    }
-
-    .hero[data-mobile-hidden] {
-      display: grid;
-    }
-
-    .hero {
-      min-block-size: 20.625rem;
+    .ad {
+      grid-column: 2;
     }
   }
 }

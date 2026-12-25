@@ -4,11 +4,11 @@
  * noticia ni tarjeta compuesta, y sin opción de pago para quitarlos.
  *
  * Reglas:
- * - Lugares: arriba de Inicio, al final del perfil, «Mis mascotas» sin
- *   mascotas y columna derecha de Inicio en escritorio. Nunca en formularios
+ * - Lugares: uno en Inicio (al final en celular, a la derecha en computadora),
+ *   al final del perfil y «Mis mascotas» sin mascotas. Nunca en formularios
  *   (entrar, registrar, editar, foto) ni en «¡Listo!».
- * - Cada campaña entrega dos imágenes fijas (sin animación): 12:5, mínimo
- *   1200 × 500 px, y 3:2, mínimo 1200 × 800 px. No se recortan.
+ * - Cada campaña entrega una imagen fija (sin animación) de 12:5, mínimo
+ *   1200 × 500 px. No se recorta.
  * - Segmentación solo por fechas (y, cuando exista, ciudad o zona); nunca por
  *   las mascotas de la persona ni por su salud.
  * - Si no hay campaña activa para un lugar, se ve el anuncio propio
@@ -20,7 +20,7 @@
  * Mientras tanto la lista está vacía y solo se ve «Anúnciate aquí».
  */
 
-export type AdSlot = "homeTop" | "homeSide1" | "homeSide2" | "petProfile" | "petsEmpty";
+export type AdSlot = "home" | "petProfile" | "petsEmpty";
 
 export type AdCampaign = {
   id: string;
@@ -28,10 +28,8 @@ export type AdCampaign = {
   alt: string;
   /** Página del negocio; se abre en otra pestaña, marcada como patrocinada. */
   href: string;
-  /** Imagen 12:5 (móvil y columna). */
+  /** Imagen 12:5. */
   wide: string;
-  /** Imagen 3:2 (arriba de Inicio en escritorio). */
-  large: string;
   slots: readonly AdSlot[];
   /** Fechas civiles AAAA-MM-DD, ambas incluidas. */
   starts: string;
@@ -51,9 +49,7 @@ export const ADS_CONTACT_EMAIL = "anuncios@example.com";
 
 /** Color del anuncio propio en cada lugar: se alternan para no repetir. */
 export const houseTone: Record<AdSlot, "amber" | "teal"> = {
-  homeTop: "amber",
-  homeSide1: "teal",
-  homeSide2: "amber",
+  home: "amber",
   petProfile: "teal",
   petsEmpty: "amber",
 };

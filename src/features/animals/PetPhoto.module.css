@@ -1,5 +1,6 @@
 @layer components {
-  .photo {
+  /* Sin peso: el tamaño y la forma los decide quien la usa, cargue la hoja que cargue primero. */
+  :where(.photo) {
     display: grid;
     place-items: center;
     inline-size: 100%;
@@ -10,7 +11,7 @@
   }
 
   /* Mientras se descarga la imagen se ve el color de los esqueletos (maqueta, sección 12) */
-  img.photo {
+  :where(img.photo) {
     background-color: var(--color-skeleton);
   }
 

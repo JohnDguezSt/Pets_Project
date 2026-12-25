@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { COLOR_THEMES, type ColorTheme } from "@/domain/account/color-themes";
 import type { PhotoFormState } from "@/features/animals/store-photo";
 import { authErrorMessage } from "@/features/auth/error-message";
 import { newPassword } from "@/features/auth/schemas";
@@ -162,6 +163,15 @@ export async function deleteAccount(_prev: DeletionFormState, formData: FormData
   // Las pantallas ya visitadas no se quedan en la memoria del navegador.
   revalidatePath("/", "layout");
   redirect("/cuenta-eliminada");
+}
+
+/** Combinación de colores de la app. La base solo acepta las de la lista. */
+export async function setColorTheme(theme: ColorTheme): Promise<ActionError> {
+  const user = await getCurrentUser();
+  if (!user || !COLOR_THEMES.includes(theme)) return t.unexpected;
+  if (!(await updateMyAccount(user.id, { color_theme: theme }))) return t.unexpected;
+  revalidatePath("/", "layout");
+  return null;
 }
 
 async function savePreference(column: "show_celebrations" | "show_remembrances", show: boolean): Promise<ActionError> {
