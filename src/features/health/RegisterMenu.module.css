@@ -201,6 +201,10 @@
       max-inline-size: 58.75rem;
     }
 
+    .sheet[data-wide="md"] {
+      max-inline-size: 51.25rem;
+    }
+
     .sheet[data-wide] .content {
       gap: var(--space-5);
       padding: var(--space-6) var(--space-8) var(--space-8);

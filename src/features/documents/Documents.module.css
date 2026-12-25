@@ -429,6 +429,11 @@
   }
 
   /* Al pasar los archivos por encima, los hijos no deben cortar el arrastre. */
+  .drop[data-compact] {
+    min-block-size: 11.25rem;
+    padding: var(--space-4);
+  }
+
   .drop > * {
     pointer-events: none;
   }

@@ -7,17 +7,21 @@ import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { ScreenBar } from "@/features/animals/ScreenBar";
+import { documentView, placeholderTitles } from "@/features/documents/views";
 import { recordWeightHere } from "@/features/health/actions";
 import { formatRecordDate, formatWeight, formatWeightChange } from "@/features/health/format";
 import { KindDot, recordHref } from "@/features/health/HealthParts";
+import { recordViews } from "@/features/health/record-view";
+import { RecordWindow } from "@/features/health/RecordWindow";
 import { summarize } from "@/features/health/summary";
 import { WeightChart } from "@/features/health/WeightChart";
 import { WeightQuickForm } from "@/features/health/WeightQuickForm";
 import { AppShell } from "@/features/shell/AppShell";
 import split from "@/features/shell/Split.module.css";
 import { getMessages } from "@/i18n";
-import { getMyAnimal, getMyTimeZone } from "@/server/animals";
+import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import styles from "./page.module.css";
 
@@ -59,13 +63,16 @@ function WeightLoading() {
 async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/peso">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/peso`);
-  const [animal, records, timeZone, query] = await Promise.all([
+  const [animal, records, timeZone, query, documents, partyId] = await Promise.all([
     getMyAnimal(id),
     listHealthRecords(id),
     getMyTimeZone(user.id),
     searchParams,
+    listDocuments(id),
+    getMyPartyId(user.id),
   ]);
   if (!animal) notFound();
+  const today = toIsoDate(todayIn(timeZone));
 
   // Solo pesos vigentes (lo anulado queda en el Historial); hoy no importa aquí.
   const { weights } = summarize(records, "");
@@ -135,7 +142,7 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
               <WeightQuickForm
                 key={weights.length}
                 action={recordWeightHere.bind(null, animal.id)}
-                today={toIsoDate(todayIn(timeZone))}
+                today={today}
                 unit={last?.weight?.unit ?? "kg"}
               />
             </section>
@@ -144,35 +151,53 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
           {weights.length > 0 ? (
             <section className={split.card} aria-label={t.weightPage.history}>
               <h2 className={split.cardTitle}>{t.weightPage.history}</h2>
-              <table className={styles.table}>
-                <caption className="visuallyHidden">
-                  {t.weightPage.tableCaption}
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">{t.weightPage.columns.date}</th>
-                    <th scope="col">{t.weightPage.columns.how}</th>
-                    <th scope="col">{t.weightPage.columns.weight}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {weights.map((record) => (
-                    <tr key={record.id}>
-                      <td>
-                        <Link href={recordHref(record)}>
-                          {formatRecordDate(
-                            record.occurredOn,
-                            record.precision,
-                            "short",
-                          )}
-                        </Link>
-                      </td>
-                      <td>{t.methodsShort[record.weight!.method]}</td>
-                      <td>{formatWeight(record.weight!)}</td>
+              <RecordWindow
+                animalId={animal.id}
+                name={animal.name}
+                records={recordViews(records.filter((item) => item.kind === "weight"), {
+                  partyId,
+                  timeZone,
+                  documentsOf: (recordId) =>
+                    documents
+                      .filter((item) => item.recordId === recordId)
+                      .map((item) => documentView(item, today, { records, treatments: [] })),
+                })}
+                today={today}
+                suggestions={[]}
+                placeholders={placeholderTitles(today)}
+                canEdit={animal.canEdit}
+                documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
+              >
+                <table className={styles.table}>
+                  <caption className="visuallyHidden">
+                    {t.weightPage.tableCaption}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.weightPage.columns.date}</th>
+                      <th scope="col">{t.weightPage.columns.how}</th>
+                      <th scope="col">{t.weightPage.columns.weight}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {weights.map((record) => (
+                      <tr key={record.id}>
+                        <td>
+                          <Link href={recordHref(record)}>
+                            {formatRecordDate(
+                              record.occurredOn,
+                              record.precision,
+                              "short",
+                            )}
+                          </Link>
+                        </td>
+                        <td>{t.methodsShort[record.weight!.method]}</td>
+                        <td>{formatWeight(record.weight!)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </RecordWindow>
             </section>
           ) : null}
 

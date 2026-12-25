@@ -10,7 +10,7 @@ import { ScreenBar } from "@/features/animals/ScreenBar";
 import { LinkedDocuments } from "@/features/documents/LinkedDocuments";
 import { documentView } from "@/features/documents/views";
 import { voidHealth } from "@/features/health/actions";
-import { formatRecordDate, formatWeight } from "@/features/health/format";
+import { formatRecordDate, recordTitle } from "@/features/health/format";
 import { KindDot } from "@/features/health/HealthParts";
 import { VoidDialog } from "@/features/health/VoidDialog";
 import { AppShell } from "@/features/shell/AppShell";
@@ -53,14 +53,6 @@ function RecordLoading() {
       <Skeleton className={styles.rowSkeleton} />
     </Loading>
   );
-}
-
-/** Título grande del registro: el nombre de la vacuna, el peso o «Nota». */
-function heading(record: Pick<HealthRecord, "kind" | "vaccine" | "weight">) {
-  if (record.kind === "vaccine" && record.vaccine) return record.vaccine.name;
-  if (record.kind === "weight" && record.weight)
-    return formatWeight(record.weight);
-  return t.detail.kinds[record.kind];
 }
 
 /** Datos del registro (o de una versión anterior) como lista de términos. */
@@ -156,7 +148,7 @@ async function RecordDetail({
         <KindDot kind={record.kind} voided={voided} size="lg" />
         <div className={styles.headText}>
           <h2 className={styles.name} data-voided={voided || undefined}>
-            {heading(record)}
+            {recordTitle(record)}
           </h2>
           <p className={styles.sub}>
             {animal.name} ·{" "}
@@ -225,7 +217,7 @@ async function RecordDetail({
                   )}
                 </h4>
                 <p className={styles.versionMain}>
-                  {heading({
+                  {recordTitle({
                     kind: record.kind,
                     vaccine: version.vaccine,
                     weight: version.weight

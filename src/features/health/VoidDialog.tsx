@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
 import { Button, Input, RadioGroup } from "@/design-system/primitives";
@@ -19,8 +19,11 @@ const reasons = ["wrong_animal", "mistake", "other"] as const;
  */
 export function VoidDialog({
   action: submit,
+  voided = false,
 }: {
   action: (state: VoidFormState, formData: FormData) => Promise<VoidFormState>;
+  /** Ya se anuló sin salir de la ventana: se cierra y el botón se va. */
+  voided?: boolean;
 }) {
   const t = getMessages().health;
   const uid = useId();
@@ -33,18 +36,23 @@ export function VoidDialog({
   const [reason, setReason] = useState<string>("");
   useFocusResult(formRef, state);
   const close = () => dialogRef.current?.close();
+  useEffect(() => {
+    if (voided) dialogRef.current?.close();
+  }, [voided]);
 
   return (
     <>
-      <Button
-        variant="secondary"
-        block
-        aria-haspopup="dialog"
-        onClick={() => dialogRef.current?.showModal()}
-      >
-        <Icon name="ban" />
-        {t.detail.void}
-      </Button>
+      {voided ? null : (
+        <Button
+          variant="secondary"
+          block
+          aria-haspopup="dialog"
+          onClick={() => dialogRef.current?.showModal()}
+        >
+          <Icon name="ban" />
+          {t.detail.void}
+        </Button>
+      )}
       <dialog
         ref={dialogRef}
         className={styles.dialog}

@@ -100,12 +100,34 @@ function writeError(
   }
 }
 
+/** Corregir desde su página: al guardar vuelve al detalle. */
+export async function correctHealth(
+  animalId: string,
+  recordId: string,
+  kind: HealthKind,
+  prev: HealthFormState,
+  formData: FormData,
+): Promise<HealthFormState> {
+  const result = await correct(recordId, kind, prev, formData);
+  if (result.status === "error") return result;
+  redirect(recordPath(animalId, recordId, "corregido"));
+}
+
+/** Corregir en la ventana (escritorio): se queda ahí, con los datos ya actualizados. */
+export async function correctHealthHere(
+  recordId: string,
+  kind: HealthKind,
+  prev: HealthFormState,
+  formData: FormData,
+): Promise<HealthFormState> {
+  return correct(recordId, kind, prev, formData);
+}
+
 /**
  * Corrige un registro con correct_health(): la base guarda la versión
  * anterior y sube el número de versión. Nada se sobrescribe sin rastro.
  */
-export async function correctHealth(
-  animalId: string,
+async function correct(
   recordId: string,
   kind: HealthKind,
   prev: HealthFormState,
@@ -139,7 +161,7 @@ export async function correctHealth(
   if (error) return { ...base, ...writeError(error.code, t.recordErrors.gone) };
 
   revalidatePath("/mis-mascotas", "layout");
-  redirect(recordPath(animalId, recordId, "corregido"));
+  return { status: "idle", values, attempt };
 }
 
 export type VoidFormState = {
@@ -160,9 +182,29 @@ const voidInput = z.object({
     .transform((value) => value || undefined),
 });
 
-/** Anula un registro con un motivo (void_health). Sale del Resumen y queda en el Historial. */
+/** Anular desde su página: vuelve al detalle con el aviso. */
 export async function voidHealth(
   animalId: string,
+  recordId: string,
+  prev: VoidFormState,
+  formData: FormData,
+): Promise<VoidFormState> {
+  const result = await voidRecord(recordId, prev, formData);
+  if (result.status === "error") return result;
+  redirect(recordPath(animalId, recordId, "anulado"));
+}
+
+/** Anular en la ventana (escritorio): se queda ahí. */
+export async function voidHealthHere(
+  recordId: string,
+  prev: VoidFormState,
+  formData: FormData,
+): Promise<VoidFormState> {
+  return voidRecord(recordId, prev, formData);
+}
+
+/** Anula un registro con un motivo (void_health). Sale del Resumen y queda en el Historial. */
+async function voidRecord(
   recordId: string,
   prev: VoidFormState,
   formData: FormData,
@@ -199,7 +241,7 @@ export async function voidHealth(
     };
 
   revalidatePath("/mis-mascotas", "layout");
-  redirect(recordPath(animalId, recordId, "anulado"));
+  return { status: "idle", attempt };
 }
 
 function recordPath(animalId: string, recordId: string, notice: string) {

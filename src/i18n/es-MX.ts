@@ -1155,6 +1155,17 @@ export const esMX = {
       voidedText: (reason: string, date: string) => `${reason}. Anulado el ${date}. No cuenta en el Resumen.`,
       correct: "Corregir",
       void: "Anular",
+      /** Ventana sobre el perfil (escritorio). */
+      window: {
+        applied: "Aplicada",
+        nextDue: "Próxima fecha",
+        administeredBy: "Veterinario",
+        by: { vaccine: "Registrada por", weight: "Registrado por", note: "Registrada por" },
+        you: (date: string) => `Ti, ${date}`,
+        other: (date: string) => `Otra persona con acceso, ${date}`,
+        attach: "Adjuntar comprobante",
+        attachHint: { vaccine: "Foto o PDF de su cartilla", weight: "Foto o PDF", note: "Foto o PDF" },
+      },
     },
     voidReasons: { wrong_animal: "Era de otra mascota", mistake: "Lo registré por error", other: "Otro motivo" },
     voidDialog: {
