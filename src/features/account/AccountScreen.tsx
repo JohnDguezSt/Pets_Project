@@ -13,12 +13,13 @@ import { getMyAccount } from "@/server/account";
 import { getCurrentUser } from "@/server/auth";
 import styles from "./Account.module.css";
 
-export type AccountSection = "profile" | "security" | "notices" | "data";
+export type AccountSection = "profile" | "security" | "colors" | "notices" | "data";
 type Tone = "violet" | "teal" | "amber";
 
-const sections: { key: AccountSection; href: "/cuenta/perfil" | "/cuenta/seguridad" | "/cuenta/avisos" | "/cuenta/datos"; icon: IconName; tone: Tone }[] = [
+const sections: { key: AccountSection; href: "/cuenta/perfil" | "/cuenta/seguridad" | "/cuenta/colores" | "/cuenta/avisos" | "/cuenta/datos"; icon: IconName; tone: Tone }[] = [
   { key: "profile", href: "/cuenta/perfil", icon: "user", tone: "violet" },
   { key: "security", href: "/cuenta/seguridad", icon: "lock", tone: "teal" },
+  { key: "colors", href: "/cuenta/colores", icon: "palette", tone: "violet" },
   { key: "notices", href: "/cuenta/avisos", icon: "bell", tone: "amber" },
   { key: "data", href: "/cuenta/datos", icon: "shieldCheck", tone: "violet" },
 ];

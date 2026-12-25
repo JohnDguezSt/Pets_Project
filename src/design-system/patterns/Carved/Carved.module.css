@@ -1,0 +1,63 @@
+@layer components {
+  .carved {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Antes de calcular la forma: el mismo bloque, sin recortes. */
+  .carved:not([data-carved]) {
+    border-radius: var(--carve-radius);
+    background-color: var(--carve-fill);
+  }
+
+  .skin {
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer-behind);
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .fill,
+  .line {
+    fill: var(--carve-fill);
+    stroke: var(--carve-fill);
+    stroke-width: var(--carve-stroke);
+    stroke-linejoin: round;
+    transition:
+      fill var(--motion-indicator) var(--easing-standard),
+      stroke var(--motion-indicator) var(--easing-standard);
+  }
+
+  .line {
+    stroke: var(--carve-line, transparent);
+    stroke-width: calc(var(--carve-stroke) + 2 * var(--border-width-thin));
+  }
+
+  .blob {
+    position: absolute;
+    color: var(--color-highlight-text);
+  }
+
+  .blobShape {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .blobShape path {
+    fill: var(--color-highlight);
+    transition: fill var(--motion-indicator) var(--easing-standard);
+  }
+
+  .blobContent {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+}

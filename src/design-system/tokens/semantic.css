@@ -12,7 +12,7 @@
     color-scheme: light;
 
     /* Superficies */
-    --color-surface-page: var(--color-ink-50);
+    --color-surface-page: var(--color-cream-50);
     --color-surface-card: var(--color-ink-0);
     --color-surface-raised: var(--color-ink-0);
     --color-surface-sunken: var(--color-ink-100);
@@ -25,21 +25,65 @@
     --color-skeleton-on-card: var(--color-ink-100);
     --color-text-on-ink: var(--color-night-50);
 
+    /*
+     * Diseño de bloques (maqueta aprobada el 25 dic 2026): colores de la
+     * combinación elegida (themes.css) y los neutros cálidos que los rodean.
+     */
+    --color-menu-bg: var(--theme-menu);
+    --color-menu-raised: var(--theme-menu-raised);
+    --color-menu-text: var(--color-ink-0);
+    --color-menu-text-soft: var(--color-night-300);
+    --color-menu-current-bg: var(--theme-accent-soft);
+    --color-menu-current-text: var(--color-night-900);
+    --color-panel-bg: var(--theme-panel);
+    --color-panel-deep: var(--theme-panel-deep);
+    --color-panel-soft: var(--theme-panel-soft);
+    --color-panel-text: var(--theme-on-panel);
+    --color-panel-inverse-text: var(--theme-on-panel-inverse);
+    --color-tint: var(--theme-tint);
+    --color-tint-strong: var(--theme-tint-strong);
+    --color-tint-cool: var(--theme-tint-cool);
+    --color-highlight: var(--theme-accent);
+    --color-highlight-text: var(--theme-on-accent);
+    --color-highlight-soft: var(--theme-accent-soft);
+    --color-page-spot: var(--color-cream-100); /* manchas del fondo */
+    --color-row: var(--color-cream-75); /* renglones sobre tarjeta blanca */
+    --color-row-dashed: var(--color-cream-500);
+    --color-block-line: var(--color-cream-300);
+    --color-late-group: var(--color-red-150);
+
+    /* Nombre sobre la foto: degradado de tinta (pedido del responsable, 25 dic 2026) */
+    --gradient-photo-name: linear-gradient(
+      to top,
+      rgb(23 23 43 / 94%) 0%,
+      rgb(23 23 43 / 85%) 16%,
+      rgb(23 23 43 / 65%) 32%,
+      rgb(23 23 43 / 35%) 48%,
+      rgb(23 23 43 / 12%) 62%,
+      rgb(23 23 43 / 0%) 76%
+    );
+
+    /* Radios de los bloques y de las fotos en arco */
+    --radius-block: 2.75rem;
+    --radius-row: 2.125rem;
+    --radius-photo-arch: 46% 46% 1.875rem 1.875rem / 40% 40% 1.875rem 1.875rem;
+    --radius-photo-arch-wide: 5rem 5rem 1.875rem 1.875rem;
+
     /* Texto */
     --color-text-primary: var(--color-night-900);
     --color-text-secondary: var(--color-ink-600);
     --color-text-muted: var(--color-ink-500);
-    --color-text-link: var(--color-violet-600);
+    --color-text-link: var(--theme-action);
     --color-text-on-action: var(--color-ink-0);
 
-    /* Marca [PROVISIONAL]: violeta hasta el brief de marca (R24-1) */
-    --color-brand-primary: var(--color-violet-600);
+    /* Marca [PROVISIONAL] (R24-1): sigue la combinación de colores que elige cada persona */
+    --color-brand-primary: var(--theme-action);
     --color-brand-on-primary: var(--color-ink-0);
     --color-brand-mark: var(--color-amber-400); /* huella del logotipo, sobre tinta */
 
     /* Acciones: cada estado es un color sólido propio */
-    --color-action-primary-bg: var(--color-violet-600);
-    --color-action-primary-bg-hover: var(--color-violet-700);
+    --color-action-primary-bg: var(--theme-action);
+    --color-action-primary-bg-hover: var(--theme-action-hover);
     --color-action-primary-text: var(--color-text-on-action);
     --color-action-secondary-bg: var(--color-ink-0);
     --color-action-secondary-bg-hover: var(--color-ink-100);
@@ -58,15 +102,15 @@
      * scroll. Nada usa el aspecto del navegador.
      */
     --color-option-hover-bg: var(--color-ink-100);
-    --color-option-active-bg: var(--color-violet-100); /* opción resaltada con el teclado */
-    --color-option-selected-text: var(--color-violet-600);
+    --color-option-active-bg: var(--theme-tint); /* opción resaltada con el teclado */
+    --color-option-selected-text: var(--theme-action);
     --color-option-disabled-text: var(--color-ink-400);
-    --color-calendar-selected-bg: var(--color-violet-600);
+    --color-calendar-selected-bg: var(--theme-action);
     --color-calendar-selected-text: var(--color-ink-0);
     --color-calendar-today-mark: var(--color-amber-400);
     --color-scrollbar-thumb: var(--color-ink-300);
     --color-scrollbar-thumb-hover: var(--color-ink-400);
-    --color-control-checked-bg: var(--color-violet-600);
+    --color-control-checked-bg: var(--theme-action);
     --color-control-checked-mark: var(--color-ink-0);
 
     /* Puntos de paginación (carrusel) */
@@ -82,11 +126,11 @@
      */
     --color-accent-amber: var(--color-amber-400);
     --color-accent-teal: var(--color-teal-400);
-    --color-accent-violet: var(--color-violet-100);
+    --color-accent-violet: var(--theme-tint);
     --color-text-on-accent: var(--color-night-900);
     --color-tile-amber: var(--color-amber-100);
     --color-tile-teal: var(--color-teal-100);
-    --color-tile-violet: var(--color-violet-100);
+    --color-tile-violet: var(--theme-tint);
 
     /* Tarjeta de la mascota en su perfil (escritorio): fondo, manchas y datos; texto siempre en tinta */
     --color-pet-amber-bg: var(--color-amber-400);
@@ -100,7 +144,7 @@
     /* Fondos de mascota sin foto: la inicial va en tinta */
     --color-placeholder-1: var(--color-amber-400);
     --color-placeholder-2: var(--color-teal-400);
-    --color-placeholder-3: var(--color-violet-100);
+    --color-placeholder-3: var(--theme-tint);
     --color-placeholder-4: var(--color-amber-100);
     --color-placeholder-5: var(--color-teal-100);
     --color-placeholder-6: var(--color-ink-100);
@@ -135,10 +179,10 @@
     --color-celebration-frame: var(--color-ink-0);
     --color-celebration-pill: var(--color-night-700);
 
-    /* Aviso de datos pendientes: violeta suave, distinto del ámbar de marca */
-    --color-pending-bg: var(--color-violet-50);
-    --color-pending-border: var(--color-violet-600);
-    --color-pending-text: var(--color-violet-900);
+    /* Aviso de datos pendientes: tono suave de la combinación, distinto del ámbar de marca */
+    --color-pending-bg: var(--theme-tint);
+    --color-pending-border: var(--theme-action);
+    --color-pending-text: var(--color-night-900);
 
     /* Etiqueta de función futura («Pronto»): neutra */
     --color-future-bg: var(--color-ink-100);
@@ -183,7 +227,7 @@
 
     /* Texto y enlaces dentro de un aviso: fijos, también en zonas de tinta */
     --color-status-body: var(--color-night-900);
-    --color-status-link: var(--color-violet-600);
+    --color-status-link: var(--theme-action);
 
     /* Foco: un único estilo en toda la aplicación */
     --focus-ring-color: var(--color-blue-700);
@@ -246,7 +290,7 @@
 
     /* Tamaños */
     --size-icon-sm: var(--size-4);
-    --size-icon-md: var(--size-5);
+    --size-icon-md: 1.375rem;
     --size-control-sm: var(--size-9);
     --size-control-md: var(--size-11);
     --size-control-lg: var(--size-12);
@@ -262,7 +306,7 @@
     --color-cropper-guide: var(--color-ink-0);
     --color-cropper-focus: var(--color-blue-300);
     --color-cropper-track: var(--color-ink-200);
-    --color-cropper-fill: var(--color-violet-600);
+    --color-cropper-fill: var(--theme-action);
     --color-cropper-preview-bg: var(--color-teal-100);
     --filter-cropper-outside: brightness(0.42) saturate(0.7);
     --size-cropper-stage-lg: 27.5rem;
@@ -364,6 +408,7 @@
     --motion-press-scale: 0.97;
 
     /* Capas (z-index con nombre; prohibidos los números sueltos) */
+    --layer-behind: -1; /* fondo propio de un bloque con `isolation: isolate` */
     --layer-base: 0;
     --layer-sticky: 100;
     --layer-dropdown: 200;

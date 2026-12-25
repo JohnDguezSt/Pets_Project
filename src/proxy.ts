@@ -56,7 +56,7 @@ export async function proxy(request: NextRequest) {
 
   if (signedIn && matches(pathname, GUEST_ONLY)) {
     const target = request.nextUrl.clone();
-    target.pathname = "/mis-mascotas";
+    target.pathname = "/";
     target.search = "";
     return redirectTo(target);
   }

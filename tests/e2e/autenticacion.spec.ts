@@ -24,12 +24,12 @@ test.describe("cuenta", () => {
     const correo = correoDePrueba("alta");
     await crearCuentaConfirmada(page, correo);
 
-    await expect(page.getByRole("heading", { level: 1, name: "Mis mascotas" })).toBeVisible();
-    await expect(page.getByText(correo).filter({ visible: true })).toBeVisible();
+    // La app abre en Inicio.
+    await expect(page.getByRole("heading", { level: 1, name: "Hola" })).toBeVisible();
 
     // La sesión sobrevive a recargar.
     await page.reload();
-    await expect(page.getByText(correo).filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Hola" })).toBeVisible();
 
     // Salir: solo desde el perfil de la cuenta.
     await expect(page.getByRole("button", { name: /^(Salir|Cerrar sesión)$/ })).toHaveCount(0);
@@ -94,17 +94,17 @@ test.describe("cuenta", () => {
 
     await page.goto("/entrar?siguiente=https%3A%2F%2Fevil.example%2Frobar");
     // La regla en sí se prueba sin navegador en redireccion-segura.spec.ts.
-    await expect(page.locator('input[name="siguiente"]')).toHaveValue("/mis-mascotas");
+    await expect(page.locator('input[name="siguiente"]')).toHaveValue("/");
     await entrar(page, correo, CONTRASENA);
-    await expect(page).toHaveURL(/^http:\/\/localhost:3100\/mis-mascotas$/);
+    await expect(page).toHaveURL(/^http:\/\/localhost:3100\/$/);
   });
 
-  test("con sesión, entrar y crear cuenta mandan a Mis mascotas", async ({ page }) => {
+  test("con sesión, entrar y crear cuenta mandan a Inicio", async ({ page }) => {
     await crearCuentaConfirmada(page, correoDePrueba("invitado"));
     await page.goto("/entrar");
-    await expect(page).toHaveURL(/\/mis-mascotas$/);
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
     await page.goto("/crear-cuenta");
-    await expect(page).toHaveURL(/\/mis-mascotas$/);
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
   test("recuperar contraseña de punta a punta", async ({ page }) => {
@@ -133,7 +133,7 @@ test.describe("cuenta", () => {
     await entrar(page, correo, CONTRASENA);
     await expect(page.getByText("El correo o la contraseña no coinciden.")).toBeVisible();
     await entrar(page, correo, nueva);
-    await expect(page).toHaveURL(/\/mis-mascotas$/);
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
   test("un enlace de confirmación usado o inventado no da acceso", async ({ page }) => {

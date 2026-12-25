@@ -1,0 +1,155 @@
+/*
+ * COMBINACIONES de colores que elige cada persona (maqueta aprobada el 25 dic
+ * 2026). Cada una parte de tres colores: menú, contenedor de mascotas y acento;
+ * los demás tonos son mezclas sólidas de esos tres.
+ *
+ * El texto sobre cada color (on-*) es blanco o tinta, el que más contraste da;
+ * todos los pares pasan 4.5:1. La combinación se aplica con `data-colors` en
+ * <html> (ver features/theme). Solo semantic.css usa estas variables.
+ */
+@layer tokens {
+  :root,
+  [data-colors="laguna"] {
+    --theme-menu: #17172b;
+    --theme-menu-raised: #3c3c4d;
+    --theme-panel: #0d6468;
+    --theme-panel-deep: #0a4e51;
+    --theme-panel-soft: #347d80;
+    --theme-on-panel: #fff;
+    --theme-on-panel-inverse: #17172b;
+    --theme-action: #0d6468;
+    --theme-action-hover: #0a5053;
+    --theme-tint: #dde9ea;
+    --theme-tint-strong: #9ec1c3;
+    --theme-tint-cool: #cfe0e1;
+    --theme-accent: #ffad32;
+    --theme-accent-soft: #ffe1b5;
+    --theme-on-accent: #17172b;
+  }
+
+  [data-colors="uva"] {
+    --theme-menu: #1e1840;
+    --theme-menu-raised: #423d5f;
+    --theme-panel: #5b3fc4;
+    --theme-panel-deep: #473199;
+    --theme-panel-soft: #755ecd;
+    --theme-on-panel: #fff;
+    --theme-on-panel-inverse: #17172b;
+    --theme-action: #5b3fc4;
+    --theme-action-hover: #49329d;
+    --theme-tint: #e8e4f7;
+    --theme-tint-strong: #bdb2e7;
+    --theme-tint-cool: #ded9f3;
+    --theme-accent: #ffc24a;
+    --theme-accent-soft: #ffe9be;
+    --theme-on-accent: #17172b;
+  }
+
+  [data-colors="mar"] {
+    --theme-menu: #14213d;
+    --theme-menu-raised: #3a455c;
+    --theme-panel: #1f5fa8;
+    --theme-panel-deep: #184a83;
+    --theme-panel-soft: #4379b6;
+    --theme-on-panel: #fff;
+    --theme-on-panel-inverse: #17172b;
+    --theme-action: #1f5fa8;
+    --theme-action-hover: #194c86;
+    --theme-tint: #e0e9f3;
+    --theme-tint-strong: #a5bfdc;
+    --theme-tint-cool: #d2dfee;
+    --theme-accent: #f9c846;
+    --theme-accent-soft: #fdebbc;
+    --theme-on-accent: #17172b;
+  }
+
+  [data-colors="bosque"] {
+    --theme-menu: #1c2b24;
+    --theme-menu-raised: #404d47;
+    --theme-panel: #2f6b4a;
+    --theme-panel-deep: #25533a;
+    --theme-panel-soft: #508367;
+    --theme-on-panel: #fff;
+    --theme-on-panel-inverse: #17172b;
+    --theme-action: #2f6b4a;
+    --theme-action-hover: #26563b;
+    --theme-tint: #e2eae6;
+    --theme-tint-strong: #acc4b7;
+    --theme-tint-cool: #d5e1db;
+    --theme-accent: #f2a65a;
+    --theme-accent-soft: #fadfc4;
+    --theme-on-accent: #17172b;
+  }
+
+  [data-colors="cereza"] {
+    --theme-menu: #2b1620;
+    --theme-menu-raised: #4d3b44;
+    --theme-panel: #9c2f4b;
+    --theme-panel-deep: #7a253b;
+    --theme-panel-soft: #ac5068;
+    --theme-on-panel: #fff;
+    --theme-on-panel-inverse: #17172b;
+    --theme-action: #9c2f4b;
+    --theme-action-hover: #7d263c;
+    --theme-tint: #f1e2e6;
+    --theme-tint-strong: #d7acb7;
+    --theme-tint-cool: #ebd5db;
+    --theme-accent: #ffb59e;
+    --theme-accent-soft: #ffe4dc;
+    --theme-on-accent: #17172b;
+  }
+
+  [data-colors="arena"] {
+    --theme-menu: #33291f;
+    --theme-menu-raised: #544b43;
+    --theme-panel: #f0c995;
+    --theme-panel-deep: #f5dcba;
+    --theme-panel-soft: #cdad84;
+    --theme-on-panel: #17172b;
+    --theme-on-panel-inverse: #fff;
+    --theme-action: #2b7a70;
+    --theme-action-hover: #22625a;
+    --theme-tint: #f8e4ca;
+    --theme-tint-strong: #aacac6;
+    --theme-tint-cool: #d5e4e2;
+    --theme-accent: #2b7a70;
+    --theme-accent-soft: #b3cfcc;
+    --theme-on-accent: #fff;
+  }
+
+  [data-colors="rosa"] {
+    --theme-menu: #2d1b33;
+    --theme-menu-raised: #4f3f54;
+    --theme-panel: #f6b8c6;
+    --theme-panel-deep: #f9d1da;
+    --theme-panel-soft: #d29ead;
+    --theme-on-panel: #17172b;
+    --theme-on-panel-inverse: #fff;
+    --theme-action: #6b4cc0;
+    --theme-action-hover: #563d9a;
+    --theme-tint: #fbdce3;
+    --theme-tint-strong: #c4b7e6;
+    --theme-tint-cool: #e1dbf2;
+    --theme-accent: #6b4cc0;
+    --theme-accent-soft: #cabfe8;
+    --theme-on-accent: #fff;
+  }
+
+  [data-colors="menta"] {
+    --theme-menu: #12302f;
+    --theme-menu-raised: #385150;
+    --theme-panel: #bfe6d8;
+    --theme-panel-deep: #d5efe6;
+    --theme-panel-soft: #a4c5bc;
+    --theme-on-panel: #17172b;
+    --theme-on-panel-inverse: #fff;
+    --theme-action: #12302f;
+    --theme-action-hover: #0e2626;
+    --theme-tint: #dff3ec;
+    --theme-tint-strong: #a0acac;
+    --theme-tint-cool: #d0d6d5;
+    --theme-accent: #ff8f6b;
+    --theme-accent-soft: #ffd7ca;
+    --theme-on-accent: #17172b;
+  }
+}

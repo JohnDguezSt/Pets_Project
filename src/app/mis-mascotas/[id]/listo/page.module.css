@@ -55,10 +55,6 @@
     color: var(--color-text-on-accent);
   }
 
-  .check svg {
-    stroke-width: 3;
-  }
-
   .spark {
     position: absolute;
     inline-size: 0.375rem;

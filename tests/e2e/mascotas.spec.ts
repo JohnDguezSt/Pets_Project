@@ -26,6 +26,7 @@ test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!�
   await page.setViewportSize(TELEFONO);
   await crearCuentaConfirmada(page, correoDePrueba("mascota-minima"));
 
+  await page.goto("/mis-mascotas");
   await expect(page.getByRole("heading", { name: "Aún no tienes mascotas" })).toBeVisible();
   await sinViolaciones(page);
 
@@ -189,6 +190,7 @@ test("otra cuenta no ve el animal, ni siquiera con su identificador", async ({ b
   const contextoB = await browser.newContext({ timezoneId: "America/Mazatlan" });
   const b = await contextoB.newPage();
   await crearCuentaConfirmada(b, correoDePrueba("tutor-b"));
+  await b.goto("/mis-mascotas");
   await expect(b.getByRole("heading", { name: "Aún no tienes mascotas" })).toBeVisible();
   await expect(b.getByText("Secreto")).toHaveCount(0);
 

@@ -3,7 +3,7 @@ import { safeNextPath } from "../../src/domain/auth/safe-next-path";
 
 /** Regla pura: no necesita navegador. Evita redirecciones abiertas tras entrar. */
 test.describe("safeNextPath", () => {
-  const fallback = "/mis-mascotas";
+  const fallback = "/";
 
   for (const ok of ["/mis-mascotas", "/mis-mascotas?pestana=salud", "/a/b#seccion"]) {
     test(`acepta la ruta interna ${ok}`, () => {

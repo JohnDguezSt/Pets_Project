@@ -1,9 +1,38 @@
 @layer components {
   .shell {
+    position: relative;
     min-block-size: 100dvh;
+    overflow-x: clip;
+    isolation: isolate;
   }
 
-  /* ---------- Barra lateral (solo escritorio) ---------- */
+  /* Dos manchas grandes en el fondo: ninguna página queda plana. */
+  .shell::before,
+  .shell::after {
+    position: absolute;
+    z-index: var(--layer-behind);
+    background-color: var(--color-page-spot);
+    content: "";
+    pointer-events: none;
+  }
+
+  .shell::before {
+    inset-block-start: -7rem;
+    inset-inline-end: -5.5rem;
+    inline-size: 78%;
+    block-size: 25rem;
+    border-radius: 38% 62% 46% 54% / 56% 48% 52% 44%;
+  }
+
+  .shell::after {
+    inset-block-start: 38.75rem;
+    inset-inline-start: -7.5rem;
+    inline-size: 70%;
+    block-size: min(28.75rem, 100% - 38.75rem);
+    border-radius: 55% 45% 60% 40% / 46% 58% 42% 54%;
+  }
+
+  /* ---------- Barra lateral (solo computadora) ---------- */
   .side {
     display: none;
   }
@@ -16,19 +45,36 @@
     padding: var(--space-4) var(--space-5) var(--space-8);
   }
 
-  /* Hueco para que la barra inferior fija no tape el final de la página */
+  /* Hueco para que el menú flotante no tape el final de la página */
   .main[data-tab-bar] {
-    padding-block-end: calc(var(--size-14) + var(--space-12));
+    padding: 1.375rem var(--space-4) calc(6.875rem + env(safe-area-inset-bottom));
   }
 
   .main[data-bleed] {
     padding: 0;
   }
 
+  @media (width >= 43.75rem) {
+    .main[data-tab-bar] {
+      padding: var(--space-8) 1.75rem calc(6.875rem + env(safe-area-inset-bottom));
+    }
+  }
+
   @media (width >= 64rem) {
     .shell {
       display: grid;
-      grid-template-columns: 15.625rem minmax(0, 1fr);
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .shell::before {
+      inline-size: 52%;
+      block-size: 32.5rem;
+    }
+
+    .shell::after {
+      inset-block-start: 35rem;
+      inline-size: 46%;
+      block-size: min(38.75rem, 100% - 35rem);
     }
 
     .side {
@@ -36,110 +82,160 @@
       inset-block-start: 0;
       display: flex;
       flex-direction: column;
-      gap: var(--space-8);
+      gap: var(--space-3);
       block-size: 100dvh;
-      padding: var(--space-8) var(--space-4) var(--space-5);
-      overflow: hidden;
+      padding: 1.125rem 0 1.125rem 1.125rem;
+      color: var(--color-menu-text);
+
+      --focus-ring-color: var(--color-highlight);
     }
 
     .main,
     .main[data-tab-bar],
     .main[data-bleed] {
       position: relative;
-      gap: var(--space-6);
-      padding: var(--space-8) var(--space-8) var(--space-10);
+      gap: 1.375rem;
+      padding: 1.75rem var(--space-8) var(--space-10);
       overflow: clip;
       isolation: isolate;
     }
   }
 
-  .brand {
+  .logo {
+    --icon-size: 2.875rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
     align-self: center;
+    inline-size: 5.25rem;
+    block-size: 5.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-menu-bg);
+    color: var(--color-highlight);
+  }
+
+  .rail {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-block-size: 0;
+    padding: 1.625rem var(--space-2-5) 1.125rem;
+    overflow: hidden;
+    border-radius: 3.25rem;
+    background-color: var(--color-menu-bg);
+    isolation: isolate;
   }
 
   .sideList {
-    position: relative;
-    z-index: var(--layer-sticky);
     display: grid;
-    gap: var(--space-2);
+    flex: 1 1 auto;
+    gap: var(--space-1-5);
+    align-content: start;
+    min-block-size: 0;
     padding: 0;
     margin: 0;
+    overflow-y: auto;
     list-style: none;
   }
 
-  .sideLink,
-  .sideSoon {
+  .sideLink {
     display: flex;
-    gap: var(--space-inline-md);
+    gap: var(--space-2);
     align-items: center;
-    min-block-size: var(--size-control-lg);
-    padding-inline: var(--space-4);
+    inline-size: 100%;
+    min-block-size: 3.125rem;
+    padding: 0 var(--space-2) 0 0.8125rem;
+    border: 0;
     border-radius: var(--radius-pill);
-    font-size: var(--font-size-16);
+    background-color: transparent;
+    color: var(--color-menu-text);
+    font-family: inherit;
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
+    text-align: start;
     text-decoration: none;
+    transition: background-color var(--motion-indicator) var(--easing-standard);
   }
 
-  .sideLink {
-    color: var(--color-text-primary);
+  button.sideLink {
+    cursor: pointer;
   }
 
   .sideLink[aria-current="page"] {
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    background-color: var(--color-menu-current-bg);
+    color: var(--color-menu-current-text);
   }
 
   @media (hover: hover) {
-    .sideLink:not([aria-current="page"]):hover {
-      background-color: var(--color-surface-sunken);
+    :is(a, button).sideLink:not([aria-current="page"]):hover {
+      background-color: var(--color-menu-raised);
     }
   }
 
   .sideSoon {
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width-thin) solid var(--color-menu-raised);
+    margin-block-start: var(--space-3);
   }
 
-  .soonTag {
-    margin-inline-start: auto;
+  .sideSoon .sideLink {
+    color: var(--color-menu-text-soft);
+  }
+
+  .soon {
     padding: 0 var(--space-2);
-    border: var(--border-width-thin) solid var(--color-future-border);
+    border: var(--border-width-control) solid currentcolor;
     border-radius: var(--radius-pill);
-    background-color: var(--color-future-bg);
-    color: var(--color-future-text);
-    font-size: var(--text-tiny-size);
-    font-weight: var(--font-weight-bold);
+    margin-inline-start: auto;
+    font-size: var(--font-size-13);
+    line-height: var(--line-height-130);
   }
 
-  /* Mancha al pie de la barra lateral */
-  .sideBlob {
+  /* Colinas al pie de la barra, con los tres colores de la combinación */
+  .hills {
     position: absolute;
-    inset-inline: calc(var(--space-10) * -1);
-    inset-block-end: calc(var(--space-16) * -1);
-    block-size: 11rem;
-    border-radius: 50% 50% 0 0 / 40% 60% 0 0;
-    background-color: var(--color-surface-sunken);
-    pointer-events: none;
+    inset: auto 0 0;
+    z-index: var(--layer-behind);
+    inline-size: 100%;
+    block-size: 11.875rem;
   }
 
-  .side > :last-child {
-    margin-block-start: auto;
+  .hills [data-hill="panel"] {
+    fill: var(--color-panel-bg);
   }
 
-  /* ---------- Barra inferior (solo móvil) ---------- */
+  .hills [data-hill="accent"] {
+    fill: var(--color-highlight);
+  }
+
+  .hills [data-hill="menu"] {
+    fill: var(--color-menu-bg);
+  }
+
+  /* ---------- Menú flotante (celular y tableta) ---------- */
   .tabBar {
+    --carve-fill: var(--color-menu-bg);
+    --carve-radius: 2rem;
+    --carve-gap: 0.375rem;
+    --carve-soft: 0.5625rem;
+    --focus-ring-color: var(--color-highlight);
+
     position: fixed;
-    inset-inline: 0;
-    inset-block-end: 0;
+    inset-inline: var(--space-3-5);
+    inset-block-end: calc(var(--space-3-5) + env(safe-area-inset-bottom));
     z-index: var(--layer-sticky);
-    padding: var(--space-2) var(--space-2) calc(var(--space-3) + env(safe-area-inset-bottom));
-    border-block-start: var(--border-width-control) solid var(--color-border-subtle);
-    background-color: var(--color-surface-card);
+    block-size: 4rem;
+    padding: 0 5rem 0 var(--space-2);
   }
 
   .tabList {
     display: flex;
-    justify-content: space-around;
+    align-items: center;
+    justify-content: space-between;
+    block-size: 100%;
     padding: 0;
     margin: 0;
     list-style: none;
@@ -147,20 +243,70 @@
 
   .tab {
     position: relative;
-    display: grid;
-    gap: var(--space-1);
-    justify-items: center;
-    min-inline-size: var(--size-16);
-    min-block-size: var(--size-target-touch);
-    padding-block-start: var(--space-1);
-    color: var(--color-text-secondary);
-    font-size: var(--text-tiny-size);
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--size-12);
+    min-block-size: var(--size-12);
+    padding: 0 0.8125rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--color-menu-text);
+    font-family: inherit;
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
     text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
   }
 
   .tab[aria-current="page"] {
-    color: var(--color-text-link);
+    background-color: var(--color-menu-current-bg);
+    color: var(--color-menu-current-text);
+  }
+
+  .tabText {
+    display: none;
+  }
+
+  /* Celulares muy angostos: el nombre de la sección activa no cabe. */
+  @media (width >= 24.375rem) {
+    .tab[aria-current="page"] .tabText {
+      display: inline;
+    }
+  }
+
+  @media (width < 21.875rem) {
+    .tabBar {
+      inset-inline: var(--space-2);
+    }
+
+    .tab {
+      min-inline-size: var(--size-11);
+      padding-inline: 0.5625rem;
+    }
+  }
+
+  .tabSoon {
+    position: absolute;
+    inset-block-start: -1.0625rem;
+    inset-inline-start: 50%;
+    padding: 0 var(--space-2);
+    border: var(--border-width-control) solid var(--color-menu-bg);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-13);
+    line-height: var(--line-height-120);
+    translate: -50%;
+  }
+
+  @media (width >= 43.75rem) {
+    .tabBar {
+      inset-inline: 22%;
+    }
   }
 
   @media (width >= 64rem) {

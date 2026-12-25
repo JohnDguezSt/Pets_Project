@@ -63,18 +63,16 @@ type Step = "party" | "keep" | "saved";
  * Celebración de cumpleaños, de cada mes o de aniversario (maqueta aprobada):
  * pantalla completa de tinta con la foto al centro, confeti y destellos, y la
  * opción de tomar una foto que se guarda en su galería. Se abre sola la
- * primera vez que se entra ese día; con `cards` queda además la tarjeta de
- * Inicio para volver a verla.
+ * primera vez que se entra ese día; con `cards` queda además su botón en el
+ * saludo de Inicio para volver a verla.
  */
 export function Celebrations({
   items,
   cards = false,
-  className,
 }: {
   items: CelebrationItem[];
-  /** Muestra las tarjetas (Inicio). */
+  /** Muestra cada festejo con su botón «Celebrar» (saludo de Inicio). */
   cards?: boolean;
-  className?: string;
 }) {
   const t = getMessages().celebrations;
   const uid = useId();
@@ -234,15 +232,11 @@ export function Celebrations({
   return (
     <>
       {shown.length > 0 ? (
-        <ul role="list" className={className ? `${styles.cards} enterList ${className}` : `${styles.cards} enterList`}>
+        <ul role="list" className={`${styles.cards} enterList`}>
           {shown.map((entry) => (
             <li key={entry.key} className={styles.card}>
-              <PetPhoto id={entry.animalId} name={entry.name} url={entry.photoUrl} className={styles.cardPhoto} />
-              <div className={styles.cardText}>
-                <h2 className={styles.cardTitle}>{entry.cardTitle}</h2>
-                <p>{entry.cardText}</p>
-              </div>
-              <Button className={styles.cardButton} aria-label={t.celebrateName(entry.name)} onClick={() => begin([entry])}>
+              <h2 className={styles.cardTitle}>{entry.cardTitle}</h2>
+              <Button aria-label={t.celebrateName(entry.name)} onClick={() => begin([entry])}>
                 <Icon name="cake" />
                 {t.celebrate}
               </Button>

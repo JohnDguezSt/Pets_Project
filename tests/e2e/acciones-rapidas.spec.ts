@@ -5,7 +5,7 @@ import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 test("Inicio: las acciones rápidas llevan a cada formulario de la mascota elegida", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("acciones"));
-  const tarjeta = page.getByRole("region", { name: "Acciones rápidas" });
+  const tarjeta = page.getByRole("region", { name: "Registro rápido" });
 
   // Sin mascotas: explica el primer paso y lleva a registrarla.
   await page.goto("/");

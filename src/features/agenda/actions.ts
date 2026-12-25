@@ -17,8 +17,52 @@ export type DoseResult =
   | { ok: false; message: string };
 
 const reasons = ["refused", "forgot", "vomited", "other"] as const;
-const doseId = z.uuid();
+const uuid = z.uuid();
 const note = z.string().trim().max(500).optional();
+
+export type ReminderAction = "read" | "unread" | "snooze" | "unsnooze" | "archive" | "dismiss" | "restore";
+
+const reminderInput = z.object({
+  action: z.enum(["read", "unread", "snooze", "unsnooze", "archive", "dismiss", "restore"]),
+  doseIds: z.array(z.uuid()).min(1).max(100).optional(),
+  recordId: z.uuid().optional(),
+  until: z.iso.datetime().optional(),
+});
+
+/**
+ * Qué hace la persona con un aviso: leerlo, posponerlo, archivarlo o quitarlo.
+ * Nunca cambia la toma, la vacuna ni el tratamiento. Devuelve el error, si hubo.
+ */
+export async function setReminder(input: {
+  action: ReminderAction;
+  doseIds?: string[];
+  recordId?: string;
+  until?: string;
+}): Promise<{ error: string | null }> {
+  const parsed = reminderInput.safeParse(input);
+  if (!parsed.success || !(await getCurrentUser())) return { error: t.errors.unexpected };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("set_reminder", {
+    p_action: parsed.data.action,
+    p_dose_ids: parsed.data.doseIds,
+    p_record_id: parsed.data.recordId,
+    p_until: parsed.data.until,
+  });
+  if (error) return { error: t.errors.unexpected };
+  revalidatePath("/agenda");
+  revalidatePath("/");
+  return { error: null };
+}
+
+/** «Terminar el tratamiento» desde un recordatorio: cancela las tomas que faltan y conserva el historial. */
+export async function endTreatment(treatmentId: string): Promise<{ error: string | null }> {
+  if (!uuid.safeParse(treatmentId).success || !(await getCurrentUser())) return { error: t.errors.unexpected };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("finish_treatment", { p_treatment_id: treatmentId });
+  if (error) return { error: error.code === "55000" ? t.errors.notActive : t.errors.unexpected };
+  refresh();
+  return { error: null };
+}
 
 function failure(error: { code?: string; message?: string; details?: string | null }): DoseResult {
   if (error.code === "PT409") {
@@ -50,7 +94,7 @@ export async function markDose(input: {
   extra?: boolean;
 }): Promise<DoseResult> {
   if (!(await getCurrentUser())) return { ok: false, message: t.errors.notAllowed };
-  if (!doseId.safeParse(input.doseId).success) return { ok: false, message: t.errors.unexpected };
+  if (!uuid.safeParse(input.doseId).success) return { ok: false, message: t.errors.unexpected };
   const reason = reasons.find((item) => item === input.skipReason) ?? null;
   const cleanNote = note.safeParse(input.note);
   const supabase = await createSupabaseServerClient();
@@ -80,7 +124,7 @@ export async function correctDose(input: {
   note?: string;
 }): Promise<DoseResult> {
   if (!(await getCurrentUser())) return { ok: false, message: t.errors.notAllowed };
-  if (!doseId.safeParse(input.doseId).success) return { ok: false, message: t.errors.unexpected };
+  if (!uuid.safeParse(input.doseId).success) return { ok: false, message: t.errors.unexpected };
   let givenAt: string | undefined;
   if (input.status === "given") {
     if (!input.date || !input.time || !input.timeZone || !/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time))

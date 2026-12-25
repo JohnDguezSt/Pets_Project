@@ -207,14 +207,14 @@ export default function CatalogPage() {
         </Specimen>
 
         <Specimen title="AdBanner (publicidad, solo imagen)">
-          {(theme) => <AdBanner campaign={{ ...sampleBanner, id: `ejemplo-${theme}` }} large />}
+          {(theme) => <AdBanner campaign={{ ...sampleBanner, id: `ejemplo-${theme}` }} />}
         </Specimen>
 
         {/* Solo sobre marfil: la publicidad nunca va en zonas de tinta. */}
         <Stack gap="sm" as="section" aria-label="AdSlot sin campaña">
           <h2>AdSlot sin campaña («Anúnciate aquí»)</h2>
           <Grid min="lg" gap="md">
-            <AdSlot slot="homeTop" today="2026-12-16" large />
+            <AdSlot slot="home" today="2026-12-16" block />
             <AdSlot slot="petProfile" today="2026-12-16" />
           </Grid>
         </Stack>
@@ -234,7 +234,6 @@ const sampleBanner: AdCampaign = {
   alt: "Negocio de ejemplo: 20 % en baños",
   href: "https://example.com",
   wide: sampleSvg(1200, 500),
-  large: sampleSvg(1200, 800),
   slots: [],
   starts: "2026-01-01",
   ends: "2026-12-31",

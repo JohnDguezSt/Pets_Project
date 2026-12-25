@@ -31,7 +31,7 @@ export function Progress({ item, today }: { item: Treatment; today: string }) {
   );
 }
 
-function TreatmentCard({ item, today, animalName }: { item: Treatment; today: string; animalName?: string }) {
+function TreatmentCard({ item, today }: { item: Treatment; today: string }) {
   const finished = item.status !== "active";
   return (
     <li>
@@ -41,7 +41,6 @@ function TreatmentCard({ item, today, animalName }: { item: Treatment; today: st
           <span className={styles.text}>
             <span className={styles.title}>
               {item.medication}
-              {animalName ? ` · ${animalName}` : ""}
             </span>
             <span className={styles.sub}>{formatSchedule(item)}</span>
           </span>
@@ -104,17 +103,14 @@ export function FinishedCare({ treatments, today }: { treatments: readonly Treat
   );
 }
 
-/** Tratamientos activos (Resumen del perfil o Agenda en escritorio): solo si hay alguno. */
+/** Tratamientos activos (Resumen del perfil): solo si hay alguno. */
 export function ActiveTreatmentsCard({
   treatments,
   today,
-  names,
   quiet = false,
 }: {
   treatments: readonly Treatment[];
   today: string;
-  /** Nombre de cada mascota, cuando se mezclan varias (Agenda). */
-  names?: ReadonlyMap<string, string>;
   /** Sin título a la vista en escritorio (Resumen del perfil: la tarjeta ya lo dice). */
   quiet?: boolean;
 }) {
@@ -128,7 +124,7 @@ export function ActiveTreatmentsCard({
       </h3>
       <ul role="list" className={styles.list}>
         {active.map((item) => (
-          <TreatmentCard key={item.id} item={item} today={today} animalName={names?.get(item.animalId)} />
+          <TreatmentCard key={item.id} item={item} today={today} />
         ))}
       </ul>
     </section>

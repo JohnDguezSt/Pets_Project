@@ -37,7 +37,7 @@ test("las pantallas principales muestran la estructura y el esqueleto antes que 
   enOrden(lista, "Cargando tus mascotas", "Canela");
 
   const inicio = await html(page, "/");
-  enOrden(inicio, "Porque ellos hacen la vida mejor", "Cargando tus mascotas");
+  enOrden(inicio, "Tus mascotas", "Cargando tus mascotas");
   enOrden(inicio, "Cargando tus mascotas", "Canela");
 
   const perfil = await html(page, `/mis-mascotas/${id}`);

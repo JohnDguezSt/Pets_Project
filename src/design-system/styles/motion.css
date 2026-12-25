@@ -76,6 +76,15 @@
     animation: motion-fade-out var(--motion-toast-out) var(--easing-exit) both;
   }
 
+  /* Renglones de una lista: el nuevo sube y aparece; el que se va, se desvanece. */
+  ::view-transition-new(.rowIn) {
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+  }
+
+  ::view-transition-old(.rowOut) {
+    animation: motion-fade-out var(--motion-card-out) var(--easing-exit) both;
+  }
+
   /* Esqueleto → datos: el esqueleto se desvanece mientras los datos aparecen. */
   ::view-transition-old(.skeletonOut) {
     animation: motion-fade-out var(--motion-screen-out) var(--easing-exit) both;

@@ -1,0 +1,91 @@
+@layer components {
+  .text {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .option {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border: var(--border-width-thick) solid var(--color-block-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition:
+      border-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .option[aria-pressed="true"] {
+    border-color: var(--color-text-primary);
+  }
+
+  /* Una miniatura de la app: menú, contenedor de mascotas y acento. */
+  .sample {
+    position: relative;
+    display: block;
+    block-size: 5rem;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface-page);
+  }
+
+  .sample > span {
+    position: absolute;
+    border-radius: var(--space-3);
+  }
+
+  .sample > [data-part="menu"] {
+    inset: var(--space-2) auto var(--space-2) var(--space-2);
+    inline-size: 22%;
+    background-color: var(--theme-menu);
+  }
+
+  .sample > [data-part="panel"] {
+    inset: 1.5rem var(--space-2) var(--space-2) calc(22% + 1rem);
+    background-color: var(--theme-panel);
+  }
+
+  .sample > [data-part="accent"] {
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--space-2);
+    inline-size: 2.25rem;
+    block-size: 2rem;
+    border: 0.1875rem solid var(--color-surface-page);
+    border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
+    background-color: var(--theme-accent);
+  }
+
+  .name {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 1.75rem;
+    padding-inline: var(--space-1);
+  }
+
+  .mark {
+    opacity: 0;
+    scale: var(--motion-scale-from);
+    transition:
+      opacity var(--motion-indicator),
+      scale var(--motion-indicator);
+  }
+
+  .option[aria-pressed="true"] .mark {
+    opacity: 1;
+    scale: 1;
+  }
+}

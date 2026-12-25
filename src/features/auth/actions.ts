@@ -140,7 +140,7 @@ export async function confirmEmailLink(_prev: AuthFormState, formData: FormData)
     recovery = parsed.data.type === "recovery";
   }
 
-  redirect(recovery ? "/nueva-contrasena" : "/mis-mascotas");
+  redirect(recovery ? "/nueva-contrasena" : "/");
 }
 
 export async function updatePassword(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

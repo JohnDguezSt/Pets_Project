@@ -129,52 +129,73 @@
     text-decoration: underline;
   }
 
-  /* Arriba de Inicio en escritorio: 3:2, texto abajo y arte arriba */
-  @media (width >= 64rem) {
-    .house[data-large] {
-      aspect-ratio: 3 / 2;
-    }
+  /* Inicio: bloque suave con una gran forma de color a la derecha, y su imagen encima. */
+  .house[data-block] {
+    display: flex;
+    align-items: center;
+    min-block-size: 11rem;
+    aspect-ratio: auto;
+    border-radius: var(--radius-block);
+    background-color: var(--color-highlight-soft);
+  }
 
-    .house[data-large] .blob {
-      inset-block-start: -14cqi;
-      inset-inline-end: -14cqi;
-      inline-size: 62cqi;
-      block-size: 50cqi;
-    }
+  .house[data-block] .blob {
+    inset-block: 0 -3.75rem;
+    inset-inline-end: -3.75rem;
+    inline-size: 60%;
+    block-size: auto;
+    border-radius: 62% 0 0 38% / 48% 0 0 52%;
+    background-color: var(--color-highlight);
+  }
 
-    .house[data-large] .circleLg {
-      inset-block-start: 7cqi;
-      inset-inline-end: 10cqi;
-      inline-size: 24cqi;
-      block-size: 24cqi;
-    }
+  .house[data-block] .circleLg {
+    inset-block: auto 18%;
+    inset-inline-end: 12%;
+    inline-size: 5rem;
+    block-size: 5rem;
+  }
 
-    .house[data-large] .circleSm {
-      inset-block-start: 6cqi;
-      inset-inline-end: 37cqi;
-      inline-size: 14cqi;
-      block-size: 14cqi;
-    }
+  .house[data-block] .circleSm {
+    inset-block: auto 10%;
+    inset-inline-end: 5%;
+    inline-size: 2.875rem;
+    block-size: 2.875rem;
+  }
 
-    .house[data-large] .text {
-      gap: 2.6cqi;
-      align-content: end;
-      max-inline-size: none;
-      padding: 0 7cqi 8cqi;
-    }
+  .house[data-block] .tag {
+    inset-block-start: var(--space-4);
+    inset-inline-end: var(--space-6);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+  }
 
-    .house[data-large] .kicker {
-      font-size: 4.2cqi;
-    }
+  .house[data-block] .text {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2-5);
+    max-inline-size: 53%;
+    block-size: auto;
+    padding: 1.375rem 0 1.375rem var(--space-6);
+  }
 
-    .house[data-large] .title {
-      font-size: 11.5cqi;
-    }
+  .house[data-block] .title {
+    order: -1;
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
 
-    .house[data-large] .cta {
-      padding: 2.2cqi 4.4cqi;
-      font-size: 3.8cqi;
-    }
+  .house[data-block] .kicker {
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+  }
+
+  .house[data-block] .cta {
+    gap: var(--space-2);
+    min-block-size: 2.875rem;
+    padding: 0 1.125rem;
+    font-size: var(--font-size-16);
+    white-space: nowrap;
   }
 
   /* Al final del perfil en escritorio: una franja de 78 px */

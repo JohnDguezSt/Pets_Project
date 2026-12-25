@@ -169,17 +169,3 @@ export async function getTreatment(
     })),
   };
 }
-
-/** Tratamientos activos de las mascotas activas de la persona (Agenda en escritorio). */
-export async function listMyActiveTreatments(): Promise<Treatment[]> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("treatments")
-    .select(`${columns}, animal:animals!inner(status)` as const)
-    .eq("status", "active")
-    .eq("animal.status", "active")
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(`No se pudieron leer los tratamientos: ${error.code}`);
-  const counts = await countDoses(data.map((row) => row.id));
-  return data.map((row) => toTreatment(row as unknown as Row, counts));
-}

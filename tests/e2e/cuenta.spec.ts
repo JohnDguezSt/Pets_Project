@@ -46,6 +46,34 @@ test("perfil: nombre y zona horaria se guardan y se usan en la app", async ({ pa
   await expect(page.getByRole("heading", { level: 1, name: /Hola, Ana/ })).toBeVisible();
 });
 
+test("colores: la combinación elegida cambia toda la app y se conserva en otro dispositivo", async ({ page, browser }) => {
+  const correo = correoDePrueba("colores");
+  await crearCuentaConfirmada(page, correo);
+  await page.goto("/cuenta/colores");
+  const combinaciones = page.getByRole("group", { name: "Combinación de colores" });
+  await expect(combinaciones.getByRole("button")).toHaveCount(8);
+  await expect(combinaciones.getByRole("button", { name: "Laguna" })).toHaveAttribute("aria-pressed", "true");
+  // Oscuras y claras: el texto cambia para que siempre se lea.
+  for (const [nombre, clave] of [["Menta", "menta"], ["Rosa", "rosa"], ["Cereza", "cereza"]] as const) {
+    const guardado = page.waitForResponse((respuesta) => respuesta.request().method() === "POST");
+    await combinaciones.getByRole("button", { name: nombre }).click();
+    await guardado;
+    await expect(combinaciones.getByRole("button", { name: nombre })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("html")).toHaveAttribute("data-colors", clave);
+    await sinViolaciones(page);
+  }
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-colors", "cereza");
+  await sinViolaciones(page);
+
+  const otro = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const pagina = await otro.newPage();
+  await entrar(pagina, correo, CONTRASENA);
+  await expect(pagina.getByRole("heading", { level: 1, name: /^Hola/ })).toBeVisible();
+  await expect(pagina.locator("html")).toHaveAttribute("data-colors", "cereza");
+  await otro.close();
+});
+
 test("foto: agregar, cambiar y quitar; nadie más la puede ver", async ({ page, browser }) => {
   await crearCuentaConfirmada(page, correoDePrueba("foto-cuenta"));
   await page.goto("/cuenta/perfil");
@@ -128,7 +156,7 @@ test("contraseña: pide la actual, cierra las demás sesiones y aquí sigues den
   await entrar(pagina, correo, CONTRASENA);
   await expect(pagina.getByText("El correo o la contraseña no coinciden.")).toBeVisible();
   await entrar(pagina, correo, NUEVA);
-  await expect(pagina).toHaveURL(/\/mis-mascotas$/);
+  await expect(pagina).toHaveURL(/localhost:\d+\/$/);
   await otro.close();
 });
 
@@ -184,7 +212,7 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await expect(festejos).not.toBeChecked();
 
   await page.goto("/");
-  await expect(page.getByRole("region", { name: "Mis mascotas" }).getByText("Max")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Tus mascotas" }).getByText("Max")).toBeVisible();
   await expect(page.getByText(/Max cumple/)).toHaveCount(0);
 
   await page.goto("/cuenta/avisos");
@@ -203,6 +231,7 @@ test("en el teléfono, Cuenta es un menú y cada sección vuelve a él", async (
   for (const [seccion, contenido] of [
     ["Perfil", "Guardar cambios"],
     ["Seguridad", "Cambiar contraseña"],
+    ["Colores", "Laguna"],
     ["Avisos", "Cumpleaños y festejos"],
   ] as const) {
     await menu.getByRole("link", { name: seccion }).click();

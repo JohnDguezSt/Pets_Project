@@ -1,0 +1,572 @@
+@layer components {
+  /*
+   * --vis: fotos que caben en este ancho. --fill: a partir de cuántas crecen
+   * antes de dejar un hueco muy ancho. --n: las que se ven. --hole y --full:
+   * si sobra lugar para «Agregar mascota» o la fila ya está completa.
+   */
+  .panel {
+    --carve-fill: var(--color-panel-bg);
+    --carve-radius: 2.5rem;
+    --carve-gap: 0.5625rem;
+    --carve-soft: 1.375rem;
+    --art-width: clamp(7.75rem, 39vw, 11.875rem);
+    --art-depth: 5.75rem;
+    --art-rise: 4rem;
+    --gap: var(--space-2-5);
+    --vis: 2;
+    --n: 2;
+    --hole: none;
+    --full: inline-flex;
+    --focus-ring-color: var(--color-panel-text);
+
+    color: var(--color-panel-text);
+  }
+
+  .panel:is([data-count="0"], [data-count="1"]) {
+    --hole: block;
+    --full: none;
+  }
+
+  .art {
+    inset-block-start: calc(-1 * var(--art-rise));
+    inset-inline-end: 0;
+    inline-size: var(--art-width);
+    block-size: calc(var(--art-rise) + var(--art-depth) - var(--carve-gap));
+  }
+
+  .artBig {
+    --icon-size: 4.5rem;
+
+    margin-inline-end: 1.75rem;
+  }
+
+  .artSmall {
+    --icon-size: 2.75rem;
+
+    position: absolute;
+    inset-block-end: 22%;
+    inset-inline-end: 20%;
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-5);
+  }
+
+  /* Con la fila completa, el pie del celular va junto al recorte de «Agregar». */
+  .panel:not([data-count="0"], [data-count="1"]) .inner {
+    padding-block-end: 0;
+  }
+
+  .inner[data-loading][data-loading] {
+    padding-block-end: var(--space-5);
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-2-5);
+    align-items: center;
+    min-block-size: calc(var(--art-depth) - 1.5rem);
+    padding-inline-end: calc(var(--art-width) + var(--carve-gap) - 0.5rem);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .headText {
+    flex: 1;
+  }
+
+  .title {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  .headLinks {
+    display: none;
+  }
+
+  .solid,
+  .outline {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.875rem;
+    padding-inline: 1.125rem;
+    border: var(--border-width-thick) solid var(--color-panel-text);
+    border-radius: var(--radius-pill);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .solid {
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+  }
+
+  .outline {
+    color: var(--color-panel-text);
+  }
+
+  .outline.whenFull {
+    display: var(--full);
+  }
+
+  .first {
+    display: grid;
+    gap: var(--space-3-5);
+    justify-items: start;
+    max-inline-size: 52ch;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Fotos ---------- */
+  .row {
+    display: flex;
+    gap: var(--gap);
+    padding: 0;
+    margin: 0;
+    overflow-x: auto;
+    border-radius: var(--radius-4);
+    list-style: none;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .inner[data-loading] .row {
+    overflow: hidden;
+  }
+
+  .slot {
+    flex: none;
+    inline-size: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+    aspect-ratio: 1;
+    scroll-snap-align: start;
+  }
+
+  .hole {
+    display: var(--hole);
+    flex: 1;
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+
+  .pet {
+    position: relative;
+    display: block;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-photo-arch);
+    background-color: var(--color-highlight-soft);
+    color: var(--color-glass-text);
+    text-decoration: none;
+  }
+
+  .photo {
+    --initial-size: 4rem;
+
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: scale var(--motion-card-in) var(--easing-standard);
+  }
+
+  /* La inicial queda en la parte clara, por encima del degradado. */
+  span.photo {
+    padding-block-end: 22%;
+  }
+
+  .pet::after {
+    position: absolute;
+    inset: 0;
+    background-image: var(--gradient-photo-name);
+    content: "";
+  }
+
+  @media (hover: hover) {
+    .pet:hover .photo {
+      scale: 1.04;
+    }
+
+    .add:hover,
+    .outline:hover {
+      background-color: var(--color-panel-deep);
+    }
+  }
+
+  .caption {
+    position: absolute;
+    inset: auto var(--space-3) 0.6875rem 0.8125rem;
+    z-index: var(--layer-sticky);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-125);
+  }
+
+  .name {
+    display: block;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tag {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-start: 50%;
+    z-index: var(--layer-sticky);
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding: var(--space-0-5) var(--space-2-5) var(--space-0-5) var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-highlight);
+    color: var(--color-highlight-text);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    translate: -50%;
+  }
+
+  .add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    block-size: 100%;
+    padding: var(--space-2);
+    border: var(--border-width-thick) dashed var(--color-panel-text);
+    border-radius: var(--radius-photo-arch-wide);
+    color: var(--color-panel-text);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .addIcon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+  }
+
+  .photoSkeleton {
+    --skeleton-base: var(--color-panel-soft);
+    --color-skeleton-shine: var(--color-panel-deep);
+
+    block-size: 100%;
+    border-radius: var(--radius-photo-arch);
+  }
+
+  /* ---------- Pie y «Agregar» en el recorte (celular) ---------- */
+  .foot,
+  .corner {
+    display: var(--full);
+    align-items: center;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .foot {
+    gap: var(--space-3-5);
+    block-size: 3.5rem;
+    padding-inline-end: 9.25rem;
+  }
+
+  .footLink {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    white-space: nowrap;
+  }
+
+  .dots {
+    display: flex;
+    gap: var(--space-1-5);
+    margin-inline-start: auto;
+  }
+
+  .dots > span {
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-text);
+    opacity: 0.5;
+    transition:
+      inline-size var(--motion-indicator),
+      opacity var(--motion-indicator);
+  }
+
+  .dots > [data-active] {
+    inline-size: 1.5rem;
+    opacity: 1;
+  }
+
+  .corner {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    gap: var(--space-2);
+    justify-content: center;
+    inline-size: 8.125rem;
+    block-size: var(--size-12);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+    text-decoration: none;
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  @media (width < 21.875rem) {
+    .title {
+      font-size: var(--font-size-21);
+    }
+
+    .inner {
+      padding-inline: var(--space-4);
+    }
+
+    .foot {
+      gap: var(--space-2);
+      padding-inline-end: 8.625rem;
+    }
+  }
+
+  /* ---------- Tableta y computadora ---------- */
+  @media (width >= 43.75rem) {
+    .panel {
+      --carve-radius: 3.125rem;
+      --carve-gap: 0.75rem;
+      --carve-soft: 1.625rem;
+      --art-width: 15rem;
+      --art-depth: 6.25rem;
+      --art-rise: 5rem;
+      --gap: var(--space-4);
+      --vis: 3;
+      --n: 3;
+      --photo-height: calc((100vw - 7rem - 2 * var(--gap)) / 3 / 1.25);
+    }
+
+    .panel[data-count="2"] {
+      --hole: block;
+      --full: none;
+    }
+
+    .artBig {
+      --icon-size: 6rem;
+    }
+
+    .artSmall {
+      --icon-size: 3.75rem;
+    }
+
+    .inner.inner.inner {
+      gap: var(--space-5);
+      padding: var(--space-5) 1.75rem 1.75rem;
+    }
+
+    .head {
+      padding-inline-end: calc(var(--art-width) + var(--carve-gap));
+    }
+
+    .headLinks {
+      display: flex;
+      gap: var(--space-2-5);
+    }
+
+    .slot {
+      block-size: var(--photo-height);
+      aspect-ratio: auto;
+    }
+
+    .caption {
+      inset: auto 1.125rem var(--space-3-5) 1.375rem;
+    }
+
+    .foot,
+    .corner {
+      display: none;
+    }
+
+    .arrow {
+      --icon-size: 1.375rem;
+
+      position: absolute;
+      inset-block-end: calc(1.75rem + var(--photo-height) / 2 - 1.4375rem);
+      z-index: var(--layer-sticky);
+      display: grid;
+      place-items: center;
+      inline-size: 2.875rem;
+      block-size: 2.875rem;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-action-primary-bg);
+      color: var(--color-action-primary-text);
+      cursor: pointer;
+      transition:
+        opacity var(--motion-indicator),
+        scale var(--motion-indicator),
+        visibility var(--motion-indicator);
+
+      --focus-ring-color: var(--color-blue-700);
+    }
+
+    .arrow[data-side="start"] {
+      inset-inline-start: -1.5625rem;
+    }
+
+    .arrow[data-side="end"] {
+      inset-inline-end: -1.5625rem;
+    }
+
+    .arrow[data-closed] {
+      visibility: hidden;
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .panel {
+      --fill: 3;
+      --n: min(var(--vis), max(var(--count) + 1, var(--fill)));
+      --art-width: clamp(13.75rem, 13.75rem + (100vw - 64rem) * 0.36, 25rem);
+      --art-depth: 7rem;
+      --art-rise: 7.625rem;
+      --photo-height: clamp(11rem, (100vw - 23.5rem - (var(--n) - 1) * var(--gap)) / var(--n) / 1.25, 16.25rem);
+    }
+
+    .artBig {
+      --icon-size: 7.5rem;
+    }
+
+    .artSmall {
+      --icon-size: 4.75rem;
+    }
+
+    .inner.inner.inner {
+      gap: 1.125rem;
+      padding: 1.375rem 2.25rem var(--space-8);
+    }
+
+    .title {
+      font-size: var(--font-size-30);
+    }
+
+    .arrow {
+      inset-block-end: calc(2rem + var(--photo-height) / 2 - 1.4375rem);
+    }
+  }
+
+  @media (width >= 80.5rem) {
+    .panel {
+      --vis: 4;
+    }
+
+    .panel[data-count="3"] {
+      --hole: block;
+      --full: none;
+    }
+  }
+
+  @media (width >= 86.5rem) {
+    .panel {
+      --fill: 4;
+    }
+  }
+
+  @media (width >= 95rem) {
+    .panel {
+      --vis: 5;
+    }
+
+    .panel[data-count="4"] {
+      --hole: block;
+      --full: none;
+    }
+  }
+
+  @media (width >= 107.8125rem) {
+    .panel {
+      --fill: 5;
+    }
+  }
+
+  @media (width >= 109.5rem) {
+    .panel {
+      --vis: 6;
+    }
+
+    .panel[data-count="5"] {
+      --hole: block;
+      --full: none;
+    }
+  }
+
+  @media (width >= 124rem) {
+    .panel {
+      --vis: 7;
+    }
+
+    .panel[data-count="6"] {
+      --hole: block;
+      --full: none;
+    }
+  }
+
+  @media (width >= 129.125rem) {
+    .panel {
+      --fill: 6;
+    }
+  }
+
+  @media (width >= 138.5rem) {
+    .panel {
+      --vis: 8;
+    }
+
+    .panel[data-count="7"] {
+      --hole: block;
+      --full: none;
+    }
+  }
+
+  @media (width >= 150.4375rem) {
+    .panel {
+      --fill: 7;
+    }
+  }
+
+  @media (width >= 153rem) {
+    .panel {
+      --vis: 9;
+    }
+
+    .panel[data-count="8"] {
+      --hole: block;
+      --full: none;
+    }
+  }
+}
