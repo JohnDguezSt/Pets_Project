@@ -58,9 +58,9 @@ export function PhotosTab({
               <section key={group.year}>
                 <h4 className={styles.sectionTitle}>{group.year}</h4>
                 <ul role="list" className={styles.grid}>
-                  {group.tiles.map((tile, index) => (
+                  {group.tiles.map((tile) => (
                     <li key={tile.photoId}>
-                      <PhotoThumb id={tile.photoId} label={tile.label} shape={index % 2 === 0 ? 0 : 1} fresh={tile.photoId === freshId} />
+                      <PhotoThumb id={tile.photoId} label={tile.label} fresh={tile.photoId === freshId} />
                       <span className={styles.day}>{tile.day}</span>
                       <PhotoMark id={tile.photoId} event={tile.event} fresh={tile.photoId === freshId} />
                     </li>

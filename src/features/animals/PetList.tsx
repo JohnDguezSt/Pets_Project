@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/design-system/icons";
-import { blobClip, Skeleton } from "@/design-system/patterns";
+import { Skeleton } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import { AddPet, MemoriesCard } from "./PetFillers";
 import { PetKind } from "./PetKind";
@@ -9,20 +9,17 @@ import { PetNotice } from "./PetNotice";
 import { PetPhoto } from "./PetPhoto";
 import styles from "./PetList.module.css";
 
-/** Dos formas orgánicas que se alternan. */
-const SHAPES = [blobClip(0), blobClip(1)];
-
 /** Mis mascotas en lista: foto y datos básicos; varias columnas si caben. */
 export function PetList({ animals, ages, notices, past, searching = false }: PetsShown) {
   const t = getMessages();
   return (
     <ul role="list" aria-label={t.myPets.listLabel} className={`${styles.list} enterList`}>
-      {animals.map((animal, i) => {
+      {animals.map((animal) => {
         const age = ages[animal.id];
         return (
           <li key={animal.id}>
             <Link href={`/mis-mascotas/${animal.id}`} className={styles.row}>
-              <span className={styles.photo} style={{ clipPath: SHAPES[i % 2] }}>
+              <span className={styles.photo}>
                 <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} />
               </span>
               <span className={styles.text}>
@@ -73,9 +70,9 @@ export function PetList({ animals, ages, notices, past, searching = false }: Pet
 export function PetListSkeleton() {
   return (
     <div className={styles.list}>
-      {["45%", "60%", "35%", "50%"].map((width, i) => (
+      {["45%", "60%", "35%", "50%"].map((width) => (
         <div key={width} className={styles.row}>
-          <span className={styles.photo} style={{ clipPath: SHAPES[i % 2] }}>
+          <span className={styles.photo}>
             <Skeleton className={styles.skeletonPhoto} />
           </span>
           <span className={styles.text}>

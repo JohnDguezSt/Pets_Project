@@ -1,26 +1,17 @@
 @layer components {
   .link {
+    position: relative;
     display: block;
     block-size: 100%;
-    border-radius: var(--radius-block);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 2.125rem;
+    background-color: var(--color-highlight-soft);
     color: var(--color-glass-text);
     text-decoration: none;
   }
 
-  .shape {
-    --carve-radius: 4.625rem;
-    --carve-radius-bottom: 2.25rem;
-    --carve-soft: 0.75rem;
-    --carve-gap: 0.4375rem;
-
-    block-size: 100%;
-  }
-
-  .frame {
-    background-color: var(--color-highlight-soft);
-  }
-
-  .frame::after {
+  .link::after {
     position: absolute;
     inset: 0;
     background-image: var(--gradient-photo-name);
@@ -41,10 +32,17 @@
     padding-block-end: 16%;
   }
 
+  /* Encima del degradado. */
+  .text,
+  .notice,
+  .go {
+    z-index: var(--layer-sticky);
+  }
+
   .text {
     position: absolute;
     inset-block-end: 0.8125rem;
-    inset-inline: 0.9375rem 3.25rem;
+    inset-inline: 0.9375rem 3.75rem;
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-125);
@@ -73,8 +71,8 @@
     --icon-size: 1.1875rem;
 
     position: absolute;
-    inset-block-end: 0;
-    inset-inline-end: 0;
+    inset-block-end: var(--space-3);
+    inset-inline-end: var(--space-3);
     display: grid;
     place-items: center;
     inline-size: 2.625rem;
@@ -99,16 +97,17 @@
   }
 
   @media (width >= 43.75rem) {
-    .shape {
-      --carve-radius: 5.25rem;
-      --carve-radius-bottom: 2.375rem;
+    .link {
+      border-radius: 2.625rem;
     }
 
-    .link[data-big] .shape {
-      --carve-radius: 8.125rem;
-      --carve-radius-bottom: 3.25rem;
-      --carve-soft: 1rem;
-      --carve-gap: 0.5625rem;
+    .go {
+      inset-block-end: 0.875rem;
+      inset-inline-end: 0.875rem;
+    }
+
+    .link[data-big] {
+      border-radius: 3.25rem;
     }
 
     .link[data-big] .text {
@@ -126,6 +125,8 @@
     }
 
     .link[data-big] .go {
+      inset-block-end: 1.375rem;
+      inset-inline-end: 1.375rem;
       inline-size: 3.25rem;
       block-size: 3.25rem;
     }

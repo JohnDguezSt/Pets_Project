@@ -10,7 +10,6 @@ import {
   useTransition,
 } from "react";
 import { Icon } from "@/design-system/icons";
-import { blobClip } from "@/design-system/patterns";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
@@ -337,13 +336,10 @@ export function PhotoCaption() {
 export function PhotoThumb({
   id,
   label,
-  shape,
   fresh = false,
 }: {
   id: string;
   label: string;
-  /** Con forma orgánica (alterna entre las dos); sin ella, cuadrada y redondeada. */
-  shape?: 0 | 1;
   fresh?: boolean;
 }) {
   const t = getMessages().gallery;
@@ -358,12 +354,11 @@ export function PhotoThumb({
       data-fresh={isNew || undefined}
       aria-label={isNew ? `${t.fresh}. ${t.see(label)}` : t.see(label)}
       aria-haspopup="dialog"
-      data-organic={shape !== undefined || undefined}
       onClick={() => view(photo.id)}
     >
       {/* Foto privada: no pasa por la optimización de Next. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={photo.thumbnail} alt="" loading="lazy" style={shape === undefined ? undefined : { clipPath: blobClip(shape) }} />
+      <img src={photo.thumbnail} alt="" loading="lazy" />
     </button>
   );
 }

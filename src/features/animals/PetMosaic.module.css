@@ -7,8 +7,7 @@
   .grid {
     --columns: 2;
     --gap: var(--space-2-5);
-    --ratio: 1;
-    --tile: calc((100cqi - (var(--columns) - 1) * var(--gap)) / var(--columns) / var(--ratio));
+    --tile: calc((100cqi - (var(--columns) - 1) * var(--gap)) / var(--columns));
     --band: 5.75rem;
 
     display: grid;
@@ -37,7 +36,7 @@
 
   .skeleton {
     block-size: 100%;
-    border-radius: 46% 46% 2.125rem 2.125rem / 40% 40% 2.125rem 2.125rem;
+    border-radius: 2.125rem;
   }
 
   @media (width < 43.75rem) {
@@ -52,9 +51,12 @@
   }
 
   @media (width >= 43.75rem) {
+    .skeleton {
+      border-radius: 2.625rem;
+    }
+
     .grid {
       --gap: 1.125rem;
-      --ratio: 1.17;
       --columns: 4;
       --add-span: var(--add-span-4);
       --add-tall: var(--add-tall-4);
@@ -84,7 +86,7 @@
 
     .grid[data-searching] .tile {
       block-size: auto;
-      aspect-ratio: var(--ratio);
+      aspect-ratio: 1;
     }
   }
 

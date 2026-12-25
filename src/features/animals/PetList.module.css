@@ -27,8 +27,10 @@
     --initial-size: var(--font-size-38);
 
     flex: none;
-    inline-size: 6.5rem;
+    inline-size: 5.75rem;
     block-size: 5.75rem;
+    overflow: hidden;
+    border-radius: 1.75rem;
   }
 
   .text {

@@ -74,7 +74,7 @@
     }
   }
 
-  /* Tan alta como una foto: el contenido va en columna y arriba las esquinas son de arco. */
+  /* Tan alta como una foto: el contenido va en columna y las esquinas son como las de las fotos. */
   @container filler (height > 8rem) {
     .add,
     .memories {
@@ -82,8 +82,17 @@
       gap: var(--space-2);
       justify-content: center;
       padding: var(--space-3);
-      border-radius: 3.75rem 3.75rem 2.5rem 2.5rem;
+      border-radius: 2.125rem;
       text-align: center;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    @container filler (height > 8rem) {
+      .add,
+      .memories {
+        border-radius: 2.625rem;
+      }
     }
   }
 }

@@ -403,24 +403,11 @@
     padding: 0;
     overflow: hidden;
     border: 0;
-    border-radius: 1.625rem;
+    border-radius: 1.875rem;
   }
 
   .months :is(.thumb, .add, .blank) {
     border-radius: 1.125rem;
-  }
-
-  .thumb[data-organic] {
-    aspect-ratio: 1.1;
-    overflow: visible;
-    background: none;
-    transition: scale var(--motion-indicator) var(--easing-standard);
-  }
-
-  @media (hover: hover) {
-    .thumb[data-organic]:hover {
-      scale: 1.03;
-    }
   }
 
   .thumb {
@@ -441,7 +428,7 @@
   }
 
   /* La foto recién guardada: contorno violeta por encima de la foto. */
-  .thumb[data-fresh]:not([data-organic])::after {
+  .thumb[data-fresh]::after {
     position: absolute;
     inset: 0;
     border: 0.25rem solid var(--color-brand-primary);

@@ -116,9 +116,3 @@ export function subtract(outline: readonly Point[], cut: readonly Point[]): Poin
 
 export const toPath = (points: readonly Point[]) =>
   `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
-
-/** La misma forma orgánica como `clip-path` en porcentajes: recorta una foto de cualquier tamaño sin medirla. */
-export const blobClip = (shape: BlobShape) =>
-  `polygon(${blob(100, 100, shape, 72)
-    .map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`)
-    .join(",")})`;
