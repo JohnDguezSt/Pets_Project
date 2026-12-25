@@ -7,7 +7,7 @@ const campaign: AdCampaign = {
   alt: "Negocio: oferta",
   href: "https://example.com",
   wide: "/a.png",
-  slots: ["home", "petProfile"],
+  slots: ["home"],
   starts: "2026-12-01",
   ends: "2026-12-31",
 };
@@ -15,14 +15,14 @@ const campaign: AdCampaign = {
 test.describe("bannerFor", () => {
   test("sin campañas, ningún lugar tiene banner", () => {
     expect(bannerFor("home", "2026-12-16")).toBeNull();
-    expect(bannerFor("petsEmpty", "2026-12-16")).toBeNull();
+    expect(bannerFor("petProfile", "2026-12-16")).toBeNull();
   });
 
   test("solo en sus lugares y dentro de sus fechas (ambas incluidas)", () => {
     const list = [campaign];
     expect(bannerFor("home", "2026-12-01", list)).toBe(campaign);
-    expect(bannerFor("petProfile", "2026-12-31", list)).toBe(campaign);
-    expect(bannerFor("petsEmpty", "2026-12-16", list)).toBeNull();
+    expect(bannerFor("home", "2026-12-31", list)).toBe(campaign);
+    expect(bannerFor("petProfile", "2026-12-16", list)).toBeNull();
     expect(bannerFor("home", "2026-11-30", list)).toBeNull();
     expect(bannerFor("home", "2027-01-01", list)).toBeNull();
   });

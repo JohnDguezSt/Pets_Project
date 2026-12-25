@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { ButtonLink } from "@/design-system/primitives";
@@ -120,7 +121,11 @@ export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }
  * Botón redondo «+» del menú flotante (celular y tableta): abre una hoja con
  * las mismas acciones. Encaja en el recorte de la barra.
  */
-export function RegisterFab({ animals }: { animals: readonly RegisterAnimal[] }) {
+export function RegisterFab({ animals: all }: { animals: readonly RegisterAnimal[] }) {
+  const path = usePathname();
+  // En el perfil de una mascota ya se sabe para quién es.
+  const here = all.filter((animal) => path.startsWith(`/mis-mascotas/${animal.id}`));
+  const animals = here.length > 0 ? here : all;
   const t = getMessages().home.quickActions;
   const [open, setOpen] = useState(false);
   const [action, setAction] = useState<Action | null>(null);

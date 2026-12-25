@@ -122,7 +122,7 @@ test("carrusel: ver otra foto no cambia la principal; «Hacer principal» sí", 
   const pista = carrusel(page, "Kira");
   const pie = page.locator('[aria-live="polite"]').filter({ hasText: /\d de 3/, visible: true });
   await expect(pie).toContainText("1 de 3");
-  await expect(page.getByText("Principal", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hacer principal" }).filter({ visible: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Nueva. Ver foto: 3 meses" })).toBeVisible();
   await sinViolaciones(page);
 
@@ -276,7 +276,7 @@ test("«Todas» por la fecha de cada foto, cambiarla, y varias fotos en un cumpl
   await crearCuentaConfirmada(page, correoDePrueba("fechas"));
   const id = await registrar(page, "Nina", "Gato", fecha({ anios: -2, dias: -60 }));
   await page.goto(`/mis-mascotas/${id}?vista=fotos`);
-  await expect(page.getByRole("heading", { name: "Guarda aquí sus mejores momentos" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ponle cara a Nina" })).toBeVisible();
   await sinViolaciones(page);
   const subir = async (buffer: Buffer) => {
     const selector = page.waitForEvent("filechooser");
@@ -402,7 +402,7 @@ test("varias fotos a la vez: revisar, avance, reintentar la que falla y lugares 
     if (route.request().method() === "POST" && ++subidas === 2) return route.abort();
     return route.continue();
   });
-  await page.getByTestId("add-photo-tab").setInputFiles(await archivos(3));
+  await page.getByTestId("add-photo-tab").first().setInputFiles(await archivos(3));
   await page.getByRole("button", { name: "Guardar 3 fotos" }).click();
   await expect(hoja("2 fotos guardadas").getByRole("alert")).toHaveText(/^1 foto no se guardó\. Se cortó la conexión/);
   await sinViolaciones(page);

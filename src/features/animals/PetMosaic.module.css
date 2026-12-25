@@ -1,67 +1,133 @@
 @layer components {
+  /* El alto de las fotos sale del ancho del mosaico, no de la ventana. */
+  .frame {
+    container-type: inline-size;
+  }
+
   .grid {
+    --columns: 2;
+    --gap: var(--space-2-5);
+    --tile: calc((100cqi - (var(--columns) - 1) * var(--gap)) / var(--columns));
+    --band: 5.75rem;
+
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 10.5rem;
-    gap: var(--space-3);
+    grid-auto-flow: dense;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    gap: var(--gap);
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  /* Una o dos en móvil: ocupan dos filas, un poco más bajas para no recortar tanto la foto */
-  .grid[data-halves] {
-    grid-auto-rows: 7.875rem;
-  }
-
   .tile {
-    container-type: inline-size;
-    position: relative;
-    grid-area: var(--tile-narrow);
-    overflow: hidden;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
+    block-size: var(--tile);
   }
 
-  .skeletonPhoto {
-    position: absolute;
-    inset: 0;
+  /* Su alto decide si el contenido va en columna o en fila (ver PetFillers). */
+  .filler {
+    container: filler / size;
+    block-size: var(--tile);
   }
 
-  /* Esqueleto: panel blanco en lugar del difuminado */
-  .skeletonBar {
-    position: absolute;
-    inset-inline: var(--space-2);
-    inset-block-end: var(--space-2);
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-alert);
-    background-color: var(--color-surface-card);
+  .filler[data-filler="memories"] {
+    grid-column: 1 / -1;
+    block-size: var(--band);
   }
 
-  .skeletonMeta {
-    block-size: 0.625rem;
+  .skeleton {
+    block-size: 100%;
+    border-radius: 2.125rem;
   }
 
-  @media (width >= 48rem) {
-    .grid,
-    .grid[data-halves] {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: minmax(15rem, 1fr);
-      gap: var(--space-5);
+  @media (width < 43.75rem) {
+    /* Con un número par no sobra lugar: queda «Agregar», arriba. */
+    .filler[data-even] {
+      display: none;
     }
 
-    .tile {
-      grid-area: var(--tile-wide);
+    .grid > div:nth-child(n + 5) {
+      display: none;
     }
   }
 
-  @media (width >= 64rem) {
-    /* Llena el alto que queda bajo la cabecera y el selector (16.125rem con márgenes), sin pasar de 60rem */
-    .grid,
-    .grid[data-halves] {
-      min-block-size: min(calc(100dvh - 16.125rem), 60rem);
+  @media (width >= 43.75rem) {
+    .skeleton {
+      border-radius: 2.625rem;
+    }
+
+    .grid {
+      --gap: 1.125rem;
+      --columns: 4;
+      --add-span: var(--add-span-4);
+      --add-tall: var(--add-tall-4);
+      --memories-span: var(--memories-span-4);
+      --memories-tall: var(--memories-tall-4);
+    }
+
+    .tile[data-big] {
+      grid-row: span 2;
+      grid-column: span 2;
+      block-size: calc(2 * var(--tile) + var(--gap));
+    }
+
+    .filler.filler[data-filler="add"] {
+      grid-column: span var(--add-span);
+      block-size: calc(var(--band) + var(--add-tall) * (var(--tile) - var(--band)));
+    }
+
+    .filler.filler[data-filler="memories"] {
+      grid-column: span var(--memories-span);
+      block-size: calc(var(--band) + var(--memories-tall) * (var(--tile) - var(--band)));
+    }
+
+    .grid[data-searching] {
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+
+    .grid[data-searching] .tile {
+      block-size: auto;
+      aspect-ratio: 1;
+    }
+  }
+
+  /* Una columna más en cuanto caben fotos de 14.75rem junto al menú. */
+  @media (width >= 97.25rem) {
+    .grid {
+      --columns: 5;
+      --add-span: var(--add-span-5);
+      --add-tall: var(--add-tall-5);
+      --memories-span: var(--memories-span-5);
+      --memories-tall: var(--memories-tall-5);
+    }
+  }
+
+  @media (width >= 113.125rem) {
+    .grid {
+      --columns: 6;
+      --add-span: var(--add-span-6);
+      --add-tall: var(--add-tall-6);
+      --memories-span: var(--memories-span-6);
+      --memories-tall: var(--memories-tall-6);
+    }
+  }
+
+  @media (width >= 129rem) {
+    .grid {
+      --columns: 7;
+      --add-span: var(--add-span-7);
+      --add-tall: var(--add-tall-7);
+      --memories-span: var(--memories-span-7);
+      --memories-tall: var(--memories-tall-7);
+    }
+  }
+
+  @media (width >= 144.875rem) {
+    .grid {
+      --columns: 8;
+      --add-span: var(--add-span-8);
+      --add-tall: var(--add-tall-8);
+      --memories-span: var(--memories-span-8);
+      --memories-tall: var(--memories-tall-8);
     }
   }
 }

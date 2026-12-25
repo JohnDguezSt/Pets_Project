@@ -5,9 +5,21 @@
   }
 
   /* Antes de calcular la forma: el mismo bloque, sin recortes. */
-  .carved:not([data-carved]) {
+  .carved:not([data-carved], [data-mask]) {
     border-radius: var(--carve-radius);
     background-color: var(--carve-fill);
+  }
+
+  /* La foto que toma la forma del bloque. */
+  .carved > [data-photo] {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask-repeat: no-repeat;
+  }
+
+  .carved:not([data-carved]) > [data-photo] {
+    border-radius: var(--carve-radius) var(--carve-radius) var(--carve-radius-bottom, var(--carve-radius)) var(--carve-radius-bottom, var(--carve-radius));
   }
 
   .skin {

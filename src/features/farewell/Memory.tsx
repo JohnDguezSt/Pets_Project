@@ -4,9 +4,11 @@ import { Icon } from "@/design-system/icons";
 import { Alert } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { candlesLit } from "@/domain/animals/altar";
+import { formatMicrochip } from "@/domain/animals/microchip";
 import { lifeYears } from "@/domain/animals/remembrance";
 import { AltarScene } from "@/features/altar/AltarScene";
 import { LightCandles } from "@/features/altar/LightCandles";
+import { CopyButton } from "@/features/animals/CopyButton";
 import { speciesIcon } from "@/features/animals/species-icon";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { PhotoCarousel, PhotoDots, PhotoThumb } from "@/features/gallery/Gallery";
@@ -35,7 +37,6 @@ export function Memory({
   photos,
   notice,
   altarRemoved,
-  identity,
   tabs,
 }: {
   animal: AnimalDetail;
@@ -44,22 +45,33 @@ export function Memory({
   notice?: string;
   /** Se acaba de quitar el altar. */
   altarRemoved: boolean;
-  /** Microchip, señas y alergias, si los tiene. */
-  identity: ReactNode;
   tabs: (summary: ReactNode) => ReactNode;
 }) {
   const t = getMessages().farewell.memory;
+  const profile = getMessages().animalProfile;
   const altarText = getMessages().altar;
   const years = lifeYears(animal.birthDate, animal.deceasedOn);
   const altarHref = `/mis-mascotas/${animal.id}/altar` as const;
   const date = (iso: string | null, precision: AnimalDetail["birthDatePrecision"]) =>
     iso && precision ? (precision === "year" ? iso.slice(0, 4) : capitalize(formatRecordDate(iso, precision, "short"))) : null;
-  const facts = [
+  const facts: [string, ReactNode][] = [
     [t.born, date(animal.birthDate, animal.birthDatePrecision)],
     [t.died, date(animal.deceasedOn, animal.deceasedPrecision)],
     [t.breed, animal.breed],
+    [profile.marks, animal.marks],
+    [profile.alerts, animal.alerts],
+    [
+      profile.microchip,
+      animal.microchip ? (
+        <span className={styles.chip}>
+          {formatMicrochip(animal.microchip)}
+          <CopyButton text={animal.microchip} />
+        </span>
+      ) : null,
+    ],
     [t.photos, photos.length > 0 ? getMessages().gallery.count(photos.length) : null],
-  ].filter((fact): fact is [string, string] => fact[1] !== null);
+  ];
+  const shownFacts = facts.filter(([, value]) => value !== null);
   /** Con altar, los botones de arriba son los del altar: agregar fotos va junto a «Sus fotos». */
   const addHere = altar !== null && animal.canKeep;
   const lit = altar !== null && candlesLit(altar.candlesLitAt, new Date());
@@ -102,9 +114,9 @@ export function Memory({
 
   const history = tabs(
     <div className={styles.summary}>
-      {facts.length > 0 ? (
+      {shownFacts.length > 0 ? (
         <dl className={styles.facts} aria-label={t.details}>
-          {facts.map(([label, value]) => (
+          {shownFacts.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
               <dd>{value}</dd>
@@ -112,7 +124,6 @@ export function Memory({
           ))}
         </dl>
       ) : null}
-      {identity}
       {photos.length > 0 || addHere ? <h2 className={styles.heading}>{t.photosTitle}</h2> : null}
       {photos.length > 0 ? (
         <ul role="list" className={styles.photos}>
@@ -162,7 +173,7 @@ export function Memory({
         <div className={styles.layout}>
           <div>
             <div className={styles.hero}>
-              <PhotoCarousel className={styles.photo} />
+              <PhotoCarousel className={styles.photo} showAge />
             </div>
             <PhotoDots />
           </div>

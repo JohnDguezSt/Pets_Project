@@ -1,0 +1,98 @@
+@layer components {
+  .add,
+  .memories {
+    display: flex;
+    gap: var(--space-3-5);
+    align-items: center;
+    block-size: 100%;
+    min-block-size: 5.75rem;
+    padding: var(--space-3) var(--space-6);
+    border-radius: 2.875rem;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .add {
+    justify-content: center;
+    border: var(--border-width-thick) dashed var(--color-action-primary-bg);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    text-align: center;
+  }
+
+  .addIcon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .memories {
+    background-color: var(--color-tint);
+  }
+
+  .heart {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-action-primary-bg);
+  }
+
+  .memoriesText {
+    display: grid;
+    gap: 0.1875rem;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+  }
+
+  .memoriesTitle {
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  @media (hover: hover) {
+    .add:hover {
+      background-color: var(--color-tint);
+    }
+
+    .memories:hover {
+      background-color: var(--color-tint-cool);
+    }
+  }
+
+  /* Tan alta como una foto: el contenido va en columna y las esquinas son como las de las fotos. */
+  @container filler (height > 8rem) {
+    .add,
+    .memories {
+      flex-direction: column;
+      gap: var(--space-2);
+      justify-content: center;
+      padding: var(--space-3);
+      border-radius: 2.125rem;
+      text-align: center;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    @container filler (height > 8rem) {
+      .add,
+      .memories {
+        border-radius: 2.625rem;
+      }
+    }
+  }
+}

@@ -91,7 +91,7 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
 
   // El Historial lo señala solo en esa vacuna, y la lista de documentos dice de cuál es.
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
-  await expect(page.getByRole("link", { name: /Rabia.*Con documento adjunto/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Rabia.*Con documento/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Múltiple/ })).not.toContainText("Con documento");
   await page.getByRole("tab", { name: "Documentos" }).click();
   const tarjeta = page.getByRole("button", { name: /Certificado de rabia/ });

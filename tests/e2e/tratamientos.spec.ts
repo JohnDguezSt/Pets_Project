@@ -25,7 +25,7 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
   // Salud vacía y «Registrar» ofrece Tratamiento (ya no «Pronto»).
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
   await expect(page.getByRole("tab", { name: "Salud" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByText("No hay tratamientos activos.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Agrega un tratamiento/ })).toBeVisible();
   await page.getByRole("button", { name: "Registrar" }).click();
   await page.getByRole("link", { name: /Tratamiento/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Tratamiento de Max" })).toBeVisible();
@@ -101,7 +101,7 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
 
   // Perfil: Salud con el avance y Resumen con la tarjeta del activo.
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
-  await expect(page.getByRole("heading", { name: "Activos ahora" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Activo ahora" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Amoxicilina 250 mg.*0 de 14 tomas/ })).toBeVisible();
   await page.getByRole("tab", { name: "Resumen" }).click();
   await expect(page.getByRole("link", { name: /Amoxicilina 250 mg/ }).filter({ visible: true })).toBeVisible();
@@ -128,7 +128,7 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
   await expect(page.getByText(/cada 8 horas/).first()).toBeVisible();
 
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
-  await expect(page.getByRole("heading", { name: "Tratamientos terminados" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Amoxicilina 250 mg.*terminado el/ })).toBeVisible();
 
   // Terminar antes: confirma y cancela las tomas que faltan.
   await page.getByRole("link", { name: /cada 8 horas/ }).click();

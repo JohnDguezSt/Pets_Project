@@ -107,7 +107,7 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   await page.keyboard.press("Escape");
   await expect(ventana).toBeHidden();
   expect(page.url()).toBe(perfil);
-  await expect(page.getByRole("link", { name: /Rabia.*Anulado.*Con documento adjunto/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Rabia.*Anulado.*Con documento/ })).toBeVisible();
 });
 
 test("peso desde su pantalla y nota desde el Resumen; en el teléfono conservan su página", async ({ page }) => {

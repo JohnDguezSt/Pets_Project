@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { useRegisterWindow } from "@/features/health/RegisterWindow";
@@ -19,15 +19,18 @@ export function AddDocument({
   variant,
   size,
   className,
+  children,
 }: {
   animalId: string;
-  label: string;
+  label?: string;
   icon?: IconName;
   /** Lo que el formulario ya trae elegido: «tipo=cartilla», «registro=…» o «tratamiento=…». */
   query?: string;
   variant?: "primary" | "secondary";
   size?: "sm";
   className?: string;
+  /** Contenido propio, con el aspecto de `className`, en lugar del botón de siempre. */
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -37,10 +40,16 @@ export function AddDocument({
   };
   return (
     <>
-      <Button variant={variant} size={size} className={className} aria-haspopup="dialog" onClick={start}>
-        {icon ? <Icon name={icon} /> : null}
-        {label}
-      </Button>
+      {children ? (
+        <button type="button" className={className} aria-haspopup="dialog" onClick={start}>
+          {children}
+        </button>
+      ) : (
+        <Button variant={variant} size={size} className={className} aria-haspopup="dialog" onClick={start}>
+          {icon ? <Icon name={icon} /> : null}
+          {label}
+        </Button>
+      )}
       <Sheet open={open} title={getMessages().documents.add} onClose={() => setOpen(false)}>
         <SourceOptions
           onFiles={(files) => {

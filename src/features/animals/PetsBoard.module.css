@@ -1,0 +1,269 @@
+@layer components {
+  .band {
+    --carve-fill: var(--color-panel-bg);
+    --carve-radius: 2.5rem;
+    --carve-gap: 0.5625rem;
+    --carve-soft: 1.375rem;
+    --art-width: clamp(7.75rem, 39vw, 11.875rem);
+    --art-depth: 7rem;
+    --focus-ring-color: var(--color-panel-text);
+
+    color: var(--color-panel-text);
+  }
+
+  .art {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: var(--art-width);
+    block-size: calc(var(--art-depth) - var(--carve-gap));
+  }
+
+  .artBig {
+    --icon-size: 3.75rem;
+
+    margin-inline-end: 1.75rem;
+  }
+
+  .artSmall {
+    --icon-size: 2.25rem;
+
+    position: absolute;
+    inset-block-end: 24%;
+    inset-inline-end: 22%;
+  }
+
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-5) 0;
+  }
+
+  .head {
+    display: grid;
+    gap: var(--space-0-5);
+    align-content: center;
+    min-block-size: calc(var(--art-depth) - 1.625rem);
+    padding-inline-end: calc(var(--art-width) + var(--carve-gap) - 0.5rem);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .title {
+    font-size: var(--font-size-34);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  .tools {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    block-size: 3.5rem;
+    padding-inline-end: 8.75rem;
+  }
+
+  .switch {
+    display: flex;
+    padding: var(--space-1);
+    border-radius: 1.625rem;
+    background-color: var(--color-panel-deep);
+  }
+
+  .option {
+    --icon-size: 1.1875rem;
+
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    padding: 0 clamp(0.4375rem, 4.6vw - 0.5rem, 0.8125rem);
+    border: 0;
+    border-radius: 1.375rem;
+    background-color: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .option svg {
+    display: none;
+  }
+
+  .option[aria-pressed="true"] {
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+  }
+
+  .add,
+  .search {
+    display: none;
+  }
+
+  /* Celular: «Agregar» encaja en la esquina de la banda. */
+  .corner {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    inline-size: 8.125rem;
+    block-size: var(--size-12);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+  }
+
+  .notFound {
+    padding: var(--space-8) var(--space-4);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+  }
+
+  @media (width < 21.875rem) {
+    .title {
+      font-size: var(--font-size-26);
+    }
+
+    .inner {
+      padding-inline: var(--space-4);
+    }
+
+    .tools {
+      padding-inline-end: 8.25rem;
+    }
+
+    .option {
+      font-size: var(--font-size-14);
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .band {
+      --carve-radius: 3.125rem;
+      --carve-gap: 0.75rem;
+      --carve-soft: 1.625rem;
+      --art-width: 15rem;
+      --art-depth: 7.5rem;
+    }
+
+    .artBig {
+      --icon-size: 4.5rem;
+    }
+
+    .artSmall {
+      --icon-size: 2.75rem;
+    }
+
+    .inner {
+      gap: var(--space-5);
+      padding: var(--space-5) 1.75rem 1.75rem;
+    }
+
+    .head {
+      padding-inline-end: calc(var(--art-width) + var(--carve-gap));
+    }
+
+    .tools {
+      block-size: auto;
+      padding-inline-end: 0;
+    }
+
+    .option {
+      padding-inline: var(--space-4);
+    }
+
+    .option svg {
+      display: block;
+    }
+
+    .corner {
+      display: none;
+    }
+
+    .search,
+    .add {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      min-block-size: 2.875rem;
+      margin-inline-start: auto;
+      padding-inline: 1.125rem;
+      border-radius: var(--radius-pill);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .add {
+      --icon-size: 1.1875rem;
+
+      background-color: var(--color-panel-text);
+      color: var(--color-panel-inverse-text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .search {
+      flex: 0 1 16.25rem;
+      min-inline-size: 0;
+      background-color: var(--color-surface-card);
+      color: var(--color-text-secondary);
+    }
+
+    .search + .add {
+      margin-inline-start: 0;
+    }
+
+    .searchInput {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: var(--size-11);
+      padding: 0;
+      border: 0;
+      background-color: transparent;
+      color: var(--color-text-primary);
+      font: inherit;
+      font-weight: var(--font-weight-semibold);
+      outline: none;
+      appearance: none;
+    }
+
+    .search:focus-within {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .band {
+      --art-width: clamp(13.75rem, 13.75rem + (100vw - 64rem) * 0.36, 25rem);
+      --art-depth: 8rem;
+    }
+
+    .inner {
+      gap: 1.125rem;
+      padding: 1.375rem 2.25rem var(--space-8);
+    }
+
+    .title {
+      font-size: var(--font-size-46);
+    }
+
+    .head {
+      font-size: var(--font-size-18);
+    }
+
+    .search {
+      flex-basis: clamp(11.5625rem, 18.5vw, 16.25rem);
+    }
+  }
+}

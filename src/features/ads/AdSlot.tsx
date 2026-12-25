@@ -18,7 +18,7 @@ export function AdSlot({
   slot: Slot;
   /** Fecha civil AAAA-MM-DD de la persona. */
   today: string;
-  /** Franja baja en escritorio (al final del perfil). */
+  /** Franja baja (al final del perfil). */
   slim?: boolean;
   /** Bloque grande y redondeado, con el alto que le toque (Inicio). */
   block?: boolean;

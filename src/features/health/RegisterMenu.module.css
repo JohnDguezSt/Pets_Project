@@ -215,9 +215,15 @@
     }
   }
 
-  @media (64rem <= width < 80rem) {
+  /* Junto a las pestañas del perfil. */
+  .compact.compact {
+    min-block-size: 2.875rem;
+    padding-inline: 1.125rem;
+  }
+
+  @media (width < 85rem) {
     .compact.compact {
-      inline-size: var(--size-button);
+      inline-size: 2.875rem;
       padding: 0;
     }
 

@@ -1,5 +1,5 @@
 @layer components {
-  /* Punto de color por tipo (maqueta, sección 14): ámbar vacuna, teal peso, violeta nota. */
+  /* Círculo de color por tipo de registro. */
   .dot {
     display: grid;
     flex: none;
@@ -7,11 +7,15 @@
     inline-size: 2.875rem;
     block-size: 2.875rem;
     border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    color: var(--color-menu-bg);
   }
 
   .dot[data-size="sm"] {
-    inline-size: var(--size-10);
-    block-size: var(--size-10);
+    --icon-size: 1.3125rem;
+
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
   }
 
   .dot[data-size="lg"] {
@@ -19,24 +23,18 @@
     block-size: 3.75rem;
   }
 
+  .dot[data-size="lg"] > svg {
+    --icon-size: 1.875rem;
+  }
+
   .dot[data-kind="vaccine"] {
-    background-color: var(--color-accent-amber);
-    color: var(--color-text-on-accent);
-  }
-
-  .dot[data-kind="treatment"] {
-    background-color: var(--color-tile-teal);
-    color: var(--color-text-on-accent);
-  }
-
-  .dot[data-kind="weight"] {
-    background-color: var(--color-accent-teal);
-    color: var(--color-text-on-accent);
+    background-color: var(--color-highlight-soft);
+    color: var(--color-highlight-text);
   }
 
   .dot[data-kind="note"] {
-    background-color: var(--color-tile-violet);
-    color: var(--color-text-link);
+    background-color: var(--color-tile-teal);
+    color: var(--color-text-on-accent);
   }
 
   .dot[data-voided] {
@@ -45,405 +43,213 @@
     color: var(--color-future-text);
   }
 
-  /* Pestañas del perfil: cambian el contenido ahí mismo. */
-  .tabsBlock,
-  .panel {
-    display: grid;
-    gap: var(--space-3);
+  /* ---------- Bloque con pestañas: la activa se une al panel con curvas hacia afuera ---------- */
+  .fold {
+    --carve-fill: var(--color-tint);
+    --carve-radius: 1.75rem;
+    --carve-radius-bottom: 2.75rem;
+    --carve-soft: 1.25rem;
   }
 
   .tabs {
-    position: relative;
-    isolation: isolate;
     display: flex;
-    gap: var(--space-1);
-    padding: 0.3125rem;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
+    block-size: 3.5rem;
   }
 
   .tab {
-    position: relative;
-    display: flex;
-    padding: 0;
-    border: 0;
-    background-color: transparent;
-    font-family: inherit;
-    cursor: pointer;
     flex: 1 1 auto;
-    gap: var(--space-1-5);
-    align-items: center;
-    justify-content: center;
-    min-block-size: 2.625rem;
-    border-radius: var(--radius-pill);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-14);
+    padding: 0 clamp(0.375rem, 4.6vw - 0.4rem, 0.9375rem);
+    border: 0;
+    border-radius: var(--radius-panel);
+    background: none;
+    color: var(--color-text-secondary);
+    font-family: inherit;
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
-    text-decoration: none;
-    transition:
-      color var(--motion-indicator) var(--easing-standard),
-      scale var(--motion-press) var(--easing-standard);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--motion-indicator);
   }
 
+  .tab:hover,
   .tab[aria-selected="true"] {
-    color: var(--color-action-primary-text);
+    color: var(--color-text-primary);
   }
 
-  /*
-   * Pastilla violeta de la pestaña activa: se desliza de una a otra · 250 ms
-   * (maqueta, sección 15). Cada pestaña mide lo que su texto para que las
-   * cuatro quepan en el teléfono; HealthTabs mide la elegida.
-   */
-  .tabs[data-measured]::before {
-    position: absolute;
-    inset-block: 0.3125rem;
-    inset-inline-start: 0;
-    inline-size: var(--pill-size);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    content: "";
-    transition:
-      translate var(--motion-indicator) var(--easing-standard),
-      inline-size var(--motion-indicator) var(--easing-standard);
-    translate: var(--pill-start) 0;
+  .tab:focus-visible {
+    outline-offset: calc(-1 * var(--space-1-5));
   }
 
-  /* Mientras llega el código que la mide. */
-  .tabs:not([data-measured]) > .tab[aria-selected="true"] {
-    background-color: var(--color-action-primary-bg);
+  .action {
+    display: none;
   }
 
-  /* Salud: «Activos ahora» arriba e «Historial» abajo. */
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: 1.125rem var(--space-3-5) var(--space-4);
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
   .sectionTitle {
     scroll-margin-block-start: var(--space-5);
-    font-size: var(--font-size-20);
+    padding-inline-start: var(--space-2);
+    font-size: 1.375rem;
     font-weight: var(--font-weight-bold);
+    line-height: 1.15;
   }
 
-  .panel > * + .sectionTitle {
-    margin-block-start: var(--space-3);
-  }
-
-  /* Resumen */
-  .summary {
+  /* ---------- Resumen ---------- */
+  .latestList {
     display: grid;
-    gap: var(--space-2-5);
-  }
-
-  .card {
-    display: flex;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.375rem), 1fr));
     gap: var(--space-3);
-    align-items: center;
-    padding: var(--space-3) var(--space-3-5) var(--space-3) var(--space-3);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    text-decoration: none;
   }
 
-  /* Lo que falta (sección 17): punteado, con la acción en violeta. */
-  .card[data-add] {
-    border-style: dashed;
-    border-color: var(--color-future-border);
-    background-color: var(--color-surface-page);
-  }
-
-  .card[data-next] {
-    border-color: var(--color-accent-amber);
-    background-color: var(--color-tile-amber);
-  }
-
-  .cardText {
+  .latestList > li {
     display: grid;
-    flex: 1;
-    gap: var(--space-0-5);
-    min-inline-size: 0;
   }
 
-  .cardLabel {
+  .latest {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-4) 1.125rem 1.125rem;
+    border-radius: 2.375rem;
+    background-color: var(--color-surface-card);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    text-decoration: none;
+    transition: translate var(--motion-indicator);
   }
 
-  .cardValue {
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-17);
+  .latestIcon {
+    --icon-size: 1.3125rem;
+
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    margin-block-end: var(--space-2-5);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    color: var(--color-menu-bg);
+  }
+
+  .latestLabel {
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .latestValue {
+    margin-block: var(--space-0-5);
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-18);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
     overflow-wrap: anywhere;
   }
 
-  .cardValue[data-text] {
-    font-family: var(--font-family-sans);
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
+  .latestValue[data-clip] {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 
-  .cardMeta {
+  @media (hover: hover) {
+    .latest:hover {
+      translate: 0 -0.125rem;
+    }
+  }
+
+  .note {
+    padding: var(--space-2) var(--space-3-5);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .card[data-next] .cardLabel,
-  .card[data-next] .cardMeta {
-    color: var(--color-text-on-accent);
-  }
-
-  .chevron {
-    --icon-size: var(--size-5);
-
-    flex: none;
-    color: var(--color-text-secondary);
-  }
-
-  .card[data-add] .cardValue {
-    color: var(--color-text-link);
-    font-size: var(--font-size-16);
-  }
-
-  .card[data-add] .chevron {
-    color: var(--color-text-link);
-  }
-
-  .empty {
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-4);
-    border: var(--border-width-control) dashed var(--color-border-strong);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-page);
-  }
-
-  .emptyTitle {
-    font-size: var(--font-size-17);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .emptyText {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
     font-weight: var(--font-weight-semibold);
   }
 
-  .seeAll {
-    display: flex;
-    gap: var(--space-1-5);
-    align-items: center;
-    font-weight: var(--font-weight-bold);
-  }
-
-  .seeAll > svg {
-    --icon-size: 1.125rem;
-  }
-
-  /* Historial: filtros por tipo y lista por mes */
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .filter {
-    display: inline-flex;
-    gap: var(--space-1-5);
-    align-items: center;
-    min-block-size: var(--size-10);
-    padding: 0 var(--space-3-5);
-    border: var(--border-width-control) solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    font-family: inherit;
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-  }
-
-  .filter > svg {
-    --icon-size: 1.125rem;
-  }
-
-  .filter[aria-pressed="true"] {
-    border-color: var(--color-action-primary-bg);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
-  }
-
+  /* ---------- Historial ---------- */
   .history {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-3-5);
   }
 
   .month {
     display: grid;
-    gap: var(--space-2-5);
+    gap: var(--space-2);
   }
 
   .monthTitle {
+    padding: 0 0 var(--space-2) var(--space-2);
     color: var(--color-text-secondary);
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .item {
-    display: flex;
-    gap: var(--space-3);
-    align-items: flex-start;
-    padding: var(--space-3);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    text-decoration: none;
-  }
-
-  .item[data-voided] {
-    border-style: dashed;
-    border-color: var(--color-future-border);
-    background-color: var(--color-surface-page);
-  }
-
-  .itemText {
-    display: grid;
-    flex: 1;
-    gap: var(--space-0-5);
-    min-inline-size: 0;
-  }
-
-  .itemTitle {
-    font-family: var(--font-family-display);
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
-    overflow-wrap: anywhere;
   }
 
-  .itemTitle[data-text] {
-    font-family: var(--font-family-sans);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
-  }
-
-  .itemMeta {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .tags {
+  .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1-5);
-    margin-block-start: var(--space-0-5);
+    gap: var(--space-0-5) var(--space-1-5);
+    align-items: center;
   }
 
   .badge {
-    padding: 0 var(--space-2);
-    border: var(--border-width-1) solid var(--color-pending-border);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-pending-bg);
-    color: var(--color-pending-text);
-    font-size: var(--font-size-11);
-    font-weight: var(--font-weight-extrabold);
+    padding: 0 0.5625rem;
+    border-radius: 0.875rem;
+    background-color: var(--color-tint);
+    color: var(--color-menu-bg);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
   }
 
-  .badge[data-tone="voided"] {
-    border-color: var(--color-future-border);
-    background-color: var(--color-future-bg);
-    color: var(--color-future-text);
+  @media (width < 21.875rem) {
+    .tab {
+      padding-inline: var(--space-2);
+      font-size: var(--font-size-14);
+    }
   }
 
-  .badge[data-tone="document"] {
-    border-color: var(--color-accent-teal);
-    background-color: var(--color-tile-teal);
-    color: var(--color-text-on-accent);
+  @media (width >= 43.75rem) {
+    .tab {
+      flex: 0 1 auto;
+      padding-inline: var(--space-6);
+    }
+
+    .body {
+      gap: var(--space-3-5);
+      padding: var(--space-6) 1.375rem 1.375rem;
+    }
+
+    .panel {
+      gap: var(--space-3-5);
+    }
   }
 
-  .badge[data-tone="next"] {
-    border-color: var(--color-accent-amber);
-    background-color: var(--color-tile-amber);
-    color: var(--color-text-on-accent);
-  }
-
-  .clip {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-
-  .dot[data-size="lg"] > svg {
-    --icon-size: 1.875rem;
-  }
-
-  .item[data-voided] .itemTitle {
-    color: var(--color-future-text);
-    text-decoration: line-through;
-  }
-
-  .tabsRow,
-  .tabsAction {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  /* Escritorio: «Registrar» junto a las pestañas y el resumen en dos columnas (maqueta, sección 15) */
   @media (width >= 64rem) {
-    .tabsRow {
-      display: flex;
-      gap: var(--space-3);
-      align-items: center;
-    }
-
+    /* Deja libre el lugar de «Registrar». */
     .tabs {
-      flex: 1;
-    }
-
-    .tabsRow[data-sticky] {
-      position: sticky;
-      inset-block-start: 0;
-      z-index: var(--layer-sticky);
-      margin-block: calc(-1 * var(--space-3-5)) 0;
-      padding-block: var(--space-3-5) var(--space-1-5);
-      background-color: var(--color-surface-page);
-    }
-
-    /* La próxima vacuna ocupa la fila; lo demás se reparte el ancho (maqueta del perfil). */
-    .summary {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3);
-    }
-
-    .summary > li {
-      display: grid;
-      flex: 1 1 13.5rem;
-      min-inline-size: 0;
-    }
-
-    .summary > li:has([data-next]) {
-      flex-basis: 100%;
-    }
-
-    .summary > li:not(:has([data-next])) .chevron {
-      display: none;
-    }
-  }
-
-  /* Escritorio angosto: «Registrar» queda como icono para que quepan las cuatro pestañas. */
-  @media (64rem <= width < 80rem) {
-    .tabsRow {
-      gap: var(--space-2);
+      padding-inline-end: 3.5rem;
     }
 
     .tab {
-      padding-inline: var(--space-1);
+      padding-inline: clamp(0.5625rem, 3.2vw - 1.5rem, 1.875rem);
+    }
+
+    .action {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      display: block;
     }
   }
 }

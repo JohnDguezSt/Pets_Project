@@ -50,9 +50,9 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
 
   // Sin registros: el Resumen no inventa datos; invita a registrar lo que falta (sección 17).
   await page.goto(`/mis-mascotas/${id}`);
-  await expect(page.getByRole("link", { name: /Registra una vacuna/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/vacuna`);
-  await expect(page.getByRole("link", { name: /Registra su peso/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/peso`);
-  await expect(page.getByRole("link", { name: /Agrega un tratamiento/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Agrega su próxima vacuna/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/vacuna`);
+  await expect(page.getByRole("link", { name: /Anota su peso/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/peso`);
+  await expect(page.getByRole("link", { name: /Escribe una nota/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/nota`);
   await expect(page.getByRole("tablist", { name: "Secciones del perfil" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
@@ -68,7 +68,7 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
 
   // Resumen: próxima vacuna indicada, última vacuna, último peso y última nota.
   await page.reload();
-  const resumen = page.getByRole("list").filter({ hasText: "Próxima vacuna" });
+  const resumen = page.getByRole("tabpanel", { name: "Resumen" });
   await expect(resumen.getByRole("link", { name: /Próxima vacuna.*Rabia.*12 de marzo de 2027/ })).toBeVisible();
   await expect(resumen.getByRole("link", { name: /Última vacuna.*Parvovirus/ })).toBeVisible();
   await expect(resumen.getByRole("link", { name: /Último peso.*24\.5 kg.*ver gráfica/ })).toBeVisible();

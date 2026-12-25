@@ -10,29 +10,33 @@
 export type Point = readonly [x: number, y: number];
 export type Box = { x: number; y: number; width: number; height: number };
 
-/** Contorno de un rectángulo redondeado, con un punto por píxel más o menos. */
-export function roundedRect({ x, y, width, height }: Box, radius: number): Point[] {
-  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+/**
+ * Contorno de un rectángulo redondeado, con un punto por píxel más o menos.
+ * Con `bottom`, las esquinas de abajo llevan su propio radio (fotos en arco).
+ */
+export function roundedRect({ x, y, width, height }: Box, radius: number, bottom?: number): Point[] {
+  const top = Math.max(0, Math.min(radius, width / 2, bottom === undefined ? height / 2 : height));
+  const low = bottom === undefined ? top : Math.max(0, Math.min(bottom, width / 2, height - top));
   const points: Point[] = [];
   const line = (x1: number, y1: number, x2: number, y2: number) => {
     const n = Math.max(1, Math.ceil(Math.hypot(x2 - x1, y2 - y1)));
     for (let i = 0; i < n; i++) points.push([x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n]);
   };
-  const arc = (cx: number, cy: number, from: number) => {
+  const arc = (cx: number, cy: number, r: number, from: number) => {
     const n = Math.ceil(r * 1.6);
     for (let i = 0; i < n; i++) {
       const angle = from + ((Math.PI / 2) * i) / n;
       points.push([cx + r * Math.cos(angle), cy + r * Math.sin(angle)]);
     }
   };
-  line(x + r, y, x + width - r, y);
-  arc(x + width - r, y + r, -Math.PI / 2);
-  line(x + width, y + r, x + width, y + height - r);
-  arc(x + width - r, y + height - r, 0);
-  line(x + width - r, y + height, x + r, y + height);
-  arc(x + r, y + height - r, Math.PI / 2);
-  line(x, y + height - r, x, y + r);
-  arc(x + r, y + r, Math.PI);
+  line(x + top, y, x + width - top, y);
+  arc(x + width - top, y + top, top, -Math.PI / 2);
+  line(x + width, y + top, x + width, y + height - low);
+  arc(x + width - low, y + height - low, low, 0);
+  line(x + width - low, y + height, x + low, y + height);
+  arc(x + low, y + height - low, low, Math.PI / 2);
+  line(x, y + height - low, x, y + top);
+  arc(x + top, y + top, top, Math.PI);
   return points;
 }
 
@@ -44,10 +48,10 @@ const BLOBS = [
 export type BlobShape = 0 | 1;
 
 /** Contorno orgánico que llena exactamente `width` × `height`. */
-export function blob(width: number, height: number, shape: BlobShape): Point[] {
+export function blob(width: number, height: number, shape: BlobShape, steps = 260): Point[] {
   const [power, a2, f2, a3, f3] = BLOBS[shape];
-  const raw = Array.from({ length: 260 }, (_, i): Point => {
-    const angle = (i / 260) * 2 * Math.PI;
+  const raw = Array.from({ length: steps }, (_, i): Point => {
+    const angle = (i / steps) * 2 * Math.PI;
     const c = Math.cos(angle);
     const s = Math.sin(angle);
     const r =

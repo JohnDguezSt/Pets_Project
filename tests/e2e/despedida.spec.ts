@@ -89,7 +89,7 @@ test.describe("recorridos", () => {
     await expect(visible(page, /Anúnciate/)).toHaveCount(0);
     await sinViolaciones(page);
     await page.getByRole("tab", { name: "Salud" }).click();
-    await expect(visible(page, "Activos ahora")).toHaveCount(0);
+    await expect(visible(page, "Activo ahora")).toHaveCount(0);
 
     // Lo que solo es de una mascota activa ya no se abre.
     for (const ruta of ["editar", "registrar/peso", "registrar/tratamiento", "ficha"]) {
@@ -98,8 +98,8 @@ test.describe("recorridos", () => {
     }
 
     await page.goto("/mis-mascotas");
-    await expect(visible(page, "Aún no tienes mascotas")).toBeVisible();
-    await enlace(page, "Recuerdos (1)").click();
+    await expect(visible(page, "Tu primera mascota")).toBeVisible();
+    await page.getByRole("link", { name: /Recuerdos.*1 que ya no está contigo/ }).click();
     await expect(page.getByRole("region", { name: "En tu recuerdo" }).getByRole("heading", { name: "Max" })).toBeVisible();
     // Nadie le puso altar: ni velas ni invitación a ponerlo.
     await expect(visible(page, /vela|altar/i)).toHaveCount(0);
@@ -130,7 +130,7 @@ test.describe("recorridos", () => {
     await expect(visible(page, "Max volvió a Mis mascotas")).toBeVisible();
     await expect(page).toHaveURL(/\/mis-mascotas$/);
     await expect(enlace(page, /Max/)).toBeVisible();
-    await expect(visible(page, /Recuerdos/)).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Recuerdos.*Un lugar para quien ya no está/ })).toBeVisible();
   });
 
   test("adoptada: detiene el tratamiento y al volver sigue; mientras, solo se consulta", async ({ page }) => {
@@ -176,7 +176,7 @@ test.describe("recorridos", () => {
     await boton(page, "Volvió conmigo").click();
     await expect(visible(page, "Luna volvió a Mis mascotas")).toBeVisible();
     await page.goto(`/mis-mascotas/${id}?vista=salud`);
-    await expect(visible(page, "Activos ahora")).toBeVisible();
+    await expect(visible(page, "Activo ahora")).toBeVisible();
     await expect(visible(page, "Amoxicilina")).toBeVisible();
   });
 
@@ -318,7 +318,7 @@ test.describe("recorridos", () => {
 
     // Solo hay quien ya no está: el enlace sigue a la mano.
     await page.goto("/mis-mascotas");
-    await enlace(page, "Recuerdos (1)").click();
+    await page.getByRole("link", { name: /Recuerdos.*1 que ya no está contigo/ }).click();
     await expect(enlace(page, "Guardar otro recuerdo")).toHaveAttribute("href", "/mis-mascotas/anteriores/agregar");
 
     // Desde el perfil de una mascota activa se llega a las mismas opciones que en Editar.

@@ -117,163 +117,67 @@
     background-color: var(--color-indicator-active);
   }
 
-  /* Cámara con un «+»: agregar, no cambiar. */
-  .addIcon {
-    position: relative;
-    display: grid;
-  }
-
-  .addBadge {
-    --icon-size: 0.75rem;
-
-    position: absolute;
-    inset-block-start: -0.5rem;
-    inset-inline-end: -0.5625rem;
-    display: grid;
-    place-items: center;
-    inline-size: 1.0625rem;
-    block-size: 1.0625rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-brand-primary);
-    color: var(--color-action-primary-text);
-  }
-
-  .addBadge > svg {
-    inline-size: var(--icon-size);
-    block-size: var(--icon-size);
-  }
-
   /* ---------- Pie de la foto ---------- */
   .caption {
     display: flex;
-    gap: var(--space-3);
+    gap: var(--space-1) var(--space-3);
     align-items: center;
-    justify-content: space-between;
-    min-block-size: 3rem;
-  }
-
-  .captionTitle {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-  }
-
-  .captionDetail {
-    color: var(--color-text-secondary);
+    min-block-size: 1.25rem;
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
   }
 
   .captionError {
     display: block;
-    color: var(--color-field-error-text);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-semibold);
   }
 
-  .main,
-  .useAsMain {
-    display: flex;
-    flex: none;
-    gap: 0.4375rem;
-    align-items: center;
-    min-block-size: var(--size-target-touch);
-    padding: 0 var(--space-4);
-    border: var(--border-width-control) solid transparent;
-    border-radius: var(--radius-pill);
-    font-family: inherit;
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .main {
-    background-color: var(--color-accent-violet);
-  }
-
-  .useAsMain {
-    border-color: var(--color-border-strong);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    cursor: pointer;
-  }
-
-  /* ---------- Franja bajo la foto (escritorio) ---------- */
-  .strip {
-    display: none;
-    gap: var(--space-2);
-    align-items: center;
-    justify-content: space-between;
-    min-block-size: var(--size-target-touch);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
-  }
-
-  .strip .captionError {
-    color: inherit;
-    white-space: normal;
-  }
-
-  .stripDots {
-    display: flex;
-    gap: 0.3125rem;
-  }
-
-  .stripDots > span {
-    inline-size: 0.4375rem;
-    block-size: 0.4375rem;
-    border-radius: var(--radius-pill);
-    background-color: currentcolor;
-    transition: inline-size var(--motion-indicator) var(--easing-standard);
-    scale: 0.75;
-  }
-
-  .stripDots > [data-active] {
-    inline-size: 1.25rem;
-    scale: 1;
-  }
-
-  .stripMain {
+  .makeMain,
+  .isMain {
     display: inline-flex;
+    flex: none;
     gap: var(--space-1);
     align-items: center;
+  }
+
+  /* El área para el dedo crece sin mover lo de abajo. */
+  .makeMain {
     min-block-size: var(--size-target-touch);
+    margin-block: -0.75rem;
     padding: 0;
     border: 0;
     background: none;
     color: inherit;
     font: inherit;
-    font-weight: var(--font-weight-bold);
-  }
-
-  button.stripMain {
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.25em;
     cursor: pointer;
   }
 
-  /* En el teléfono no cabe «Foto 2 de 6»: queda para lectores de pantalla. */
-  @media (width < 64rem) {
-    .captionPosition {
-      position: absolute;
-      inline-size: var(--border-width-thin);
-      block-size: var(--border-width-thin);
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
+  .captionDots {
+    display: flex;
+    gap: var(--space-1-5);
+    margin-inline-start: auto;
+  }
+
+  .captionDots > span {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-soft);
+    transition:
+      inline-size var(--motion-indicator) var(--easing-standard),
+      background-color var(--motion-indicator) var(--easing-standard);
+  }
+
+  .captionDots > [data-active] {
+    inline-size: 1.5rem;
+    background-color: currentcolor;
   }
 
   @media (width >= 64rem) {
-    .caption,
     .dots {
       display: none;
-    }
-
-    .strip {
-      display: flex;
     }
 
     .age {
@@ -307,7 +211,7 @@
   /* ---------- Pestaña Fotos ---------- */
   .sections {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-3-5);
   }
 
   .sections > section {
@@ -316,26 +220,32 @@
 
   .head {
     display: flex;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
     align-items: center;
     justify-content: space-between;
   }
 
   .headTitle {
-    font-size: var(--font-size-24);
+    padding-inline-start: var(--space-2);
+    font-size: 1.375rem;
     font-weight: var(--font-weight-bold);
+    line-height: 1.15;
   }
 
   .headCount {
+    padding-inline-start: var(--space-2);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-semibold);
   }
 
   .sectionTitle {
     margin-block-end: var(--space-3);
+    padding: var(--space-1-5) 0 0 var(--space-2);
     font-size: var(--font-size-20);
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
   }
 
   .years,
@@ -396,80 +306,59 @@
   }
 
   .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2);
+    grid-template-columns: repeat(auto-fill, minmax(min(46%, 9.375rem), 1fr));
+    gap: var(--space-3);
+  }
+
+  .grid > li {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    line-height: var(--line-height-130);
   }
 
   .day {
-    display: block;
-    margin-block-start: 0.1875rem;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
+    margin-block-start: var(--space-1-5);
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
+  }
+
+  .ageThen {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
     text-align: center;
   }
 
   /* Bajo la fecha, para no tapar la foto. */
   .mark {
-    display: flex;
-    gap: var(--space-1);
-    align-items: center;
-    justify-content: center;
-    color: var(--color-text-link);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .filter {
     display: inline-flex;
-    gap: var(--space-1-5);
+    gap: 0.3125rem;
     align-items: center;
-    min-block-size: 2.75rem;
-    padding: 0 var(--space-4);
-    border: var(--border-width-control) solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    font-family: inherit;
-    font-size: inherit;
+    padding: var(--space-0-5) var(--space-2-5);
+    border-radius: 0.8125rem;
+    background-color: var(--color-highlight-soft);
+    color: var(--color-highlight-text);
+    font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
-    cursor: pointer;
-    transition:
-      background-color var(--motion-tab-in) var(--easing-standard),
-      color var(--motion-tab-in) var(--easing-standard);
-  }
-
-  .filter > svg {
-    --icon-size: 1.1875rem;
-  }
-
-  .filter[aria-pressed="true"] {
-    border-color: var(--color-brand-primary);
-    background-color: var(--color-accent-violet);
-    color: var(--color-text-link);
   }
 
   .none {
     display: grid;
     gap: var(--space-3);
-    justify-items: center;
-    padding: var(--space-6) var(--space-5);
-    border-radius: var(--radius-card);
-    background-color: var(--color-tile-amber);
-    color: var(--color-text-on-accent);
+    justify-items: start;
+    padding: var(--space-6);
+    border-radius: 2.5rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-secondary);
     font-weight: var(--font-weight-semibold);
-    text-align: center;
   }
 
   .noneTitle {
-    font-size: var(--font-size-24);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-19);
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
   }
 
   /* Montoncito: dos hojas asoman detrás de la portada (la más lejana primero). */
@@ -514,15 +403,11 @@
     padding: 0;
     overflow: hidden;
     border: 0;
-    border-radius: 1.625rem;
+    border-radius: 1.875rem;
   }
 
   .months :is(.thumb, .add, .blank) {
     border-radius: 1.125rem;
-  }
-
-  .grid :is(.thumb, .add, .blank) {
-    border-radius: 1.25rem;
   }
 
   .thumb {
@@ -578,9 +463,9 @@
     gap: var(--space-3);
     justify-items: start;
     padding: var(--space-4);
-    border-radius: var(--radius-card);
-    background-color: var(--color-tile-amber);
-    color: var(--color-text-on-accent);
+    border-radius: 2.5rem;
+    background-color: var(--color-highlight-soft);
+    color: var(--color-highlight-text);
     font-weight: var(--font-weight-semibold);
   }
 
@@ -597,11 +482,6 @@
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
 
-    .grid {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: var(--space-3);
-    }
-
     .invite {
       grid-template-columns: auto minmax(0, 1fr) auto;
       gap: var(--space-4);
@@ -610,18 +490,6 @@
   }
 
   @media (width >= 64rem) {
-    .headTitle {
-      font-size: var(--font-size-28);
-    }
-
-    .sectionTitle {
-      font-size: var(--font-size-24);
-    }
-
-    .invite .sectionTitle {
-      font-size: var(--font-size-20);
-    }
-
     .years {
       grid-auto-columns: 10.25rem;
       gap: var(--space-4);
@@ -631,13 +499,6 @@
     .months {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       gap: var(--space-2-5);
-    }
-  }
-
-  /* Columna angosta: los puntos no caben entre la fecha y la principal */
-  @media (width < 75rem) {
-    .stripDots {
-      display: none;
     }
   }
 }

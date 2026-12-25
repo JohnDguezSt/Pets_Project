@@ -6,9 +6,15 @@ import styles from "./Carved.module.css";
 
 /** Cuánto tarda en abrirse o cerrarse la muesca de una pieza que aparece o se va. */
 const NOTCH_MS = 260;
+/** Cuánto tarda la pestaña activa en deslizarse, con la curva del bloque. */
+const TAB_MS = 280;
+/** Radio de la curva hacia afuera que une la pestaña activa con el bloque. */
+const TAB_CURVE = 22;
 
 type CarvedProps = {
   as?: "section" | "nav" | "div";
+  /** Recorta con la forma al hijo directo `data-photo` (una foto) en lugar de pintar el bloque de color. */
+  mask?: boolean;
   children: ReactNode;
 } & Omit<ComponentProps<"section">, "ref">;
 
@@ -18,19 +24,47 @@ function readLength(style: CSSStyleDeclaration, name: string, rem: number): numb
   return (Number.parseFloat(value) || 0) * (value.endsWith("rem") ? rem : 1);
 }
 
+type Span = readonly [start: number, end: number];
+
+/** Dónde se dibuja ahora la pestaña activa de cada bloque y hacia dónde va. */
+const tabs = new WeakMap<HTMLElement, { drawn: Span; target: Element; frame: number }>();
+
+/** Quita la franja de las pestañas, salvo la activa, que queda unida al bloque. */
+function cutTabs(outline: Point[], bar: HTMLElement, [start, end]: Span, width: number, soft: number): Point[] {
+  const cut = (from: number, to: number) => {
+    // Empieza muy por encima del bloque: solo importan las curvas de abajo.
+    outline = subtract(
+      outline,
+      roundedRect({ x: from, y: -200, width: to - from, height: 200 + bar.offsetHeight + soft - 1 }, TAB_CURVE + soft),
+    );
+  };
+  if (start > 6) cut(-200, start + soft);
+  if (end < width - 6) cut(end - soft, width + 200);
+  return outline;
+}
+
 function carve(host: HTMLElement) {
   const width = host.offsetWidth;
   const height = host.offsetHeight;
   const skin = host.querySelector<SVGSVGElement>(":scope > [data-skin]");
-  if (!width || !height || !skin) return;
+  const photo = host.querySelector<HTMLElement>(":scope > [data-photo]");
+  if (!width || !height || !(skin || photo)) return;
   const style = getComputedStyle(host);
   const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const soft = readLength(style, "--carve-soft", rem);
   const gap = readLength(style, "--carve-gap", rem);
   const radius = readLength(style, "--carve-radius", rem);
+  const bottom = readLength(style, "--carve-radius-bottom", rem);
   const reach = soft + gap;
 
-  let outline = roundedRect({ x: soft, y: soft, width: width - 2 * soft, height: height - 2 * soft }, radius - soft);
+  let outline = roundedRect(
+    { x: soft, y: soft, width: width - 2 * soft, height: height - 2 * soft },
+    radius - soft,
+    bottom ? bottom - soft : undefined,
+  );
+  const bar = host.querySelector<HTMLElement>(":scope > [data-tabs]");
+  const drawn = tabs.get(host)?.drawn;
+  if (bar && drawn) outline = cutTabs(outline, bar, drawn, width, soft);
   for (const piece of host.querySelectorAll<HTMLElement>(":scope > [data-cut]")) {
     const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = piece;
     const open = Number(piece.dataset.notch ?? 1);
@@ -53,10 +87,42 @@ function carve(host: HTMLElement) {
     }
     outline = subtract(outline, cut);
   }
-  skin.style.setProperty("--carve-stroke", `${2 * soft}px`);
   const path = toPath(outline);
-  for (const layer of skin.children) layer.setAttribute("d", path);
+  if (skin) {
+    skin.style.setProperty("--carve-stroke", `${2 * soft}px`);
+    for (const layer of skin.children) layer.setAttribute("d", path);
+  } else if (photo) {
+    const image = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'><path d='${path}' stroke='#000' stroke-width='${2 * soft}' stroke-linejoin='round'/></svg>`;
+    photo.style.maskImage = `url("data:image/svg+xml,${encodeURIComponent(image)}")`;
+  }
   host.dataset.carved = "";
+}
+
+/** Lleva la curva a la pestaña activa: deslizándose si cambió, o de una vez si solo cambió el tamaño. */
+function followTab(host: HTMLElement) {
+  const target = host.querySelector<HTMLElement>(':scope > [data-tabs] [aria-selected="true"]');
+  if (!target) return;
+  const to: Span = [target.offsetLeft, target.offsetLeft + target.offsetWidth];
+  const state = tabs.get(host);
+  if (!state || state.target === target) {
+    if (state?.frame) return;
+    tabs.set(host, { drawn: to, target, frame: 0 });
+    return;
+  }
+  cancelAnimationFrame(state.frame);
+  const from = state.drawn;
+  const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : TAB_MS;
+  let start: number | undefined;
+  const step = (now: number) => {
+    start ??= now;
+    const progress = Math.min(1, (now - start) / duration);
+    const eased = 1 - (1 - progress) ** 3;
+    const drawn: Span = [from[0] + (to[0] - from[0]) * eased, from[1] + (to[1] - from[1]) * eased];
+    if (!host.isConnected) return;
+    tabs.set(host, { drawn, target, frame: progress < 1 ? requestAnimationFrame(step) : 0 });
+    carve(host);
+  };
+  tabs.set(host, { drawn: from, target, frame: requestAnimationFrame(step) });
 }
 
 /**
@@ -66,10 +132,12 @@ function carve(host: HTMLElement) {
  *
  * Quien lo usa define en su clase `--carve-fill`, `--carve-radius`,
  * `--carve-gap` (aire con la pieza), `--carve-soft` (suavidad de las puntas) y,
- * si lleva borde, `--carve-line`. Hasta que se calcula la forma se ve el mismo
+ * si hacen falta, `--carve-radius-bottom` (arco: otro radio abajo) y
+ * `--carve-line` (borde). Un hijo directo `data-tabs` es una barra de pestañas:
+ * la que tiene `aria-selected` queda unida al bloque. Hasta que se calcula la forma se ve el mismo
  * bloque sin recortes.
  */
-export function Carved({ as, className, children, ...rest }: CarvedProps) {
+export function Carved({ as, mask = false, className, children, ...rest }: CarvedProps) {
   const ref = useRef<HTMLElement>(null);
   const Tag = (as ?? "section") as "section";
 
@@ -77,19 +145,25 @@ export function Carved({ as, className, children, ...rest }: CarvedProps) {
   useLayoutEffect(() => {
     const host = ref.current;
     if (!host) return;
-    const observer = new ResizeObserver(() => carve(host));
+    const draw = () => {
+      followTab(host);
+      carve(host);
+    };
+    const observer = new ResizeObserver(draw);
     observer.observe(host);
-    for (const piece of host.querySelectorAll(":scope > [data-cut]")) observer.observe(piece);
-    carve(host);
+    for (const piece of host.querySelectorAll(':scope > [data-cut], :scope > [data-tabs] [aria-selected="true"]')) observer.observe(piece);
+    draw();
     return () => observer.disconnect();
   });
 
   return (
-    <Tag {...rest} ref={ref} className={className ? `${styles.carved} ${className}` : styles.carved}>
-      <svg data-skin className={styles.skin} aria-hidden="true" focusable="false">
-        <path className={styles.line} />
-        <path className={styles.fill} />
-      </svg>
+    <Tag {...rest} ref={ref} data-mask={mask || undefined} className={className ? `${styles.carved} ${className}` : styles.carved}>
+      {mask ? null : (
+        <svg data-skin className={styles.skin} aria-hidden="true" focusable="false">
+          <path className={styles.line} />
+          <path className={styles.fill} />
+        </svg>
+      )}
       {children}
     </Tag>
   );
