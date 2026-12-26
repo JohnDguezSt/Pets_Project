@@ -104,7 +104,7 @@ export function DateFields({
         options={PRECISIONS.map((value) => ({ value, label: t.precisions[value] }))}
       />
       {date ? (
-        <div key={precision} className="enterCalm">
+        <div key={precision} className={`${styles.date} enterCalm`}>
           {date}
         </div>
       ) : null}

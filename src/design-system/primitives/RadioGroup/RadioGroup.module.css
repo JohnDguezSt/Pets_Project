@@ -201,9 +201,9 @@
     place-items: center;
     inline-size: 3.125rem;
     block-size: 3.125rem;
-    border: var(--border-width-field) dashed var(--color-tint-strong);
+    border: var(--border-width-field) dashed var(--color-action-primary-bg);
     border-radius: var(--radius-pill);
-    background-color: var(--color-tint);
+    background-color: var(--color-surface-card);
     color: var(--color-text-primary);
     transition: border-color var(--motion-indicator);
   }

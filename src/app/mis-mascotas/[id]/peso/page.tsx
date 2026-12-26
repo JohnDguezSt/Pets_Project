@@ -65,7 +65,7 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
     date: record.occurredOn,
     value: gramsTo(record.weight!.grams, unit),
     label: formatWeight({ ...record.weight!, unit, value: gramsTo(record.weight!.grams, unit) }),
-    day: formatRecordDate(record.occurredOn, record.precision),
+    day: formatRecordDate(record.occurredOn, record.precision, "short"),
     month: formatAxisMonth(record.occurredOn),
   }));
   const years = [weights.at(-1), last].map((record) => record?.occurredOn.slice(0, 4) ?? "");
@@ -81,7 +81,7 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
             <BigNumber value={formatWeight(last.weight).replace(/ \S+$/, "")}>
               {t.units[unit]}
               <br />
-              {t.weightPage.on(formatRecordDate(last.occurredOn, last.precision))}
+              {t.weightPage.on(formatRecordDate(last.occurredOn, last.precision, "short"))}
             </BigNumber>
           ) : (
             <div>
@@ -145,7 +145,7 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
               action={recordWeightHere.bind(null, animal.id)}
               today={today}
               initialValues={{ unit }}
-              previousWeight={last?.weight ? t.previousWeight(formatWeight(last.weight), formatRecordDate(last.occurredOn, "day")) : undefined}
+              previousWeight={last?.weight ? t.previousWeight(formatWeight(last.weight), formatRecordDate(last.occurredOn, "day", "short")) : undefined}
             />
           </Block>
         ) : null}
@@ -188,7 +188,7 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
                     return (
                       <tr key={record.id}>
                         <td>
-                          <Link href={recordHref(record)}>{formatRecordDate(record.occurredOn, record.precision)}</Link>
+                          <Link href={recordHref(record)}>{formatRecordDate(record.occurredOn, record.precision, "short")}</Link>
                         </td>
                         <td>{formatWeight(record.weight!)}</td>
                         <td>{before ? weightChange(before, record).signed : t.weightPage.firstOne}</td>

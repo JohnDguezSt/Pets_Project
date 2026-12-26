@@ -90,7 +90,6 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await page.getByRole("button", { name: "Agregar documento" }).click();
   await sinViolaciones(page);
   await elegirArchivos(page, /Elegir fotos/, [await foto("1.jpg"), await foto("2.jpg", "#36aaa3")]);
-  await expect(page).toHaveURL(/\/documentos\/nuevo\?tipo=cartilla$/);
   await expect(page.getByRole("radio", { name: "Cartilla" })).toBeChecked();
   await expect(page.getByText("2 de 10.")).toBeVisible();
   // Una cartilla no pide nombre ni fecha.
@@ -153,7 +152,7 @@ test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", a
   await page.goto(`/mis-mascotas/${id}`);
   await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("link", { name: /Documento/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Documento de Luna" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Registrar para Luna" }).getByRole("button", { name: "Documento", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   // Un archivo que no es foto ni PDF se explica y no rompe nada.
   await elegirArchivos(page, /Elegir fotos/, [{ name: "roto.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no es foto") }]);
@@ -222,7 +221,7 @@ test("PDF: se comprime y pierde sus datos ocultos sin tocar el texto", async ({ 
   await page.setViewportSize(TELEFONO);
   await abrirPestana(page, id);
   await page.getByRole("button", { name: "Agregar documento" }).click();
-  await elegirArchivos(page, /Elegir un PDF/, [pdf("analisis.pdf", original)]);
+  await elegirArchivos(page, /Elegir PDF/, [pdf("analisis.pdf", original)]);
   await expect(page.getByText(/«analisis\.pdf» traía archivos adjuntos/)).toBeVisible();
   await page.getByRole("radio", { name: "Estudio" }).check();
   await page.getByRole("button", { name: "Guardar documento" }).click();
@@ -255,10 +254,10 @@ test("PDF con contraseña o demasiado pesado: se avisa antes de guardar", async 
   const enorme = await PDFDocument.create();
   enorme.catalog.set(PDFName.of("Peso"), enorme.context.register(enorme.context.stream(randomBytes(5 * 1024 * 1024))));
   const pesado = Buffer.from(await enorme.save());
-  await elegirArchivos(page, /Elegir un PDF/, [pdf("pesado.pdf", pesado)]);
+  await elegirArchivos(page, /Arrastra aquí|Agregar otra|Elegir PDF/, [pdf("pesado.pdf", pesado)]);
   await expect(page.getByText(/«pesado\.pdf» pesa 5(\.\d)? MB aun comprimido/)).toBeVisible();
 
-  await elegirArchivos(page, /Elegir un PDF/, [pdf("cerrado.pdf", cerrado)]);
+  await elegirArchivos(page, /Arrastra aquí|Agregar otra|Elegir PDF/, [pdf("cerrado.pdf", cerrado)]);
   await expect(page.getByText(/«cerrado\.pdf» tiene firma o contraseña.*conservará sus datos ocultos/)).toBeVisible();
   await page.getByRole("radio", { name: "Estudio" }).check();
   await page.getByRole("button", { name: "Guardar documento" }).click();
@@ -271,7 +270,7 @@ test("otra cuenta no ve el documento ni su archivo, aunque tenga el enlace", asy
   await crearCuentaConfirmada(a, correoDePrueba("documentos-a"));
   const id = await registrarMascota(a, { nombre: "Privada", especie: "Perro" });
   await a.goto(`/mis-mascotas/${id}/documentos/nuevo`);
-  await elegirArchivos(a, /Elegir fotos/, [await foto("receta.jpg")]);
+  await elegirArchivos(a, /Arrastra aquí/, [await foto("receta.jpg")]);
   await a.getByRole("button", { name: "Guardar documento" }).click();
   await a.getByRole("button", { name: /Receta del/ }).click();
   const src = (await a.getByRole("img", { name: "Hoja 1 de 1" }).getAttribute("src"))!;

@@ -228,17 +228,18 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
       {wizard ? (
           <ActionBar
             show="phone"
+            // Con `key`: si React reusara el botón, tocar «Omitir» enviaría el formulario.
             start={
               step === 1 ? (
                 <FormLink look="quiet" href={back}>
                   {cancel}
                 </FormLink>
               ) : step < LAST_STEP ? (
-                <FormButton look="quiet" onClick={skip}>
+                <FormButton key="skip" look="quiet" onClick={skip}>
                   {t.skipStep}
                 </FormButton>
               ) : photo ? null : (
-                <FormButton look="quiet" type="submit">
+                <FormButton key="later" look="quiet" type="submit">
                   {t.photoNotNow}
                 </FormButton>
               )

@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { registrarMascota, subirFoto, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Alergias y ficha en PDF (hito 4, PR D) contra Supabase LOCAL. La vista
@@ -145,17 +145,14 @@ test("muchas vacunas siguen en otra hoja; otra cuenta no puede hacer la ficha", 
     });
   }
   // Con foto: la ficha la lleva como JPEG nuevo, sin los metadatos de la original.
-  await page.goto(`/mis-mascotas/${id}/foto`);
-  await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles({
-    name: "foto.jpg",
-    mimeType: "image/jpeg",
-    buffer: await sharp({ create: { width: 900, height: 600, channels: 3, background: "#2f7d5b" } })
+  await subirFoto(
+    page,
+    id,
+    await sharp({ create: { width: 900, height: 600, channels: 3, background: "#2f7d5b" } })
       .jpeg()
       .withExif({ IFD0: { Make: "CamaraPrueba" } })
       .toBuffer(),
-  });
-  await page.getByRole("button", { name: "Guardar foto" }).click();
-  await page.waitForURL((url) => !url.pathname.endsWith("/foto"));
+  );
 
   await page.goto(`/mis-mascotas/${id}/ficha`);
   await expect(page.getByRole("link", { name: /Ver completa, 2 hojas/ })).toBeVisible();

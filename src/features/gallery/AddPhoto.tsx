@@ -2,7 +2,7 @@
 
 import { type ReactNode, useRef } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, ToastArea, useToast } from "@/design-system/patterns";
+import { Alert } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { savePhoto } from "@/features/animals/photo-actions";
 import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
@@ -24,8 +24,7 @@ type AddPhotoProps = {
 
 /** Abre directo la cámara o las fotos del dispositivo: una se encuadra en su ventana; varias se revisan juntas (AddMany). */
 export function AddPhoto({ animalId, milestone, look, label, className, children }: AddPhotoProps) {
-  const { name, addMany, showAdded } = useGallery();
-  const { toast, notify } = useToast();
+  const { name, addMany, showAdded, notify } = useGallery();
   const input = useRef<HTMLInputElement>(null);
   const open = () => input.current?.click();
   const t = getMessages().gallery;
@@ -71,7 +70,6 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
         }}
       />
       {picker.element}
-      <ToastArea toast={toast} />
       {picker.failed ? <Alert tone="danger" announce="polite" title={getMessages().animalForm.page.photoUnreadable} /> : null}
       {look === "icon" ? (
         <button type="button" className={className} aria-label={t.addPhoto} onClick={open}>

@@ -327,7 +327,7 @@ async function Profile({
             suggestions={suggestions}
             previousWeight={
               lastWeight?.weight
-                ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day"))
+                ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))
                 : undefined
             }
             documents={{

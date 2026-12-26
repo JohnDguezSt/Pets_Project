@@ -12,6 +12,10 @@
     align-items: start;
   }
 
+  .date {
+    max-inline-size: 24rem;
+  }
+
   /* Solo el año, con la opción de decir más. */
   .brief {
     display: grid;

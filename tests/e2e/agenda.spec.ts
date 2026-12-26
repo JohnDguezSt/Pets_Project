@@ -165,7 +165,7 @@ test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya es
     .single();
   expect((await supabase.rpc("mark_dose", { p_dose_id: dosis!.id, p_status: "given" })).error).toBeNull();
   await page.getByRole("button", { name: "Marcar como hecho: Gotas" }).click();
-  const ya = page.getByRole("alertdialog", { name: "Esta toma ya está registrada" });
+  const ya = page.getByRole("dialog", { name: "Esta toma ya está registrada" });
   await expect(ya).toBeVisible();
   await sinViolaciones(page);
   await ya.getByRole("button", { name: "No, dejarla como estaba" }).click();

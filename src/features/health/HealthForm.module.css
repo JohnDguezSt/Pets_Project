@@ -7,7 +7,7 @@
 
   .fields {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15.625rem, 34%)), 1fr));
     gap: 1.125rem var(--space-5);
     align-items: start;
   }

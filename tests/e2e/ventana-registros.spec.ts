@@ -35,7 +35,7 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
   await expect(ventana(page).getByLabel(/Clínica o veterinario/)).toHaveValue("Clínica Patitas");
   await nombre.fill("rab");
   await page.getByRole("option", { name: "Rabia", exact: true }).click();
-  await elegirFecha(page, "Fecha de aplicación", "2026-03-12");
+  await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-03-12");
   await elegirFecha(page, /^Próxima fecha/, "2027-03-12");
 
   // Cambiar de pestaña o cerrar sin querer no borra lo escrito.
@@ -54,7 +54,7 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
 
   // Las invitaciones del Resumen abren la misma ventana.
   await page.getByRole("link", { name: /Anota su peso/ }).click();
-  await ventana(page).getByLabel("Peso", { exact: true }).fill("12.1");
+  await ventana(page).getByRole("textbox", { name: "Peso", exact: true }).fill("12.1");
   await ventana(page).getByRole("button", { name: "Guardar peso" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Peso guardado." })).toBeVisible();
   await expect(ventana(page)).toBeHidden();
@@ -65,16 +65,16 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
   await ventana(page).getByRole("button", { name: "Peso", exact: true }).click();
   await expect(ventana(page).getByText(/^El anterior fue 12\.1 kg, el /)).toBeVisible();
   await ventana(page).getByRole("button", { name: "Nota", exact: true }).click();
-  await ventana(page).getByLabel("¿Qué quieres anotar?").fill("Comió menos.");
-  await ventana(page).getByRole("button", { name: "Usar solo mes o año" }).click();
+  await ventana(page).getByLabel("¿Qué pasó?").fill("Comió menos.");
+  await ventana(page).getByRole("button", { name: "¿No sabes el día? Usa solo mes o año" }).click();
   await expect(ventana(page).getByRole("combobox", { name: "Mes" })).toBeVisible();
   await sinViolaciones(page);
   await ventana(page).getByRole("button", { name: "Cancelar" }).click();
   await expect(ventana(page)).toBeHidden();
   await abrir(page);
   await ventana(page).getByRole("button", { name: "Nota", exact: true }).click();
-  await expect(ventana(page).getByLabel("¿Qué quieres anotar?")).toHaveValue("");
-  await ventana(page).getByLabel("¿Qué quieres anotar?").fill("Comió menos.");
+  await expect(ventana(page).getByLabel("¿Qué pasó?")).toHaveValue("");
+  await ventana(page).getByLabel("¿Qué pasó?").fill("Comió menos.");
   await ventana(page).getByRole("button", { name: "Guardar nota" }).click();
   await expect(page.getByRole("link", { name: /Última nota.*Comió menos/ })).toBeVisible();
 
@@ -112,10 +112,15 @@ test("documento: se sueltan o eligen las hojas y queda en su pestaña", async ({
   await expect(page.getByRole("button", { name: /Receta de Nala/ })).toBeVisible();
 });
 
-test("en el teléfono sigue abriendo sus pantallas", async ({ page }) => {
-  const id = await perfil(page, "ventana-telefono");
+test("en el teléfono abre la misma ventana, desde abajo", async ({ page }) => {
+  await perfil(page, "ventana-telefono");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Registro rápido" }).click();
-  await page.getByRole("dialog", { name: "¿Qué quieres registrar?" }).getByRole("link", { name: /^Peso/ }).click();
-  await expect(page).toHaveURL(new RegExp(`${id}/registrar/peso$`));
+  await page.getByRole("dialog", { name: "¿Qué quieres registrar?" }).getByRole("link", { name: "Peso" }).click();
+  await expect(ventana(page).getByRole("button", { name: "Guardar peso" })).toBeVisible();
+  await expect.poll(async () => {
+    const caja = (await ventana(page).boundingBox())!;
+    return Math.round(caja.y + caja.height);
+  }).toBe(844);
+  await sinViolaciones(page);
 });

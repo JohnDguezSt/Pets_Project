@@ -393,7 +393,7 @@
     border-radius: 2.75rem;
   }
 
-  @media (width < 21.875rem) {
+  @media (width < 23.4375rem) {
     .title {
       font-size: var(--font-size-26);
     }

@@ -78,29 +78,22 @@ test("foto: agregar, cambiar y quitar; nadie más la puede ver", async ({ page, 
   await crearCuentaConfirmada(page, correoDePrueba("foto-cuenta"));
   await page.goto("/cuenta/perfil");
   const foto = page.locator('main img[src^="/fotos/cuenta/"]').filter({ visible: true }).first();
-  const subir = async (enlace: string, color: string, enVentana: boolean) => {
+  const subir = async (boton: string, color: string) => {
     const buffer = await sharp({ create: { width: 900, height: 600, channels: 3, background: color } }).jpeg().toBuffer();
-    const archivo = { name: "foto.jpg", mimeType: "image/jpeg", buffer };
-    if (enVentana) {
-      // Escritorio: se elige y encuadra en una ventana, sin cambiar de pantalla.
-      const selector = page.waitForEvent("filechooser");
-      await page.getByRole("link", { name: enlace }).click();
-      await (await selector).setFiles(archivo);
-      await expect(page.getByRole("dialog", { name: "Encuadra la foto" })).toBeVisible();
-      await sinViolaciones(page);
-    } else {
-      await page.getByRole("link", { name: enlace }).click();
-      await expect(page).toHaveURL(/\/cuenta\/foto$/);
-      await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles(archivo);
-    }
+    // Se elige y encuadra en una ventana, en cualquier tamaño.
+    const selector = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: boton }).filter({ visible: true }).click();
+    await (await selector).setFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
+    await expect(page.getByRole("dialog", { name: "Encuadrar foto" })).toBeVisible();
+    await sinViolaciones(page);
     await expect(page.getByText("Círculo").filter({ visible: true })).toBeVisible();
     await expect(page.getByText("Tarjeta", { exact: true }).filter({ visible: true })).toHaveCount(0);
-    await page.getByRole("button", { name: enVentana ? "Usar esta foto" : "Guardar foto" }).click();
+    await page.getByRole("button", { name: "Usar foto" }).click();
     await expect(page.getByText("Tu foto se guardó.")).toBeVisible();
     return (await foto.getAttribute("src"))!;
   };
 
-  const primera = await subir("Agregar foto", "#36aaa3", true);
+  const primera = await subir("Agregar foto", "#36aaa3");
   const respuesta = await page.request.get(primera);
   expect(respuesta.ok()).toBe(true);
   expect(respuesta.headers()["cache-control"]).toContain("private");
@@ -116,14 +109,14 @@ test("foto: agregar, cambiar y quitar; nadie más la puede ver", async ({ page, 
   const escritorio = page.viewportSize()!;
   await page.setViewportSize(TELEFONO);
   await page.goto("/cuenta/perfil");
-  const segunda = await subir("Cambiar foto", "#ffad32", false);
+  const segunda = await subir("Cambiar foto", "#ffad32");
   await page.setViewportSize(escritorio);
   expect(segunda).not.toBe(primera);
   expect((await page.request.get(primera)).status()).toBe(404);
 
   await page.getByRole("button", { name: "Quitar foto" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Quitar foto" }).click();
-  await expect(page.getByRole("link", { name: "Agregar foto" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Agregar foto" })).toBeVisible();
   await expect(page.locator('img[src^="/fotos/cuenta/"]').filter({ visible: true })).toHaveCount(0);
   expect((await page.request.get(segunda)).status()).toBe(404);
 });
@@ -198,8 +191,8 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
     nombre: "Max",
     especie: "Perro",
     nacimiento: async (p) => {
-      await p.getByRole("radio", { name: "La fecha exacta" }).check();
-      await elegirFecha(p, "Fecha de nacimiento", `${Number(hoy.slice(0, 4)) - 3}${hoy.slice(4)}`);
+      await p.getByRole("radio", { name: "Fecha exacta" }).check();
+      await elegirFecha(p, "Fecha", `${Number(hoy.slice(0, 4)) - 3}${hoy.slice(4)}`);
     },
   });
   await page.goto("/cuenta/avisos");

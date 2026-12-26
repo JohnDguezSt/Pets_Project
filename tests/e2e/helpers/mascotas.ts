@@ -30,38 +30,73 @@ export type Alta = {
 /** Tamaño de teléfono: ahí «Registrar mascota» va por pasos. */
 export const TELEFONO = { width: 412, height: 839 };
 
+/** Toca «Seguir» y espera el siguiente paso. */
+export async function seguir(page: Page, paso: number) {
+  await page.getByRole("button", { name: "Seguir" }).filter({ visible: true }).click();
+  await enPaso(page, paso);
+}
+
+export async function enPaso(page: Page, paso: number) {
+  await expect(page.getByText(`Paso ${paso} de 5`).filter({ visible: true })).toBeVisible();
+}
+
+/** Omite un paso opcional y espera el siguiente. */
+export async function omitir(page: Page, paso: number) {
+  await page.getByRole("button", { name: "Omitir", exact: true }).filter({ visible: true }).click();
+  await enPaso(page, paso);
+}
+
 /**
- * Recorre «Registrar mascota» por pasos, en tamaño de teléfono, hasta guardar
- * (paso 4), y regresa al tamaño que tenía. Devuelve el identificador.
+ * Recorre «Registrar mascota» por pasos, en tamaño de teléfono, sin foto y
+ * hasta «¡Listo!», y regresa al tamaño que tenía. Devuelve el identificador.
  */
 export async function registrarMascota(page: Page, alta: Alta): Promise<string> {
   const antes = page.viewportSize();
   await page.setViewportSize(TELEFONO);
   await page.goto("/mis-mascotas/nueva");
-  await page.getByRole("button", { name: "Empezar" }).click();
   await page.getByLabel("Nombre").filter({ visible: true }).fill(alta.nombre);
   await page.getByRole("radio", { name: alta.especie, exact: true }).check();
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByText("Paso 2 de 5").filter({ visible: true })).toBeVisible();
+  await seguir(page, 2);
   if (alta.nacimiento) {
     await alta.nacimiento(page);
-    await page.getByRole("button", { name: "Continuar" }).click();
+    await seguir(page, 3);
   } else {
-    await page.getByRole("button", { name: "Omitir este paso" }).click();
+    await omitir(page, 3);
   }
-  await expect(page.getByText("Paso 3 de 5").filter({ visible: true })).toBeVisible();
   if (alta.datos) await alta.datos(page);
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByText("Paso 4 de 5").filter({ visible: true })).toBeVisible();
+  await seguir(page, 4);
   if (alta.identidad) {
     await alta.identidad(page);
-    await page.getByRole("button", { name: "Guardar y seguir" }).click();
+    await seguir(page, 5);
   } else {
-    await page.getByRole("button", { name: "Omitir este paso" }).click();
+    await omitir(page, 5);
   }
-  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/foto\?alta=1$/);
+  await page.getByRole("button", { name: "Por ahora no" }).click();
+  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\/listo\?aviso=alta$/);
   if (antes) await page.setViewportSize(antes);
   return new URL(page.url()).pathname.split("/")[2]!;
+}
+
+/** En la ventana de encuadre: usa la foto tal como llega y espera a que se guarde. */
+export async function usarFoto(page: Page) {
+  const ventana = page.getByRole("dialog", { name: "Encuadrar foto" });
+  await expect(ventana.getByRole("group", { name: "Encuadre de la foto" })).toBeVisible();
+  await ventana.getByRole("button", { name: "Usar foto" }).click();
+  await expect(ventana).toBeHidden();
+}
+
+/** Agrega una foto desde la pestaña Fotos; con `festejo` («2 años»), dentro de él. */
+export async function subirFoto(page: Page, id: string, buffer: Buffer, festejo?: string) {
+  await page.goto(`/mis-mascotas/${id}?vista=fotos`);
+  await page.waitForLoadState("networkidle");
+  if (festejo) {
+    await page.getByRole("button", { name: "Festejos" }).click();
+    await page.getByRole("button", { name: `Agregar foto de ${festejo}` }).first().click();
+  }
+  const campo = page.locator(festejo ? '[data-testid="add-photo-sheet"]' : '[data-testid="add-photo-tab"], [data-testid="add-photo-memory"]');
+  await campo.first().setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
+  await usarFoto(page);
+  await expect(page.locator("[aria-live]").filter({ hasText: "Foto guardada" })).toBeVisible();
 }
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -73,7 +108,7 @@ export function nombreDeMes(mes: number) {
 }
 
 /** Elige una opción en una lista propia (Select): abre el campo y toca la opción. */
-export async function elegir(page: Page, etiqueta: string, opcion: string) {
+export async function elegir(page: Page, etiqueta: string | RegExp, opcion: string) {
   await page.getByLabel(etiqueta, { exact: true }).filter({ visible: true }).click();
   await page.getByRole("listbox").filter({ visible: true }).getByRole("option", { name: opcion, exact: true }).click();
 }

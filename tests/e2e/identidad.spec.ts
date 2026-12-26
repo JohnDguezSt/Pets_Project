@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { omitir, registrarMascota, seguir, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Raza, señas particulares y microchip contra Supabase LOCAL. Crean cuentas con
@@ -15,18 +15,17 @@ test.use({ timezoneId: "America/Mazatlan" });
 
 const campo = (page: Page, nombre: string | RegExp) => page.getByLabel(nombre).filter({ visible: true });
 const raza = (page: Page) => page.getByRole("combobox", { name: /^Raza/ });
-const microchip = (page: Page) => campo(page, /^Número de microchip/);
+const microchip = (page: Page) => campo(page, /^Microchip/);
 
 test("alta con raza, señas y microchip: se ven en el perfil y se copian", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await crearCuentaConfirmada(page, correoDePrueba("identidad"));
   await page.setViewportSize(TELEFONO);
   await page.goto("/mis-mascotas/nueva");
-  await page.getByRole("button", { name: "Empezar" }).click();
   await campo(page, "Nombre").fill("Luna");
 
   // La pregunta depende de la especie.
-  await expect(campo(page, /^(Raza|Variedad)/)).toHaveCount(0);
+  await expect(campo(page, /^Raza/)).toBeDisabled();
   await page.getByRole("radio", { name: "Otro animal" }).check();
   await expect(campo(page, /^(Raza|Variedad)/)).toHaveCount(0);
   await page.getByRole("radio", { name: "Ave", exact: true }).check();
@@ -46,17 +45,18 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   await expect(page.getByText("Paso 1 de 5").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
 
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await page.getByRole("button", { name: "Omitir este paso" }).click();
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByText("Paso 4 de 5 · Señas y microchip (opcional)").filter({ visible: true })).toBeFocused();
+  await seguir(page, 2);
+  await omitir(page, 3);
+  await seguir(page, 4);
+  await expect(page.locator("p").filter({ hasText: "Paso 4 de 5", visible: true })).toBeFocused();
   await campo(page, /^Señas particulares/).fill("Mancha blanca\nOreja doblada");
   await expect(page.getByText("27/300").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
 
   // Número incompleto: se explica y lo escrito sigue ahí.
   await microchip(page).fill("123");
-  await page.getByRole("button", { name: "Guardar y seguir" }).click();
+  await seguir(page, 5);
+  await page.getByRole("button", { name: "Por ahora no" }).click();
   await expect(microchip(page)).toBeFocused();
   await expect(microchip(page)).toHaveAccessibleDescription(/son 15 dígitos, o 9 o 10 caracteres/);
   await expect(campo(page, /^Señas particulares/)).toHaveValue("Mancha blanca\nOreja doblada");
@@ -66,8 +66,9 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   await microchip(page).fill("900-000000123456");
   await microchip(page).blur();
   await expect(microchip(page)).toHaveValue("900 0000 0012 3456");
-  await page.getByRole("button", { name: "Guardar y seguir" }).click();
-  await expect(page).toHaveURL(/\/foto\?alta=1$/);
+  await seguir(page, 5);
+  await page.getByRole("button", { name: "Por ahora no" }).click();
+  await expect(page).toHaveURL(/\/listo\?aviso=alta$/);
 
   const id = new URL(page.url()).pathname.split("/")[2]!;
   await page.goto(`/mis-mascotas/${id}`);
@@ -95,15 +96,15 @@ test("omitir el paso guarda sin señas ni microchip; después se agregan desde e
   await crearCuentaConfirmada(page, correoDePrueba("identidad-omitir"));
   await page.setViewportSize(TELEFONO);
   await page.goto("/mis-mascotas/nueva");
-  await page.getByRole("button", { name: "Empezar" }).click();
   await campo(page, "Nombre").fill("Kira");
   await page.getByRole("radio", { name: "Gato", exact: true }).check();
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await page.getByRole("button", { name: "Omitir este paso" }).click();
-  await page.getByRole("button", { name: "Continuar" }).click();
+  await seguir(page, 2);
+  await omitir(page, 3);
+  await seguir(page, 4);
   await microchip(page).fill("123");
-  await page.getByRole("button", { name: "Omitir este paso" }).click();
-  await expect(page).toHaveURL(/\/foto\?alta=1$/);
+  await omitir(page, 5);
+  await page.getByRole("button", { name: "Por ahora no" }).click();
+  await expect(page).toHaveURL(/\/listo\?aviso=alta$/);
 
   const id = new URL(page.url()).pathname.split("/")[2]!;
   await page.goto(`/mis-mascotas/${id}`);

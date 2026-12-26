@@ -133,9 +133,6 @@
     --color-tile-teal: var(--color-teal-100);
     --color-tile-violet: var(--theme-tint);
 
-    /* Días con dosis en el tablero de tratamientos */
-    --color-pet-teal-bg: var(--color-teal-300);
-
     /* Fondos de mascota sin foto: la inicial va en tinta */
     --color-placeholder-1: var(--color-amber-400);
     --color-placeholder-2: var(--color-teal-400);
@@ -150,25 +147,14 @@
     --color-memory-deep: var(--color-night-700);
     --color-memory-text: var(--color-ink-0);
     --color-altar-wall: var(--color-night-850); /* pared del altar */
-    --color-altar-glow-far: var(--color-night-820); /* luz sobre la pared, de lejos a cerca */
-    --color-altar-glow-mid: var(--color-night-780);
-    --color-altar-glow-near: var(--color-night-740);
     --color-altar-frame: var(--color-wood-500);
     --color-altar-frame-mat: var(--color-wood-200);
-    --color-altar-frame-back: var(--color-teal-100);
     --color-altar-ledge: var(--color-violet-350); /* canto de la repisa */
     --color-altar-cloth: var(--color-violet-700);
-    --color-altar-trim: var(--color-amber-400);
-    --color-altar-years: var(--color-amber-100);
     --color-adopted-bg: var(--color-blue-650); /* bloque de adoptados */
     --color-adopted-soft: var(--color-blue-150);
     --color-adopted-wall: var(--color-blue-200); /* pared de adoptados */
-    --color-adopted-photo: var(--color-blue-100); /* fondo de quien no tiene foto */
-    --color-adopted-line: var(--color-blue-250);
-    --color-adopted-ink: var(--color-blue-700); /* sello y botones */
     --color-adopted-ink-hover: var(--color-blue-800);
-    --color-adopted-panel: var(--color-blue-600); /* zócalo */
-    --color-adopted-peg: var(--color-wood-500);
     --color-confetti-1: var(--color-amber-400);
     --color-confetti-2: var(--color-teal-400);
     --color-confetti-3: var(--color-violet-250);
@@ -181,7 +167,6 @@
 
     /* Aviso de datos pendientes: tono suave de la combinación, distinto del ámbar de marca */
     --color-pending-bg: var(--theme-tint);
-    --color-pending-border: var(--theme-action);
     --color-pending-text: var(--color-night-900);
 
     /* Etiqueta de función futura («Pronto»): neutra */
@@ -198,9 +183,6 @@
     --color-glass-bg: rgb(23 23 43 / 80%);
     --color-glass-bg-solid: var(--color-night-900);
     --color-glass-text: var(--color-ink-0);
-    --color-glass-text-secondary: #dedde8;
-    --color-glass-action-bg: var(--color-ink-0);
-    --color-glass-action-text: var(--color-night-900);
     --blur-glass: 14px;
 
     /* Etiqueta sólida sobre foto (especie en la tarjeta, botones redondos) */
@@ -278,12 +260,10 @@
     --text-caption-weight: var(--font-weight-semibold);
     --text-hint-size: var(--font-size-15);
     --text-field-size: var(--font-size-17);
-    --text-small-size: var(--font-size-12);
     --text-tiny-size: var(--font-size-11);
     --text-button-size: var(--font-size-17);
     --text-button-weight: var(--font-weight-bold);
     --text-field-weight: var(--font-weight-semibold);
-    --text-page-title-size: var(--font-size-32);
     --text-page-title-size-lg: clamp(2rem, 1.2rem + 2.5vw, 3.25rem);
     --text-caption-line-height: var(--line-height-140);
     --text-data-weight: var(--font-weight-semibold);
@@ -303,26 +283,20 @@
      * (sin colores con transparencia).
      */
     --color-cropper-stage: var(--color-night-900);
-    --color-cropper-frame: var(--color-ink-0);
     --color-cropper-guide: var(--color-ink-0);
-    --color-cropper-focus: var(--color-blue-300);
     --color-cropper-track: var(--color-ink-200);
     --color-cropper-fill: var(--theme-action);
     --color-cropper-preview-bg: var(--color-teal-100);
-    --filter-cropper-outside: brightness(0.42) saturate(0.7);
-    --size-cropper-stage-lg: 27.5rem;
     --size-cropper-knob: 1.75rem;
     --size-cropper-track: 0.375rem;
     --border-width-cropper-frame: 3px;
     --size-choice-row: 4.5rem;
-    --size-photo-current-lg: 26.25rem;
     --size-button: var(--size-13-5);
     --size-avatar-edit: var(--size-33);
     --size-target-min: var(--size-6);
     --size-target-touch: var(--size-11);
     --size-content-max: 72rem;
     --size-reading-max: 68ch;
-    --size-thumb: var(--size-16);
     --size-round-button: var(--size-12);
     --size-check: 1.75rem; /* casillas y opciones redondas */
     --size-popover-list: var(--size-75); /* alto máximo de una lista abierta */
@@ -350,7 +324,6 @@
     --shadow-popover: 0 var(--space-1-5) 0 var(--color-border-subtle);
 
     /* Campo con su lista o calendario abierto: el borde pasa a 2 px sin mover el texto */
-    --shadow-field-open: none;
 
     /* Movimiento */
     --duration-fast: var(--duration-100);
@@ -418,7 +391,6 @@
     --layer-toast: 500;
 
     /* Proporciones de imagen (doc. 20 §8) [PENDIENTE] confirmar con fotos reales */
-    --aspect-card: 3 / 4;
     --aspect-card-featured: 5 / 4;
     --aspect-hero: 1 / 1;
     --aspect-hero-wide: 4 / 5;

@@ -49,6 +49,8 @@ export type GalleryValue = {
   /** Las que se acaban de agregar: llevan «Nueva». */
   added: ReadonlySet<string>;
   showAdded: (ids: string[]) => void;
+  /** Aviso breve; vive aquí porque la hoja desde la que se agrega se cierra. */
+  notify: (content: string) => void;
   setTrack: (element: HTMLDivElement | null) => void;
   choose: (id: string) => void;
   choosing: boolean;

@@ -46,14 +46,14 @@ test("peso: se registra junto a la gráfica, sin salir de la pantalla", async ({
   // Lo que falta se marca aquí mismo.
   const guardar = page.getByRole("button", { name: "Guardar peso" });
   await guardar.click();
-  await expect(page.getByLabel("Peso en kg")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("textbox", { name: "Peso" })).toHaveAttribute("aria-invalid", "true");
 
   for (const [veces, valor] of ["11.2", "11.6", "12.1"].entries()) {
-    await page.getByLabel("Peso en kg").fill(valor);
+    await page.getByRole("textbox", { name: "Peso" }).fill(valor);
     await guardar.click();
     await expect(page.getByRole("table").getByRole("row")).toHaveCount(veces + 2);
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}/peso`));
-    await expect(page.getByLabel("Peso en kg")).toHaveValue("");
+    await expect(page.getByRole("textbox", { name: "Peso" })).toHaveValue("");
   }
   await expect(page.getByRole("status").filter({ hasText: "Peso guardado." })).toBeVisible();
   await expect(page.getByRole("img", { name: /Peso de Nala de/ })).toBeVisible();

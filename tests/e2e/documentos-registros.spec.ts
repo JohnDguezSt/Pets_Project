@@ -35,12 +35,12 @@ async function comoPersona(correo: string) {
   return { supabase, vacuna };
 }
 
-async function elegirFoto(page: Page) {
+async function elegirFoto(page: Page, boton = /Elegir fotos/) {
   const buffer = await sharp({ create: { width: 900, height: 1200, channels: 3, background: "#e8e2d4" } })
     .jpeg()
     .toBuffer();
   const selector = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: /Elegir fotos/ }).click();
+  await page.getByRole("button", { name: boton }).click();
   await (await selector).setFiles([{ name: "hoja.jpg", mimeType: "image/jpeg", buffer }]);
 }
 
@@ -71,9 +71,9 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
 
   // Desde la vacuna: el formulario llega con ella elegida y al guardar se regresa a su detalle.
   await page.goto(`/mis-mascotas/${id}/registros/${rabia}`);
-  await expect(page.getByText("Sin documento adjunto")).toBeVisible();
+  await expect(page.getByText("Sin documento")).toBeVisible();
   await sinViolaciones(page);
-  await page.getByRole("button", { name: "Adjuntar documento" }).click();
+  await page.getByRole("button", { name: "Adjuntar", exact: true }).click();
   await elegirFoto(page);
   await expect(page).toHaveURL(new RegExp(`/documentos/nuevo\\?registro=${rabia}$`));
   await expect(campoRegistro(page)).toHaveText(/Rabia · 12 mar 2026/);
@@ -85,7 +85,7 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
   await page.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page).toHaveURL(new RegExp(`/registros/${rabia}\\?documento=`));
   await expect(page.getByRole("status").filter({ hasText: "Documento guardado." })).toBeVisible();
-  await expect(page.getByText("Con documento adjunto")).toBeVisible();
+  await expect(page.getByText("Tiene un documento")).toBeVisible();
   await expect(page.getByRole("button", { name: /Certificado de rabia/ })).toBeVisible();
   await sinViolaciones(page);
 
@@ -118,7 +118,7 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
   await expect(ventana).toContainText("El registro «Tratamiento: Amoxicilina 250 mg» se queda.");
   await ventana.getByRole("button", { name: "Eliminar" }).click();
   await expect(page.getByRole("button", { name: /Certificado de rabia/ })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Adjuntar documento" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Adjuntar", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Amoxicilina 250 mg" })).toBeVisible();
 });
 
@@ -136,7 +136,7 @@ test("lo anulado o de otra mascota no se puede elegir", async ({ page }) => {
 
   // Un enlace con el registro de otra mascota se ignora.
   await page.goto(`/mis-mascotas/${max}/documentos/nuevo?registro=${deLuna}`);
-  await elegirFoto(page);
+  await elegirFoto(page, /Arrastra aquí/);
   await expect(campoRegistro(page)).toHaveText("Ninguno");
   await campoRegistro(page).click();
   await expect(page.getByRole("option", { name: /Rabia/ })).toBeVisible();
@@ -145,6 +145,6 @@ test("lo anulado o de otra mascota no se puede elegir", async ({ page }) => {
 
   // Desde la anulada ya no se adjunta nada nuevo.
   await page.goto(`/mis-mascotas/${max}/registros/${anulada}`);
-  await expect(page.getByRole("heading", { level: 2, name: "Parvovirus" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Adjuntar documento" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: /Parvovirus$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Adjuntar", exact: true })).toHaveCount(0);
 });

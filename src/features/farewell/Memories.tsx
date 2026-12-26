@@ -104,7 +104,15 @@ function ByYear<T extends { name: string; year: string | null }>({
   return (
     <>
       <div className={styles.tools}>
-        <NameSearch value={query} found={found.length} onChange={setQuery} />
+        <NameSearch
+          value={query}
+          found={found.length}
+          onChange={(value) => {
+            setQuery(value);
+            // Se busca entre todos, no solo en el año elegido.
+            setYear(ALL);
+          }}
+        />
         <Chips
           label={t.years}
           options={[{ value: ALL, label: t.allYears }, ...byYear(items).map((group) => ({ value: group.year ?? UNDATED, label: group.year ?? t.noDate }))]}

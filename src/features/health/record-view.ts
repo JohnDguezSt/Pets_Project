@@ -1,5 +1,5 @@
 import type { DocumentView } from "@/features/documents/views";
-import { getMessages, locale } from "@/i18n";
+import { getMessages } from "@/i18n";
 import type { HealthRecord, HealthRecordVersion } from "@/server/health";
 import { formatRecordDate, recordTitle } from "./format";
 import { type HealthFormValues, valuesFromRecord } from "./form-state";
@@ -33,7 +33,7 @@ export function recordViews(
 ): RecordView[] {
   const t = getMessages().health;
   const instant = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(iso));
+    formatRecordDate(new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone }).format(new Date(iso)), "day", "short");
 
   return records.map((record) => {
     const { kind } = record;
@@ -69,8 +69,8 @@ export function recordRows({
 }: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight">) {
   const t = getMessages().health;
   return [
-    { label: kind === "vaccine" ? t.detail.applied : t.detail.date, value: formatRecordDate(occurredOn, precision) },
-    vaccine?.nextDueOn ? { label: t.detail.next, value: formatRecordDate(vaccine.nextDueOn, "day") } : null,
+    { label: kind === "vaccine" ? t.detail.applied : t.detail.date, value: formatRecordDate(occurredOn, precision, "short") },
+    vaccine?.nextDueOn ? { label: t.detail.next, value: formatRecordDate(vaccine.nextDueOn, "day", "short") } : null,
     vaccine ? { label: t.detail.clinic, value: vaccine.administeredBy ?? t.detail.notRecorded } : null,
     weight ? { label: t.detail.method, value: t.methods[weight.method] } : null,
     note && kind !== "note" ? { label: t.detail.note, value: note } : null,

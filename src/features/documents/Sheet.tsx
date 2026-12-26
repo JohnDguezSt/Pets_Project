@@ -32,7 +32,17 @@ type SheetProps = Heading & {
 const FootContext = createContext<HTMLElement | null>(null);
 
 /** Encabezado y contenido, iguales en la ventana y en la página que la sustituye. */
-function Frame({ title, kicker, icon, lead, tone, titleId, close, children }: Heading & { titleId: string; close: ReactNode; children: ReactNode }) {
+function Frame({
+  title,
+  kicker,
+  icon,
+  lead,
+  tone,
+  titleId,
+  as: Title = "h2",
+  close,
+  children,
+}: Heading & { titleId: string; as?: "h1" | "h2"; close: ReactNode; children: ReactNode }) {
   return (
     <>
       <Carved as="div" className={styles.head} data-tone={tone}>
@@ -42,10 +52,10 @@ function Frame({ title, kicker, icon, lead, tone, titleId, close, children }: He
               <Icon name={icon} />
             </span>
           ) : null)}
-        <h2 id={titleId} className={styles.title}>
+        <Title id={titleId} className={styles.title}>
           {kicker ? <span className={styles.kicker}>{kicker} </span> : null}
           {title}
-        </h2>
+        </Title>
         {close}
       </Carved>
       {children}
@@ -130,6 +140,7 @@ export function WindowPage({ back, children, ...heading }: Heading & { back: { h
       <Frame
         {...heading}
         titleId={useId()}
+        as="h1"
         close={
           <Link href={back.href} data-cut="pill" className={styles.close} aria-label={back.label}>
             <Icon name="x" />

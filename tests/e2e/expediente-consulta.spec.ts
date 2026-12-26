@@ -101,34 +101,34 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
 
   // Detalle y corrección: la versión anterior queda guardada.
   await page.goto(`/mis-mascotas/${id}/registros/${peso}`);
-  await expect(page.getByRole("heading", { level: 2, name: "24 kg" })).toBeVisible();
-  await expect(page.getByText("Registrado por ti el")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /24 kg$/ })).toBeVisible();
+  await expect(page.getByText(/^Lo registraste tú el /)).toBeVisible();
   await expect(page.getByText("Sin correcciones")).toBeVisible();
   await sinViolaciones(page);
   await page.getByRole("link", { name: "Corregir" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Corregir peso" })).toBeVisible();
-  const valor = page.getByLabel("Peso", { exact: true });
+  await expect(page.getByRole("heading", { level: 1, name: "Corregir 24 kg" })).toBeVisible();
+  const valor = page.getByRole("textbox", { name: "Peso", exact: true });
   await expect(valor).toHaveValue("24");
   await valor.fill("24.1");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(page.getByRole("status")).toHaveText(/Corrección guardada/);
-  await expect(page.getByRole("heading", { level: 2, name: "24.1 kg" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /24\.1 kg$/ })).toBeVisible();
   await expect(page.getByText("Corregido 1 vez")).toBeVisible();
   await page.getByText("Ver versión anterior").click();
   await expect(page.getByText(/Versión 1 · reemplazada el/)).toBeVisible();
-  await expect(page.getByText(/^24 kg ·/)).toBeVisible();
+  await expect(page.getByText("24 kg", { exact: true })).toBeVisible();
 
   // Anular: pide motivo, sale del Resumen y queda en el Historial.
   await page.goto(`/mis-mascotas/${id}/registros/${parvo}`);
   await page.getByRole("button", { name: "Anular" }).click();
-  const dialogo = page.getByRole("dialog", { name: "¿Anular este registro?" });
+  const dialogo = page.getByRole("dialog", { name: "¿Anular esta vacuna?" });
   await expect(dialogo).toBeVisible();
   await dialogo.getByRole("button", { name: "Anular registro" }).click();
   await expect(dialogo.getByText("Elige un motivo.").first()).toBeVisible();
   await dialogo.getByRole("radio", { name: "Era de otra mascota" }).check();
   await sinViolaciones(page);
   await dialogo.getByRole("button", { name: "Anular registro" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Registro anulado\./);
+  await expect(page.getByRole("status")).toHaveText(/Registro anulado/);
   await expect(page.getByText(/Era de otra mascota\. Anulado el/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Corregir" })).toHaveCount(0);
 
@@ -147,14 +147,14 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
 
   // Gráfica de peso: 3 pesos o más, con tabla.
   await page.goto(`/mis-mascotas/${id}/peso`);
-  await expect(page.getByRole("img", { name: /Peso de Max de 10 de junio de 2026 a 2 de diciembre de 2026/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Peso de Max de 10 jun 2026 a 2 dic 2026/ })).toBeVisible();
   await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
   await expect(page.getByRole("cell", { name: "~22.8 kg" })).toBeVisible();
   await sinViolaciones(page);
 
   // La vacuna con próxima fecha sigue en su detalle.
   await page.goto(`/mis-mascotas/${id}/registros/${rabia}`);
-  await expect(page.getByText("12 de marzo de 2027")).toBeVisible();
+  await expect(page.getByText("12 mar 2027")).toBeVisible();
 });
 
 test("corregir: la vacuna llega con lo guardado y valida igual que al registrar", async ({ page }) => {
@@ -168,10 +168,9 @@ test("corregir: la vacuna llega con lo guardado y valida igual que al registrar"
 
   await page.goto(`/mis-mascotas/${id}/registros/${vacuna}/corregir`);
   await expect(page.getByRole("combobox", { name: "Vacuna" })).toHaveValue("Triple felina");
-  await expect(page.getByLabel("Mi veterinario indicó la próxima fecha")).toBeChecked();
-  await elegirFecha(page, "Próxima fecha", "2026-05-01");
+  await elegirFecha(page, /^Próxima fecha/, "2026-05-01");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
-  await expect(page.getByRole("combobox", { name: "Próxima fecha" })).toHaveAccessibleDescription(/posterior a la aplicación/);
+  await expect(page.getByRole("combobox", { name: /^Próxima fecha/ })).toHaveAccessibleDescription(/posterior a la aplicación/);
 });
 
 test("otra cuenta no ve el peso ni el detalle, aunque tenga el enlace", async ({ browser }) => {
@@ -242,5 +241,5 @@ test("Inicio: próximos cuidados con las vacunas indicadas, de todas las mascota
   await sinViolaciones(page);
   await cuidados.nth(1).click();
   await page.getByRole("dialog", { name: "Rabia" }).getByRole("link", { name: "Ver su expediente" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Rabia" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Rabia$/ })).toBeVisible();
 });
