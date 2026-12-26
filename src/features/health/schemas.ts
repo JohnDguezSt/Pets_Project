@@ -19,7 +19,7 @@ export type HealthInput = {
   occurredOn: string;
   precision: Precision;
   note: string | null;
-  details: Record<string, string | number | null>;
+  details: Record<string, string | number | boolean | null>;
 };
 
 export type HealthParse =
@@ -122,6 +122,7 @@ export function parseHealthForm(
     }
     details.vaccine_name = name.value;
     details.next_due_on = next;
+    details.next_due_suggested = next !== null && values.nextSuggested === true;
     details.administered_by = by.value;
   }
 
@@ -164,6 +165,7 @@ export function readHealthForm(formData: FormData): HealthFormValues {
     dateYear: get("date_year"),
     hasNext: formData.get("has_next") === "on",
     nextDue: get("next_due"),
+    nextSuggested: formData.get("next_suggested") === "on",
     administeredBy: get("administered_by"),
     note: get("note"),
     value: get("value"),

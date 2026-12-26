@@ -55,7 +55,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   const ventana = page.getByRole("dialog", { name: "Registrar para Max" });
   const nombre = ventana.getByRole("combobox", { name: "Vacuna" });
   await nombre.fill("rab");
-  await page.getByRole("option", { name: "Rabia", exact: true }).click();
+  await page.getByRole("option", { name: "Rabia" }).click();
   await expect(nombre).toHaveValue("Rabia");
   await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-03-12");
   await elegirFecha(page, /^Próxima fecha/, "2027-03-12");

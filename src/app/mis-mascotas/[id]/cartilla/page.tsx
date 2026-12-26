@@ -21,6 +21,7 @@ import { RegisterWindow } from "@/features/health/RegisterWindow";
 import { summarize } from "@/features/health/summary";
 import { AppShell } from "@/features/shell/AppShell";
 import { VetNames } from "@/features/vets/VetField";
+import { vaccineAid } from "@/features/health/vaccine-aid";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -70,7 +71,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
   const latest = saved?.sheets.map((sheet) => sheet.createdAt).toSorted().at(-1);
   const room = animal.canKeep && (saved?.sheets.length ?? 0) < MAX_SHEETS;
   const vaccines = records.filter((record) => record.kind === "vaccine" && record.status === "active");
-  const suggestions = health.vaccineSuggestions[animal.careGroup] ?? health.vaccineSuggestions.otros ?? [];
+  const aid = vaccineAid(animal, records);
   const placeholders = placeholderTitles(today);
   const { lastWeight } = summarize(records, today);
   const notice = {
@@ -180,7 +181,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
             documents.filter((item) => item.recordId === recordId).map((item) => documentView(item, today, linkable)),
         })}
         today={today}
-        suggestions={suggestions}
+        aid={aid}
         placeholders={placeholders}
         canEdit={animal.canEdit}
         documents={animal.canKeep ? "add" : "read"}
@@ -191,7 +192,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
             name={animal.name}
             photoUrl={animal.photoUrl}
             today={today}
-            suggestions={suggestions}
+            aid={aid}
             previousWeight={
               lastWeight?.weight
                 ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))

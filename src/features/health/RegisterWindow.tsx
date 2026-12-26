@@ -15,6 +15,7 @@ import { type HealthKind, kindBySlug } from "./form-state";
 import { HealthForm } from "./HealthForm";
 import { registerOptions } from "./register-options";
 import styles from "./RegisterWindow.module.css";
+import type { VaccineAid } from "./vaccine-aid";
 
 type Tab = HealthKind | "document";
 type Open = (tab: Tab, documentKind?: DocumentKind) => boolean;
@@ -59,7 +60,7 @@ export function RegisterWindow({
   name,
   photoUrl,
   today,
-  suggestions,
+  aid,
   previousWeight,
   documents,
   saved,
@@ -71,7 +72,7 @@ export function RegisterWindow({
   photoUrl: string | null;
   /** «Hoy» de la persona (AAAA-MM-DD). */
   today: string;
-  suggestions: readonly string[];
+  aid?: VaccineAid;
   /** «El anterior fue 12.1 kg, el 10 de diciembre.» */
   previousWeight?: string;
   documents: { hasCard: boolean; links: SelectItem[]; placeholders: Record<DocumentKind, string> };
@@ -154,7 +155,7 @@ export function RegisterWindow({
         kind={kind}
         action={fromCard && kind === "vaccine" ? recordVaccineHere.bind(null, animalId) : recordHealth.bind(null, animalId, kind)}
         today={today}
-        suggestions={suggestions}
+        aid={aid}
         previousWeight={previousWeight}
         cancel={finish}
         hidden={hidden}

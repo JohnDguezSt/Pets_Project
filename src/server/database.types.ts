@@ -259,14 +259,14 @@ isOneToOne: false
                   ]
                 },"health_record_vaccines": {
                   Row: {
-                    "administered_by": string | null,"next_due_on": string | null,"record_id": string,"vaccine_name": string
+                    "administered_by": string | null,"next_due_on": string | null,"next_due_suggested": boolean,"record_id": string,"vaccine_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "administered_by"?: string | null,"next_due_on"?: string | null,"record_id": string,"vaccine_name": string
+                    "administered_by"?: string | null,"next_due_on"?: string | null,"next_due_suggested"?: boolean,"record_id": string,"vaccine_name": string
                   }
                   Update: {
-                    "administered_by"?: string | null,"next_due_on"?: string | null,"record_id"?: string,"vaccine_name"?: string
+                    "administered_by"?: string | null,"next_due_on"?: string | null,"next_due_suggested"?: boolean,"record_id"?: string,"vaccine_name"?: string
                   }
                   Relationships: [
                     {

@@ -1,0 +1,97 @@
+@layer components {
+  .next {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .next > [aria-live]:empty {
+    display: none;
+  }
+
+  /* La sugerencia: tarjeta blanca sobre el bloque de color del formulario */
+  .card {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-photo);
+    background-color: var(--color-surface-card);
+    outline: none;
+  }
+
+  .card[data-tone="done"] {
+    background-color: var(--color-tile-teal);
+  }
+
+  .card[data-tone="past"] {
+    background-color: var(--color-highlight-soft);
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .title,
+  .date,
+  .kicker {
+    display: block;
+  }
+
+  .title {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .date {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-26);
+    line-height: 1.2;
+  }
+
+  .kicker,
+  .note,
+  .hint {
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .hint {
+    padding-inline: var(--space-2);
+    color: var(--color-text-secondary);
+  }
+
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .answers > * {
+    flex: 1 1 auto;
+  }
+
+  .source,
+  .link {
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .source {
+    color: var(--color-text-link);
+  }
+
+  .link {
+    justify-self: start;
+    min-block-size: 2rem;
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--text-hint-size);
+    cursor: pointer;
+  }
+}
