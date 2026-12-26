@@ -46,8 +46,9 @@ export type GalleryValue = {
   pick: (target: PickTarget) => void;
   /** Varias a la vez, para la galería o para un festejo («birthday-2»). */
   addMany: (files: File[], milestone: string | null) => void;
-  /** Las que se acaban de agregar juntas: todas llevan «Nueva». */
+  /** Las que se acaban de agregar: llevan «Nueva». */
   added: ReadonlySet<string>;
+  showAdded: (ids: string[]) => void;
   setTrack: (element: HTMLDivElement | null) => void;
   choose: (id: string) => void;
   choosing: boolean;

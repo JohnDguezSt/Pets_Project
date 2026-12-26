@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button, DatePicker } from "@/design-system/primitives";
-import { changePhotoDate, deleteGalleryPhoto } from "@/features/animals/photo-actions";
+import { changePhotoDate, deleteGalleryPhoto, savePhoto } from "@/features/animals/photo-actions";
+import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { getMessages } from "@/i18n";
 import type { PhotoView } from "./gallery-context";
 import type { PickTarget } from "./PhotoPicker";
@@ -80,6 +80,23 @@ export function PhotoViewer({
   const many = photos.length > 1;
   const slides = photos.length > 0 ? photos : photo ? [photo] : [];
   const position = Math.max(0, index);
+
+  // La nueva reemplaza a la que se ve, y sigue abierta.
+  const reframer = useFormPhoto({
+    source: photo?.full,
+    name,
+    onPhoto: async (draft) => {
+      if (!photo) return null;
+      const formData = new FormData();
+      appendPhoto(formData, draft);
+      const result = await savePhoto(animalId, draft.reframe ? { replaces: photo.id } : {}, formData);
+      URL.revokeObjectURL(draft.url);
+      if (!result.ok) return result.message;
+      setPanel(null);
+      onShow(result.photoId);
+      return null;
+    },
+  });
 
   const latest = useRef(position);
   /** Ancho con el que se colocó la pista: si cambia, su scroll no es de la persona. */
@@ -310,10 +327,13 @@ export function PhotoViewer({
           </h2>
           {lastPanel === "options" ? (
             <>
-              <Link href={`/mis-mascotas/${animalId}/foto?foto=${photo.id}&encuadrar=1`} className={styles.option} onClick={closePanel}>
+              <button type="button" className={styles.option} disabled={reframer.opening} onClick={reframer.start}>
                 <Icon name="crop" />
-                {t.reframe}
-              </Link>
+                <span>
+                  {reframer.opening ? getMessages().animalPhoto.opening : t.reframe}
+                  {reframer.failed ? <small role="alert">{getMessages().animalPhoto.reframeFailed}</small> : null}
+                </span>
+              </button>
               <button
                 type="button"
                 className={styles.option}
@@ -412,6 +432,7 @@ export function PhotoViewer({
           )}
         </div>
       </dialog>
+      {reframer.element}
     </>
   );
 }

@@ -5,6 +5,13 @@
     align-content: start;
   }
 
+  .dateParts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+  }
+
   /* Solo el año, con la opción de decir más. */
   .brief {
     display: grid;
@@ -28,13 +35,6 @@
     text-decoration: underline;
     text-underline-offset: 0.25em;
     cursor: pointer;
-  }
-
-  .dateParts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-4);
-    align-items: start;
   }
 
   /* ---------- Tarjeta con foto o icono: aniversario en Inicio ---------- */
@@ -77,6 +77,11 @@
     flex: 1;
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  .pastDetail {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
   }
 
   .pastName {

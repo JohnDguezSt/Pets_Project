@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useRef, useState, useTransition } from "react";
-import { type PhotoDraft, PhotoWindow } from "./PhotoWindow";
+import { type PhotoDraft, PhotoWindow, type UsePhoto } from "./PhotoWindow";
 import type { PreviewShape } from "./PhotoCropper";
 import { readTakenOn } from "./photo-date";
 import { type EditablePhoto, openPhoto } from "./reduce-photo";
@@ -12,9 +12,8 @@ export type FormPhoto = PhotoDraft & { takenOn: string | null; reframe: boolean 
 /** Tableta y computadora: todo en una página. Igual que en FormShell.module.css. */
 export const isWide = () => window.matchMedia("(width >= 43.75rem)").matches;
 
-/** Marca el envío como página única y le agrega la foto, si hay. Lo lee saveFormPhoto(). */
-export function appendPage(formData: FormData, photo: FormPhoto | null) {
-  formData.set("one_page", "1");
+/** Agrega la foto al envío, si hay. La leen storePhoto() y saveFormPhoto(). */
+export function appendPhoto(formData: FormData, photo: FormPhoto | null) {
   if (!photo) return;
   formData.set("photo", photo.blob, "foto.jpg");
   formData.set("crop", photo.crop);
@@ -27,23 +26,30 @@ export type PhotoPicker = {
   start: () => void;
   /** Elige siempre una foto nueva. */
   choose: () => void;
+  /** Encuadra un archivo que ya se eligió. */
+  open: (file: File) => void;
   opening: boolean;
   failed: boolean;
   /** El campo de archivo y la ventana: van una vez en el formulario. */
   element: ReactNode;
 };
 
-/** Elegir y encuadrar la foto en una ventana, sin salir del formulario. */
+/** Elegir y encuadrar una foto en una ventana, sin salir de donde se está. */
 export function useFormPhoto({
   source,
-  photo,
+  name,
+  photo = null,
   onPhoto,
   previews,
 }: {
   /** Foto guardada que se puede reencuadrar, al editar. */
   source?: string;
-  photo: FormPhoto | null;
-  onPhoto: (photo: FormPhoto) => void;
+  /** De quién es la foto. */
+  name?: string;
+  /** La que espera a que se guarde el formulario. */
+  photo?: FormPhoto | null;
+  /** Si la guarda ahí mismo, la ventana espera y muestra el error que devuelva. */
+  onPhoto: UsePhoto<FormPhoto>;
   /** Dónde se verá la foto; por defecto, los lugares de una mascota. */
   previews?: readonly PreviewShape[];
 }): PhotoPicker {
@@ -64,6 +70,11 @@ export function useFormPhoto({
     });
   };
 
+  const openFile = (file: File) =>
+    show(async () => {
+      const [opened, takenOn] = await Promise.all([openPhoto(file), readTakenOn(file)]);
+      return { opened, takenOn };
+    }, false);
   const choose = () => input.current?.click();
   const start = () => {
     // Con foto guardada se abre directo en el encuadre; ahí mismo se puede elegir otra.
@@ -86,26 +97,25 @@ export function useFormPhoto({
           const file = event.currentTarget.files?.[0];
           // Permite elegir otra vez la misma foto.
           event.currentTarget.value = "";
-          if (!file) return;
-          show(async () => {
-            const [opened, takenOn] = await Promise.all([openPhoto(file), readTakenOn(file)]);
-            return { opened, takenOn };
-          }, false);
+          if (file) openFile(file);
         }}
       />
       <PhotoWindow
         photo={open}
+        name={name}
         opening={opening}
         previews={previews}
         onChooseOther={choose}
         onClose={() => setOpen(null)}
-        onUse={(draft) => {
+        onUse={async (draft) => {
+          const error = await onPhoto({ ...draft, ...origin.current });
+          if (error) return error;
           if (photo) URL.revokeObjectURL(photo.url);
-          onPhoto({ ...draft, ...origin.current });
           setOpen(null);
+          return null;
         }}
       />
     </>
   );
-  return { start, choose, opening, failed, element };
+  return { start, choose, open: openFile, opening, failed, element };
 }

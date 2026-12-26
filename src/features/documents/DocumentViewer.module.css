@@ -1,5 +1,7 @@
 @layer components {
   .viewer {
+    --focus-ring-color: var(--color-menu-text);
+
     inline-size: 100%;
     block-size: 100dvh;
     max-inline-size: none;
@@ -8,6 +10,8 @@
     padding: 0;
     overflow: hidden;
     border: 0;
+    background-color: var(--color-menu-bg);
+    color: var(--color-menu-text);
   }
 
   .layout {
@@ -34,8 +38,8 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-action-disabled-bg);
-    color: var(--color-text-primary);
+    background-color: var(--color-menu-raised);
+    color: var(--color-menu-text);
     cursor: pointer;
     transition: opacity var(--motion-tab-in) var(--easing-standard);
   }
@@ -67,7 +71,7 @@
   }
 
   .detail {
-    color: var(--color-text-secondary);
+    color: inherit;
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-semibold);
   }
@@ -92,10 +96,11 @@
 
   .page {
     display: block;
-    inline-size: 100%;
-    block-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 100%;
     min-block-size: 0;
     object-fit: contain;
+    border-radius: 1.625rem;
     animation: motion-fade-in var(--motion-card-in) var(--easing-standard) both;
   }
 
@@ -151,8 +156,8 @@
     overflow: hidden;
     border: 0;
     border-radius: 0.375rem;
-    background-color: var(--color-action-disabled-bg);
-    color: var(--color-text-primary);
+    background-color: var(--color-menu-raised);
+    color: var(--color-menu-text);
     cursor: pointer;
   }
 

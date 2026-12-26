@@ -158,6 +158,7 @@ export function TreatmentWizard({ action: submit, animal, today, active, initial
       noValidate
     >
       <FormShell
+        progressRef={labelRef}
         title={t.title(animal.name)}
         text={t.page.text}
         back={profile}
@@ -165,7 +166,7 @@ export function TreatmentWizard({ action: submit, animal, today, active, initial
           title: t.stepTitles[step - 1] ?? t.title(animal.name),
           back: step === 1 ? profile : { onClick: () => go(step - 1), label: t.back },
           art: STEP_ICONS[step - 1] ?? "pill",
-          progress: { step, of: LAST_STEP, label: t.step(step, t.stepTitles[step - 1] ?? ""), ref: labelRef },
+          progress: { step, of: LAST_STEP, label: t.step(step, t.stepTitles[step - 1] ?? "") },
         }}
         panel={
           <>

@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: t.form.editTitle, robots: { index: fa
 export default function EditDocumentPage(props: PageProps<"/mis-mascotas/[id]/documentos/[documento]/editar">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<FormLoading />}>
         <EditDocument {...props} />
       </Suspense>
     </AppShell>

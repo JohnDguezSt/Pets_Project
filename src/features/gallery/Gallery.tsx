@@ -111,6 +111,11 @@ export function GalleryProvider({
     pick: setPicking,
     addMany: (files, milestone) => setBatch({ files, milestone }),
     added,
+    showAdded: (ids) => {
+      setAdded(new Set(ids));
+      // Se ve el resultado, no la hoja desde la que se agregaron.
+      setPicking(null);
+    },
     setTrack: (element) => {
       track.current = element;
     },
@@ -170,10 +175,7 @@ export function GalleryProvider({
         today={today}
         onDone={(ids) => {
           setBatch(null);
-          if (ids.length === 0) return;
-          setAdded(new Set(ids));
-          // Se ve el resultado, no la hoja desde la que se agregaron.
-          setPicking(null);
+          if (ids.length > 0) value.showAdded(ids);
         }}
       />
     </GalleryContext>

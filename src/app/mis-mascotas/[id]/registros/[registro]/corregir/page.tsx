@@ -27,7 +27,7 @@ export default function CorrectHealthPage(
 ) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<FormLoading />}>
         <Correct {...props} />
       </Suspense>
     </AppShell>

@@ -59,7 +59,7 @@
     place-items: center;
     inline-size: 5.5rem;
     block-size: 3.875rem;
-    border: 0.15625rem solid var(--color-adopted-bg);
+    border: 0.1563rem solid var(--color-adopted-bg);
     border-radius: 50%;
     outline: var(--border-width-control) solid var(--color-adopted-bg);
     outline-offset: -0.4375rem;

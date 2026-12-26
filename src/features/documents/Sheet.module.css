@@ -68,7 +68,7 @@
     flex: none;
     inline-size: var(--size-14);
     block-size: var(--size-14);
-    border: 0.15625rem solid var(--color-panel-text);
+    border: 0.1563rem solid var(--color-panel-text);
     border-radius: var(--radius-pill);
   }
 
@@ -84,7 +84,7 @@
   .kicker {
     display: block;
     margin-block-end: var(--space-0-5);
-    font-family: var(--font-family-body);
+    font-family: var(--font-family-sans);
     font-size: var(--font-size-15);
     line-height: var(--line-height-130);
   }

@@ -112,14 +112,12 @@ export async function rememberAnimal(prev: RememberFormState, formData: FormData
     p_deceased_precision: died.iso && death.precision !== "none" ? death.precision : undefined,
     p_words: words || undefined,
   });
-  const onePage = formData.get("one_page") === "1";
-  const photoSaved = onePage ? await saveFormPhoto(animalId, formData) : true;
+  const photoSaved = await saveFormPhoto(animalId, formData);
   revalidatePath("/", "layout");
   const memory = `/mis-mascotas/${encodeURIComponent(animalId)}`;
   // Ya se registró: si faltó despedirlo, se termina en su pantalla y no se registra dos veces.
   if (farewellError) redirect(`${memory}/despedir`);
-  if (onePage) redirect(photoSaved ? memory : `${memory}?aviso=guardado-sin-foto`);
-  redirect(`${memory}/foto?alta=1`);
+  redirect(photoSaved ? memory : `${memory}?aviso=guardado-sin-foto`);
 }
 
 async function change(name: "archive_animal" | "restore_animal", animalId: string): Promise<ActionError> {

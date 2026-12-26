@@ -23,7 +23,7 @@ export const metadata: Metadata = { title: t.add, robots: { index: false } };
 export default function NewDocumentPage(props: PageProps<"/mis-mascotas/[id]/documentos/nuevo">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<FormLoading />}>
         <NewDocument {...props} />
       </Suspense>
     </AppShell>

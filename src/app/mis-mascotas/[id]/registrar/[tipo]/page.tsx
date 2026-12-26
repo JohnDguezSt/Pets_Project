@@ -26,7 +26,7 @@ export default function RegisterHealthPage(
 ) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<FormLoading />}>
         <Register {...props} />
       </Suspense>
     </AppShell>

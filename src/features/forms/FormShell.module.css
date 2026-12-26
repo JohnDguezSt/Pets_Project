@@ -57,6 +57,10 @@
     overflow-wrap: anywhere;
   }
 
+  .bandText {
+    font-size: var(--font-size-16);
+  }
+
   .progress {
     display: flex;
     gap: var(--space-1-5);
@@ -279,12 +283,12 @@
     transition: scale var(--motion-press) var(--easing-standard);
   }
 
-  .button:active:not(:disabled) {
-    scale: var(--motion-press-scale);
-  }
-
   .button:disabled {
     cursor: progress;
+  }
+
+  .button:active:not(:disabled) {
+    scale: var(--motion-press-scale);
   }
 
   .button[data-look="main"] {

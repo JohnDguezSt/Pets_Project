@@ -18,12 +18,14 @@ type Phone = {
   /** Lugar de la ilustración 3D; mientras llega, un icono. */
   art: IconName;
   /** Por pasos: barra de avance, y solo se ve el grupo del paso. */
-  progress?: { step: number; of: number; label: string; ref?: Ref<HTMLParagraphElement> };
+  progress?: { step: number; of: number; label: string };
   /** Sin pasos: una línea bajo el título. */
   text?: string;
 };
 
 type FormShellProps = {
+  /** El texto «Paso N de M», para llevarle el foco al cambiar de paso. */
+  progressRef?: Ref<HTMLParagraphElement>;
   /** `ink`: despedida y recuerdos. */
   tone?: "panel" | "ink";
   title: string;
@@ -50,7 +52,7 @@ type FormShellProps = {
  * la vez. Las acciones de celular y tableta van en `ActionBar`. Lo que cambia
  * lo decide el CSS: así no parpadea al cargar.
  */
-export function FormShell({ tone = "panel", title, text, back, phone, panel, panelSplit, panelActions, message, children, foot }: FormShellProps) {
+export function FormShell({ progressRef, tone = "panel", title, text, back, phone, panel, panelSplit, panelActions, message, children, foot }: FormShellProps) {
   const { progress } = phone;
   return (
     <div className={styles.shell} data-tone={tone}>
@@ -63,7 +65,7 @@ export function FormShell({ tone = "panel", title, text, back, phone, panel, pan
           <h1 className={styles.bandTitle}>{phone.title}</h1>
         </div>
         {progress ? (
-          <p ref={progress.ref} tabIndex={-1} className={styles.progress}>
+          <p ref={progressRef} tabIndex={-1} className={styles.progress}>
             {Array.from({ length: progress.of }, (_, index) => (
               <span key={index} className={styles.segment} data-done={index < progress.step || undefined} aria-hidden="true" />
             ))}

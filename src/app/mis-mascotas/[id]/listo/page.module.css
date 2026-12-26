@@ -1,148 +1,79 @@
 @layer components {
-  .wrap {
-    display: grid;
-    flex: 1;
-  }
-
   .page {
-    position: relative;
     display: grid;
-    place-items: center;
-    min-block-size: 100dvb;
-    padding: var(--space-8) var(--space-5);
-    overflow: hidden;
-    isolation: isolate;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    inline-size: 100%;
+    max-inline-size: 27rem;
+    margin-inline: auto;
   }
 
-  .blobAmber,
-  .blobTeal {
-    position: absolute;
-    inline-size: 14.375rem;
-    block-size: 9.375rem;
-  }
+  .band {
+    --carve-fill: var(--color-panel-bg);
+    --carve-radius: 2.5rem;
+    --carve-gap: 0.5625rem;
+    --carve-soft: 1.375rem;
+    --art-width: clamp(7.75rem, 39vw, 11.875rem);
+    --art-depth: 8rem;
 
-  .blobAmber {
-    inset-block-end: -4.375rem;
-    inset-inline-start: -3.75rem;
-  }
-
-  .blobTeal {
-    inset-block-end: -5rem;
-    inset-inline-end: -4.375rem;
-  }
-
-  .center {
-    position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
-    justify-items: center;
-    text-align: center;
-  }
-
-  .art {
-    position: relative;
-  }
-
-  .check {
-    --icon-size: var(--size-16);
-
-    display: grid;
-    place-items: center;
-    inline-size: var(--size-33);
-    block-size: var(--size-33);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-accent-teal);
-    color: var(--color-text-on-accent);
-  }
-
-  .spark {
-    position: absolute;
-    inline-size: 0.375rem;
-    block-size: 1.625rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-accent-amber);
-  }
-
-  .spark1 {
-    inset-block-start: 0;
-    inset-inline-start: -2.125rem;
-    rotate: -40deg;
-  }
-
-  .spark2 {
-    inset-block-start: -1.5rem;
-    inset-inline-start: -0.625rem;
-    rotate: -15deg;
-  }
-
-  .spark3 {
-    inset-block-start: 2.5rem;
-    inset-inline-start: -3rem;
-    rotate: -75deg;
-  }
-
-  .title {
-    margin-block-start: var(--space-2);
-    font-size: 2.5rem;
-    font-weight: var(--font-weight-extrabold);
-  }
-
-  .text {
-    max-inline-size: 26ch;
-    color: var(--color-text-secondary);
+    padding: var(--space-5) var(--space-5) var(--space-6);
+    color: var(--color-panel-text);
     font-weight: var(--font-weight-semibold);
   }
 
-  .actions {
+  .art {
+    --icon-size: 3.75rem;
+
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: var(--art-width);
+    block-size: calc(var(--art-depth) - var(--carve-gap));
+  }
+
+  .head {
     display: grid;
-    gap: var(--space-4);
-    justify-items: center;
-    margin-block-start: var(--space-3);
+    gap: var(--space-1);
+    align-content: center;
+    min-block-size: calc(var(--art-depth) - 0.75rem);
+    padding-inline-end: calc(var(--art-width) - var(--space-3));
   }
 
-  .back {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--size-target-touch);
+  .head > h1 {
+    font-size: 2rem;
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
   }
 
-  /* Escritorio (maqueta, sección 6): tarjeta de tinta centrada junto a la barra lateral */
-  @media (width >= 64rem) {
-    .wrap {
-      place-items: center;
-      padding: var(--space-6);
-    }
+  .head > p {
+    overflow-wrap: anywhere;
+  }
 
-    .page {
-      inline-size: 100%;
-      max-inline-size: 45rem;
-      min-block-size: 32.5rem;
-      padding: var(--space-12);
-      border-radius: 2.5rem;
-    }
+  .photo {
+    --icon-size: 5rem;
 
-    .blobAmber {
-      inline-size: 16.25rem;
-      block-size: 10rem;
-    }
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 1 / 0.92;
+    border-radius: 7.5rem 7.5rem 3rem 3rem;
+    background-color: var(--color-panel-deep);
+  }
 
-    .blobTeal {
-      inline-size: 16.25rem;
-      block-size: 10rem;
-    }
+  .photo > img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
 
-    .title {
-      font-size: 3rem;
-    }
-
-    .text {
-      max-inline-size: 34ch;
-    }
-
-    .actions {
-      display: flex;
-      align-items: center;
-    }
+  .name {
+    font-family: var(--font-family-display);
+    font-size: 1.875rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
   }
 }

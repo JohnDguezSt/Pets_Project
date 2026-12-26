@@ -59,7 +59,7 @@ export async function storePhoto(animalId: string, formData: FormData, options: 
 }
 
 /**
- * Guarda la foto que se agregó en el mismo formulario (escritorio), si la hay.
+ * Guarda la foto que se agregó en el mismo formulario, si la hay.
  * Devuelve false si no se pudo: los datos ya quedaron guardados y se avisa en el perfil.
  */
 export async function saveFormPhoto(animalId: string, formData: FormData): Promise<boolean> {

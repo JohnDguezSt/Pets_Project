@@ -4,7 +4,7 @@ import { type FormEvent, Fragment, useActionState, useEffect, useId, useRef, use
 import { lifeYears } from "@/domain/animals/remembrance";
 import type { AnimalField } from "@/features/animals/form-state";
 import { KindFields, kindErrors } from "@/features/animals/KindFields";
-import { appendPage, type FormPhoto, isWide, useFormPhoto } from "@/features/animals/useFormPhoto";
+import { appendPhoto, type FormPhoto, isWide, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { ActionBar, fieldNote, FormButton, FormGroup, FormLink, FormShell } from "@/features/forms/FormShell";
 import { useFocusResult } from "@/features/forms/useFocusResult";
@@ -100,7 +100,7 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
     next();
   };
   const action = (formData: FormData) => {
-    appendPage(formData, photo);
+    appendPhoto(formData, photo);
     dispatch(formData);
   };
   // Un cuadro después: el calendario y las listas guardan su valor al terminar el evento.
@@ -116,6 +116,7 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
   return (
     <form ref={formRef} action={action} onSubmit={onSubmit} onChange={refresh} onClick={refresh} onKeyUp={refresh} noValidate>
       <FormShell
+        progressRef={labelRef}
         tone="ink"
         title={t.title}
         text={t.text}
@@ -124,7 +125,7 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
           title: t.stepTitles[step - 1] ?? t.title,
           back: step === 1 ? back : { onClick: () => go(step - 1), label: form.previous },
           art: REMEMBER_ICONS[step - 1] ?? "heart",
-          progress: { step, of: REMEMBER_ICONS.length, label: t.step(step, t.stepNames[step - 1] ?? ""), ref: labelRef },
+          progress: { step, of: REMEMBER_ICONS.length, label: t.step(step, t.stepNames[step - 1] ?? "") },
         }}
         panel={<MemoryCard pet={live} url={photo?.url} picker={picker} />}
         panelActions={

@@ -5,7 +5,7 @@ import { type FormEvent, type KeyboardEvent, type ReactNode, useActionState, use
 import { Icon, type IconName } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
 import { Checkbox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
-import { ageFrom, parseCivilDate } from "@/domain/animals/age";
+import { ageFrom, type DatePrecision, parseCivilDate } from "@/domain/animals/age";
 import { formatMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { ActionBar, fieldNote, footLink, FormButton, FormGroup, FormLink, FormShell, fullField } from "@/features/forms/FormShell";
@@ -18,7 +18,7 @@ import { formatAge } from "./format-age";
 import { KindFields, kindErrors, OptionalLabel } from "./KindFields";
 import { LiveCard, type LivePet, PhotoField } from "./LiveCard";
 import { quickPickIcon } from "./species-icon";
-import { appendPage, type FormPhoto, isWide, useFormPhoto } from "./useFormPhoto";
+import { appendPhoto, type FormPhoto, isWide, useFormPhoto } from "./useFormPhoto";
 import styles from "./AnimalForm.module.css";
 
 type FieldsProps = {
@@ -32,9 +32,9 @@ type AnimalFormProps = FieldsProps & {
   action: (state: AnimalFormState, formData: FormData) => Promise<AnimalFormState>;
   /**
    * `create`: en celular va por pasos (1 nombre, especie y raza, 2 nacimiento,
-   * 3 sexo y esterilización, 4 señas y microchip; se guarda al terminar el 4 y
-   * la foto, el 5, va en su pantalla). `edit`: todo junto, con los datos
-   * cargados. En tableta y computadora los dos son la misma página.
+   * 3 sexo y esterilización, 4 señas y microchip, 5 foto) y todo se guarda al
+   * final. `edit`: todo junto, con los datos cargados. En tableta y
+   * computadora los dos son la misma página.
    */
   mode: "create" | "edit";
   /** Datos guardados, al editar. */
@@ -46,11 +46,12 @@ type AnimalFormProps = FieldsProps & {
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
 const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, alerts: 4, microchip: 4 };
 
-/** Último paso del formulario: ahí se guarda. La foto (paso 5) va en otra pantalla. */
-const LAST_STEP = 4;
-const STEPS = 5;
+/** Señas y microchip. */
+const IDENTITY_STEP = 4;
+/** La foto: ahí se guarda todo. */
+const LAST_STEP = 5;
 /** Lugar de la ilustración de cada paso. */
-const STEP_ART: readonly IconName[] = ["pawPrint", "cake", "venusAndMars", "copy"];
+const STEP_ART: readonly IconName[] = ["pawPrint", "cake", "venusAndMars", "copy", "camera"];
 
 export function AnimalForm({ catalog, today, action: submit, mode, initialValues, page }: AnimalFormProps) {
   const t = getMessages().animalForm;
@@ -62,7 +63,9 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   const [moved, setMoved] = useState(false);
   const [live, setLive] = useState(() => describe(initialValues ?? {}, catalog, today));
   const [photo, setPhoto] = useState<FormPhoto | null>(null);
-  const picker = useFormPhoto({ source: page?.photo?.source, photo, onPhoto: setPhoto });
+  const picker = useFormPhoto({ source: page?.photo?.source, name: live.name, photo, onPhoto: setPhoto });
+  /** Se omitieron las señas y el microchip: lo escrito ahí no cuenta. */
+  const [noIdentity, setNoIdentity] = useState(false);
   const [clientErrors, setClientErrors] = useState<Partial<Record<AnimalField, string>>>({});
   const [seenAttempt, setSeenAttempt] = useState(state.attempt);
 
@@ -75,7 +78,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
     setMoved(false);
     if (wizard) {
       const fields = Object.keys(state.fieldErrors ?? {}) as AnimalField[];
-      setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field])) : LAST_STEP);
+      setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field])) : state.repeatedMicrochip ? IDENTITY_STEP : LAST_STEP);
     }
   }
 
@@ -104,6 +107,12 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
 
   const next = () => {
     if (step === 1 && !validateFirstStep()) return;
+    if (step === IDENTITY_STEP) setNoIdentity(false);
+    go(step + 1);
+  };
+  const skip = () => {
+    if (step === 2) formRef.current?.querySelector<HTMLInputElement>('input[name="birth_precision"][value="unknown"]')?.click();
+    if (step === IDENTITY_STEP) setNoIdentity(true);
     go(step + 1);
   };
 
@@ -115,9 +124,9 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
       if (formRef.current) setLive(describe(valuesOf(new FormData(formRef.current)), catalog, today));
     });
 
-  /** La foto va en el mismo envío, salvo al registrar por pasos: ahí tiene su pantalla. */
   const action = (formData: FormData) => {
-    if (!wizard || isWide()) appendPage(formData, photo);
+    appendPhoto(formData, photo);
+    if (wizard && !isWide()) formData.set("by_steps", "1");
     dispatch(formData);
   };
 
@@ -145,11 +154,6 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
     next();
   };
 
-  const skipBirth = () => {
-    formRef.current?.querySelector<HTMLInputElement>('input[name="birth_precision"][value="unknown"]')?.click();
-    go(3);
-  };
-
   const errors = { ...state.fieldErrors, ...clientErrors };
 
   const back = page?.back ?? "/mis-mascotas";
@@ -170,6 +174,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
       noValidate
     >
       <FormShell
+        progressRef={stepLabelRef}
         title={title}
         text={page ? t.page.editText : t.page.text}
         back={{ href: back, label: page ? t.backToProfile : t.back }}
@@ -177,7 +182,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
           title: wizard ? (t.stepTitles[step - 1] ?? title) : title,
           back: wizard && step > 1 ? { onClick: () => go(step - 1), label: t.previous } : { href: back, label: page ? t.backToProfile : t.back },
           art: STEP_ART[wizard ? step - 1 : 0] ?? "pawPrint",
-          progress: wizard ? { step, of: STEPS, label: t.step(step, t.stepNames[step - 1] ?? ""), ref: stepLabelRef } : undefined,
+          progress: wizard ? { step, of: LAST_STEP, label: t.step(step, t.stepNames[step - 1] ?? "") } : undefined,
         }}
         panelSplit
         panel={<LiveCard pet={live} url={photoUrl} later={Boolean(page?.photo && photo)} picker={picker} />}
@@ -213,11 +218,10 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
           wizard={wizard}
           step={step}
         />
-        {wizard ? null : (
-          <FormGroup icon="camera" title={t.page.photo} tone="tint" phoneOnly>
-            <PhotoField url={photoUrl} later={Boolean(page?.photo && photo)} canReframe={Boolean(page?.photo && !photo)} picker={picker} />
-          </FormGroup>
-        )}
+        {noIdentity ? <input type="hidden" name="skip_identity" value="1" /> : null}
+        <FormGroup icon="camera" title={t.page.photo} tone="tint" off={wizard && step !== LAST_STEP} phoneOnly>
+          <PhotoField url={photoUrl} later={Boolean(page?.photo && photo)} canReframe={Boolean(page?.photo && !photo)} picker={picker} />
+        </FormGroup>
       </FormShell>
       {picker.element}
 
@@ -230,12 +234,12 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
                   {cancel}
                 </FormLink>
               ) : step < LAST_STEP ? (
-                <FormButton look="quiet" onClick={step === 2 ? skipBirth : next}>
+                <FormButton look="quiet" onClick={skip}>
                   {t.skipStep}
                 </FormButton>
-              ) : (
-                <FormButton look="quiet" type="submit" name="skip_identity" value="1">
-                  {t.skipStep}
+              ) : photo ? null : (
+                <FormButton look="quiet" type="submit">
+                  {t.photoNotNow}
                 </FormButton>
               )
             }
@@ -245,8 +249,8 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
                   {t.continue}
                 </FormButton>
               ) : (
-                <FormButton key="save" look="main" type="submit" icon="arrowRight" pendingLabel={t.submitting}>
-                  {t.saveAndContinue}
+                <FormButton key="save" look="main" type="submit" icon="check" pendingLabel={t.submitting}>
+                  {t.finish}
                 </FormButton>
               )
             }
@@ -279,7 +283,7 @@ type FieldsState = {
 
 /**
  * Todos los campos quedan montados aunque su paso esté oculto: así el
- * formulario envía todo junto en el paso 4 y lo escrito no se pierde al ir y
+ * formulario envía todo junto al final y lo escrito no se pierde al ir y
  * volver entre pasos.
  */
 function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step }: FieldsState & FieldsProps) {

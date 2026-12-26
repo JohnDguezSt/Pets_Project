@@ -119,7 +119,7 @@
     background: none;
     color: var(--color-text-secondary);
     font: inherit;
-    font-size: clamp(0.84375rem, 3.9vw, 0.9375rem);
+    font-size: clamp(0.8438rem, 3.9vw, 0.9375rem);
     font-weight: var(--font-weight-bold);
     white-space: nowrap;
     cursor: pointer;
