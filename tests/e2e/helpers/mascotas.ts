@@ -82,7 +82,11 @@ export async function usarFoto(page: Page) {
   const ventana = page.getByRole("dialog", { name: "Encuadrar foto" });
   await expect(ventana.getByRole("group", { name: "Encuadre de la foto" })).toBeVisible();
   await ventana.getByRole("button", { name: "Usar foto" }).click();
-  await expect(ventana).toBeHidden();
+  // Se cierra al terminar de guardar (subir, recortar y volver a leer el perfil); si no se pudo, dice por qué.
+  await expect(async () => {
+    expect(await ventana.getByRole("alert").allTextContents()).toEqual([]);
+    await expect(ventana).toBeHidden({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
 }
 
 /** Agrega una foto desde la pestaña Fotos; con `festejo` («2 años»), dentro de él. */

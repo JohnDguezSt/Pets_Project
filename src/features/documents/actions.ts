@@ -28,6 +28,7 @@ import {
   uploadSheet,
 } from "@/server/documents";
 import { processSheet } from "@/server/photo-processing";
+import { rememberVeterinarian } from "@/server/veterinarians";
 
 const t = getMessages().documents;
 
@@ -148,6 +149,7 @@ export async function saveDocument(animalId: string, raw: DocumentInput, sheetId
     return problem(result.problem, { uploadsGone });
   }
   after(() => removeAbandonedSheets(animal.id));
+  await rememberVeterinarian(fields.provider);
   revalidatePath("/mis-mascotas", "layout");
   return { ok: true, id: result.id };
 }
@@ -168,6 +170,7 @@ export async function updateDocument(
   if ("ok" in fields) return fields;
 
   const result = await updateDocumentRow(document, fields, sheets.data.added, sheets.data.removed);
+  if (!result) await rememberVeterinarian(fields.provider);
   revalidatePath("/mis-mascotas", "layout");
   if (result) {
     const uploadsGone = result === "full";

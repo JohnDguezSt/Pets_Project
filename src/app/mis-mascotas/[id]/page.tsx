@@ -34,15 +34,19 @@ import { documentView, documentViews, placeholderTitles } from "@/features/docum
 import { formatAge } from "@/features/animals/format-age";
 import { AppShell } from "@/features/shell/AppShell";
 import { StickyColumn } from "@/features/shell/StickyColumn";
+import { HabitualVet } from "@/features/vets/HabitualVet";
+import { VetNames } from "@/features/vets/VetField";
+import { vetPets } from "@/features/vets/vet-view";
 import { vaccineAid } from "@/features/health/vaccine-aid";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
-import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
+import { getMyAnimal, getMyPartyId, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { getDocumentUsage, listDocuments } from "@/server/documents";
 import { listPhotos } from "@/server/gallery";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
+import { listMyVeterinarians } from "@/server/veterinarians";
 import styles from "./page.module.css";
 import { PetPanel, PetPanelLoading } from "./PetPanel";
 
@@ -95,7 +99,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -105,8 +109,11 @@ async function Profile({
     listDocuments(id),
     getDocumentUsage(),
     getMyPartyId(user.id),
+    listMyVeterinarians(),
+    listMyAnimals(),
   ]);
   if (!animal) notFound();
+  const pets = vetPets(animals);
   /** Falleció o fue adoptada: se consulta, pero ya no se registra. */
   const gone = animal.status !== "active";
   const altar = animal.status === "deceased" ? await getAltar(animal.id) : null;
@@ -262,6 +269,7 @@ async function Profile({
               today={todayIso}
               canEdit={animal.canEdit}
               hideEmpty={active > 0}
+              vet={animal.canEdit ? <HabitualVet animalId={animal.id} vets={vets} pets={pets} /> : null}
             />
             {animal.canEdit ? <FarewellOptions animal={animal} /> : null}
           </>,
@@ -275,75 +283,77 @@ async function Profile({
   const placeholders = placeholderTitles(todayIso);
 
   return (
-    <GalleryProvider
-      key={animal.id}
-      animalId={animal.id}
-      name={animal.name}
-      canEdit={animal.canKeep}
-      photos={views}
-      mainId={animal.photoPath?.split("/")[1] ?? null}
-      today={todayIso}
-      initialId={typeof query.foto === "string" ? query.foto : undefined}
-    >
-      <RecordWindow
+    <VetNames vets={vets}>
+      <GalleryProvider
+        key={animal.id}
         animalId={animal.id}
         name={animal.name}
-        records={recordViews(records, {
-          partyId,
-          timeZone,
-          documentsOf: (recordId) =>
-            documents
-              .filter((item) => item.recordId === recordId)
-              .map((item) => documentView(item, todayIso, { records, treatments: [] })),
-        })}
+        canEdit={animal.canKeep}
+        photos={views}
+        mainId={animal.photoPath?.split("/")[1] ?? null}
         today={todayIso}
-        aid={aid}
-        placeholders={placeholders}
-        canEdit={animal.canEdit}
-        documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
+        initialId={typeof query.foto === "string" ? query.foto : undefined}
       >
-        {animal.status === "deceased" ? (
-          <Memory
-            animal={animal}
-            altar={altar}
-            photos={views}
-            notice={notice}
-            lived={livedText(animal)}
-            startEditing={query.altar === "1"}
-            tabs={
-              <section aria-labelledby="health-title">
-                <h2 id="health-title" className="visuallyHidden">
-                  {health.sections}
-                </h2>
-                {tabs(null)}
-              </section>
-            }
-          />
-        ) : animal.canEdit ? (
-          <RegisterWindow
-            animalId={animal.id}
-            name={animal.name}
-            photoUrl={animal.photoUrl}
-            today={todayIso}
-            aid={aid}
-            previousWeight={
-              lastWeight?.weight
-                ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))
-                : undefined
-            }
-            documents={{
-              hasCard: documents.some((item) => item.kind === "vaccination_card"),
-              links: linkOptions({ records, treatments }, ""),
-              placeholders: placeholders,
-            }}
-            saved={records.length}
-          >
-            {profile}
-          </RegisterWindow>
-        ) : (
-          profile
-        )}
-      </RecordWindow>
-    </GalleryProvider>
+        <RecordWindow
+          animalId={animal.id}
+          name={animal.name}
+          records={recordViews(records, {
+            partyId,
+            timeZone,
+            documentsOf: (recordId) =>
+              documents
+                .filter((item) => item.recordId === recordId)
+                .map((item) => documentView(item, todayIso, { records, treatments: [] })),
+          })}
+          today={todayIso}
+          aid={aid}
+          placeholders={placeholders}
+          canEdit={animal.canEdit}
+          documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
+        >
+          {animal.status === "deceased" ? (
+            <Memory
+              animal={animal}
+              altar={altar}
+              photos={views}
+              notice={notice}
+              lived={livedText(animal)}
+              startEditing={query.altar === "1"}
+              tabs={
+                <section aria-labelledby="health-title">
+                  <h2 id="health-title" className="visuallyHidden">
+                    {health.sections}
+                  </h2>
+                  {tabs(null)}
+                </section>
+              }
+            />
+          ) : animal.canEdit ? (
+            <RegisterWindow
+              animalId={animal.id}
+              name={animal.name}
+              photoUrl={animal.photoUrl}
+              today={todayIso}
+              aid={aid}
+              previousWeight={
+                lastWeight?.weight
+                  ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))
+                  : undefined
+              }
+              documents={{
+                hasCard: documents.some((item) => item.kind === "vaccination_card"),
+                links: linkOptions({ records, treatments }, ""),
+                placeholders: placeholders,
+              }}
+              saved={records.length}
+            >
+              {profile}
+            </RegisterWindow>
+          ) : (
+            profile
+          )}
+        </RecordWindow>
+      </GalleryProvider>
+    </VetNames>
   );
 }

@@ -296,6 +296,58 @@
     color: var(--color-text-primary);
   }
 
+  .vets {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-block-size: var(--size-16);
+    margin-block-start: var(--space-4);
+    padding: var(--space-2-5) var(--space-4) var(--space-2-5) var(--space-2-5);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .vets:hover {
+    background-color: var(--color-tint-strong);
+  }
+
+  .vets > :nth-child(2) {
+    flex: 1;
+  }
+
+  .vetsIcon {
+    --icon-size: var(--size-5);
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    color: var(--color-menu-bg);
+  }
+
+  .vets[data-wide] {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .vets {
+      display: none;
+    }
+
+    .vets[data-wide] {
+      display: flex;
+      min-block-size: 3.75rem;
+      margin-block-start: var(--space-2);
+    }
+  }
+
   /* ---------- Estado: la pastilla se desliza ---------- */
   .states {
     position: relative;
