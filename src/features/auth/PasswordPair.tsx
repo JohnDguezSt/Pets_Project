@@ -20,7 +20,13 @@ export function PasswordPair({ label, errors }: { label?: string; errors?: { pas
         name="confirm"
         label={t.fields.confirmPassword}
         error={differs ? t.validation.passwordsDiffer : errors?.confirm}
-        onBlur={(event) => setDiffers(check(event.currentTarget))}
+        onBlur={(event) => {
+          const field = event.currentTarget;
+          const update = () => setDiffers(check(field));
+          // Si salió por tocar algo (el botón de enviar), el aviso espera al clic: antes lo movería y el toque se perdería.
+          if (document.querySelector(":active")) document.addEventListener("click", update, { once: true });
+          else update();
+        }}
         onInput={(event) => {
           if (differs) setDiffers(check(event.currentTarget));
         }}
