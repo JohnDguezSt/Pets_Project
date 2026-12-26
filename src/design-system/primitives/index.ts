@@ -3,6 +3,7 @@ export { ButtonLink } from "./Button/ButtonLink";
 export { Checkbox } from "./Checkbox/Checkbox";
 export { Input, inputToggleClass } from "./Input/Input";
 export { Combobox } from "./Combobox/Combobox";
+export type { Suggestion } from "./Combobox/Combobox";
 export { Select } from "./Select/Select";
 export type { SelectGroup, SelectItem, SelectOption } from "./Select/Select";
 export { DatePicker } from "./DatePicker/DatePicker";

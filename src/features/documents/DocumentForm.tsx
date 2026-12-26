@@ -12,13 +12,13 @@ import {
   looksLikePdf,
   MAX_PDF_BYTES,
   MAX_SHEETS,
-  PROVIDER_MAX,
   TITLE_MAX,
 } from "@/domain/documents/documents";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { encode, openPhoto, rotatePhoto } from "@/features/animals/reduce-photo";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import menu from "@/features/health/RegisterMenu.module.css";
+import { VetField } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import { type DocumentField, saveDocument, updateDocument, uploadDocumentSheet } from "./actions";
 import { cleanPdf } from "./clean-pdf";
@@ -420,7 +420,7 @@ function Fields({
           )}
         </FormField>
         <FormField id={`${uid}provider`} label={<OptionalLabel>{t.form.provider}</OptionalLabel>} error={errors.provider}>
-          {(control) => <Input {...control} name="provider" autoComplete="off" maxLength={PROVIDER_MAX} defaultValue={document?.provider} />}
+          {(control) => <VetField {...control} name="provider" defaultValue={document?.provider} />}
         </FormField>
         {links.length > 0 ? (
           <FormField id={`${uid}link`} label={<OptionalLabel>{t.form.link}</OptionalLabel>}>

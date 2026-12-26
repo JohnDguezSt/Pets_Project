@@ -1,0 +1,214 @@
+@layer components {
+  .band {
+    margin-block-end: 1.125rem;
+  }
+
+  .artIcon {
+    --icon-size: 4rem;
+  }
+
+  .head {
+    align-content: start;
+  }
+
+  .back {
+    --icon-size: var(--size-5);
+
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    margin-block-end: var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+  }
+
+  .add {
+    border: 0;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23.75rem), 1fr));
+    gap: 1.125rem;
+  }
+
+  .list > li {
+    display: grid;
+  }
+
+  .card {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .cardLoading {
+    block-size: 18rem;
+    border-radius: 2.75rem;
+  }
+
+  .cardHead {
+    display: flex;
+    gap: var(--space-3-5);
+    align-items: center;
+  }
+
+  .icon,
+  .edit {
+    --icon-size: 1.375rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.875rem;
+    block-size: 2.875rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .edit {
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .edit:hover {
+    background-color: var(--color-tint-strong);
+  }
+
+  .name {
+    flex: 1;
+    min-inline-size: 0;
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  .name > h2 {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  .urgent {
+    display: inline-flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    justify-self: start;
+    padding: var(--space-1) var(--space-3);
+    border: var(--border-width-thin) solid currentcolor;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger-text);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .habitual {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    line-height: var(--line-height-130);
+  }
+
+  .faces {
+    display: flex;
+    flex: none;
+  }
+
+  .face {
+    --initial-size: var(--font-size-16);
+
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
+    border: 0.1563rem solid var(--color-surface-card);
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+  }
+
+  .face + .face {
+    margin-inline-start: -0.75rem;
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-2-5);
+  }
+
+  .facts > li {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  .facts svg {
+    flex: none;
+    color: var(--color-point-icon, var(--color-action-primary-bg));
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+  }
+
+  .action {
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: 3rem;
+    padding: 0 var(--space-4);
+    border: var(--border-width-thick) solid var(--color-action-primary-bg);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-action-primary-bg);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    cursor: pointer;
+    transition: translate var(--motion-indicator);
+  }
+
+  .action[data-main] {
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .action:hover {
+    translate: 0 -0.125rem;
+  }
+
+  .empty {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    max-inline-size: 43.75rem;
+    padding: var(--space-6);
+    border-radius: 2.75rem;
+    background-color: var(--color-tint);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .empty > h2 {
+    font-size: var(--font-size-24);
+    line-height: var(--line-height-120);
+  }
+
+  @media (width >= 43.75rem) {
+    .band {
+      margin-block-end: var(--space-6);
+    }
+
+    .artIcon {
+      --icon-size: 4.75rem;
+    }
+  }
+}

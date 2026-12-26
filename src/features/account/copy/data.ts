@@ -130,6 +130,18 @@ export function copyData(
         ]),
       ),
       sheet(
+        "vets",
+        data.vets.map((vet) => [
+          vet.name,
+          vet.clinic,
+          vet.phone,
+          vet.hours,
+          vet.address,
+          vet.handles_emergencies ? t.yes : null,
+          vet.habitual.map((item) => nameOf(item.animal_id)).join(", ") || null,
+        ]),
+      ),
+      sheet(
         "treatments",
         data.treatments.map((item) => {
           const schedule = {

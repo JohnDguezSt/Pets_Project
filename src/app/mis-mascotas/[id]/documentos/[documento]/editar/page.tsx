@@ -8,12 +8,14 @@ import { linkOptions, linkValue } from "@/features/documents/links";
 import { placeholderTitles, sheetViews } from "@/features/documents/views";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
+import { VetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
+import { listMyVeterinarians } from "@/server/veterinarians";
 
 const t = getMessages().documents;
 
@@ -46,27 +48,29 @@ async function EditDocument({ params }: PageProps<"/mis-mascotas/[id]/documentos
 
   const back = `/mis-mascotas/${animal.id}?vista=documentos`;
   return (
-    <WindowPage kicker={animal.name} title={t.form.editTitle} icon="fileText" back={{ href: back, label: t.form.back }}>
-      <DocumentForm
-        // Next conserva la pantalla: tras guardar, vuelve a empezar con lo nuevo.
-        key={document.updatedAt}
-        animalId={animal.id}
-        name={animal.name}
-        today={today}
-        hasCard={documents.some((item) => item.kind === "vaccination_card")}
-        initialKind={document.kind}
-        placeholders={placeholderTitles(today)}
-        links={linkOptions({ records, treatments }, linkValue(document))}
-        initialLink={linkValue(document)}
-        document={{
-          id: document.id,
-          title: document.title ?? "",
-          issuedOn: document.issuedOn ?? "",
-          provider: document.provider ?? "",
-          sheets: sheetViews(document),
-        }}
-        cancel={back}
-      />
-    </WindowPage>
+    <VetNames vets={await listMyVeterinarians()}>
+      <WindowPage kicker={animal.name} title={t.form.editTitle} icon="fileText" back={{ href: back, label: t.form.back }}>
+        <DocumentForm
+          // Next conserva la pantalla: tras guardar, vuelve a empezar con lo nuevo.
+          key={document.updatedAt}
+          animalId={animal.id}
+          name={animal.name}
+          today={today}
+          hasCard={documents.some((item) => item.kind === "vaccination_card")}
+          initialKind={document.kind}
+          placeholders={placeholderTitles(today)}
+          links={linkOptions({ records, treatments }, linkValue(document))}
+          initialLink={linkValue(document)}
+          document={{
+            id: document.id,
+            title: document.title ?? "",
+            issuedOn: document.issuedOn ?? "",
+            provider: document.provider ?? "",
+            sheets: sheetViews(document),
+          }}
+          cancel={back}
+        />
+      </WindowPage>
+    </VetNames>
   );
 }

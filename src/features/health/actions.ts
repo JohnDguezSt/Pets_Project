@@ -9,6 +9,7 @@ import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import type { Json } from "@/server/database.types";
 import { createSupabaseServerClient } from "@/server/supabase";
+import { rememberVeterinarian } from "@/server/veterinarians";
 import {
   type HealthFormState,
   type HealthKind,
@@ -85,6 +86,7 @@ async function save(
   });
   if (error) return { ...base, ...writeError(error.code, t.errors.notAllowed) };
 
+  await rememberVeterinarian(input.details.administered_by);
   revalidatePath("/mis-mascotas", "layout");
   redirect(next);
 }
@@ -169,6 +171,7 @@ async function correct(
   });
   if (error) return { ...base, ...writeError(error.code, t.recordErrors.gone) };
 
+  await rememberVeterinarian(input.details.administered_by);
   revalidatePath("/mis-mascotas", "layout");
   return { status: "idle", values, attempt };
 }

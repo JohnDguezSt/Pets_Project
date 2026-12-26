@@ -1,16 +1,26 @@
 "use client";
 
 import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { Icon, type IconName } from "../../icons";
 import { Input } from "../Input/Input";
 import { Popover } from "../Popover/Popover";
 import styles from "./Combobox.module.css";
+
+/** Una sugerencia: solo su texto, o además un detalle y un icono. */
+export type Suggestion = string | { value: string; detail?: string; icon?: IconName };
+
+type Shown = { value: string; label: string; detail?: string; icon?: IconName };
 
 type ComboboxProps = {
   /** id del campo (lo da FormField). */
   id: string;
   name: string;
   /** Sugerencias; la persona puede escribir cualquier otro texto. */
-  suggestions: readonly string[];
+  suggestions: readonly Suggestion[];
+  /** Título sobre las sugerencias. */
+  heading?: string;
+  /** Lo escrito que no está en la lista se ofrece también, al final: «Usar «X»». */
+  offerNew?: { label: (text: string) => string; detail: string };
   defaultValue?: string;
   maxLength?: number;
   placeholder?: string;
@@ -37,6 +47,8 @@ export function Combobox({
   id,
   name,
   suggestions,
+  heading,
+  offerNew,
   defaultValue = "",
   maxLength,
   placeholder,
@@ -54,11 +66,17 @@ export function Combobox({
   const listRef = useRef<HTMLDivElement>(null);
 
   const query = fold(value);
-  const matches = suggestions.filter((item) => fold(item).includes(query) && fold(item) !== query);
+  const items = suggestions.map((item): Shown => (typeof item === "string" ? { value: item, label: item } : { label: item.value, ...item }));
+  const known = items.some((item) => fold(item.value) === query);
+  const matches = items.filter((item) => fold(`${item.value} ${item.detail ?? ""}`).includes(query) && fold(item.value) !== query);
+  const saved = matches.length;
+  // Al corregir, lo que ya decía el campo no se ofrece como nuevo.
+  if (offerNew && query && !known && query !== fold(defaultValue)) matches.push({ value: value.trim(), label: offerNew.label(value.trim()), detail: offerNew.detail, icon: "plus" });
   const visible = open && matches.length > 0;
   // Al cerrar, la lista se desvanece con lo último que mostró, sin cambiar de contenido ni de alto.
-  const [shown, setShown] = useState(matches);
-  if (visible && shown.join("\n") !== matches.join("\n")) setShown(matches);
+  const [shown, setShown] = useState({ list: matches, saved });
+  const keyOf = (list: readonly Shown[]) => list.map((item) => item.label).join("\n");
+  if (visible && keyOf(shown.list) !== keyOf(matches)) setShown({ list: matches, saved });
 
   const close = () => {
     setOpen(false);
@@ -66,8 +84,8 @@ export function Combobox({
   };
 
   const choose = (index: number) => {
-    const item = shown[index];
-    if (item !== undefined) setValue(item);
+    const item = shown.list[index];
+    if (item !== undefined) setValue(item.value);
     close();
     inputRef.current?.focus();
   };
@@ -146,9 +164,14 @@ export function Combobox({
         className={styles.list}
         onMouseDown={(event) => event.preventDefault()}
       >
-        {shown.map((item, index) => (
+        {heading && shown.saved > 0 ? (
+          <span className={styles.heading} aria-hidden="true">
+            {heading}
+          </span>
+        ) : null}
+        {shown.list.map((item, index) => (
           <div
-            key={item}
+            key={item.label}
             id={`${optionPrefix}-${index}`}
             role="option"
             aria-selected={index === active}
@@ -160,7 +183,11 @@ export function Combobox({
             }}
             onClick={() => choose(index)}
           >
-            {item}
+            {item.icon ? <Icon name={item.icon} /> : null}
+            <span className={styles.label}>
+              {item.label}
+              {item.detail ? <span className={styles.detail}> {item.detail}</span> : null}
+            </span>
           </div>
         ))}
       </Popover>

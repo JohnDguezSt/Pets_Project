@@ -33,6 +33,19 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLocaleLowerCase("es-MX");
 
+/** «Tus veterinarios»: bajo los filtros en computadora; al final de la lista en lo demás. */
+function VetsLink({ wide = false }: { wide?: boolean }) {
+  return (
+    <Link href="/veterinarios" className={styles.vets} data-wide={wide || undefined}>
+      <span className={styles.vetsIcon} aria-hidden="true">
+        <Icon name="stethoscope" />
+      </span>
+      <span>{getMessages().vets.title}</span>
+      <Icon name="chevronRight" size="sm" />
+    </Link>
+  );
+}
+
 /**
  * Agenda (maqueta aprobada el 25 dic 2026): los recordatorios de todas las
  * mascotas. Arriba, los días con lo que toca en cada uno; al lado, buscar y
@@ -148,6 +161,7 @@ export function AgendaView({ data, initialPet }: { data: RemindersData; initialP
             </button>
           ))}
         </div>
+        <VetsLink wide />
       </div>
 
       <div className={styles.results}>
@@ -209,6 +223,7 @@ export function AgendaView({ data, initialPet }: { data: RemindersData; initialP
             onPending={() => chooseState("pending")}
           />
         )}
+        <VetsLink />
       </div>
       {menu.element}
     </div>

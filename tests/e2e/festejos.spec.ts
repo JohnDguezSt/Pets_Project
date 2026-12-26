@@ -151,6 +151,8 @@ test("carrusel: ver otra foto no cambia la principal; «Hacer principal» sí", 
 });
 
 test("foto en grande: recorrer, principal, encuadre que conserva su festejo y eliminar", async ({ page }) => {
+  // Recorrido largo: guarda cuatro fotos y revisa accesibilidad cuatro veces.
+  test.slow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await crearCuentaConfirmada(page, correoDePrueba("visor"));
   const id = await registrar(page, "Lola", "Perro", fecha({ anios: -2, dias: -60 }));

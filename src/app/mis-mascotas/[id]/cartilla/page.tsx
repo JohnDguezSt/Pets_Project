@@ -20,12 +20,14 @@ import { RecordWindow } from "@/features/health/RecordWindow";
 import { RegisterWindow } from "@/features/health/RegisterWindow";
 import { summarize } from "@/features/health/summary";
 import { AppShell } from "@/features/shell/AppShell";
+import { VetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
+import { listMyVeterinarians } from "@/server/veterinarians";
 
 const documentTexts = getMessages().documents;
 const t = documentTexts.cardPage;
@@ -167,42 +169,44 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
   );
 
   return (
-    <RecordWindow
-      animalId={animal.id}
-      name={animal.name}
-      records={recordViews(vaccines, {
-        partyId,
-        timeZone,
-        documentsOf: (recordId) =>
-          documents.filter((item) => item.recordId === recordId).map((item) => documentView(item, today, linkable)),
-      })}
-      today={today}
-      suggestions={suggestions}
-      placeholders={placeholders}
-      canEdit={animal.canEdit}
-      documents={animal.canKeep ? "add" : "read"}
-    >
-      {animal.canEdit ? (
-        <RegisterWindow
-          animalId={animal.id}
-          name={animal.name}
-          photoUrl={animal.photoUrl}
-          today={today}
-          suggestions={suggestions}
-          previousWeight={
-            lastWeight?.weight
-              ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))
-              : undefined
-          }
-          documents={{ hasCard: card !== null, links: linkOptions(linkable, ""), placeholders }}
-          saved={records.length}
-          fromCard
-        >
-          {page}
-        </RegisterWindow>
-      ) : (
-        page
-      )}
-    </RecordWindow>
+    <VetNames vets={await listMyVeterinarians()}>
+      <RecordWindow
+        animalId={animal.id}
+        name={animal.name}
+        records={recordViews(vaccines, {
+          partyId,
+          timeZone,
+          documentsOf: (recordId) =>
+            documents.filter((item) => item.recordId === recordId).map((item) => documentView(item, today, linkable)),
+        })}
+        today={today}
+        suggestions={suggestions}
+        placeholders={placeholders}
+        canEdit={animal.canEdit}
+        documents={animal.canKeep ? "add" : "read"}
+      >
+        {animal.canEdit ? (
+          <RegisterWindow
+            animalId={animal.id}
+            name={animal.name}
+            photoUrl={animal.photoUrl}
+            today={today}
+            suggestions={suggestions}
+            previousWeight={
+              lastWeight?.weight
+                ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))
+                : undefined
+            }
+            documents={{ hasCard: card !== null, links: linkOptions(linkable, ""), placeholders }}
+            saved={records.length}
+            fromCard
+          >
+            {page}
+          </RegisterWindow>
+        ) : (
+          page
+        )}
+      </RecordWindow>
+    </VetNames>
   );
 }
