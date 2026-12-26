@@ -16,11 +16,12 @@ import { deleteVeterinarian, saveVeterinarian, type VetField, type VetResult } f
 import type { VetPet } from "./vet-view";
 import styles from "./VetWindow.module.css";
 
-type Target = { vet: Veterinarian | null; habitual: readonly string[] };
+type Target = { vet: Veterinarian | null; habitual: readonly string[]; name?: string };
 
 /** Las ventanas para agregar, editar y eliminar un veterinario, y cómo abrirlas. */
 export function useVetWindow(pets: readonly VetPet[]): {
-  add: (habitual?: readonly string[]) => void;
+  /** Con quién empieza marcado como habitual y, si ya se escribió, su nombre. */
+  add: (habitual?: readonly string[], name?: string) => void;
   edit: (vet: Veterinarian) => void;
   element: ReactNode;
 } {
@@ -104,11 +105,11 @@ export function useVetWindow(pets: readonly VetPet[]): {
     </>
   );
 
-  return { add: (habitual = []) => show({ vet: null, habitual }), edit: (next) => show({ vet: next, habitual: next.animalIds }), element };
+  return { add: (habitual = [], name) => show({ vet: null, habitual, name }), edit: (next) => show({ vet: next, habitual: next.animalIds }), element };
 }
 
 function VetForm({
-  target: { vet, habitual },
+  target: { vet, habitual, name: typed },
   pets,
   pending,
   problem,
@@ -155,7 +156,7 @@ function VetForm({
             autoComplete="off"
             maxLength={max}
             placeholder={placeholder}
-            defaultValue={vet?.[name] ?? ""}
+            defaultValue={vet?.[name] ?? (name === "name" ? typed : undefined) ?? ""}
           />
         )}
       </FormField>

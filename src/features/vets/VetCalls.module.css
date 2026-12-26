@@ -1,0 +1,35 @@
+@layer components {
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+  }
+
+  .action {
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: 3rem;
+    padding: 0 var(--space-4);
+    border: var(--border-width-thick) solid var(--color-action-primary-bg);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-action-primary-bg);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    cursor: pointer;
+    transition: translate var(--motion-indicator);
+  }
+
+  .action[data-main] {
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .action:hover {
+    translate: 0 -0.125rem;
+  }
+}

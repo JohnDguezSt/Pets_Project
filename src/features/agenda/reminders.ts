@@ -1,9 +1,12 @@
 import { daysBetween } from "@/domain/animals/age";
 import { formatDateShort, joinList, formatDayMonthShort, formatTime, localParts } from "@/features/treatments/format";
 import { addDays } from "@/features/treatments/schemas";
+import { getMessages } from "@/i18n";
 import type { AgendaDose } from "@/server/agenda";
+import type { Appointment } from "@/server/appointments";
 import type { HealthRecord } from "@/server/health";
 import type { ReminderState, ReminderStates } from "@/server/reminders";
+import type { Veterinarian } from "@/server/veterinarians";
 import { type AgendaAnimal, toDoseView, type TodayDose } from "./model";
 
 /** Días hacia atrás en que una toma sin marcar sigue apareciendo como atrasada. */
@@ -56,12 +59,25 @@ export type VaccineReminder = Common & {
   date: string;
 };
 
-export type Reminder = DoseReminder | VaccineReminder;
+/** Una cita: siempre a la vista hasta que se cancela o se cuenta cómo les fue. No se pospone ni se archiva. */
+export type VisitReminder = Common & {
+  kind: "visit";
+  visit: Appointment;
+  date: string;
+};
+
+export type Reminder = DoseReminder | VaccineReminder | VisitReminder;
+
+/** Una cita que ya pasó no está atrasada: solo falta contar cómo les fue. */
+export const isPassedVisit = (item: Reminder) => item.kind === "visit" && item.days < 0;
+/** Lo que se quedó sin hacer. */
+export const isLate = (item: Reminder) => item.days < 0 && item.kind !== "visit";
 
 export type RemindersData = {
   today: string;
   timeZone: string;
   animals: AgendaAnimal[];
+  vets: Veterinarian[];
   reminders: Reminder[];
 };
 
@@ -78,6 +94,8 @@ export function buildReminders(input: {
   doses: readonly AgendaDose[];
   /** Vigentes, de lo más reciente a lo más antiguo. */
   vaccines: readonly HealthRecord[];
+  /** Las pendientes. */
+  visits: readonly Appointment[];
   states: ReminderStates;
   animals: readonly AgendaAnimal[];
   timeZone: string;
@@ -172,16 +190,44 @@ export function buildReminders(input: {
     if (state?.dismissed) continue;
     list.push({ ...common, ...base(state, due), key: record.id, date: due, state: state?.archived ? "archived" : "pending" });
   }
+
+  for (const visit of input.visits) {
+    const animal = animals.get(visit.animalId);
+    if (!animal) continue;
+    list.push({
+      kind: "visit",
+      key: visit.id,
+      animalId: visit.animalId,
+      title: getMessages().visits.titles[visit.reason],
+      visit,
+      date: visit.date,
+      day: visit.date,
+      days: daysBetween(today, visit.date),
+      state: "pending",
+      read: true,
+      snoozed: null,
+      repeat: false,
+      tutor: animal.canMark,
+    });
+  }
   return list.sort(byDate);
 }
 
-const hour = (item: Reminder) => (item.kind === "dose" ? item.at : "");
+/** Dentro de un día: lo que no tiene hora, primero. */
+const hour = (item: Reminder) => {
+  const time = item.kind === "dose" ? item.times[0] : item.kind === "visit" ? item.visit.time : null;
+  return time ? `${item.date} ${time}` : "";
+};
 export const byDate = (a: Reminder, b: Reminder) =>
   a.day.localeCompare(b.day) || hour(a).localeCompare(hour(b)) || a.title.localeCompare(b.title, "es-MX");
 
 /** «Thor · 2 gotas · 9:00»; de otro día, con su fecha («29 dic») y, si está lejos, el año. */
 export function reminderMeta(item: Reminder, petName: string, today: string): string {
   const day = item.date === today ? null : (Math.abs(daysBetween(today, item.date)) > 300 ? formatDateShort : formatDayMonthShort)(item.date);
+  if (item.kind === "visit") {
+    const when = [day, item.visit.time && formatTime(item.visit.time)].filter(Boolean).join(", ");
+    return [petName, when].filter(Boolean).join(" · ");
+  }
   return [petName, item.kind === "dose" ? item.dose : null, day, item.kind === "dose" ? joinList(item.times.map(formatTime)) : null].filter(Boolean).join(" · ");
 }
 

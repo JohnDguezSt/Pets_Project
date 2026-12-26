@@ -1,16 +1,22 @@
 /*
- * Archivo de calendario (.ics, RFC 5545) con las tomas que faltan de un
- * tratamiento (decisión D4). Cada toma es un evento de 15 minutos con una
- * alerta a la hora; el UID es el de la toma, así que volver a importar el
+ * Archivo de calendario (.ics, RFC 5545): las tomas que faltan de un
+ * tratamiento (decisión D4) o una cita. De entrada, cada evento dura 15 minutos
+ * y alerta a la hora. El UID es el de la toma o la cita: volver a importar el
  * archivo no duplica eventos en los calendarios que respetan el UID.
  */
 
 export type IcsEvent = {
   uid: string;
-  /** Instante en ISO (UTC). */
+  /** Instante en ISO (UTC) o, si dura todo el día, su fecha (AAAA-MM-DD). */
   start: string;
   title: string;
   description: string;
+  location?: string;
+  minutes?: number;
+  /** Cuándo avisa, en duraciones de iCalendar: «-P1D», un día antes. */
+  alarms?: readonly string[];
+  /** Sube con cada cambio: el calendario actualiza el evento que ya tenía. */
+  sequence?: number;
 };
 
 /** Texto escapado según RFC 5545 §3.3.11. */
@@ -51,26 +57,31 @@ export function buildIcs(events: readonly IcsEvent[], calendarName: string, now 
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//TuPet//Tratamientos//ES",
+    "PRODID:-//TuPet//Cuidados//ES",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeText(calendarName)}`,
   ];
   for (const event of events) {
+    const allDay = /^\d{4}-\d{2}-\d{2}$/.test(event.start);
     lines.push(
       "BEGIN:VEVENT",
       `UID:${event.uid}`,
       `DTSTAMP:${stamp}`,
-      `DTSTART:${utc(event.start)}`,
-      "DURATION:PT15M",
+      `SEQUENCE:${event.sequence ?? 0}`,
+      allDay ? `DTSTART;VALUE=DATE:${event.start.replace(/-/g, "")}` : `DTSTART:${utc(event.start)}`,
+      `DURATION:${allDay ? "P1D" : `PT${event.minutes ?? 15}M`}`,
       `SUMMARY:${escapeText(event.title)}`,
-      `DESCRIPTION:${escapeText(event.description)}`,
+      ...(event.description ? [`DESCRIPTION:${escapeText(event.description)}`] : []),
+      ...(event.location ? [`LOCATION:${escapeText(event.location)}`] : []),
       "TRANSP:TRANSPARENT",
-      "BEGIN:VALARM",
-      "ACTION:DISPLAY",
-      `DESCRIPTION:${escapeText(event.title)}`,
-      "TRIGGER:PT0M",
-      "END:VALARM",
+      ...(event.alarms ?? ["PT0M"]).flatMap((trigger) => [
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:${escapeText(event.title)}`,
+        `TRIGGER:${trigger}`,
+        "END:VALARM",
+      ]),
       "END:VEVENT",
     );
   }

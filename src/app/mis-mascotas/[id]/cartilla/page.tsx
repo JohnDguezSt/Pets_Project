@@ -49,13 +49,14 @@ export default function CardPage(props: PageProps<"/mis-mascotas/[id]/cartilla">
 async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cartilla">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/cartilla`);
-  const [animal, documents, records, treatments, timeZone, partyId, query] = await Promise.all([
+  const [animal, documents, records, treatments, timeZone, partyId, vets, query] = await Promise.all([
     getMyAnimal(id),
     listDocuments(id),
     listHealthRecords(id),
     listTreatments(id),
     getMyTimeZone(user.id),
     getMyPartyId(user.id),
+    listMyVeterinarians(),
     searchParams,
   ]);
   // La cartilla es un documento: solo la ve su tutor.
@@ -169,7 +170,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
   );
 
   return (
-    <VetNames vets={await listMyVeterinarians()}>
+    <VetNames vets={vets}>
       <RecordWindow
         animalId={animal.id}
         name={animal.name}
@@ -198,6 +199,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
                 : undefined
             }
             documents={{ hasCard: card !== null, links: linkOptions(linkable, ""), placeholders }}
+            vets={vets}
             saved={records.length}
             fromCard
           >

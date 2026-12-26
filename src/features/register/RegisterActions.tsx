@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
@@ -23,6 +23,10 @@ type Action = {
 /** Lo mismo que ofrece «Registrar» en el perfil, más la ficha para el veterinario. */
 const actions: readonly Action[] = [...registerOptions, { path: "ficha", kind: "report", icon: "stethoscope" }];
 
+/** Agendar no es registrar algo que ya pasó: va aparte, en un botón ancho. */
+const visitAction = actions.find((action) => action.kind === "visit")!;
+const gridActions = actions.filter((action) => action !== visitAction);
+
 /** Lugar de la imagen 3D de cada acción; mientras llega, su icono. */
 function Art({ action }: { action: Action }) {
   return (
@@ -39,24 +43,41 @@ function Art({ action }: { action: Action }) {
 function ActionGrid({ animals, onPick }: { animals: readonly RegisterAnimal[]; onPick: (action: Action) => void }) {
   const t = getMessages().home.quickActions;
   const only = animals.length === 1 ? animals[0] : undefined;
+  const button = (action: Action, className: string | undefined, content: ReactNode) =>
+    only ? (
+      <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={className} onClick={(event) => openHere(event, only.id, action.path)}>
+        {content}
+      </Link>
+    ) : (
+      <button type="button" className={className} aria-haspopup="dialog" onClick={() => onPick(action)}>
+        {content}
+      </button>
+    );
   return (
-    <ul role="list" className={`${styles.actions} enterList`}>
-      {actions.map((action) => (
-        <li key={action.kind}>
-          {only ? (
-            <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={styles.action} onClick={(event) => openHere(event, only.id, action.path)}>
-              <Art action={action} />
-              {t.labels[action.kind]}
-            </Link>
-          ) : (
-            <button type="button" className={styles.action} aria-haspopup="dialog" onClick={() => onPick(action)}>
-              <Art action={action} />
-              {t.labels[action.kind]}
-            </button>
-          )}
-        </li>
-      ))}
-    </ul>
+    <>
+      {button(
+        visitAction,
+        styles.visit,
+        <>
+          <Icon name={visitAction.icon} />
+          {t.labels.visit}
+        </>,
+      )}
+      <ul role="list" className={`${styles.actions} enterList`}>
+        {gridActions.map((action) => (
+          <li key={action.kind}>
+            {button(
+              action,
+              styles.action,
+              <>
+                <Art action={action} />
+                {t.labels[action.kind]}
+              </>,
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 

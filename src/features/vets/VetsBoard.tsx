@@ -11,7 +11,8 @@ import band from "@/features/animals/PetsBoard.module.css";
 import { getMessages } from "@/i18n";
 import type { Veterinarian } from "@/server/veterinarians";
 import { useVetWindow } from "./useVetWindow";
-import { mapHref, telHref, vetIcon, type VetPet } from "./vet-view";
+import { vetAction, VetCalls } from "./VetCalls";
+import { vetIcon, type VetPet } from "./vet-view";
 import styles from "./VetsBoard.module.css";
 
 const TONES: readonly BlockTone[] = ["tint", "accent", "cool"];
@@ -142,22 +143,9 @@ function VetCard({ vet, pets, tone, onEdit }: { vet: Veterinarian; pets: readonl
         </ul>
       ) : null}
       {vet.phone || vet.address ? (
-        <div className={styles.actions}>
-          {vet.phone ? (
-            <a href={telHref(vet.phone)} className={styles.action} data-main aria-label={t.callTo(vet.name)}>
-              <Icon name="phone" />
-              {t.call}
-            </a>
-          ) : null}
-          {vet.address ? (
-            <a href={mapHref(vet)} target="_blank" rel="noreferrer" className={styles.action} aria-label={t.directionsTo(vet.name)}>
-              <Icon name="mapPin" />
-              {t.directions}
-            </a>
-          ) : null}
-        </div>
+        <VetCalls vet={vet} />
       ) : (
-        <button type="button" className={styles.action} aria-label={t.completeOf(vet.name)} aria-haspopup="dialog" onClick={onEdit}>
+        <button type="button" className={vetAction} aria-label={t.completeOf(vet.name)} aria-haspopup="dialog" onClick={onEdit}>
           <Icon name="plus" />
           {t.complete}
         </button>
