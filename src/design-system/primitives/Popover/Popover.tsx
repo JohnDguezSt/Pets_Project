@@ -38,7 +38,8 @@ const USABLE = 48;
  * contenedor con scroll o recorte lo tapa. Antes de mostrarse mide el espacio
  * libre: se abre hacia abajo si cabe (o si hay más sitio abajo) y hacia
  * arriba si no; se alinea a la izquierda del campo o, si no cabe, a la
- * derecha. Si tampoco cabe a lo alto, se acorta y muestra la barra de scroll.
+ * derecha. Si cabe arriba, no tapa los botones fijos de abajo (`data-dock`):
+ * «Guardar» sigue a la vista con la lista abierta. Si tampoco cabe a lo alto, se acorta y muestra la barra de scroll.
  *
  * Mientras está abierto sigue al campo cuadro a cuadro. En el teléfono el campo
  * se mueve sin avisar con un solo evento (sale el teclado, la página se desliza,
@@ -78,6 +79,10 @@ export function Popover({
     if (!panel.matches(":popover-open")) panel.showPopover();
 
     let side: "top" | "bottom" | undefined;
+    const dockTop = () => {
+      const docks = (anchor.closest("dialog") ?? document).querySelectorAll<HTMLElement>("[data-dock]");
+      return Math.min(...Array.from(docks, (dock) => (dock.offsetHeight ? dock.getBoundingClientRect().top : Infinity)));
+    };
     const place = () => {
       const box = anchor.getBoundingClientRect();
       const viewport = window.visualViewport;
@@ -93,10 +98,11 @@ export function Popover({
       const natural = panel.offsetHeight;
       const below = top + height - box.bottom - GAP - EDGE;
       const above = box.top - top - GAP_ABOVE - EDGE;
+      const fitsAbove = natural <= above;
+      const fitsBelow = natural <= below && (!fitsAbove || box.bottom + GAP + natural <= dockTop());
       const current = side === "top" ? above : below;
-      const other = side === "top" ? below : above;
-      const keep = side && (natural <= current || (natural > other && current >= COMFORTABLE));
-      if (!keep) side = natural <= below || below >= above ? "bottom" : "top";
+      const keep = side && ((side === "top" ? fitsAbove : fitsBelow) || (!fitsAbove && !fitsBelow && current >= COMFORTABLE));
+      if (!keep) side = fitsBelow || (!fitsAbove && below >= above) ? "bottom" : "top";
       const down = side === "bottom";
       const available = Math.max(0, down ? below : above);
       panel.style.setProperty("--popover-available", `${available}px`);
