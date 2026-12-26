@@ -72,8 +72,8 @@ function databaseError(code: string, values: AnimalFormValues, attempt: number):
 /**
  * Registra un animal con create_animal(): la base toma la identidad de la
  * sesión (auth.uid()) y crea el animal y el vínculo de tutor en una sola
- * transacción. Aquí no se envía ningún identificador de persona. Desde la página
- * única de escritorio (`one_page`) llega también la foto y se va directo al perfil.
+ * transacción. Aquí no se envía ningún identificador de persona. La foto, si la
+ * hay, llega en el mismo envío.
  */
 export async function createAnimal(prev: AnimalFormState, formData: FormData): Promise<AnimalFormState> {
   const parsed = await parseAnimal(prev, formData);
@@ -95,12 +95,13 @@ export async function createAnimal(prev: AnimalFormState, formData: FormData): P
   });
   if (error) return databaseError(error.code, readAnimalForm(formData), prev.attempt + 1);
 
-  const onePage = formData.get("one_page") === "1";
-  const photoSaved = onePage ? await saveFormPhoto(animalId, formData) : true;
+  const photoSaved = await saveFormPhoto(animalId, formData);
   // Vacía la caché del navegador para Mis mascotas y sus perfiles.
   revalidatePath("/mis-mascotas", "layout");
-  if (onePage) redirect(`/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${photoSaved ? "alta" : "alta-sin-foto"}`);
-  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}/foto?alta=1`);
+  const profile = `/mis-mascotas/${encodeURIComponent(animalId)}` as const;
+  const notice = photoSaved ? "alta" : "alta-sin-foto";
+  // Por pasos (celular) termina en «¡Listo!»; en la página única, en su perfil con un aviso.
+  redirect(formData.has("by_steps") ? `${profile}/listo?aviso=${notice}` : `${profile}?aviso=${notice}`);
 }
 
 /**

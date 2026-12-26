@@ -1,170 +1,118 @@
-import { getMessages, locale } from "@/i18n";
-import type { HealthRecord, WeightDetails } from "@/server/health";
-import { formatAxisMonth, formatDayInMonth, formatRecordDate, gramsTo } from "./format";
+"use client";
+
+import { type PointerEvent, useLayoutEffect, useRef, useState } from "react";
+import { getMessages } from "@/i18n";
 import styles from "./WeightChart.module.css";
 
-type Frame = {
-  width: number;
-  height: number;
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
+export type WeightPoint = {
+  /** AAAA-MM-DD. */
+  date: string;
+  value: number;
+  /** «31.4 kg» y «12 dic 2026», para el detalle. */
+  label: string;
+  day: string;
+  /** «dic», en el eje. */
+  month: string;
 };
-const COMPACT: Frame = { width: 320, height: 190, left: 44, right: 312, top: 20, bottom: 160 };
-/** Escritorio: más ancha, con el valor sobre cada punto y su día en el eje. */
-const LARGE: Frame = { width: 600, height: 245, left: 62, right: 574, top: 32, bottom: 208 };
-/** Separación mínima entre dos textos de la gráfica grande. */
-const LABEL_GAP = 52;
 
-const steps = [
-  0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000,
-];
+const HEIGHT = 230;
+const TOP = 46;
+const BOTTOM = 42;
+const RIGHT = 22;
+const LEFT = 48;
+/** Separación mínima entre dos textos del eje. */
+const LABEL_GAP = 42;
 
-/** Escala «redonda» con unas 3 líneas guía. */
-function scale(min: number, max: number) {
-  const span = Math.max(max - min, Math.abs(max) * 0.02, 0.1);
-  const step =
-    steps.find((candidate) => span / candidate <= 3) ?? steps.at(-1)!;
-  const low = Math.floor(min / step) * step;
-  let high = Math.ceil(max / step) * step;
-  if (high === low) high = low + step;
-  const ticks: number[] = [];
-  for (let value = low; value <= high + step / 2; value += step)
-    ticks.push(Number(value.toFixed(3)));
-  return { low, high, ticks };
-}
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /**
- * Gráfica de peso (decisión D3, maqueta sección 14): solo con 3 pesos o más,
- * fechas reales en el eje y sin rangos ideales, flechas ni mensajes. La
- * misma información está en la tabla de abajo.
+ * El peso a lo largo del tiempo, con fechas reales en el eje y sin rangos
+ * ideales ni mensajes. Al pasar sobre un punto dice su valor y su día; los
+ * mismos datos están en la tabla.
  */
-export function WeightChart({
-  name,
-  weights,
-  unit,
-  large = false,
-}: {
-  name: string;
-  weights: readonly HealthRecord[];
-  unit: WeightDetails["unit"];
-  large?: boolean;
-}) {
-  const frame = large ? LARGE : COMPACT;
-  const t = getMessages().health;
-  const number = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: unit === "g" ? 0 : 1,
+export function WeightChart({ points, label }: { points: readonly WeightPoint[]; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(600);
+  const [at, setAt] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const measure = () => setWidth(Math.max(box.clientWidth, 200));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+
+  const times = points.map((point) => Date.parse(point.date));
+  const values = points.map((point) => point.value);
+  const [from, to] = [Math.min(...times), Math.max(...times)];
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const x = (index: number) => LEFT + ((times[index]! - from) / Math.max(to - from, 1)) * (width - LEFT - RIGHT);
+  const y = (value: number) => (high === low ? (TOP + HEIGHT - BOTTOM) / 2 : HEIGHT - BOTTOM - ((value - low) / (high - low)) * (HEIGHT - TOP - BOTTOM));
+  const ticks = high === low ? [low] : [low, (low + high) / 2, high];
+  const digits = high >= 1000 ? 0 : high - low < 0.4 ? 2 : 1;
+  const last = points.length - 1;
+
+  // El primero y el último siempre llevan su mes; los demás, si caben.
+  const axis: number[] = [];
+  points.forEach((_, index) => {
+    const fits = index === 0 || (x(index) - x(axis.at(-1)!) >= LABEL_GAP && x(last) - x(index) >= LABEL_GAP);
+    if (fits || (index === last && x(last) - x(axis.at(-1)!) >= LABEL_GAP)) axis.push(index);
   });
-  const points = [...weights]
-    .filter((record) => record.weight)
-    .sort((a, b) => a.occurredOn.localeCompare(b.occurredOn))
-    .map((record) => ({
-      date: record.occurredOn,
-      time: Date.parse(`${record.occurredOn}T00:00:00Z`),
-      value: gramsTo(record.weight!.grams, unit),
-    }));
-  if (points.length < 3) return null;
 
-  const first = points[0]!;
-  const last = points.at(-1)!;
-  const { low, high, ticks } = scale(
-    Math.min(...points.map((p) => p.value)),
-    Math.max(...points.map((p) => p.value)),
-  );
-  const span = Math.max(last.time - first.time, 1);
-  const x = (time: number) =>
-    frame.left + ((time - first.time) / span) * (frame.right - frame.left);
-  const y = (value: number) =>
-    frame.bottom - ((value - low) / (high - low)) * (frame.bottom - frame.top);
-  const label = (value: number) => `${number.format(value)} ${t.units[unit]}`;
-
-  const axis: { x: number; text: string }[] = [];
-  /** Puntos con su valor y su día escritos (gráfica grande). */
-  const labelled = new Set<number>();
-  if (large) {
-    // Del último al primero: el más reciente siempre lleva su texto.
-    let previous = Infinity;
-    for (let i = points.length - 1; i >= 0; i--) {
-      const at = x(points[i]!.time);
-      if (previous - at < LABEL_GAP) continue;
-      previous = at;
-      labelled.add(i);
-      axis.unshift({ x: at, text: formatDayInMonth(points[i]!.date, "day") });
-    }
-  } else {
-    // Hasta 4 meses en el eje, repartidos entre los puntos, sin repetir.
-    const picks = Math.min(4, points.length);
-    for (let i = 0; i < picks; i++) {
-      const point = points[Math.round((i * (points.length - 1)) / (picks - 1))]!;
-      const text = formatAxisMonth(point.date);
-      if (!axis.some((item) => item.text === text))
-        axis.push({ x: x(point.time), text });
-    }
-  }
+  const move = (event: PointerEvent<SVGSVGElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    const position = event.clientX - box.left;
+    setAt(points.reduce((best, _, index) => (Math.abs(x(index) - position) < Math.abs(x(best) - position) ? index : best), 0));
+  };
+  const shown = at === null ? undefined : points[at];
 
   return (
-    <figure className={styles.box} data-large={large || undefined}>
-      <svg
-        viewBox={`0 0 ${frame.width} ${frame.height}`}
-        className={styles.chart}
-        role="img"
-        aria-label={t.weightPage.chartLabel(
-          name,
-          formatRecordDate(first.date, "day"),
-          formatRecordDate(last.date, "day"),
-          label(first.value),
-          label(last.value),
-        )}
-      >
+    <div ref={ref} className={styles.chart} role="img" aria-label={label}>
+      <svg viewBox={`0 0 ${width} ${HEIGHT}`} height={HEIGHT} aria-hidden="true" onPointerMove={move} onPointerLeave={() => setAt(null)}>
         {ticks.map((tick) => (
           <g key={tick}>
-            <line
-              x1={frame.left}
-              x2={frame.right}
-              y1={y(tick)}
-              y2={y(tick)}
-              className={tick === low ? styles.base : styles.grid}
-            />
-            <text x={large ? 0 : 4} y={y(tick) + 4} className={styles.text}>
-              {label(tick)}
+            <path className={styles.guide} d={`M${LEFT} ${y(tick)}H${width - RIGHT + 14}`} />
+            <text x={LEFT - 10} y={y(tick) + 5} textAnchor="end">
+              {Number(tick.toFixed(digits))}
             </text>
           </g>
         ))}
-        <polyline
-          points={points.map((p) => `${x(p.time)},${y(p.value)}`).join(" ")}
-          className={styles.line}
-        />
-        {points.map((p, index) => (
-          <circle
-            key={`${p.date}-${index}`}
-            cx={x(p.time)}
-            cy={y(p.value)}
-            r={index === points.length - 1 ? 6 : 5}
-            className={
-              index === points.length - 1 ? styles.lastPoint : styles.point
-            }
-          />
+        {at === null ? null : <path className={styles.cross} d={`M${x(at)} ${TOP - 8}V${HEIGHT - BOTTOM}`} />}
+        <polyline className={styles.line} points={points.map((point, index) => `${x(index)},${y(point.value)}`).join(" ")} />
+        {points.map((point, index) => (
+          <circle key={`${point.date}-${index}`} cx={x(index)} cy={y(point.value)} r="5.5" />
         ))}
-        {points.map((p, index) =>
-          labelled.has(index) ? (
-            <text key={`${p.date}-${index}`} x={x(p.time)} y={y(p.value) - 14} textAnchor="middle" className={styles.value}>
-              {number.format(p.value)}
-            </text>
-          ) : null,
-        )}
-        {axis.map((item) => (
-          <text
-            key={item.x}
-            x={item.x}
-            y={frame.height - 10}
-            textAnchor="middle"
-            className={styles.text}
-          >
-            {item.text}
+        {axis.map((index) => (
+          <text key={index} x={x(index)} y={HEIGHT - 8} textAnchor={index === 0 ? "start" : index === last ? "end" : "middle"}>
+            {points[index]!.month}
           </text>
         ))}
+        <text className={styles.last} x={x(last) + 8} y={y(points[last]!.value) - 15} textAnchor="end">
+          {points[last]!.label}
+        </text>
       </svg>
-    </figure>
+      <p
+        className={styles.tip}
+        data-on={shown ? "" : undefined}
+        style={shown && at !== null ? { insetInlineStart: clamp(x(at), 64, width - 64), insetBlockStart: y(shown.value) - 12 } : undefined}
+        aria-hidden="true"
+      >
+        <b>{shown?.label}</b>
+        {shown?.day}
+      </p>
+    </div>
+  );
+}
+
+/** Sin suficientes pesos para una gráfica. */
+export function FewWeights() {
+  const t = getMessages().health.weightPage;
+  return (
+    <p className={styles.few}>
+      <b>{t.fewTitle}</b>
+      {t.fewText}
+    </p>
   );
 }

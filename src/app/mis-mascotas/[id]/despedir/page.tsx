@@ -2,25 +2,23 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { ScreenBar } from "@/features/animals/ScreenBar";
+import { speciesIcon } from "@/features/animals/species-icon";
 import { FarewellForm } from "@/features/farewell/FarewellForm";
 import type { FarewellValues } from "@/features/farewell/form-state";
 import { themOf } from "@/features/farewell/them";
-import { FormLoading } from "@/features/forms/FormLoading";
+import { PageFormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
-
-const t = getMessages().farewell.form;
 
 export const metadata: Metadata = { title: getMessages().farewell.died, robots: { index: false } };
 
 /** Despedir a una mascota, o corregir después la fecha y las palabras. */
 export default function FarewellPage(props: PageProps<"/mis-mascotas/[id]/despedir">) {
   return (
-    <AppShell current="pets" calm>
-      <Suspense fallback={<FormLoading />}>
+    <AppShell current="pets" calm form>
+      <Suspense fallback={<PageFormLoading />}>
         <Farewell {...props} />
       </Suspense>
     </AppShell>
@@ -44,19 +42,20 @@ async function Farewell({ params }: PageProps<"/mis-mascotas/[id]/despedir">) {
   // Quien está en el archivo primero vuelve a la lista.
   if (!animal?.canKeep) notFound();
   const editing = animal.status === "deceased";
-  const back = `/mis-mascotas/${animal.id}`;
   return (
-    <>
-      <ScreenBar back={{ href: back, label: editing ? t.backToMemory : t.back }}>{editing ? t.editTitle : t.title(animal.name)}</ScreenBar>
-      <FarewellForm
-        key={animal.updatedAt}
-        animalId={animal.id}
-        them={themOf(animal)}
-        initial={valuesOf(animal)}
-        editing={editing}
-        today={toIsoDate(todayIn(timeZone))}
-        cancelHref={back}
-      />
-    </>
+    <FarewellForm
+      key={animal.updatedAt}
+      pet={{
+        id: animal.id,
+        name: animal.name,
+        them: themOf(animal),
+        icon: speciesIcon(animal.careGroup),
+        photo: animal.photoUrl ?? undefined,
+        birthDate: animal.birthDate,
+      }}
+      initial={valuesOf(animal)}
+      editing={editing}
+      today={toIsoDate(todayIn(timeZone))}
+    />
   );
 }

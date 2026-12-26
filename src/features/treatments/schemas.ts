@@ -1,9 +1,9 @@
 import { getMessages } from "@/i18n";
 
 /*
- * Reglas del formulario «Tratamiento» (maqueta, sección 16). Se usan en el
- * navegador (al pasar de paso) y en el servidor (antes de llamar a la base),
- * que vuelve a validarlo todo en preview_treatment() y create_treatment().
+ * Reglas del formulario «Tratamiento». Se usan en el navegador (al pasar de
+ * paso) y en el servidor (antes de llamar a la base), que vuelve a validarlo
+ * todo en create_treatment().
  */
 
 export const SCHEDULES = ["interval", "times_per_day", "weekdays"] as const;
@@ -47,17 +47,17 @@ export type TreatmentField =
 /** Paso donde vive cada campo, para volver a él si tiene error. */
 export const stepOf: Record<TreatmentField, number> = {
   medication: 1,
-  instructions: 1,
+  instructions: 4,
   prescribedBy: 1,
-  doseAmount: 2,
-  doseUnitOther: 2,
-  times: 3,
-  weekdays: 3,
-  startsOn: 4,
-  end: 4,
+  doseAmount: 1,
+  doseUnitOther: 1,
+  times: 2,
+  weekdays: 2,
+  startsOn: 3,
+  end: 3,
 };
 
-/** Datos para preview_treatment() / create_treatment(). */
+/** Datos para create_treatment(). */
 export type TreatmentInput = {
   medication: string;
   instructions: string | null;
@@ -128,13 +128,13 @@ export function defaultTimes(count: number): string[] {
 
 /**
  * Valida y convierte lo enviado. `today` es la fecha civil de la persona
- * (AAAA-MM-DD). Solo valida hasta el paso `upTo` (1 a 4) si se indica.
+ * (AAAA-MM-DD).
  */
-export function parseTreatmentForm(values: TreatmentFormValues, today: string, upTo = 4): TreatmentParse {
+export function parseTreatmentForm(values: TreatmentFormValues, today: string): TreatmentParse {
   const v = getMessages().treatments.validation;
   const errors: Partial<Record<TreatmentField, string>> = {};
 
-  // Paso 1
+  // Medicamento e indicaciones
   const medication = text(values.medication, 120, { required: v.medicationRequired });
   if (medication.error) errors.medication = medication.error;
   const instructions = text(values.instructions, 2000, { multiline: true });
@@ -142,49 +142,43 @@ export function parseTreatmentForm(values: TreatmentFormValues, today: string, u
   const prescribedBy = text(values.prescribedBy, 120);
   if (prescribedBy.error) errors.prescribedBy = prescribedBy.error;
 
-  // Paso 2
+  // Cantidad
   const rawAmount = (values.doseAmount ?? "").trim().replace(",", ".");
   let doseAmount = Number.NaN;
-  if (upTo >= 2) {
-    if (!/^\d{1,5}(\.\d{1,3})?$/.test(rawAmount)) errors.doseAmount = v.doseRequired;
-    else if ((doseAmount = Number(rawAmount)) <= 0 || doseAmount > 10000) errors.doseAmount = v.doseRange;
-  }
+  if (!/^\d{1,5}(\.\d{1,3})?$/.test(rawAmount)) errors.doseAmount = v.doseRequired;
+  else if ((doseAmount = Number(rawAmount)) <= 0 || doseAmount > 10000) errors.doseAmount = v.doseRange;
   const doseUnit = UNITS.find((unit) => unit === values.doseUnit) ?? "tablet";
   const unitOther = doseUnit === "other" ? text(values.doseUnitOther, 30, { required: v.unitOtherRequired }) : { value: null };
-  if (upTo >= 2 && unitOther.error) errors.doseUnitOther = unitOther.error;
+  if (unitOther.error) errors.doseUnitOther = unitOther.error;
   const route = ROUTES.find((item) => item === values.route) ?? null;
 
-  // Paso 3
+  // Horario
   const schedule = SCHEDULES.find((item) => item === values.schedule) ?? "interval";
   const interval = INTERVALS.find((item) => String(item) === values.intervalHours) ?? 12;
   const first = values.firstTime && TIME.test(values.firstTime) ? values.firstTime : null;
   const times = [...new Set((values.times ?? []).filter((time) => TIME.test(time)))].sort();
   const weekdays = [...new Set((values.weekdays ?? []).map(Number).filter((day) => day >= 1 && day <= 7))].sort();
-  if (upTo >= 3) {
-    const invalidTime = (values.times ?? []).some((time) => !TIME.test(time));
-    if (schedule === "interval" ? !first || invalidTime : times.length === 0 || invalidTime) {
-      errors.times = v.timeRequired;
-    } else if (times.length > 24) errors.times = v.timesMax;
-    if (schedule === "weekdays" && weekdays.length === 0) errors.weekdays = v.weekdaysRequired;
-  }
+  const invalidTime = (values.times ?? []).some((time) => !TIME.test(time));
+  if (schedule === "interval" ? !first || invalidTime : times.length === 0 || invalidTime) {
+    errors.times = v.timeRequired;
+  } else if (times.length > 24) errors.times = v.timesMax;
+  if (schedule === "weekdays" && weekdays.length === 0) errors.weekdays = v.weekdaysRequired;
 
-  // Paso 4
+  // Duración
   const startsOn = values.startsOn && ISO_DATE.test(values.startsOn) ? values.startsOn : null;
   const untilDays = values.untilMode !== "date";
   const days = Number(values.durationDays);
   const endsOn = values.endsOn && ISO_DATE.test(values.endsOn) ? values.endsOn : null;
-  if (upTo >= 4) {
-    if (!startsOn) errors.startsOn = v.startRequired;
-    else if (startsOn < addDays(today, -30)) errors.startsOn = v.startTooOld;
-    else if (startsOn > addDays(today, 365)) errors.startsOn = v.startTooFar;
-    if (untilDays) {
-      if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS) errors.end = v.tooLongPeriod;
-    } else if (!endsOn) errors.end = v.endRequired;
-    else if (startsOn && endsOn < startsOn) errors.end = v.endBeforeStart;
-    else if (startsOn && endsOn > addDays(startsOn, MAX_DAYS - 1)) errors.end = v.tooLongPeriod;
-  }
+  if (!startsOn) errors.startsOn = v.startRequired;
+  else if (startsOn < addDays(today, -30)) errors.startsOn = v.startTooOld;
+  else if (startsOn > addDays(today, 365)) errors.startsOn = v.startTooFar;
+  if (untilDays) {
+    if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS) errors.end = v.tooLongPeriod;
+  } else if (!endsOn) errors.end = v.endRequired;
+  else if (startsOn && endsOn < startsOn) errors.end = v.endBeforeStart;
+  else if (startsOn && endsOn > addDays(startsOn, MAX_DAYS - 1)) errors.end = v.tooLongPeriod;
 
-  if (Object.keys(errors).length > 0 || upTo < 4 || !medication.value || !startsOn) return { ok: false, fieldErrors: errors };
+  if (Object.keys(errors).length > 0 || !medication.value || !startsOn) return { ok: false, fieldErrors: errors };
   return {
     ok: true,
     input: {

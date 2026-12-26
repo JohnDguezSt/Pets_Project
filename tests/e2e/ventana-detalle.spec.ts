@@ -47,16 +47,16 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   const perfil = page.url();
 
   await page.getByRole("link", { name: /Rabia/ }).click();
-  const ventana = page.getByRole("dialog", { name: "Rabia", exact: true });
-  await expect(ventana.getByText("12 de marzo de 2026")).toBeVisible();
-  await expect(ventana.getByText("12 de marzo de 2027")).toBeVisible();
+  const ventana = page.getByRole("dialog", { name: "Vacuna Rabia", exact: true });
+  await expect(ventana.getByText("12 mar 2026")).toBeVisible();
+  await expect(ventana.getByText("12 mar 2027")).toBeVisible();
   await expect(ventana.getByText("Dra. Ruiz")).toBeVisible();
-  await expect(ventana.getByText(/^Ti, /)).toBeVisible();
+  await expect(ventana.getByText(/^Lo registraste tú el /)).toBeVisible();
   await sinViolaciones(page);
 
   // Corregir: cancelar regresa a los datos; el servidor marca lo que falta.
   await ventana.getByRole("button", { name: "Corregir" }).click();
-  const corregir = page.getByRole("dialog", { name: "Corregir vacuna" });
+  const corregir = page.getByRole("dialog", { name: "Corregir Rabia" });
   await expect(corregir.getByRole("combobox", { name: "Vacuna" })).toHaveValue("Rabia");
   await sinViolaciones(page);
   await corregir.getByRole("button", { name: "Cancelar" }).click();
@@ -74,8 +74,9 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
 
   // Comprobante: se suelta y queda en ese registro.
   const buffer = await sharp({ create: { width: 600, height: 800, channels: 3, background: "#5b3fc4" } }).jpeg().toBuffer();
-  await ventana.getByTestId("document-files").setInputFiles({ name: "comprobante.jpg", mimeType: "image/jpeg", buffer });
+  await ventana.getByRole("button", { name: "Adjuntar" }).click();
   const adjuntar = page.getByRole("dialog", { name: "Adjuntar documento" });
+  await adjuntar.getByTestId("document-files").setInputFiles({ name: "comprobante.jpg", mimeType: "image/jpeg", buffer });
   await expect(adjuntar.getByRole("button", { name: "Hoja 1" })).toBeEnabled();
   await expect(adjuntar.getByRole("radio", { name: "Cartilla" })).toHaveCount(0);
   await adjuntar.getByLabel(/^Nombre/).fill("Certificado de rabia");
@@ -88,9 +89,9 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
 
   // Anular: pide el motivo y la ventana lo dice; ya no se puede corregir.
   await ventana.getByRole("button", { name: "Anular" }).click();
-  const motivo = page.getByRole("dialog", { name: "¿Anular este registro?" });
+  const motivo = page.getByRole("dialog", { name: "¿Anular esta vacuna?" });
   // Arrepentirse cierra solo el motivo.
-  await motivo.getByRole("button", { name: "Cancelar" }).click();
+  await motivo.getByRole("button", { name: "No anular" }).click();
   await expect(motivo).toBeHidden();
   await expect(ventana).toBeVisible();
   await ventana.getByRole("button", { name: "Anular" }).click();
@@ -110,27 +111,27 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   await expect(page.getByRole("link", { name: /Rabia.*Anulado.*Con documento/ })).toBeVisible();
 });
 
-test("peso desde su pantalla y nota desde el Resumen; en el teléfono conservan su página", async ({ page }) => {
+test("peso desde su pantalla y nota desde el Resumen; en el teléfono, la misma ventana", async ({ page }) => {
   const { id, registrar } = await preparar(page, "detalle-peso");
-  const peso = await registrar("weight", "2026-06-10", undefined, { value: 12, unit: "kg", method: "scale" });
+  await registrar("weight", "2026-06-10", undefined, { value: 12, unit: "kg", method: "scale" });
   await registrar("note", "2026-07-01", "Comió menos.");
 
   await page.goto(`/mis-mascotas/${id}`);
   await page.waitForLoadState("networkidle");
   await page.getByRole("link", { name: /Última nota/ }).click();
-  await expect(page.getByRole("dialog", { name: "Nota" }).getByText("Comió menos.")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: /^Nota/ }).getByText("Comió menos.")).toBeVisible();
 
   await page.goto(`/mis-mascotas/${id}/peso`);
   await page.waitForLoadState("networkidle");
   await page.getByRole("table").getByRole("link").click();
-  await page.getByRole("dialog", { name: "12 kg" }).getByRole("button", { name: "Corregir" }).click();
-  await page.getByRole("dialog", { name: "Corregir peso" }).getByLabel("Peso", { exact: true }).fill("12.4");
+  await page.getByRole("dialog", { name: "Peso 12 kg" }).getByRole("button", { name: "Corregir" }).click();
+  await page.getByRole("dialog", { name: "Corregir 12 kg" }).getByRole("textbox", { name: "Peso", exact: true }).fill("12.4");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
-  await expect(page.getByRole("dialog", { name: "12.4 kg" }).getByText("Corregido 1 vez")).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Peso 12.4 kg" }).getByText("Corregido 1 vez")).toBeVisible();
   await page.getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(page.getByRole("cell", { name: "12.4 kg" })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("table").getByRole("link").click();
-  await expect(page).toHaveURL(new RegExp(`/registros/${peso}$`));
+  await expect(page.getByRole("dialog", { name: "Peso 12.4 kg" })).toBeVisible();
 });

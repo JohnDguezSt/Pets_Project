@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { ScreenBar } from "@/features/animals/ScreenBar";
 import { DocumentForm } from "@/features/documents/DocumentForm";
-import styles from "@/features/documents/Documents.module.css";
+import { WindowPage } from "@/features/documents/Sheet";
 import { linkOptions, linkValue } from "@/features/documents/links";
 import { placeholderTitles, sheetViews } from "@/features/documents/views";
 import { FormLoading } from "@/features/forms/FormLoading";
@@ -24,7 +23,7 @@ export const metadata: Metadata = { title: t.form.editTitle, robots: { index: fa
 export default function EditDocumentPage(props: PageProps<"/mis-mascotas/[id]/documentos/[documento]/editar">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<FormLoading />}>
         <EditDocument {...props} />
       </Suspense>
     </AppShell>
@@ -45,9 +44,9 @@ async function EditDocument({ params }: PageProps<"/mis-mascotas/[id]/documentos
   if (!animal || !animal.canKeep || !document) notFound();
   const today = toIsoDate(todayIn(timeZone));
 
+  const back = `/mis-mascotas/${animal.id}?vista=documentos`;
   return (
-    <div className={styles.screen}>
-      <ScreenBar back={{ href: `/mis-mascotas/${animal.id}?vista=documentos`, label: t.form.back }}>{t.form.editTitle}</ScreenBar>
+    <WindowPage kicker={animal.name} title={t.form.editTitle} icon="fileText" back={{ href: back, label: t.form.back }}>
       <DocumentForm
         // Next conserva la pantalla: tras guardar, vuelve a empezar con lo nuevo.
         key={document.updatedAt}
@@ -66,7 +65,8 @@ async function EditDocument({ params }: PageProps<"/mis-mascotas/[id]/documentos
           provider: document.provider ?? "",
           sheets: sheetViews(document),
         }}
+        cancel={back}
       />
-    </div>
+    </WindowPage>
   );
 }

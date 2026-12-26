@@ -1,0 +1,73 @@
+/* Foto instantánea de quien fue adoptado, con su sello. */
+@layer components {
+  .polaroid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1875rem;
+    inline-size: min(100%, 17.5rem);
+    margin-inline: auto;
+    padding: var(--space-3-5) var(--space-3-5) 1.375rem;
+    border-radius: 2.875rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    text-align: start;
+  }
+
+  .photo {
+    --icon-size: 4.5rem;
+
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: 2.125rem;
+    background-color: var(--color-highlight-soft);
+  }
+
+  .photo > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .name {
+    margin-block-start: var(--space-2-5);
+    padding-inline-start: var(--space-2);
+    font-family: var(--font-display);
+    font-size: 1.5625rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .since {
+    max-inline-size: 10.5rem;
+    min-block-size: 2.25rem;
+    padding-inline-start: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+  }
+
+  .seal {
+    position: absolute;
+    inset-block-end: var(--space-5);
+    inset-inline-end: var(--space-3);
+    display: grid;
+    place-items: center;
+    inline-size: 5.5rem;
+    block-size: 3.875rem;
+    border: 0.1563rem solid var(--color-adopted-bg);
+    border-radius: 50%;
+    outline: var(--border-width-control) solid var(--color-adopted-bg);
+    outline-offset: -0.4375rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-adopted-bg);
+    font-family: var(--font-display);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    rotate: -12deg;
+  }
+}

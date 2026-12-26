@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: getMessages().farewell.remember.title
 /** Guardar el recuerdo de alguien que falleció sin haber estado en la app. */
 export default function RememberPage() {
   return (
-    <AppShell current="pets" calm>
+    <AppShell current="pets" calm form>
       <Suspense fallback={<PageFormLoading />}>
         <Remember />
       </Suspense>

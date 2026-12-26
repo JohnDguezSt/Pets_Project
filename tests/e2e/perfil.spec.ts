@@ -51,7 +51,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page.getByRole("heading", { level: 1, name: "Editar a Toto" })).toBeVisible();
   await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("Toto");
   await expect(page.getByRole("radio", { name: "Perro", exact: true })).toBeChecked();
-  await expect(page.getByRole("group", { name: "Es", exact: true }).getByRole("radio", { name: "No lo sé" })).not.toBeChecked();
+  await expect(page.getByRole("group", { name: "¿Es hembra o macho?" }).getByRole("radio", { name: "No lo sé" })).not.toBeChecked();
   await sinViolaciones(page);
 
   // Cambiar a una especie de la lista, con fecha exacta y datos opcionales.
@@ -60,7 +60,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await elegir(page, "Elige la especie", "Hurón");
   await page.getByRole("radio", { name: "Hembra" }).check();
   await page.getByRole("radio", { name: "Fecha exacta", exact: true }).check();
-  await elegirFecha(page, "Fecha de nacimiento", "2023-03-15");
+  await elegirFecha(page, "Fecha", "2023-03-15");
   await page.getByRole("group", { name: "¿Está esterilizada?" }).getByRole("radio", { name: "No", exact: true }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 
@@ -80,13 +80,13 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page.getByRole("radio", { name: "Otra especie" })).toBeChecked();
   await expect(page.getByLabel("Elige la especie").filter({ visible: true })).toHaveText("Hurón");
   await expect(page.locator('input[name="taxon_listed"]')).toHaveValue(/[0-9a-f-]{36}/);
-  await expect(page.getByLabel("Fecha de nacimiento").filter({ visible: true })).toHaveText("15 de marzo de 2023");
+  await expect(page.getByLabel("Fecha", { exact: true }).filter({ visible: true })).toHaveText("15 mar 2023");
   await expect(page.locator('input[name="birth_day"]')).toHaveValue("2023-03-15");
 
   // Pasar a «solo mes y año» guarda la fecha con esa precisión.
   await page.getByRole("radio", { name: "Mes y año", exact: true }).check();
   await elegir(page, "Mes", "Junio");
-  await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("2022");
+  await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("2022");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(datos(page)).toContainText("Nacimientojunio de 2022");
 
@@ -104,14 +104,14 @@ test("editar: los errores se explican y conservan lo escrito", async ({ page }) 
 
   await page.getByLabel("Nombre").filter({ visible: true }).fill("");
   await page.getByRole("radio", { name: "Año", exact: true }).check();
-  await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("1850");
+  await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("1850");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 
   const nombre = page.getByLabel("Nombre").filter({ visible: true });
   await expect(nombre).toBeFocused();
   await expect(nombre).toHaveAccessibleDescription(/Escribe su nombre\./);
-  await expect(page.getByLabel("Año", { exact: true }).filter({ visible: true })).toHaveValue("1850");
-  await expect(page.getByLabel("Año", { exact: true }).filter({ visible: true })).toHaveAccessibleDescription(/1900 en adelante/);
+  await expect(page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true })).toHaveValue("1850");
+  await expect(page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true })).toHaveAccessibleDescription(/1900 en adelante/);
   await expect(page.getByRole("radio", { name: "Conejo", exact: true })).toBeChecked();
   await sinViolaciones(page);
 

@@ -1,0 +1,74 @@
+@layer components {
+  .name {
+    font-size: 2.625rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .years {
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .words {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+    text-wrap: pretty;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  /* Sin altar: su foto en el mismo lugar */
+  .photo {
+    --initial-size: 7rem;
+
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .photosHead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .heading {
+    padding-inline-start: var(--space-2);
+    font-size: 1.375rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .noPhotos {
+    padding-inline: var(--space-2);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(46%, 9.375rem), 1fr));
+    gap: var(--space-3);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    text-align: center;
+  }
+
+  .photos > li {
+    display: grid;
+    gap: var(--space-1-5);
+    align-content: start;
+  }
+}

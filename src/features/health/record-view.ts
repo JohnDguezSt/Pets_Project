@@ -1,6 +1,6 @@
 import type { DocumentView } from "@/features/documents/views";
-import { getMessages, locale } from "@/i18n";
-import type { HealthRecord } from "@/server/health";
+import { getMessages } from "@/i18n";
+import type { HealthRecord, HealthRecordVersion } from "@/server/health";
 import { formatRecordDate, recordTitle } from "./format";
 import { type HealthFormValues, valuesFromRecord } from "./form-state";
 
@@ -10,7 +10,11 @@ export type RecordView = {
   kind: HealthRecord["kind"];
   title: string;
   version: number;
+  /** Lo que se anotó; una nota se muestra completa, no en renglones. */
   rows: { label: string; value: string }[];
+  words: string | null;
+  /** «Lo registraste tú el 3 de enero de 2026». */
+  origin: string;
   /** «Era de otra mascota. Anulado el…»; null si sigue vigente. */
   voided: string | null;
   /** Lo guardado, para corregirlo. */
@@ -18,7 +22,7 @@ export type RecordView = {
   documents: DocumentView[];
 };
 
-/** Arma las ventanas de los registros (maqueta de escritorio). `partyId` es quien mira. */
+/** Arma lo que muestra la ventana de cada registro. `partyId` es quien mira. */
 export function recordViews(
   records: readonly HealthRecord[],
   {
@@ -28,42 +32,47 @@ export function recordViews(
   }: { partyId: string | null; timeZone: string; documentsOf: (recordId: string) => DocumentView[] },
 ): RecordView[] {
   const t = getMessages().health;
-  const text = t.detail.window;
-  const instant = (iso: string, month: "short" | "long") =>
-    new Intl.DateTimeFormat(locale, { day: "numeric", month, year: "numeric", timeZone }).format(new Date(iso));
+  const instant = (iso: string) =>
+    formatRecordDate(new Intl.DateTimeFormat("en-CA", { dateStyle: "short", timeZone }).format(new Date(iso)), "day", "short");
 
   return records.map((record) => {
-    const { kind, vaccine, weight, note } = record;
-    const by = instant(record.createdAt, "short");
+    const { kind } = record;
+    const created = instant(record.createdAt);
     const reason = record.voidReason && t.voidReasons[record.voidReason];
     return {
       id: record.id,
       kind,
-      title: recordTitle(record),
+      title:
+        kind === "note" ? t.detail.noteTitle(formatRecordDate(record.occurredOn, record.precision, "short")) : recordTitle(record),
       version: record.version,
-      rows: [
-        {
-          label: kind === "vaccine" ? text.applied : t.detail.date,
-          value: formatRecordDate(record.occurredOn, record.precision),
-        },
-        vaccine?.nextDueOn ? { label: text.nextDue, value: formatRecordDate(vaccine.nextDueOn, "day") } : null,
-        vaccine ? { label: text.administeredBy, value: vaccine.administeredBy ?? t.detail.notRecorded } : null,
-        weight ? { label: t.detail.method, value: t.methods[weight.method] } : null,
-        note ? { label: t.detail.note, value: note } : null,
-        {
-          label: text.by[kind],
-          value: record.createdBy && record.createdBy === partyId ? text.you(by) : text.other(by),
-        },
-      ].filter((row) => row !== null),
+      rows: recordRows(record),
+      words: kind === "note" ? record.note : null,
+      origin: record.createdBy && record.createdBy === partyId ? t.detail.createdByYou(created) : t.detail.createdByOther(created),
       voided:
         reason && record.voidedAt
-          ? t.detail.voidedText(
-              record.voidNote ? `${reason}: ${record.voidNote}` : reason,
-              instant(record.voidedAt, "long"),
-            )
+          ? t.detail.voidedText(record.voidNote ? `${reason}: ${record.voidNote}` : reason, instant(record.voidedAt))
           : null,
       values: valuesFromRecord(record),
       documents: documentsOf(record.id),
     };
   });
+}
+
+/** Los datos de un registro, o de una versión anterior. */
+export function recordRows({
+  kind,
+  occurredOn,
+  precision,
+  vaccine,
+  weight,
+  note,
+}: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight">) {
+  const t = getMessages().health;
+  return [
+    { label: kind === "vaccine" ? t.detail.applied : t.detail.date, value: formatRecordDate(occurredOn, precision, "short") },
+    vaccine?.nextDueOn ? { label: t.detail.next, value: formatRecordDate(vaccine.nextDueOn, "day", "short") } : null,
+    vaccine ? { label: t.detail.clinic, value: vaccine.administeredBy ?? t.detail.notRecorded } : null,
+    weight ? { label: t.detail.method, value: t.methods[weight.method] } : null,
+    note && kind !== "note" ? { label: t.detail.note, value: note } : null,
+  ].filter((row) => row !== null);
 }

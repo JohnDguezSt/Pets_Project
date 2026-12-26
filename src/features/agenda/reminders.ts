@@ -1,3 +1,4 @@
+import { daysBetween } from "@/domain/animals/age";
 import { formatDateShort, joinList, formatDayMonthShort, formatTime, localParts } from "@/features/treatments/format";
 import { addDays } from "@/features/treatments/schemas";
 import type { AgendaDose } from "@/server/agenda";
@@ -64,8 +65,6 @@ export type RemindersData = {
   reminders: Reminder[];
 };
 
-const DAY_MS = 86_400_000;
-const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 
 const vaccineKey = (record: HealthRecord) =>
   `${record.animalId}:${record

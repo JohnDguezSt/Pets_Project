@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { FormLoading } from "@/features/forms/FormLoading";
+import { PageFormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
-import { submitTreatment } from "@/features/treatments/actions";
+import { createTreatment } from "@/features/treatments/actions";
 import { lastCivilDay } from "@/features/treatments/format";
 import type { TreatmentFormValues } from "@/features/treatments/schemas";
 import { TreatmentWizard } from "@/features/treatments/TreatmentWizard";
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function RegisterTreatmentPage(props: PageProps<"/mis-mascotas/[id]/registrar/tratamiento">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<PageFormLoading />}>
         <Register {...props} />
       </Suspense>
     </AppShell>
@@ -68,9 +68,8 @@ async function Register({ params, searchParams }: PageProps<"/mis-mascotas/[id]/
   return (
     <TreatmentWizard
       key={replaces?.id ?? "new"}
-      action={submitTreatment.bind(null, animal.id, replaces?.id ?? null)}
-      animalId={animal.id}
-      animalName={animal.name}
+      action={createTreatment.bind(null, animal.id, replaces?.id ?? null)}
+      animal={{ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }}
       today={today}
       active={active}
       initialValues={replaces ? prefill(replaces, today) : undefined}

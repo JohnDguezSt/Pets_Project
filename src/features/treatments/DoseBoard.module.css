@@ -1,45 +1,47 @@
-/* Tomas por día en el detalle de un tratamiento (escritorio) */
 @layer components {
-  .board {
-    container-type: inline-size;
+  /* ---------- El avance, en el panel ---------- */
+  .segments {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-4);
+    grid-template-columns: repeat(21, minmax(0, 1fr));
+    gap: 0.1875rem;
   }
 
-  .count {
-    font-weight: var(--font-weight-semibold);
+  .segments > i {
+    block-size: 0.75rem;
+    border: var(--border-width-field) solid var(--color-panel-text);
+    border-radius: 0.25rem;
+    background-color: var(--color-panel-deep);
   }
 
-  .count > b {
-    margin-inline-end: var(--space-1-5);
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-38);
-    font-weight: var(--font-weight-extrabold);
+  .segments > [data-state="given"] {
+    background-color: var(--color-panel-text);
   }
 
-  .bar {
+  .segments > [data-state="skipped"] {
+    border-style: dotted;
+  }
+
+  .line {
     display: block;
     overflow: hidden;
-    block-size: var(--space-2);
+    block-size: 0.75rem;
+    border: var(--border-width-field) solid var(--color-panel-text);
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-sunken);
+    background-color: var(--color-panel-deep);
   }
 
-  .fill {
+  .line > span {
     display: block;
     block-size: 100%;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    transition: inline-size var(--duration-base) var(--easing-standard);
+    background-color: var(--color-panel-text);
   }
 
+  /* ---------- Su semana ---------- */
   .pager {
     display: flex;
     gap: var(--space-3);
     align-items: center;
     justify-content: center;
-    font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
   }
 
@@ -50,108 +52,144 @@
     inline-size: var(--size-target-touch);
     block-size: var(--size-target-touch);
     padding: 0;
-    border: var(--border-width-control) solid var(--color-border-subtle);
+    border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
+    background-color: var(--color-tint);
     color: var(--color-text-primary);
     cursor: pointer;
   }
 
   .round:disabled {
+    background-color: var(--color-surface-sunken);
     color: var(--color-action-disabled-text);
     cursor: default;
   }
 
-  .days {
+  .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
-    gap: var(--space-4) var(--space-2-5);
+    grid-template-columns: 2.75rem repeat(7, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-1);
+    place-items: center center;
+    font-weight: var(--font-weight-bold);
   }
 
   .day {
-    display: grid;
-    gap: var(--space-2);
-    align-content: start;
-  }
-
-  .dayName {
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
+    inline-size: 100%;
+    padding: var(--space-1-5) 0;
+    border-radius: 1.125rem;
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-120);
     text-align: center;
   }
 
-  .dayName[data-today] {
-    color: var(--color-text-link);
+  .day > span {
+    display: block;
+    font-family: var(--font-family-display);
+    font-size: 1.1875rem;
+    line-height: var(--line-height-110);
+  }
+
+  .day[data-today] {
+    background-color: var(--color-highlight-soft);
+  }
+
+  .time {
+    justify-self: start;
+    font-size: var(--font-size-15);
   }
 
   .dose {
+    --icon-size: 45%;
+
     display: grid;
-    gap: var(--space-0-5);
-    align-content: center;
-    min-block-size: 4.5rem;
-    padding: var(--space-2) var(--space-1);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: 1.25rem;
+    place-items: center;
+    inline-size: 100%;
+    max-inline-size: 3.5rem;
+    aspect-ratio: 1;
+    padding: 0;
+    border: var(--border-width-thick) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
-    font: inherit;
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-semibold);
-    text-align: center;
+    transition: scale var(--motion-press) var(--easing-standard);
   }
 
   button.dose {
-    border-color: var(--color-border-strong);
     cursor: pointer;
   }
 
-  .dose > b {
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-17);
-    font-weight: var(--font-weight-extrabold);
-  }
-
   .dose[data-state="given"] {
-    border-color: var(--color-pet-teal-bg);
-    background-color: var(--color-tile-teal);
-    color: var(--color-text-on-accent);
-  }
-
-  .dose[data-state="skipped"] {
-    background-color: var(--color-surface-sunken);
-  }
-
-  .dose[data-state="cancelled"] {
-    border-style: dashed;
-    background-color: var(--color-surface-page);
-    color: var(--color-text-secondary);
-  }
-
-  .dose[data-state="now"] {
     border-color: var(--color-action-primary-bg);
     background-color: var(--color-action-primary-bg);
     color: var(--color-action-primary-text);
   }
 
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-4);
-    align-items: center;
-    justify-content: space-between;
+  .dose[data-state="skipped"] {
+    border-color: var(--color-status-danger-border);
+    background-color: var(--color-status-danger-bg);
+    color: var(--color-status-danger-text);
   }
 
-  .hint {
-    flex: 1 1 14rem;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
+  .dose[data-state="now"] {
+    border-color: var(--color-text-primary);
+    background-color: var(--color-highlight);
+    color: var(--color-highlight-text);
+  }
+
+  .dose[data-state="cancelled"] {
+    border-style: dashed;
+    background-color: var(--color-surface-sunken);
+  }
+
+  @media (hover: hover) {
+    button.dose:hover {
+      scale: 1.08;
+    }
+  }
+
+  .extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    margin-block-start: var(--space-3);
+  }
+
+  .extras > ul,
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
     font-weight: var(--font-weight-semibold);
   }
 
-  /* Una semana completa por renglón cuando cabe */
-  @container (inline-size >= 31rem) {
-    .days {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+  .extras li,
+  .legend > li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .extras .dose {
+    inline-size: var(--size-target-touch);
+  }
+
+  .legend .dose {
+    inline-size: var(--size-6);
+  }
+
+  @media (width < 21.875rem) {
+    .grid {
+      grid-template-columns: 2.375rem repeat(7, minmax(0, 1fr));
+      gap: var(--space-2) 0.1875rem;
+    }
+
+    .day {
+      font-size: var(--font-size-12);
+    }
+
+    .day > span {
+      font-size: var(--font-size-16);
     }
   }
 }

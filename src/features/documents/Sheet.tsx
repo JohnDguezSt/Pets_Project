@@ -1,37 +1,77 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useRef } from "react";
-import { Icon } from "@/design-system/icons";
-import styles from "@/features/health/RegisterMenu.module.css";
+import Link from "next/link";
+import { createContext, type ReactNode, use, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Icon, type IconName } from "@/design-system/icons";
+import { Carved } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
+import styles from "./Sheet.module.css";
 
-/**
- * Ventana de los documentos: sube desde abajo en el teléfono y va al centro en
- * escritorio, como «Registrar». Es un `<dialog>` modal: el navegador atrapa el
- * foco y Esc la cierra.
- */
-export function Sheet({
-  open,
-  title,
-  lead,
-  onClose,
-  locked = false,
-  wide = false,
-  children,
-}: {
-  open: boolean;
+type Heading = {
   title: string;
-  /** Icono antes del título. */
+  /** Línea chica sobre el título: «Registrar para». */
+  kicker?: string;
+  icon?: IconName;
+  /** En lugar del icono: la foto de la mascota o un botón. */
   lead?: ReactNode;
+  tone?: "panel" | "adopted";
+};
+
+type SheetProps = Heading & {
+  open: boolean;
   onClose: () => void;
   /** Mientras algo se guarda no se puede cerrar. */
   locked?: boolean;
-  /** Ventana ancha en escritorio (p. ej. para encuadrar una foto); «md», un poco menos. */
-  wide?: boolean | "md";
+  /** Ventana ancha en tableta y computadora. */
+  wide?: boolean;
   children: ReactNode;
-}) {
+};
+
+/** Dónde va el pie de la ventana: fuera de lo que se desplaza. */
+const FootContext = createContext<HTMLElement | null>(null);
+
+/** Encabezado y contenido, iguales en la ventana y en la página que la sustituye. */
+function Frame({
+  title,
+  kicker,
+  icon,
+  lead,
+  tone,
+  titleId,
+  as: Title = "h2",
+  close,
+  children,
+}: Heading & { titleId: string; as?: "h1" | "h2"; close: ReactNode; children: ReactNode }) {
+  return (
+    <>
+      <Carved as="div" className={styles.head} data-tone={tone}>
+        {lead ??
+          (icon ? (
+            <span className={styles.icon} aria-hidden="true">
+              <Icon name={icon} />
+            </span>
+          ) : null)}
+        <Title id={titleId} className={styles.title}>
+          {kicker ? <span className={styles.kicker}>{kicker} </span> : null}
+          {title}
+        </Title>
+        {close}
+      </Carved>
+      {children}
+    </>
+  );
+}
+
+/**
+ * Ventana de la app (maqueta aprobada el 25 dic 2026): sube desde abajo en
+ * celular y va al centro en tableta y computadora. Es un `<dialog>` modal: el
+ * navegador atrapa el foco y Esc la cierra.
+ */
+export function Sheet({ open, onClose, locked = false, wide = false, children, ...heading }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const [foot, setFoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -67,18 +107,76 @@ export function Sheet({
       }}
     >
       <div className={styles.content}>
-        <span className={styles.grab} aria-hidden="true" />
-        <div className={styles.head}>
-          {lead}
-          <h2 id={titleId} className={styles.title}>
-            {title}
-          </h2>
-          <button type="button" className={styles.close} aria-label={getMessages().health.close} disabled={locked} onClick={() => ref.current?.close()}>
-            <Icon name="x" />
-          </button>
-        </div>
-        {children}
+        <Frame
+          {...heading}
+          titleId={titleId}
+          close={
+            <button
+              type="button"
+              data-cut="pill"
+              className={styles.close}
+              aria-label={getMessages().health.close}
+              disabled={locked}
+              onClick={() => ref.current?.close()}
+            >
+              <Icon name="x" />
+            </button>
+          }
+        >
+          <div className={styles.body}>
+            <FootContext value={foot}>{children}</FootContext>
+          </div>
+          <div ref={setFoot} className={styles.footPlace} />
+        </Frame>
       </div>
     </dialog>
   );
 }
+
+/** Lo mismo que la ventana, como página: a donde llegan los enlaces directos. */
+export function WindowPage({ back, children, ...heading }: Heading & { back: { href: string; label: string }; children: ReactNode }) {
+  return (
+    <div className={`${styles.page} enter`}>
+      <Frame
+        {...heading}
+        titleId={useId()}
+        as="h1"
+        close={
+          <Link href={back.href} data-cut="pill" className={styles.close} aria-label={back.label}>
+            <Icon name="x" />
+          </Link>
+        }
+      >
+        <div className={styles.body}>{children}</div>
+      </Frame>
+    </div>
+  );
+}
+
+/** «Atrás» en el encabezado, cuando la ventana tiene más de una pantalla. */
+export function SheetBack({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" className={styles.back} aria-label={label} onClick={onClick}>
+      <Icon name="arrowLeft" />
+    </button>
+  );
+}
+
+/**
+ * Botones al pie, siempre a la vista. Lo que cancela o anula va primero. Se
+ * dibujan fuera del formulario que los contiene: el de enviar lleva su `form`.
+ */
+export function SheetFoot({ apart = false, hidden = false, children }: { apart?: boolean; hidden?: boolean; children: ReactNode }) {
+  const place = use(FootContext);
+  const foot = (
+    <div className={styles.foot} data-apart={apart || undefined} hidden={hidden}>
+      {children}
+    </div>
+  );
+  return place ? createPortal(foot, place) : foot;
+}
+
+/** Dos bloques lado a lado cuando caben. */
+export const sheetColumns = styles.columns;
+/** Foto o inicial de la mascota en el encabezado. */
+export const sheetFace = styles.face;

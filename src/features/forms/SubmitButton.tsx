@@ -10,6 +10,7 @@ export function SubmitButton({
   variant,
   block = false,
   name,
+  form,
 }: {
   children: string;
   pendingLabel: string;
@@ -18,10 +19,12 @@ export function SubmitButton({
   block?: boolean | "mobile";
   /** Llega en el envío solo si se usó este botón (formularios con dos). */
   name?: string;
+  /** `id` de su formulario, si el botón se dibuja fuera de él (pie de una ventana). */
+  form?: string;
 }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" name={name} value={name ? "1" : undefined} variant={variant} block={block} loading={pending} loadingLabel={pendingLabel}>
+    <Button type="submit" form={form} name={name} value={name ? "1" : undefined} variant={variant} block={block} loading={pending} loadingLabel={pendingLabel}>
       {children}
     </Button>
   );

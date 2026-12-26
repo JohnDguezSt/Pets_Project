@@ -1,33 +1,27 @@
 "use client";
 
-import Link from "next/link";
-import { type FormEvent, useActionState, useEffect, useId, useRef, useState } from "react";
-import { Icon } from "@/design-system/icons";
-import { Button } from "@/design-system/primitives";
+import { type FormEvent, Fragment, useActionState, useEffect, useId, useRef, useState } from "react";
 import { lifeYears } from "@/domain/animals/remembrance";
-import page from "@/features/animals/AnimalForm.module.css";
 import type { AnimalField } from "@/features/animals/form-state";
-import { ByWidth, KindFields, kindErrors, OptionalLabel } from "@/features/animals/KindFields";
-import { Stepper } from "@/features/animals/Stepper";
-import { appendPage, type FormPhoto, isWide } from "@/features/animals/useFormPhoto";
+import { KindFields, kindErrors } from "@/features/animals/KindFields";
+import { appendPhoto, type FormPhoto, isWide, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { SubmitButton } from "@/features/forms/SubmitButton";
+import { ActionBar, fieldNote, FormButton, FormGroup, FormLink, FormShell } from "@/features/forms/FormShell";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
 import { rememberAnimal } from "./actions";
-import farewell from "./Farewell.module.css";
 import { DateFields, WordsField } from "./Fields";
 import { cleanWords, parseDate, readDateForm } from "./form-values";
-import { type LiveMemory, MemoryCard } from "./MemoryCard";
+import { type LiveMemory, MemoryCard, MemoryPhoto } from "./MemoryCard";
 import { REMEMBER_ICONS, type RememberFormState } from "./remember-state";
-import styles from "./RememberForm.module.css";
 
-const LAST_STEP = 3;
+/** Todo se guarda junto al final, con la foto. */
+const LAST_STEP = 4;
 
 /** En qué paso está el primer error. */
 const stepOf = ({ errors }: RememberFormState) =>
-  errors.kind ? 1 : errors.birth || errors.death?.date || errors.death?.month || errors.death?.year ? 2 : LAST_STEP;
+  errors.kind ? 1 : errors.birth || errors.death?.date || errors.death?.month || errors.death?.year ? 2 : errors.death?.words ? 3 : LAST_STEP;
 
 /** Lo que muestra el marco, leído del formulario. */
 function describe(data: FormData, today: string): LiveMemory {
@@ -40,9 +34,9 @@ function describe(data: FormData, today: string): LiveMemory {
 }
 
 /**
- * Registrar a quien ya falleció: nombre y especie, sus fechas y unas palabras.
- * Por pasos en el teléfono; en escritorio, una página con su marco, que se
- * llena mientras se escribe. Como en AnimalForm, el CSS decide cuál se ve.
+ * Registrar a quien ya falleció: nombre y especie, sus fechas, unas palabras y
+ * su foto. Por pasos en celular; en tableta y computadora, una página con su
+ * marco, que se llena mientras se escribe.
  */
 export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; today: string }) {
   const t = getMessages().farewell.remember;
@@ -63,6 +57,7 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
   const [missing, setMissing] = useState<Partial<Record<AnimalField, string>>>({});
   const [live, setLive] = useState<LiveMemory>({ name: "", years: null, words: "" });
   const [photo, setPhoto] = useState<FormPhoto | null>(null);
+  const picker = useFormPhoto({ photo, onPhoto: setPhoto });
   const [seenAttempt, setSeenAttempt] = useState(state.attempt);
 
   // Tras un envío con error se abre el paso que lo tiene antes de pintar, para llevar ahí el foco.
@@ -94,12 +89,6 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
   const next = () => {
     if (step > 1 || hasKind()) go(step + 1);
   };
-  const skipDates = () => {
-    for (const name of ["birth_precision", "precision"]) {
-      formRef.current?.querySelector<HTMLInputElement>(`input[name="${name}"][value="none"]`)?.click();
-    }
-    go(LAST_STEP);
-  };
   // Enter antes del último paso avanza en vez de guardar a medias.
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     if (isWide()) {
@@ -111,7 +100,7 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
     next();
   };
   const action = (formData: FormData) => {
-    if (isWide()) appendPage(formData, photo);
+    appendPhoto(formData, photo);
     dispatch(formData);
   };
   // Un cuadro después: el calendario y las listas guardan su valor al terminar el evento.
@@ -119,112 +108,101 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
     requestAnimationFrame(() => {
       if (formRef.current) setLive(describe(new FormData(formRef.current), today));
     });
-  const off = (n: number) => step !== n || undefined;
-  const title = (text: string) => (
-    <h2 className={page.cardTitle}>
-      <OptionalLabel>{text}</OptionalLabel>
-    </h2>
-  );
+  const off = (n: number) => step !== n;
+  const cancel = getMessages().ui.cancel;
+  const back = { href: "/mis-mascotas/anteriores", label: getMessages().farewell.memory.back };
+  const { errors } = state;
 
   return (
-    <div className={page.wizard}>
-      <div className={page.bar}>
-        {step === 1 ? (
-          <Link href="/mis-mascotas/nueva" className={page.round} aria-label={t.back}>
-            <Icon name="arrowLeft" />
-          </Link>
-        ) : (
-          <button type="button" className={page.round} onClick={() => go(step - 1)} aria-label={form.previous}>
-            <Icon name="arrowLeft" />
-          </button>
-        )}
-        <h1 className={page.barTitle}>{t.title}</h1>
-      </div>
-      <form
-        ref={formRef}
-        action={action}
-        onSubmit={onSubmit}
-        onChange={refresh}
-        onClick={refresh}
-        onKeyUp={refresh}
-        noValidate
-        className={page.form}
+    <form ref={formRef} action={action} onSubmit={onSubmit} onChange={refresh} onClick={refresh} onKeyUp={refresh} noValidate>
+      <FormShell
+        progressRef={labelRef}
+        tone="ink"
+        title={t.title}
+        text={t.text}
+        back={back}
+        phone={{
+          title: t.stepTitles[step - 1] ?? t.title,
+          back: step === 1 ? back : { onClick: () => go(step - 1), label: form.previous },
+          art: REMEMBER_ICONS[step - 1] ?? "heart",
+          progress: { step, of: REMEMBER_ICONS.length, label: t.step(step, t.stepNames[step - 1] ?? "") },
+        }}
+        panel={<MemoryCard pet={live} url={photo?.url} picker={picker} />}
+        panelActions={
+          <>
+            <FormButton look="solid" type="submit" pendingLabel={form.submitting}>
+              {t.page.save}
+            </FormButton>
+            <FormLink look="outline" href={back.href}>
+              {cancel}
+            </FormLink>
+          </>
+        }
+        message={<FormMessage state={state} />}
       >
-        <div className={page.pageBar}>
-          <Link href="/mis-mascotas/anteriores" className={page.round} aria-label={getMessages().farewell.memory.back}>
-            <Icon name="arrowLeft" />
-          </Link>
-          <h1 className={page.pageTitle}>{t.title}</h1>
-          <SubmitButton pendingLabel={form.submitting}>{t.page.save}</SubmitButton>
-        </div>
-        <div className={page.aside}>
-          <MemoryCard pet={live} photo={photo} onPhoto={setPhoto} />
-        </div>
-        <div className={page.cards}>
-          <div className={page.phoneOnly}>
-            <Stepper current={step} icons={REMEMBER_ICONS} text={t.step(step, t.stepNames[step - 1] ?? "")} labelRef={labelRef} />
-          </div>
-          <FormMessage state={state} />
-          {/* Todos los pasos quedan montados: lo escrito no se pierde al ir y volver. */}
-          <div key={state.attempt} className={page.cards}>
-            <section className={`${page.step} ${page.who}`} data-off={off(1)}>
-              <h2 className={page.cardTitle}>{form.page.who}</h2>
-              <KindFields uid={uid} values={state.kind} errors={{ ...state.errors.kind, ...missing }} catalog={catalog} hint wide />
-            </section>
-            <section className={`${page.step} ${styles.dates}`} data-off={off(2)}>
-              {title(t.page.dates)}
-              <section className={farewell.card} aria-label={t.born}>
-                <DateFields
-                  uid={uid}
-                  prefix="birth_"
-                  legend={<ByWidth phone={t.born} wide={t.page.born} />}
-                  values={state.birth}
-                  errors={state.errors.birth}
-                  today={today}
-                />
-              </section>
-              <section className={farewell.card} aria-label={getMessages().farewell.form.when}>
-                <DateFields
-                  uid={uid}
-                  legend={<ByWidth phone={getMessages().farewell.form.when} wide={t.page.died} />}
-                  values={state.death}
-                  errors={state.errors.death}
-                  today={today}
-                />
-              </section>
-            </section>
-            <section className={page.step} data-off={off(3)}>
-              {title(t.page.words)}
-              <WordsField
-                id={`${uid}words`}
-                label={<ByWidth phone={t.words} wide={t.page.wordsLabel} />}
-                hint={<ByWidth phone={getMessages().farewell.form.wordsHint} wide="" />}
-                placeholder={t.wordsPlaceholder}
-                defaultValue={state.death.words}
-                error={state.errors.death?.words}
-              />
-            </section>
-          </div>
-          <div className={page.actions}>
-            {step < LAST_STEP ? (
-              <>
-                <Button block="mobile" onClick={next}>
-                  {form.continue}
-                </Button>
-                {step === 2 ? (
-                  <Button block="mobile" variant="ghost" onClick={skipDates}>
-                    {form.skipStep}
-                  </Button>
-                ) : null}
-              </>
-            ) : (
-              <SubmitButton block="mobile" pendingLabel={form.submitting}>
-                {form.saveAndContinue}
-              </SubmitButton>
-            )}
-          </div>
-        </div>
-      </form>
-    </div>
+        {/* Todos los pasos quedan montados: lo escrito no se pierde al ir y volver. */}
+        <Fragment key={state.attempt}>
+          <FormGroup icon="heart" title={t.stepTitles[0]} tone="tint" off={off(1)}>
+            <KindFields uid={uid} values={state.kind} errors={{ ...errors.kind, ...missing }} catalog={catalog} remembered />
+          </FormGroup>
+          <FormGroup icon="calendar" title={t.page.dates} tone="accent" off={off(2)}>
+            <DateFields uid={uid} prefix="birth_" legend={t.page.born} values={state.birth} errors={errors.birth} today={today} brief />
+            <DateFields uid={uid} legend={t.page.died} values={state.death} errors={errors.death} today={today} brief />
+            <p className={fieldNote}>{t.page.datesHint}</p>
+          </FormGroup>
+          <FormGroup icon="stickyNote" title={t.page.words} tone="white" off={off(3)}>
+            <WordsField
+              id={`${uid}words`}
+              label={t.page.wordsLabel}
+              placeholder={t.wordsPlaceholder}
+              defaultValue={state.death.words}
+              error={errors.death?.words}
+            />
+          </FormGroup>
+        </Fragment>
+        <FormGroup icon="camera" title={t.stepTitles[3]} tone="tint" off={off(4)} phoneOnly>
+          <MemoryPhoto url={photo?.url} picker={picker} />
+        </FormGroup>
+      </FormShell>
+      {picker.element}
+      <ActionBar
+        show="phone"
+        start={
+          step === 1 ? (
+            <FormLink look="quiet" href={back.href}>
+              {cancel}
+            </FormLink>
+          ) : step < LAST_STEP ? (
+            <FormButton look="quiet" onClick={next}>
+              {form.skipStep}
+            </FormButton>
+          ) : null
+        }
+        main={
+          step < LAST_STEP ? (
+            <FormButton key="next" look="main" icon="arrowRight" onClick={next}>
+              {form.continue}
+            </FormButton>
+          ) : (
+            <FormButton key="save" look="main" type="submit" icon="check" pendingLabel={form.submitting}>
+              {getMessages().farewell.form.save}
+            </FormButton>
+          )
+        }
+      />
+      <ActionBar
+        show="tablet"
+        start={
+          <FormLink look="quiet" href={back.href}>
+            {cancel}
+          </FormLink>
+        }
+        main={
+          <FormButton look="main" type="submit" icon="check" pendingLabel={form.submitting}>
+            {t.page.save}
+          </FormButton>
+        }
+      />
+    </form>
   );
 }

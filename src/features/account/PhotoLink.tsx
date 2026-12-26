@@ -1,49 +1,36 @@
 "use client";
 
-import Link from "next/link";
-import { startTransition, useActionState } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert } from "@/design-system/patterns";
-import { isWide, useFormPhoto } from "@/features/animals/useFormPhoto";
+import { Alert, ToastArea, useToast } from "@/design-system/patterns";
+import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { getMessages } from "@/i18n";
 import styles from "./Account.module.css";
 import { uploadMyPhoto } from "./actions";
 
-/** «Agregar / Cambiar foto»: en escritorio se elige y encuadra en una ventana; en el teléfono, en su pantalla. */
+/** «Agregar / Cambiar foto»: se elige y encuadra en una ventana, y se guarda ahí mismo. */
 export function PhotoLink({ hasPhoto }: { hasPhoto: boolean }) {
   const t = getMessages().account.profile;
-  const [state, upload, saving] = useActionState(uploadMyPhoto, { status: "idle" });
-  const { start, opening, failed, picker } = useFormPhoto({
-    photo: null,
+  const { toast, notify } = useToast();
+  const { choose, opening, failed, element } = useFormPhoto({
     previews: ["round"],
-    onPhoto: (photo) => {
+    onPhoto: async (photo) => {
       const formData = new FormData();
-      formData.set("photo", photo.blob, "foto.jpg");
-      formData.set("crop", photo.crop);
+      appendPhoto(formData, photo);
       URL.revokeObjectURL(photo.url);
-      startTransition(() => upload(formData));
+      const error = await uploadMyPhoto(formData);
+      if (!error) notify(t.photoSaved);
+      return error;
     },
   });
-  const busy = opening || saving;
-  const problem = failed ? getMessages().animalForm.page.photoUnreadable : state.status === "error" ? state.message : null;
   return (
     <>
-      <Link
-        href="/cuenta/foto"
-        className={styles.link}
-        aria-busy={busy || undefined}
-        onClick={(event) => {
-          // Con Ctrl, Mayús u otro botón, el enlace se abre como siempre.
-          if (!isWide() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          if (!busy) start();
-        }}
-      >
+      <button type="button" className={styles.link} aria-haspopup="dialog" aria-busy={opening || undefined} disabled={opening} onClick={choose}>
         <Icon name="camera" />
-        {saving ? getMessages().agenda.working : hasPhoto ? t.photoChange : t.photoAdd}
-      </Link>
-      {picker}
-      {problem && !busy ? <Alert tone="danger" announce="polite" title={problem} /> : null}
+        {opening ? getMessages().animalPhoto.opening : hasPhoto ? t.photoChange : t.photoAdd}
+      </button>
+      {element}
+      <ToastArea toast={toast} />
+      {failed && !opening ? <Alert tone="danger" announce="polite" title={getMessages().animalForm.page.photoUnreadable} /> : null}
     </>
   );
 }

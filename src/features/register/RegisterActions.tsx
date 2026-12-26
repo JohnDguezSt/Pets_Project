@@ -6,8 +6,9 @@ import { useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-import { Sheet } from "@/features/documents/Sheet";
+import { Sheet, SheetBack } from "@/features/documents/Sheet";
 import type { RegisterAnimal } from "@/features/health/RegisterMenu";
+import { openHere } from "@/features/health/RegisterWindow";
 import { registerOptions } from "@/features/health/register-options";
 import sheetStyles from "@/features/health/RegisterMenu.module.css";
 import { getMessages } from "@/i18n";
@@ -43,7 +44,7 @@ function ActionGrid({ animals, onPick }: { animals: readonly RegisterAnimal[]; o
       {actions.map((action) => (
         <li key={action.kind}>
           {only ? (
-            <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={styles.action}>
+            <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={styles.action} onClick={(event) => openHere(event, only.id, action.path)}>
               <Art action={action} />
               {t.labels[action.kind]}
             </Link>
@@ -110,7 +111,7 @@ export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }
           setOpen(true);
         }}
       />
-      <Sheet open={open} title={pickTitle(animals)} lead={<Art action={action} />} onClose={close}>
+      <Sheet open={open} title={pickTitle(animals)} icon={action.icon} onClose={close}>
         <PickPet action={action} animals={animals} onClose={close} />
       </Sheet>
     </>
@@ -154,13 +155,8 @@ export function RegisterFab({ animals: all }: { animals: readonly RegisterAnimal
       <Sheet
         open={open}
         title={action ? pickTitle(animals) : getMessages().health.registerTitle}
-        lead={
-          action ? (
-            <button type="button" className={sheetStyles.close} aria-label={t.back} onClick={() => show(null)}>
-              <Icon name="arrowLeft" />
-            </button>
-          ) : null
-        }
+        icon="plus"
+        lead={action ? <SheetBack label={t.back} onClick={() => show(null)} /> : undefined}
         onClose={close}
       >
         <div ref={content} key={action?.kind ?? "actions"} className={`${styles.step} enter`}>

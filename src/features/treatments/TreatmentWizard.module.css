@@ -1,65 +1,39 @@
 @layer components {
-  .wizard,
-  .form,
-  .step,
-  .review {
-    display: grid;
-    gap: var(--space-5);
-    inline-size: 100%;
-  }
-
-  .step[hidden] {
-    display: none;
-  }
-
-  .bar {
+  .panelTop {
     display: flex;
-    gap: var(--space-3);
     align-items: center;
-  }
-
-  .barTitle {
-    flex: 1;
-    font-size: var(--font-size-20);
+    justify-content: space-between;
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
   }
 
-  .round {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: var(--size-round-button);
-    block-size: var(--size-round-button);
-    padding: 0;
-    border: var(--border-width-control) solid var(--color-border-subtle);
+  .face {
+    --initial-size: var(--font-size-20);
+
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    cursor: pointer;
   }
 
-  .optional {
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
+  /* Celular, último paso: el resumen con el color del panel */
+  .review {
+    padding: 1.375rem var(--space-5);
+    border-radius: 2.5rem;
+    background-color: var(--color-panel-bg);
+    color: var(--color-panel-text);
   }
 
-  .suffix {
-    padding-inline-end: var(--space-4);
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .pair {
+  .dose {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-4);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--space-2);
+    align-items: end;
   }
 
-  .weekdays,
-  .times {
+  .group {
     display: grid;
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
     min-inline-size: 0;
     margin: 0;
     padding: 0;
@@ -67,258 +41,75 @@
   }
 
   .legend {
-    margin-block-end: var(--space-3);
-    padding: 0;
-    font-size: var(--text-label-size);
-    font-weight: var(--text-label-weight);
+    margin-block-end: var(--space-2);
+    padding: 0 var(--space-2);
+    font-weight: var(--font-weight-bold);
   }
 
-  .weekdayList {
+  .times {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
     gap: var(--space-2);
   }
 
-  .timeList {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
-    gap: var(--space-2);
+  .weekdays {
+    display: flex;
+    gap: var(--space-1-5);
   }
 
-  .hint {
-    color: var(--color-text-secondary);
-    font-size: var(--text-hint-size);
-    font-weight: var(--font-weight-semibold);
+  .weekday {
+    position: relative;
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .weekday > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .weekday > span {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--size-12);
+    border: var(--border-width-field) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    transition: background-color var(--motion-indicator);
+  }
+
+  .weekday > :checked + span {
+    border-color: var(--color-action-primary-bg);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .weekday > :focus-visible + span {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   .error {
     display: flex;
-    gap: var(--space-2);
+    gap: var(--space-1-5);
     align-items: center;
+    padding-inline: var(--space-2);
     color: var(--color-field-error-text);
     font-size: var(--text-hint-size);
     font-weight: var(--font-weight-bold);
   }
 
-  .error:focus {
-    outline: none;
-  }
-
-  .info {
-    display: flex;
-    gap: var(--space-2);
-    align-items: flex-start;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .info > svg {
-    flex: none;
-    margin-block-start: var(--space-0-5);
-  }
-
-  /* Paso 5: resumen en violeta suave y tomas por día (maqueta, sección 16) */
-  .summary {
-    display: grid;
-    gap: var(--space-2-5);
-    padding: 1.125rem;
-    border-radius: var(--radius-card);
-    background-color: var(--color-tile-violet);
-    color: var(--color-text-primary);
-  }
-
-  .count {
-    justify-self: start;
-    padding: var(--space-0-5) var(--space-3);
-    border: var(--border-width-control) solid var(--color-action-primary-bg);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-extrabold);
-  }
-
-  .sentence {
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-20);
-    font-weight: var(--font-weight-bold);
-    line-height: 1.3;
-  }
-
-  .details {
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .daysBox {
-    display: grid;
-    overflow: hidden;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-  }
-
-  .day {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-2-5);
-    align-items: center;
-    padding: var(--space-2-5) var(--space-3-5);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .day + .day {
-    border-block-start: var(--border-width-control) solid var(--color-border-subtle);
-  }
-
-  .dayName {
-    flex: 1;
-    min-inline-size: 7rem;
-    color: var(--color-text-secondary);
-  }
-
-  .dayTime {
-    padding: var(--space-0-5) var(--space-2-5);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-sunken);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .actions {
-    display: grid;
-    gap: var(--space-2);
-    margin-block-start: var(--space-2);
-  }
-
-  /* En el teléfono solo se ve un paso; las tarjetas aparecen en escritorio */
-  .columns,
-  .main {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    inline-size: 100%;
-  }
-
-  @media (width < 64rem) {
-    .bigNumber {
-      min-block-size: 4.75rem;
-      border-radius: var(--radius-card);
-      font-family: var(--font-family-display);
-      font-size: var(--font-size-38);
-      font-weight: var(--font-weight-extrabold);
-      text-align: center;
-    }
-  }
-
-  @media (width >= 64rem) {
-    .barTitle {
-      font-size: var(--font-size-28);
-      font-weight: var(--font-weight-extrabold);
-    }
-
-    .columns {
-      grid-template-columns: minmax(0, 1fr) clamp(19rem, 38%, 30rem);
-      gap: var(--space-6);
-      align-items: start;
-    }
-
-    .main {
-      gap: var(--space-5);
-    }
-
-    /* Todos los pasos a la vista */
-    .step,
-    .step[hidden] {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
-    }
-
-    .step[data-columns] {
-      grid-template-columns: repeat(auto-fit, minmax(max(8.5rem, 30%), 1fr));
-      gap: var(--space-4);
-    }
-
-    .step[data-columns="2"] {
-      grid-template-columns: repeat(auto-fit, minmax(max(12rem, 40%), 1fr));
-    }
-
-    .full {
-      grid-column: 1 / -1;
-    }
-
-    /* «Así queda»: tarjeta de tinta que acompaña al formulario */
-    .soFar {
-      --color-action-primary-bg: var(--color-text-primary);
-      --color-action-primary-bg-hover: var(--color-text-secondary);
-      --color-action-primary-text: var(--color-surface-page);
-
-      position: sticky;
-      inset-block-start: var(--space-6);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-3-5);
-      padding: var(--space-6);
-      border-radius: var(--radius-card);
-    }
-
-    .soFarName {
-      font-family: var(--font-family-display);
-      font-size: var(--font-size-28);
-      font-weight: var(--font-weight-extrabold);
-      line-height: var(--line-height-110);
-      overflow-wrap: anywhere;
-    }
-
-    .soFarName[data-empty],
-    .muted {
-      color: var(--color-text-secondary);
-    }
-
-    .muted {
-      font-size: var(--font-size-13);
-      font-weight: var(--font-weight-semibold);
-    }
-
-    .soFarDose {
-      font-weight: var(--font-weight-semibold);
-    }
-
-    .total {
-      font-family: var(--font-family-display);
-      font-size: var(--font-size-20);
-      font-weight: var(--font-weight-bold);
-    }
-
-    .total > b {
-      font-size: var(--font-size-38);
-      font-weight: var(--font-weight-extrabold);
-    }
-
-    .soFarDays {
-      display: grid;
-      gap: var(--space-2);
-      font-size: var(--font-size-13);
-      font-weight: var(--font-weight-bold);
-    }
-
-    .soFarDays > li {
-      display: grid;
-      grid-template-columns: 5.75rem minmax(0, 1fr);
-      gap: var(--space-2);
-      align-items: center;
-    }
-
-    .soFarTimes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-1-5);
-    }
-
-    .soFarTimes > b {
-      padding: var(--space-0-5) var(--space-2-5);
-      border-radius: var(--radius-pill);
-      background-color: var(--color-surface-sunken);
+  @media (width < 43.75rem) {
+    .weekdays {
+      gap: var(--space-1);
     }
   }
 }

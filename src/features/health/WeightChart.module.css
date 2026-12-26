@@ -1,65 +1,88 @@
 @layer components {
-  .box {
-    margin: 0;
-    padding: var(--space-3-5) var(--space-3) var(--space-2);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-  }
-
-  /* Escritorio: va dentro de la tarjeta, sin caja propia */
-  .box[data-large] {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-  }
-
   .chart {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .chart > svg {
     display: block;
     inline-size: 100%;
-    block-size: auto;
+    touch-action: pan-y;
     overflow: visible;
   }
 
-  .grid {
-    stroke: var(--color-surface-sunken);
-    stroke-width: 1.5;
-  }
-
-  .base {
-    stroke: var(--color-border-subtle);
-    stroke-width: 1.5;
-  }
-
-  .text {
+  .chart text {
     fill: var(--color-text-secondary);
-    font-family: var(--font-body);
-    font-size: 0.6875rem;
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-14);
     font-weight: var(--font-weight-semibold);
   }
 
-  .value {
+  .chart .last {
     fill: var(--color-text-primary);
-    font-family: var(--font-body);
-    font-size: 0.75rem;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-17);
     font-weight: var(--font-weight-bold);
+  }
+
+  .guide {
+    stroke: var(--color-border-subtle);
+  }
+
+  .cross {
+    stroke: var(--color-text-secondary);
+    stroke-width: 1.5;
   }
 
   .line {
     fill: none;
-    stroke: var(--color-brand-primary);
+    stroke: var(--color-action-primary-bg);
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-width: 3;
+    stroke-width: 2.5;
   }
 
-  .point {
-    fill: var(--color-brand-primary);
+  .chart circle {
+    fill: var(--color-action-primary-bg);
+    stroke: var(--color-surface-card);
+    stroke-width: 2.5;
   }
 
-  .lastPoint {
-    fill: var(--color-surface-card);
-    stroke: var(--color-brand-primary);
-    stroke-width: 3;
+  .tip {
+    position: absolute;
+    display: grid;
+    padding: var(--space-2) var(--space-3-5);
+    border-radius: var(--radius-card);
+    background-color: var(--color-menu-bg);
+    color: var(--color-menu-text);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% -100%;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+  }
+
+  .tip[data-on] {
+    opacity: 1;
+  }
+
+  .tip > b {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-17);
+  }
+
+  .few {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .few > b {
+    display: block;
+    margin-block-end: var(--space-1);
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-120);
   }
 }

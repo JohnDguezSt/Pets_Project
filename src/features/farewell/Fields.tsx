@@ -3,6 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { FormField } from "@/design-system/patterns";
 import { DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
+import { OptionalLabel } from "@/features/animals/KindFields";
 import { getMessages } from "@/i18n";
 import styles from "./Farewell.module.css";
 import { type FarewellFormState, type FarewellPrecision, type FarewellValues, WORDS_MAX } from "./form-state";
@@ -17,19 +18,23 @@ export function DateFields({
   values,
   errors,
   today,
+  brief = false,
 }: {
   uid: string;
   /** Distingue los campos cuando un formulario pide dos fechas. */
   prefix?: string;
-  legend: ReactNode;
+  legend: string;
   values: FarewellValues;
   errors: FarewellFormState["fieldErrors"];
   today: string;
+  /** Empieza pidiendo solo el año; quien sepa más puede decirlo. */
+  brief?: boolean;
 }) {
   const t = getMessages().farewell.form;
   const months = getMessages().animalForm.months;
   const id = (name: string) => `${uid}${prefix}${name}`;
   const [precision, setPrecision] = useState(values.precision);
+  const [asking, setAsking] = useState(!brief || values.precision !== "year");
 
   let date: ReactNode = null;
   if (precision === "day") {
@@ -59,32 +64,51 @@ export function DateFields({
             )}
           </FormField>
         ) : null}
-        <FormField id={id("year")} label={t.year} error={errors?.year}>
+        <FormField id={id("year")} label={asking ? t.year : <OptionalLabel>{legend}</OptionalLabel>} error={errors?.year}>
           {(control) => (
-            <Input {...control} name={`${prefix}year`} inputMode="numeric" autoComplete="off" maxLength={4} defaultValue={values.year} />
+            <Input
+              {...control}
+              name={`${prefix}year`}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              placeholder={asking ? today.slice(0, 4) : t.year}
+              defaultValue={values.year}
+            />
           )}
         </FormField>
       </div>
     );
   }
 
+  if (!asking) {
+    return (
+      <div className={styles.brief}>
+        <input type="hidden" name={`${prefix}precision`} value="year" />
+        {date}
+        <button type="button" className={styles.more} onClick={() => setAsking(true)}>
+          {t.knowMore}
+        </button>
+      </div>
+    );
+  }
   return (
-    <>
+    <div className={`${styles.dates} enterCalm`}>
       <RadioGroup
         id={id("precision")}
         name={`${prefix}precision`}
-        legend={legend}
-        appearance="segments"
+        legend={brief ? legend : t.howMuch}
+        appearance="chips"
         defaultValue={precision}
         onValueChange={(value) => setPrecision(PRECISIONS.find((option) => option === value) ?? "none")}
         options={PRECISIONS.map((value) => ({ value, label: t.precisions[value] }))}
       />
       {date ? (
-        <div key={precision} className="enterCalm">
+        <div key={precision} className={`${styles.date} enterCalm`}>
           {date}
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -92,39 +116,26 @@ export function DateFields({
 export function WordsField({
   id,
   label,
-  hint = getMessages().farewell.form.wordsHint,
   placeholder,
   defaultValue,
   error,
 }: {
   id: string;
-  label: ReactNode;
-  hint?: ReactNode;
+  label: string;
   placeholder?: string;
   defaultValue?: string;
   error?: string;
 }) {
   const [length, setLength] = useState([...(defaultValue ?? "")].length);
   return (
-    <FormField
-      id={id}
-      label={label}
-      hint={
-        <span className={styles.counted}>
-          <span>{hint}</span>
-          <span>
-            {length}/{WORDS_MAX}
-          </span>
-        </span>
-      }
-      error={error}
-    >
+    <FormField id={id} label={<OptionalLabel>{label}</OptionalLabel>} hint={getMessages().farewell.form.wordsHint} error={error}>
       {(control) => (
         <Textarea
           {...control}
           name="words"
           placeholder={placeholder}
           maxLength={WORDS_MAX}
+          count={length}
           defaultValue={defaultValue}
           onChange={(event) => setLength([...event.target.value].length)}
         />

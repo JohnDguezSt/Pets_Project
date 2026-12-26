@@ -123,22 +123,16 @@ export function gramsTo(grams: number, unit: WeightDetails["unit"]): number {
       : grams;
 }
 
-/**
- * Cuánto cambió respecto al primer peso, sin juzgarlo: «0.9 kg más que en
- * junio». Si no es del mismo año, dice el año; si es del mismo mes, el día.
- */
-export function formatWeightChange(first: HealthRecord, last: HealthRecord): string {
-  const t = getMessages().health.weightPage;
-  const { unit } = last.weight!;
-  const change = Number((gramsTo(last.weight!.grams, unit) - gramsTo(first.weight!.grams, unit)).toFixed(unit === "g" ? 0 : 2));
-  const about = first.weight!.method === "estimate" || last.weight!.method === "estimate" ? "~" : "";
-  const amount = `${about}${number.format(Math.abs(change))} ${getMessages().health.units[unit]}`;
-  const date = civil(first.occurredOn);
-  const when =
-    first.occurredOn.slice(0, 7) === last.occurredOn.slice(0, 7)
-      ? t.thanOn(formats.dayMonthLong.format(date))
-      : t.thanIn((first.occurredOn.slice(0, 4) === last.occurredOn.slice(0, 4) ? formats.monthLong : formats.monthYear).format(date));
-  return change === 0 ? t.same(when) : change > 0 ? t.more(amount, when) : t.less(amount, when);
+/** Cuánto cambió entre dos pesos, en la unidad del segundo. */
+export function weightChange(from: HealthRecord, to: HealthRecord): { value: number; signed: string; amount: string } {
+  const { unit } = to.weight!;
+  const value = Number((gramsTo(to.weight!.grams, unit) - gramsTo(from.weight!.grams, unit)).toFixed(unit === "g" ? 0 : 2));
+  const text = number.format(Math.abs(value));
+  return {
+    value,
+    signed: value === 0 ? text : `${value > 0 ? "+" : "−"}${text}`,
+    amount: `${from.weight!.method === "estimate" || to.weight!.method === "estimate" ? "~" : ""}${text} ${getMessages().health.units[unit]}`,
+  };
 }
 
 /** Título del registro: el nombre de la vacuna, el peso o «Nota». */

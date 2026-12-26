@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type ReactNode, useRef } from "react";
 import { Icon } from "@/design-system/icons";
+import { Alert } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
+import { savePhoto } from "@/features/animals/photo-actions";
+import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { getMessages } from "@/i18n";
 import { useGallery } from "./gallery-context";
-import { leavePendingPhoto } from "./pending-photo";
 import styles from "./Gallery.module.css";
 
 type AddPhotoProps = {
@@ -21,13 +22,25 @@ type AddPhotoProps = {
   children?: ReactNode;
 };
 
-/** Abre directo la cámara o las fotos del dispositivo: una va al editor; varias se revisan juntas (AddMany). */
+/** Abre directo la cámara o las fotos del dispositivo: una se encuadra en su ventana; varias se revisan juntas (AddMany). */
 export function AddPhoto({ animalId, milestone, look, label, className, children }: AddPhotoProps) {
-  const router = useRouter();
-  const { addMany } = useGallery();
+  const { name, addMany, showAdded, notify } = useGallery();
   const input = useRef<HTMLInputElement>(null);
   const open = () => input.current?.click();
   const t = getMessages().gallery;
+  const picker = useFormPhoto({
+    name,
+    onPhoto: async (photo) => {
+      const formData = new FormData();
+      appendPhoto(formData, photo);
+      const result = await savePhoto(animalId, { milestone }, formData);
+      URL.revokeObjectURL(photo.url);
+      if (!result.ok) return result.message;
+      showAdded([result.photoId]);
+      notify(t.saved);
+      return null;
+    },
+  });
   const content = children ?? (
     <>
       <Icon name={look === "memory" ? "images" : "camera"} />
@@ -53,10 +66,11 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
             addMany(files, milestone ?? null);
             return;
           }
-          leavePendingPhoto(file);
-          router.push(`/mis-mascotas/${animalId}/foto?${milestone ? `festejo=${milestone}` : "nueva=1"}`);
+          picker.open(file);
         }}
       />
+      {picker.element}
+      {picker.failed ? <Alert tone="danger" announce="polite" title={getMessages().animalForm.page.photoUnreadable} /> : null}
       {look === "icon" ? (
         <button type="button" className={className} aria-label={t.addPhoto} onClick={open}>
           <Icon name="camera" />

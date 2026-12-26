@@ -33,6 +33,7 @@
     /* Tinta: barra lateral, acceso y pantalla de éxito */
     --color-night-900: #17172b;
     --color-night-850: #1d1c36;
+    --color-night-870: #1b1a33; /* bloque de «En tu recuerdo» */
     --color-night-820: #262344;
     --color-night-800: #22223a;
     --color-night-780: #332b50;
@@ -91,7 +92,9 @@
     --color-blue-200: #b5d9f5;
     --color-blue-250: #8fbfe4;
     --color-blue-300: #9cc3ea;
+    --color-blue-150: #cfe3f7;
     --color-blue-600: #2b6aa6;
+    --color-blue-650: #1f5fa8; /* bloque de adoptados */
     --color-blue-700: #1d5486;
     --color-blue-800: #17446d;
     --color-blue-950: #12263b;

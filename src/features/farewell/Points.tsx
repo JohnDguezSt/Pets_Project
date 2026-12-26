@@ -1,13 +1,13 @@
-import { Icon } from "@/design-system/icons";
-import styles from "./Farewell.module.css";
+import { Icon, type IconName } from "@/design-system/icons";
+import styles from "./Points.module.css";
 
-/** Lo que va a pasar, punto por punto. */
-export function Points({ items }: { items: readonly string[] }) {
+/** Lo que va a pasar, punto por punto; `icons`, uno para cada punto. */
+export function Points({ items, icons }: { items: readonly string[]; icons?: readonly IconName[] }) {
   return (
     <ul role="list" className={styles.points}>
-      {items.map((item) => (
+      {items.map((item, index) => (
         <li key={item}>
-          <Icon name="check" />
+          <Icon name={icons?.[index] ?? "check"} />
           {item}
         </li>
       ))}

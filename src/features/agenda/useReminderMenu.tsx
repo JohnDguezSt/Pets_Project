@@ -293,7 +293,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
         </div>
         {surface === "popover" ? options : null}
       </Popover>
-      <Sheet open={open && surface === "sheet"} title={heading} onClose={close}>
+      <Sheet open={open && surface === "sheet"} title={heading} icon={step === "snooze" ? "clock" : item?.kind === "vaccine" ? "syringe" : "pill"} onClose={close}>
         {step === "delete" ? null : <p className={styles.removeText}>{detail}</p>}
         {surface === "sheet" ? options : null}
       </Sheet>

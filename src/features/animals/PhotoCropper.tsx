@@ -4,7 +4,6 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
-  type ReactNode,
   useEffect,
   useId,
   useRef,
@@ -25,8 +24,6 @@ type PhotoCropperProps = {
   onRotate: () => void;
   onReset: () => void;
   onChooseOther: () => void;
-  /** Al final de la columna de controles (en escritorio, junto al editor): nota y botones del formulario. */
-  footer?: ReactNode;
   busy?: boolean;
   /** Formas de la vista previa; por defecto, las de una mascota. */
   previews?: readonly PreviewShape[];
@@ -37,9 +34,9 @@ const MOVE_STEP = 0.02;
 const ZOOM_STEP = 1.15;
 
 /**
- * Editor para encuadrar la foto en un cuadrado: arrastrar para mover,
- * pellizcar, rueda o deslizador para acercar, girar 90° y vista previa en
- * los tamaños de la app. Sin dependencias: eventos de puntero nativos.
+ * Encuadrar la foto en un cuadrado: arrastrar para mover, pellizcar, rueda o
+ * deslizador para acercar, girar 90° y vista previa en las formas de la app.
+ * Sin dependencias: eventos de puntero nativos.
  */
 export function PhotoCropper({
   photo,
@@ -48,7 +45,6 @@ export function PhotoCropper({
   onRotate,
   onReset,
   onChooseOther,
-  footer,
   busy = false,
   previews = ["card", "wide", "round"],
 }: PhotoCropperProps) {
@@ -157,41 +153,31 @@ export function PhotoCropper({
 
   return (
     <div className={styles.cropper} style={vars} data-cropper="">
-      <div className={styles.stage} data-dragging={dragging || undefined}>
-        <div className={styles.frame}>
-          {picture(`${styles.picture} ${styles.outside}`)}
-          <div
-            ref={windowRef}
-            className={styles.window}
-            role="group"
-            tabIndex={0}
-            aria-label={t.label}
-            aria-describedby={`${id}-keys`}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerEnd}
-            onPointerCancel={onPointerEnd}
-            onKeyDown={onKeyDown}
-          >
-            {picture(styles.picture)}
-            <span className={styles.guides} aria-hidden="true" />
-          </div>
+      <div>
+        <div
+          ref={windowRef}
+          className={styles.window}
+          data-dragging={dragging || undefined}
+          role="group"
+          tabIndex={0}
+          aria-label={t.label}
+          aria-describedby={`${id}-keys`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
+          onKeyDown={onKeyDown}
+        >
+          {picture(styles.picture)}
+          <span className={styles.guides} aria-hidden="true" />
         </div>
-        {dragging ? null : (
-          <span className={styles.hint} aria-hidden="true">
-            <Icon name="move" size="sm" />
-            <span className={styles.hintTouch}>{t.dragHint}</span>
-            <span className={styles.hintWheel}>{t.dragHintWheel}</span>
-          </span>
-        )}
+        <p className={styles.hint} aria-hidden="true">
+          {t.dragHint}
+        </p>
       </div>
 
       <div className={styles.side}>
         <div className={styles.zoom}>
-          <label htmlFor={`${id}-zoom`} className={styles.zoomLabel}>
-            {t.zoom}
-            <span aria-hidden="true">{t.zoomValue(crop.zoom)}</span>
-          </label>
           <button
             type="button"
             className={styles.round}
@@ -204,6 +190,7 @@ export function PhotoCropper({
           <input
             id={`${id}-zoom`}
             className={styles.range}
+            aria-label={t.zoom}
             type="range"
             min={MIN_ZOOM}
             max={MAX_ZOOM}
@@ -223,26 +210,15 @@ export function PhotoCropper({
           >
             <Icon name="plus" />
           </button>
-          <button type="button" className={styles.round} aria-label={t.rotate} onClick={onRotate} disabled={busy}>
+          <button type="button" className={styles.round} data-main="" aria-label={t.rotate} onClick={onRotate} disabled={busy}>
             <Icon name="rotateCw" />
           </button>
         </div>
 
-        <div className={styles.tools}>
-          <button type="button" className={styles.tool} onClick={onChooseOther} disabled={busy}>
-            <Icon name="image" size="sm" />
-            {t.chooseOther}
-          </button>
-          <button type="button" className={styles.tool} onClick={onReset} disabled={busy}>
-            <Icon name="undo" size="sm" />
-            {t.reset}
-          </button>
-        </div>
-
         <section className={styles.previews} aria-labelledby={`${id}-previews`}>
-          <h2 id={`${id}-previews`} className={styles.previewTitle}>
+          <h3 id={`${id}-previews`} className={styles.previewTitle}>
             {t.previewTitle}
-          </h2>
+          </h3>
           <div className={styles.previewRow}>
             {previews.map((shape) => (
               <figure key={shape} className={styles.preview}>
@@ -255,19 +231,20 @@ export function PhotoCropper({
           </div>
         </section>
 
-        <p id={`${id}-keys`} className={styles.keys}>
-          <span className="visuallyHidden">{t.instructions}</span>
-          <span className={styles.keysVisual} aria-hidden="true">
-            <Icon name="keyboard" size="sm" />
-            {t.keyboard} <kbd>←</kbd>
-            <kbd>→</kbd>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> {t.keyboardMove} · <kbd>+</kbd>
-            <kbd>−</kbd> {t.keyboardZoom}
-          </span>
-        </p>
+        <div className={styles.tools}>
+          <button type="button" className={styles.tool} onClick={onChooseOther} disabled={busy}>
+            <Icon name="image" size="sm" />
+            {t.chooseOther}
+          </button>
+          <button type="button" className={styles.tool} onClick={onReset} disabled={busy}>
+            <Icon name="undo" size="sm" />
+            {t.reset}
+          </button>
+        </div>
 
-        {footer ? <div className={styles.footer}>{footer}</div> : null}
+        <p id={`${id}-keys`} className="visuallyHidden">
+          {t.instructions}
+        </p>
       </div>
     </div>
   );

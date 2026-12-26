@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { ScreenBar } from "@/features/animals/ScreenBar";
 import { DocumentForm } from "@/features/documents/DocumentForm";
-import styles from "@/features/documents/Documents.module.css";
 import { linkOptions, linkView, recordLink, treatmentLink } from "@/features/documents/links";
+import { WindowPage } from "@/features/documents/Sheet";
 import { placeholderTitles } from "@/features/documents/views";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
@@ -24,7 +23,7 @@ export const metadata: Metadata = { title: t.add, robots: { index: false } };
 export default function NewDocumentPage(props: PageProps<"/mis-mascotas/[id]/documentos/nuevo">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<FormLoading card />}>
+      <Suspense fallback={<FormLoading />}>
         <NewDocument {...props} />
       </Suspense>
     </AppShell>
@@ -54,17 +53,11 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
     ? undefined
     : (`/mis-mascotas/${animal.id}/${registro ? `registros/${String(registro)}` : `tratamientos/${String(tratamiento)}`}` as const);
 
+  const back = origin
+    ? { href: origin, label: getMessages().health.detail.backToRecord }
+    : { href: `/mis-mascotas/${animal.id}?vista=documentos`, label: t.form.back };
   return (
-    <div className={styles.screen}>
-      <ScreenBar
-        back={
-          origin
-            ? { href: origin, label: getMessages().health.detail.backToRecord }
-            : { href: `/mis-mascotas/${animal.id}?vista=documentos`, label: t.form.back }
-        }
-      >
-        {t.form.title(animal.name)}
-      </ScreenBar>
+    <WindowPage kicker={t.form.title} title={animal.name} icon="fileText" back={back}>
       <DocumentForm
         animalId={animal.id}
         name={animal.name}
@@ -75,7 +68,8 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
         initialLink={link}
         origin={origin}
         placeholders={placeholderTitles(today)}
+        cancel={back.href}
       />
-    </div>
+    </WindowPage>
   );
 }

@@ -4,7 +4,7 @@ import { anniversaryToday, lifeYears } from "../../src/domain/animals/remembranc
 import { candlesLit, parseAltar } from "../../src/domain/animals/altar";
 import { correoDePrueba } from "./helpers/correo";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
-import { cambiar, elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { cambiar, elegir, elegirFecha, registrarMascota, sinViolaciones, subirFoto, usarFoto } from "./helpers/mascotas";
 
 /*
  * Despedir, archivar, deshacer y el altar, contra Supabase LOCAL. Crean
@@ -23,9 +23,9 @@ const boton = (page: Page, nombre: string) => page.getByRole("button", { name: n
 const enlace = (page: Page, nombre: string | RegExp) => page.getByRole("link", { name: nombre }).filter({ visible: true });
 
 const nacio2015 = async (page: Page) => {
-  await page.getByRole("radio", { name: "El mes y el año" }).check();
+  await page.getByRole("radio", { name: "Mes y año" }).check();
   await elegir(page, "Mes", "Marzo");
-  await page.getByLabel("Año", { exact: true }).filter({ visible: true }).fill("2015");
+  await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("2015");
 };
 
 async function abrirOpciones(page: Page, id: string) {
@@ -70,12 +70,12 @@ test.describe("recorridos", () => {
     await sinViolaciones(page);
 
     // Un año anterior a su nacimiento no se acepta, y lo escrito no se pierde.
-    await page.getByLabel(/Unas palabras para recordarlo/).filter({ visible: true }).fill("El mejor compañero.\nTe extrañamos.");
+    await page.getByLabel(/Lo que quieras decir/).filter({ visible: true }).fill("El mejor compañero.\nTe extrañamos.");
     await page.getByRole("radio", { name: "Año" }).check();
-    await page.getByLabel("Año", { exact: true }).filter({ visible: true }).last().fill("2014");
+    await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).last().fill("2014");
     await boton(page, "Guardar").click();
     await expect(visible(page, /Revisa la fecha/)).toBeVisible();
-    await expect(page.getByLabel(/Unas palabras/).filter({ visible: true })).toHaveValue("El mejor compañero.\nTe extrañamos.");
+    await expect(page.getByLabel(/Lo que quieras decir/).filter({ visible: true })).toHaveValue("El mejor compañero.\nTe extrañamos.");
     await page.getByRole("radio", { name: "Día" }).check();
     await elegirFecha(page, "Fecha", hoy());
     await boton(page, "Guardar").click();
@@ -83,7 +83,7 @@ test.describe("recorridos", () => {
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}$`));
     await expect(visible(page, `2015 – ${hoy().slice(0, 4)}`)).toBeVisible();
     await expect(visible(page, /El mejor compañero/)).toBeVisible();
-    await expect(visible(page, "Marzo de 2015")).toBeVisible();
+    await expect(visible(page, /marzo de 2015/i)).toBeVisible();
     // Ya no se registra ni hay publicidad.
     await expect(boton(page, "Registrar")).toHaveCount(0);
     await expect(visible(page, /Anúnciate/)).toHaveCount(0);
@@ -100,17 +100,16 @@ test.describe("recorridos", () => {
     await page.goto("/mis-mascotas");
     await expect(visible(page, "Tu primera mascota")).toBeVisible();
     await page.getByRole("link", { name: /Recuerdos.*1 que ya no está contigo/ }).click();
-    await expect(page.getByRole("region", { name: "En tu recuerdo" }).getByRole("heading", { name: "Max" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "En tu recuerdo" }).getByRole("link", { name: "Max" })).toBeVisible();
     // Nadie le puso altar: ni velas ni invitación a ponerlo.
     await expect(visible(page, /vela|altar/i)).toHaveCount(0);
     await sinViolaciones(page);
-    await enlace(page, "Ver su recuerdo").click();
+    await enlace(page, /^Max$/).click();
 
     // Corregir: solo el mes, sin palabras.
-    await boton(page, "Opciones").click();
     await enlace(page, "Editar fecha y palabras").click();
-    await expect(page.getByLabel(/Unas palabras/).filter({ visible: true })).toHaveValue(/Te extrañamos/);
-    await page.getByLabel(/Unas palabras/).filter({ visible: true }).fill("");
+    await expect(page.getByLabel(/Lo que quieras decir/).filter({ visible: true })).toHaveValue(/Te extrañamos/);
+    await page.getByLabel(/Lo que quieras decir/).filter({ visible: true }).fill("");
     await page.getByRole("radio", { name: "Sin fecha" }).check();
     await boton(page, "Guardar").click();
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}$`));
@@ -125,8 +124,8 @@ test.describe("recorridos", () => {
     }
     await otra.context().close();
 
-    await boton(page, "Opciones").click();
-    await page.getByRole("button", { name: /Fue un error/ }).click();
+    await page.getByRole("button", { name: /Fue un error/ }).filter({ visible: true }).click();
+    await page.getByRole("dialog", { name: "¿Deshacer la despedida?" }).getByRole("button", { name: "Regresar a Mis mascotas" }).click();
     await expect(visible(page, "Max volvió a Mis mascotas")).toBeVisible();
     await expect(page).toHaveURL(/\/mis-mascotas$/);
     await expect(enlace(page, /Max/)).toBeVisible();
@@ -141,7 +140,7 @@ test.describe("recorridos", () => {
       datos: async (p) => p.getByRole("radio", { name: "Hembra" }).check(),
     });
     await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
-    await page.getByLabel("Nombre", { exact: true }).fill("Amoxicilina");
+    await page.getByLabel("¿Cómo se llama?").fill("Amoxicilina");
     await boton(page, "Activar tratamiento").click();
     await expect(page).not.toHaveURL(/registrar/);
 
@@ -161,11 +160,11 @@ test.describe("recorridos", () => {
     }
 
     await page.goto("/mis-mascotas/anteriores");
-    await expect(page.getByRole("region", { name: "Adoptados" }).getByRole("heading", { name: "Luna" })).toBeVisible();
-    await expect(boton(page, "Volvió conmigo")).toBeVisible();
+    await expect(page.getByRole("list", { name: "Adoptados" }).getByText("Luna", { exact: true })).toBeVisible();
+    await expect(boton(page, "Volvió conmigo: Luna")).toBeVisible();
     await sinViolaciones(page);
-    await enlace(page, "Ver su ficha").click();
-    await expect(page).toHaveURL(new RegExp(`${id}$`));
+    await enlace(page, "Ver su ficha: Luna").click();
+    await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
     await expect(page.locator("main").filter({ visible: true }).getByText("Luna fue adoptada y está en su nuevo hogar")).toBeVisible();
     await expect(boton(page, "Registrar")).toHaveCount(0);
     await expect(boton(page, "Agregar foto")).toHaveCount(0);
@@ -173,7 +172,7 @@ test.describe("recorridos", () => {
     await page.getByRole("tab", { name: "Salud" }).click();
     await expect(visible(page, "Amoxicilina")).toBeVisible();
 
-    await boton(page, "Volvió conmigo").click();
+    await page.getByRole("button", { name: /^Volvió conmigo/ }).filter({ visible: true }).click();
     await expect(visible(page, "Luna volvió a Mis mascotas")).toBeVisible();
     await page.goto(`/mis-mascotas/${id}?vista=salud`);
     await expect(visible(page, "Activo ahora")).toBeVisible();
@@ -184,10 +183,7 @@ test.describe("recorridos", () => {
     await crearCuentaConfirmada(page, correoDePrueba("altar"));
     const id = await registrarMascota(page, { nombre: "Michi", especie: "Gato" });
     const buffer = await sharp({ create: { width: 900, height: 900, channels: 3, background: "#c98a3a" } }).jpeg().toBuffer();
-    await page.waitForLoadState("networkidle");
-    await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
-    await boton(page, "Guardar foto").click();
-    await expect(page).toHaveURL(/listo|aviso/);
+    await subirFoto(page, id, buffer);
 
     // Con la mascota activa no hay altar.
     await page.goto(`/mis-mascotas/${id}/altar`);
@@ -195,7 +191,7 @@ test.describe("recorridos", () => {
     await page.goto(`/mis-mascotas/${id}/despedir`);
     await page.waitForLoadState("networkidle");
     await boton(page, "Guardar").click();
-    await enlace(page, "Ponerle un altar").click();
+    await boton(page, "Ponerle un altar").click();
 
     const altar = page.getByRole("img", { name: /^Altar de Michi/ }).filter({ visible: true });
     await expect(altar).toHaveAccessibleName(/2 velas encendidas, cempasúchil, estambre, ratón, papel picado/);
@@ -211,7 +207,7 @@ test.describe("recorridos", () => {
     await expect(boton(page, "Quitar altar")).toHaveCount(0);
     await boton(page, "Guardar altar").click();
 
-    await expect(page).toHaveURL(new RegExp(`${id}$`));
+    await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
     await expect(altar).toHaveAccessibleName(/una vela apagada, girasoles, estambre, ratón, pelota, papel picado/);
     const fotos = page.locator("main img[src^='/fotos/']").filter({ visible: true });
     await expect(fotos.first()).toBeVisible();
@@ -222,7 +218,6 @@ test.describe("recorridos", () => {
     await page.getByRole("tab", { name: "Fotos" }).click();
     await expect(boton(page, "Agregar foto")).toBeVisible();
     await expect(boton(page, "Festejos")).toHaveCount(0);
-    await page.getByRole("tab", { name: "Resumen" }).click();
     await boton(page, "Encender la vela").click();
     await expect(visible(page, "Encendida hasta mañana")).toBeVisible();
     await expect(altar).toHaveAccessibleName(/una vela encendida/);
@@ -230,23 +225,23 @@ test.describe("recorridos", () => {
 
     // En la repisa salen las velas de su altar, y ahí también se encienden.
     await page.goto("/mis-mascotas/anteriores");
-    await expect(visible(page, "Encendida hasta mañana")).toBeVisible();
+    await expect(visible(page, "Las velas quedan encendidas hasta mañana")).toBeVisible();
     await expect(page.locator("main svg[data-lit]").filter({ visible: true })).toHaveCount(1);
     await sinViolaciones(page);
-    await enlace(page, "Ver su recuerdo").click();
+    await enlace(page, /^Michi$/).click();
 
-    await enlace(page, "Arreglar altar").click();
+    await boton(page, "Arreglar altar").click();
     await page.getByRole("group", { name: "Velas" }).getByRole("button", { name: "Ninguna" }).click();
     await boton(page, "Guardar altar").click();
-    await expect(page).toHaveURL(new RegExp(`${id}$`));
+    await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
     await expect(altar).not.toHaveAccessibleName(/vela/);
     await expect(page.getByRole("button", { name: /Encender/ }).filter({ visible: true })).toHaveCount(0);
 
-    await enlace(page, "Arreglar altar").click();
+    await boton(page, "Arreglar altar").click();
     await boton(page, "Quitar altar").click();
     await expect(visible(page, /Quitaste el altar/)).toBeVisible();
     await expect(altar).toHaveCount(0);
-    await expect(enlace(page, "Ponerle un altar")).toBeVisible();
+    await expect(boton(page, "Ponerle un altar")).toBeVisible();
   });
 
   test("registrar a quien ya no está: su recuerdo, sus fotos en el altar y el enlace del perfil", async ({ page }) => {
@@ -255,62 +250,55 @@ test.describe("recorridos", () => {
     // Los pasos son los del teléfono; en escritorio todo va en una página.
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/mis-mascotas/nueva");
-    await enlace(page, "¿Ya no está contigo?").click();
-    await expect(page.getByRole("heading", { level: 1, name: "Guardar su recuerdo" })).toBeVisible();
+    await enlace(page, /Ya no está contigo/).click();
+    await expect(page.getByRole("heading", { level: 1, name: "¿A quién recuerdas?" })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await boton(page, "Continuar").click();
-    await expect(visible(page, "Paso 1 de 4 · Nombre, especie y raza")).toBeVisible();
+    await boton(page, "Seguir").click();
+    await expect(visible(page, /Paso 1 de 4/)).toBeVisible();
     await page.getByLabel("Nombre").filter({ visible: true }).fill("Canela");
     await page.getByRole("radio", { name: "Perro", exact: true }).check();
-    await boton(page, "Continuar").click();
-    await expect(visible(page, "Paso 2 de 4 · Sus fechas (opcional)")).toBeVisible();
+    await boton(page, "Seguir").click();
+    await expect(visible(page, /Paso 2 de 4/)).toBeVisible();
     await sinViolaciones(page);
 
     // Falleció antes de nacer: vuelve a ese paso y conserva lo escrito.
-    const nacio = page.getByRole("region", { name: "¿Cuándo nació?" });
-    const fallecio = page.getByRole("region", { name: "¿Cuándo falleció?" });
-    await nacio.getByLabel("Año", { exact: true }).last().fill("2010");
-    await fallecio.getByLabel("Año", { exact: true }).last().fill("2009");
-    await boton(page, "Continuar").click();
-    await page.getByLabel(/Unas palabras/).filter({ visible: true }).fill("Siempre en la puerta.");
-    await boton(page, "Guardar y seguir").click();
+    const nacio = page.getByLabel(/^Nació/).filter({ visible: true });
+    const fallecio = page.getByLabel(/^Falleció/).filter({ visible: true });
+    await nacio.fill("2010");
+    await fallecio.fill("2009");
+    await boton(page, "Seguir").click();
+    await page.getByLabel(/Para su recuerdo/).filter({ visible: true }).fill("Siempre en la puerta.");
+    await boton(page, "Seguir").click();
+    await expect(visible(page, /Paso 4 de 4/)).toBeVisible();
+    await sinViolaciones(page);
+    const foto = (background: string) => sharp({ create: { width: 900, height: 900, channels: 3, background } }).jpeg().toBuffer();
+    await page.locator("form").filter({ visible: true }).getByTestId("form-photo").setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: await foto("#c98a3a") });
+    await usarFoto(page);
+    await boton(page, "Guardar").click();
     await expect(visible(page, /Revisa la fecha/)).toBeVisible();
     await expect(visible(page, /Paso 2 de 4/)).toBeVisible();
-    await expect(nacio.getByLabel("Año", { exact: true }).last()).toHaveValue("2010");
-    await fallecio.getByLabel("Año", { exact: true }).last().fill("2022");
-    await boton(page, "Continuar").click();
-    await boton(page, "Guardar y seguir").click();
+    await expect(nacio).toHaveValue("2010");
+    await fallecio.fill("2022");
+    await boton(page, "Seguir").click();
+    await boton(page, "Seguir").click();
+    await boton(page, "Guardar").click();
 
-    await expect(page).toHaveURL(/\/foto\?alta=1$/);
-    const id = new URL(page.url()).pathname.split("/")[2]!;
-    await expect(visible(page, "Paso 4 de 4 · Su foto (opcional)")).toBeVisible();
-    const foto = async (background: string) => ({
-      name: "foto.jpg",
-      mimeType: "image/jpeg",
-      buffer: await sharp({ create: { width: 900, height: 900, channels: 3, background } }).jpeg().toBuffer(),
-    });
-    await page.waitForLoadState("networkidle");
-    await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles(await foto("#c98a3a"));
-    await boton(page, "Guardar foto").click();
-    await page.setViewportSize({ width: 1280, height: 720 });
     // Sin «¡Listo!»: termina en su recuerdo.
-    await expect(page).toHaveURL(new RegExp(`${id}\\?foto=`));
-    await expect(visible(page, "2010 – 2022")).toBeVisible();
-    await expect(visible(page, "Siempre en la puerta.")).toBeVisible();
-    await page.goto(`/mis-mascotas/${id}/foto?nueva=1`);
-    await page.waitForLoadState("networkidle");
-    await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles(await foto("#36aaa3"));
-    await boton(page, "Guardar foto").click();
-    await expect(page).toHaveURL(/aviso=foto/);
+    await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
+    const id = new URL(page.url()).pathname.split("/")[2]!;
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(visible(page, /2010 – 2022/)).toBeVisible();
+    await expect(visible(page, /Siempre en la puerta\./)).toBeVisible();
+    await subirFoto(page, id, await foto("#36aaa3"));
 
     await page.goto(`/mis-mascotas/${id}/altar`);
     await page.waitForLoadState("networkidle");
     await boton(page, "Guardar altar").click();
-    await expect(page).toHaveURL(new RegExp(`${id}$`));
+    await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
     // Dos fotos: la del marco cambia sola, y tocarlo la detiene.
-    const puesta = page.locator("main img[data-shown]").filter({ visible: true });
-    const primera = await puesta.getAttribute("src");
-    await expect(puesta).not.toHaveAttribute("src", primera!, { timeout: 9000 });
+    const puesta = page.locator("main image[data-shown]").filter({ visible: true });
+    const primera = await puesta.getAttribute("href");
+    await expect(puesta).not.toHaveAttribute("href", primera!, { timeout: 9000 });
     await sinViolaciones(page);
     await boton(page, "Detener las fotos").click();
     await expect(visible(page, "Las fotos se detuvieron")).toBeVisible();
@@ -335,29 +323,29 @@ test.describe("recorridos", () => {
     await crearCuentaConfirmada(page, correoDePrueba("recuerdo-pagina"));
     await page.goto("/mis-mascotas/anteriores/agregar");
     await page.waitForLoadState("networkidle");
-    await expect(boton(page, "Continuar")).toHaveCount(0);
+    await expect(boton(page, "Seguir")).toHaveCount(0);
     await sinViolaciones(page);
     await boton(page, "Guardar recuerdo").click();
     const nombre = page.getByLabel("Nombre").filter({ visible: true });
     await expect(nombre).toBeFocused();
     await nombre.fill("Canela");
     await page.getByRole("radio", { name: "Perro", exact: true }).check();
-    const nacio = page.getByRole("region", { name: "¿Cuándo nació?" }).getByLabel("Año", { exact: true }).last();
-    const fallecio = page.getByRole("region", { name: "¿Cuándo falleció?" }).getByLabel("Año", { exact: true }).last();
+    const nacio = page.getByLabel(/^Nació/).filter({ visible: true });
+    const fallecio = page.getByLabel(/^Falleció/).filter({ visible: true });
     await nacio.fill("2010");
     await fallecio.fill("2009");
-    await page.getByLabel("Solo las ves tú").filter({ visible: true }).fill("Siempre en la puerta.");
+    await page.getByLabel(/Para su recuerdo/).filter({ visible: true }).fill("Siempre en la puerta.");
     await expect(visible(page, "«Siempre en la puerta.»")).toBeVisible();
     const buffer = await sharp({ create: { width: 900, height: 900, channels: 3, background: "#c98a3a" } }).jpeg().toBuffer();
-    await page.getByTestId("form-photo").setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
-    await boton(page, "Usar esta foto").click();
-    await expect(boton(page, "Cambiar o encuadrar foto")).toBeVisible();
+    await page.locator("form").filter({ visible: true }).getByTestId("form-photo").setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
+    await boton(page, "Usar foto").click();
+    await expect(boton(page, "Cambiar foto")).toBeVisible();
 
     // Lo que rechaza el servidor deja todo lo escrito, también la foto.
     await boton(page, "Guardar recuerdo").click();
     await expect(visible(page, /Revisa la fecha/)).toBeVisible();
     await expect(nombre).toHaveValue("Canela");
-    await expect(boton(page, "Cambiar o encuadrar foto")).toBeVisible();
+    await expect(boton(page, "Cambiar foto")).toBeVisible();
     await fallecio.fill("2022");
     await expect(visible(page, "2010 – 2022")).toBeVisible();
     await sinViolaciones(page);
@@ -374,7 +362,7 @@ test.describe("recorridos", () => {
     await page.waitForLoadState("networkidle");
     await elegirFecha(page, "Fecha", hace(2));
     await boton(page, "Guardar").click();
-    await expect(page).toHaveURL(new RegExp(`${id}$`));
+    await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
 
     await page.goto("/");
     await expect(page.getByRole("region", { name: /mascota/ })).toBeVisible();
@@ -386,6 +374,6 @@ test.describe("recorridos", () => {
     await expect(recordar).toBeChecked();
     await page.goto("/");
     await enlace(page, /Hoy hace 2 años que Nala se fue/).click();
-    await expect(page).toHaveURL(new RegExp(`${id}$`));
+    await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
   });
 });

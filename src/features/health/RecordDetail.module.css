@@ -1,0 +1,19 @@
+@layer components {
+  .column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .words {
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-130);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .danger.danger.danger {
+    --button-text: var(--color-status-danger-text);
+  }
+}

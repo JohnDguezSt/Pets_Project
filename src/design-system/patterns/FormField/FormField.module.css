@@ -2,16 +2,23 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: var(--space-stack-xs);
+    gap: 0.4375rem;
+    min-inline-size: 0;
   }
 
   .label {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    align-items: baseline;
+    padding-inline-start: var(--space-2);
     font-size: var(--text-label-size);
     font-weight: var(--text-label-weight);
     line-height: var(--text-label-line-height);
   }
 
   .hint {
+    padding-inline-start: var(--space-2);
     color: var(--color-text-secondary);
     font-size: var(--text-hint-size);
     font-weight: var(--text-caption-weight);
@@ -22,9 +29,10 @@
     display: flex;
     gap: var(--space-inline-xs);
     align-items: center;
+    padding-inline-start: var(--space-2);
     color: var(--color-field-error-text);
-    font-size: var(--text-caption-size);
-    font-weight: var(--font-weight-medium);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-bold);
     line-height: var(--text-caption-line-height);
   }
 }

@@ -26,6 +26,9 @@ function readLength(style: CSSStyleDeclaration, name: string, rem: number): numb
 
 type Span = readonly [start: number, end: number];
 
+/** La pestaña activa: en un `tablist` o en un grupo de botones. */
+const ACTIVE_TAB = ':scope > [data-tabs] :is([aria-selected="true"], [aria-pressed="true"])';
+
 /** Dónde se dibuja ahora la pestaña activa de cada bloque y hacia dónde va. */
 const tabs = new WeakMap<HTMLElement, { drawn: Span; target: Element; frame: number }>();
 
@@ -100,7 +103,7 @@ function carve(host: HTMLElement) {
 
 /** Lleva la curva a la pestaña activa: deslizándose si cambió, o de una vez si solo cambió el tamaño. */
 function followTab(host: HTMLElement) {
-  const target = host.querySelector<HTMLElement>(':scope > [data-tabs] [aria-selected="true"]');
+  const target = host.querySelector<HTMLElement>(ACTIVE_TAB);
   if (!target) return;
   const to: Span = [target.offsetLeft, target.offsetLeft + target.offsetWidth];
   const state = tabs.get(host);
@@ -134,7 +137,8 @@ function followTab(host: HTMLElement) {
  * `--carve-gap` (aire con la pieza), `--carve-soft` (suavidad de las puntas) y,
  * si hacen falta, `--carve-radius-bottom` (arco: otro radio abajo) y
  * `--carve-line` (borde). Un hijo directo `data-tabs` es una barra de pestañas:
- * la que tiene `aria-selected` queda unida al bloque. Hasta que se calcula la forma se ve el mismo
+ * la que tiene `aria-selected` o
+ * `aria-pressed` queda unida al bloque. Hasta que se calcula la forma se ve el mismo
  * bloque sin recortes.
  */
 export function Carved({ as, mask = false, className, children, ...rest }: CarvedProps) {
@@ -151,7 +155,7 @@ export function Carved({ as, mask = false, className, children, ...rest }: Carve
     };
     const observer = new ResizeObserver(draw);
     observer.observe(host);
-    for (const piece of host.querySelectorAll(':scope > [data-cut], :scope > [data-tabs] [aria-selected="true"]')) observer.observe(piece);
+    for (const piece of host.querySelectorAll(`:scope > [data-cut], ${ACTIVE_TAB}`)) observer.observe(piece);
     draw();
     return () => observer.disconnect();
   });

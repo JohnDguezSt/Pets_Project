@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { COLOR_THEMES, type ColorTheme } from "@/domain/account/color-themes";
-import type { PhotoFormState } from "@/features/animals/store-photo";
 import { authErrorMessage } from "@/features/auth/error-message";
 import { newPassword } from "@/features/auth/schemas";
 import { getMessages } from "@/i18n";
@@ -55,34 +54,32 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   return { status: "success" };
 }
 
-const fail = (message: string, fieldError?: string): PhotoFormState => ({ status: "error", message, fieldError });
-
-/** Guarda la foto de la persona (encuadrada, sin metadatos) y borra la anterior. */
-export async function uploadMyPhoto(_prev: PhotoFormState, formData: FormData): Promise<PhotoFormState> {
+/** Guarda la foto de la persona (encuadrada, sin metadatos) y borra la anterior. Devuelve el error que ve la persona, o null. */
+export async function uploadMyPhoto(formData: FormData): Promise<ActionError> {
   const errors = getMessages().animalPhoto.errors;
-  const user = await requireUser("/cuenta/foto");
+  const user = await requireUser("/cuenta/perfil");
   const file = formData.get("photo");
-  if (!(file instanceof File) || file.size === 0) return fail(errors.required, errors.required);
+  if (!(file instanceof File) || file.size === 0) return errors.required;
 
   const photo = await processPhoto(
     Buffer.from(await file.arrayBuffer()),
     parsePhotoCrop(formData.get("crop")),
     PARTY_PHOTO_SIZES,
   );
-  if (photo === "empty") return fail(errors.required, errors.required);
-  if (photo === "tooLarge") return fail(errors.tooLarge, errors.tooLarge);
-  if (photo === "format") return fail(errors.format, errors.format);
+  if (photo === "empty") return errors.required;
+  if (photo === "tooLarge") return errors.tooLarge;
+  if (photo === "format") return errors.format;
 
   const account = await getMyAccount(user.id);
   const photoPath = account && (await uploadPartyPhoto(account.id, photo));
-  if (!photoPath) return fail(errors.unexpected);
+  if (!photoPath) return errors.unexpected;
   if (!(await updateMyAccount(user.id, { photo_path: photoPath }))) {
     await removePartyPhotoFiles(photoPath);
-    return fail(errors.unexpected);
+    return errors.unexpected;
   }
   if (account.photo_path) await removePartyPhotoFiles(account.photo_path);
   revalidatePath("/", "layout");
-  redirect("/cuenta/perfil?aviso=foto");
+  return null;
 }
 
 export async function removeMyPhoto(): Promise<ActionError> {

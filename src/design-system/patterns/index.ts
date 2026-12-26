@@ -8,3 +8,4 @@ export { NoticeMotion, ScreenMotion, SkeletonMotion, SwapMotion } from "./Motion
 export { ToastArea, useToast } from "./Toast/Toast";
 export { Carved, CarvedBlob, useNotch } from "./Carved/Carved";
 export { Chips } from "./Chips/Chips";
+export { Block, Facts, type BlockTone } from "./Block/Block";

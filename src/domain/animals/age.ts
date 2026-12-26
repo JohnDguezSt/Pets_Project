@@ -29,6 +29,9 @@ export function toIsoDate(date: CivilDate): string {
   return `${pad(date.year, 4)}-${pad(date.month, 2)}-${pad(date.day, 2)}`;
 }
 
+/** Días entre dos fechas AAAA-MM-DD. */
+export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
 /** Fecha civil de "hoy" en una zona IANA (p. ej. America/Mazatlan). */
 export function todayIn(timeZone: string, now: Date = new Date()): CivilDate {
   const parts = new Intl.DateTimeFormat("en-CA", {

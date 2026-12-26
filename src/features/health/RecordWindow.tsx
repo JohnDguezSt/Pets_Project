@@ -2,23 +2,16 @@
 
 import Link from "next/link";
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { Icon } from "@/design-system/icons";
-import { Alert } from "@/design-system/patterns";
-import { Button } from "@/design-system/primitives";
 import type { DocumentKind } from "@/domain/documents/documents";
-import { isWide } from "@/features/animals/useFormPhoto";
 import { DocumentForm } from "@/features/documents/DocumentForm";
-import { LinkedDocuments } from "@/features/documents/LinkedDocuments";
-import { leavePendingFiles } from "@/features/documents/pending-files";
 import { Sheet } from "@/features/documents/Sheet";
-import { DropZone } from "@/features/documents/SourceOptions";
 import { getMessages } from "@/i18n";
 import { correctHealthHere, voidHealthHere } from "./actions";
 import { HealthForm } from "./HealthForm";
-import { KindDot } from "./HealthParts";
+import { kindIcons } from "./kind-icons";
+import { RecordDetail } from "./RecordDetail";
 import type { RecordView } from "./record-view";
 import styles from "./RecordWindow.module.css";
-import { VoidDialog } from "./VoidDialog";
 
 /** Lo que muestra la ventana. Al corregir recuerda la versión: cuando llega otra, ya se guardó. */
 type Mode = { name: "view"; notice?: string } | { name: "correct"; version: number } | { name: "attach" };
@@ -27,8 +20,8 @@ const VIEW: Mode = { name: "view" };
 
 /**
  * Ver, corregir y anular una vacuna, un peso o una nota sin salir de la
- * pantalla (maqueta de escritorio). Los enlaces a los registros siguen siendo
- * enlaces (teléfono, otra pestaña del navegador); en escritorio abren la ventana.
+ * pantalla. Los enlaces a los registros siguen siendo enlaces (sirven en otra
+ * pestaña del navegador); al tocarlos aquí, abren la ventana.
  */
 export function RecordWindow({
   animalId,
@@ -76,7 +69,7 @@ export function RecordWindow({
 
   // Antes de que el enlace cambie de pantalla. Con Ctrl, Mayús o el botón central, abre su página como siempre.
   const onClickCapture = (event: MouseEvent) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !isWide()) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const href = event.target instanceof Element ? event.target.closest("a")?.getAttribute("href") : null;
     const found = records.find((item) => href === `/mis-mascotas/${animalId}/registros/${item.id}`);
     if (!found) return;
@@ -86,21 +79,19 @@ export function RecordWindow({
     setOpen(true);
   };
 
-  const titleOf = (item: RecordView) =>
-    ({ view: item.title, correct: t.correctTitle[item.kind], attach: getMessages().documents.attach })[mode.name];
+  const heading = (item: RecordView) => {
+    const kind = t.detail.kinds[item.kind];
+    if (mode.name === "correct") return { kicker: t.detail.correct, title: item.kind === "note" ? kind : item.title, icon: "pencil" as const };
+    if (mode.name === "attach") return { kicker: item.title, title: getMessages().documents.attachTitle, icon: "fileText" as const };
+    return { kicker: kind, title: item.title, icon: kindIcons[item.kind] };
+  };
 
   return (
     <>
       <div className={styles.around} onClickCapture={onClickCapture}>
         {children}
       </div>
-      <Sheet
-        open={open}
-        wide="md"
-        title={record ? titleOf(record) : ""}
-        lead={record ? <KindDot kind={record.kind} voided={record.voided !== null} /> : null}
-        onClose={() => setOpen(false)}
-      >
+      <Sheet open={open} wide {...(record ? heading(record) : { title: "" })} onClose={() => setOpen(false)}>
         {record ? (
           <div ref={panel} key={`${record.id}${mode.name}`} tabIndex={-1} className={`${styles.panel} enter`}>
             {mode.name === "correct" ? (
@@ -111,8 +102,10 @@ export function RecordWindow({
                 suggestions={suggestions}
                 initialValues={record.values}
                 submitLabel={t.saveCorrection}
-                inWindow={{ onCancel: () => setMode(VIEW) }}
-              />
+                cancel={() => setMode(VIEW)}
+              >
+                <p className={styles.kept}>{t.correctionKept}</p>
+              </HealthForm>
             ) : mode.name === "attach" ? (
               <DocumentForm
                 animalId={animalId}
@@ -124,103 +117,32 @@ export function RecordWindow({
                 initialLink={`registro:${record.id}`}
                 origin={`/mis-mascotas/${animalId}/registros/${record.id}`}
                 placeholders={placeholders}
-                inWindow={{
-                  stays: true,
-                  onCancel: () => setMode(VIEW),
-                  onSaved: () => setMode({ name: "view", notice: getMessages().documents.saved }),
-                }}
+                cancel={() => setMode(VIEW)}
+                onSaved={() => setMode({ name: "view", notice: getMessages().documents.saved })}
+                stays
               />
             ) : (
-              <Detail
+              <RecordDetail
                 animalId={animalId}
-                name={name}
+                petName={name}
                 record={record}
                 notice={mode.name === "view" ? mode.notice : undefined}
                 documents={documents}
-                onFiles={(files) => {
-                  leavePendingFiles(files);
-                  setMode({ name: "attach" });
-                }}
+                onAttach={() => setMode({ name: "attach" })}
+                onVoid={canEdit ? voidHealthHere.bind(null, record.id) : undefined}
+                correct={() => setMode({ name: "correct", version: record.version })}
+                versions={
+                  record.version > 1 ? (
+                    <Link href={`/mis-mascotas/${animalId}/registros/${record.id}`} className={styles.versions}>
+                      {t.detail.seeVersions(record.version - 1)}
+                    </Link>
+                  ) : null
+                }
               />
             )}
-            {mode.name === "view" && canEdit ? (
-              // Sigue montado al anular: su ventana se cierra con su animación.
-              <div className={styles.foot} data-empty={record.voided !== null || undefined}>
-                <VoidDialog action={voidHealthHere.bind(null, record.id)} voided={record.voided !== null} />
-                {record.voided ? null : (
-                  <Button onClick={() => setMode({ name: "correct", version: record.version })}>
-                    <Icon name="pencil" />
-                    {t.detail.correct}
-                  </Button>
-                )}
-              </div>
-            ) : null}
           </div>
         ) : null}
       </Sheet>
-    </>
-  );
-}
-
-function Detail({
-  animalId,
-  name,
-  record,
-  notice,
-  documents,
-  onFiles,
-}: {
-  animalId: string;
-  name: string;
-  record: RecordView;
-  notice?: string;
-  documents: "none" | "read" | "add";
-  onFiles: (files: File[]) => void;
-}) {
-  const t = getMessages().health.detail;
-  const attach =
-    documents === "add" && !record.voided ? (
-      <DropZone compact title={t.window.attach} hint={t.window.attachHint[record.kind]} onFiles={onFiles} />
-    ) : null;
-  const attached = documents !== "none" && record.documents.length > 0;
-  return (
-    <>
-      {notice && !record.voided ? (
-        <Alert tone="success" announce="polite">
-          {notice}
-        </Alert>
-      ) : null}
-      {record.voided ? (
-        <Alert tone="warning" title={t.voidedTitle} announce="polite">
-          {record.voided}
-        </Alert>
-      ) : null}
-      <div className={styles.columns}>
-        <div className={styles.data}>
-          <dl className={styles.rows}>
-            {record.rows.map((row) => (
-              <div key={row.label} className={styles.row}>
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {record.version > 1 ? (
-            <p className={styles.versions}>
-              {t.correctedTimes(record.version - 1)} ·{" "}
-              <Link href={`/mis-mascotas/${animalId}/registros/${record.id}`}>{t.seeVersions(record.version - 1)}</Link>
-            </p>
-          ) : null}
-        </div>
-        {attached || attach ? (
-          <div className={styles.documents}>
-            {attached ? (
-              <LinkedDocuments animalId={animalId} petName={name} documents={record.documents} canEdit={documents === "add"} />
-            ) : null}
-            {attach}
-          </div>
-        ) : null}
-      </div>
     </>
   );
 }

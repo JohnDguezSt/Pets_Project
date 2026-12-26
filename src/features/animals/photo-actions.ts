@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { parseMilestone } from "@/domain/celebrations/celebrations";
@@ -17,62 +16,15 @@ import {
   setPhotoMilestoneRow,
 } from "@/server/gallery";
 import { removePhotoFiles } from "@/server/photos";
-import { fail, type PhotoFormState, storePhoto, takenOnOf } from "./store-photo";
+import { storePhoto, takenOnOf } from "./store-photo";
 
 const t = getMessages().animalPhoto;
-
-/**
- * Qué se hace con la foto nueva: `register` (paso 4 del alta), `main` (queda
- * como principal), `gallery` (se agrega, con su festejo si lo hay).
- */
-export type PhotoTarget = {
-  mode: "register" | "main" | "gallery";
-  /** Festejo al que pertenece («birthday-3»). */
-  milestone?: string;
-  /** Foto que se ve en la pantalla: la que se reemplaza al reencuadrar. */
-  current?: string;
-};
-
-const profile = (animalId: string) => `/mis-mascotas/${encodeURIComponent(animalId)}`;
 
 /** Animal que la persona puede editar, o null. */
 async function editableAnimal(animalId: string) {
   if (!(await getCurrentUser())) return null;
   const animal = await getMyAnimal(animalId);
   return animal?.canKeep ? animal : null;
-}
-
-/** Pantalla de foto: agrega una foto a la galería o reencuadra la que se está viendo. */
-export async function uploadAnimalPhoto(
-  animalId: string,
-  target: PhotoTarget,
-  _prev: PhotoFormState,
-  formData: FormData,
-): Promise<PhotoFormState> {
-  const animal = await editableAnimal(animalId);
-  if (!animal) return fail(t.errors.notAllowed);
-
-  const reframing = formData.get("reframe") === "1" && z.uuid().safeParse(target.current).success;
-  const stored = await storePhoto(
-    animal.id,
-    formData,
-    reframing
-      ? { replaces: target.current }
-      : {
-          milestone: parseMilestone(target.milestone),
-          takenOn: await takenOnOf(formData.get("takenOn")),
-          main: target.mode !== "gallery",
-        },
-  );
-  if (typeof stored !== "string") return stored;
-
-  revalidatePath("/", "layout");
-  if (target.mode === "register") redirect(`${profile(animal.id)}/listo`);
-  redirect(
-    target.mode === "gallery"
-      ? `${profile(animal.id)}?vista=fotos&foto=${stored}&aviso=foto`
-      : `${profile(animal.id)}?foto=${stored}&aviso=foto`,
-  );
 }
 
 export type GalleryPhotoResult = { ok: true; photoId: string } | { ok: false; message: string };
@@ -98,31 +50,37 @@ export async function addGalleryPhoto(
     : { ok: false, message: stored.message ?? t.errors.unexpected };
 }
 
+/** Una foto encuadrada en su ventana: se agrega a la galería (con su festejo, si lo hay) o reemplaza a la que se reencuadró. */
+export async function savePhoto(
+  animalId: string,
+  { milestone, replaces }: { milestone?: string; replaces?: string },
+  formData: FormData,
+): Promise<GalleryPhotoResult> {
+  const animal = await editableAnimal(animalId);
+  const event = parseMilestone(milestone);
+  if (!animal || (milestone && !event) || (replaces && !z.uuid().safeParse(replaces).success)) return { ok: false, message: t.errors.notAllowed };
+  const stored = await storePhoto(
+    animal.id,
+    formData,
+    replaces ? { replaces } : { milestone: event, takenOn: await takenOnOf(formData.get("takenOn")) },
+  );
+  if (typeof stored !== "string") return { ok: false, message: stored.message ?? t.errors.unexpected };
+  revalidatePath("/", "layout");
+  return { ok: true, photoId: stored };
+}
+
 /** Vuelve a leer las pantallas después de agregar varias fotos. */
 export async function showAddedPhotos(): Promise<void> {
   if (await getCurrentUser()) revalidatePath("/", "layout");
 }
 
-/** Primero de la galería y luego sus archivos. Devuelve el error que ve la persona, o null. */
-async function deletePhoto(animalId: string, photoId: string): Promise<string | null> {
+/** «Eliminar» en la foto en grande: primero de la galería y luego sus archivos. */
+export async function deleteGalleryPhoto(animalId: string, photoId: string): Promise<boolean> {
   const animal = await editableAnimal(animalId);
-  if (!animal || !z.uuid().safeParse(photoId).success) return t.errors.notAllowed;
-  if (!(await deletePhotoRow(animal.id, photoId))) return t.errors.unexpected;
+  if (!animal || !z.uuid().safeParse(photoId).success || !(await deletePhotoRow(animal.id, photoId))) return false;
   await removePhotoFiles(`${animal.id}/${photoId}`);
   revalidatePath("/", "layout");
-  return null;
-}
-
-/** «Eliminar» en la foto en grande: se queda en la galería. */
-export async function deleteGalleryPhoto(animalId: string, photoId: string): Promise<boolean> {
-  return (await deletePhoto(animalId, photoId)) === null;
-}
-
-/** «Quitar foto» en la pantalla de foto. */
-export async function removeAnimalPhoto(animalId: string, photoId: string): Promise<PhotoFormState> {
-  const error = await deletePhoto(animalId, photoId);
-  if (error) return fail(error);
-  redirect(`${profile(animalId)}?aviso=sin-foto`);
+  return true;
 }
 
 /** «Usar como principal» en el carrusel del perfil. */

@@ -12,7 +12,7 @@ export function HeartCard({ href, title, text, className }: { href: string; titl
       </span>
       <span className={styles.pastText}>
         <span className={styles.pastName}>{title}</span>
-        <span className={styles.muted}>{text}</span>
+        <span className={styles.pastDetail}>{text}</span>
       </span>
       <Icon name="chevronRight" />
     </Link>

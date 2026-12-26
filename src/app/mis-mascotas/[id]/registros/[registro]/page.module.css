@@ -1,146 +1,46 @@
 @layer components {
   .page {
     display: grid;
-    gap: var(--space-4);
-    align-content: start;
+    gap: var(--space-3);
     inline-size: 100%;
+    max-inline-size: 53.75rem;
+    margin-inline: auto;
   }
 
-  .head {
-    display: flex;
-    gap: var(--space-3-5);
-    align-items: center;
+  .headSkeleton {
+    block-size: 5.75rem;
+    border-radius: 2.625rem;
   }
 
-  .headText {
-    display: grid;
-    min-inline-size: 0;
-  }
-
-  .name {
-    font-size: var(--font-size-32);
-    font-weight: var(--font-weight-extrabold);
-    line-height: var(--line-height-110);
-    overflow-wrap: anywhere;
-  }
-
-  .name[data-voided] {
-    color: var(--color-future-text);
-    text-decoration: line-through;
-  }
-
-  .sub {
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .rows {
-    display: grid;
-    gap: var(--space-2-5);
-    margin: 0;
-  }
-
-  .row {
-    display: grid;
-    gap: var(--space-0-5);
-    padding: var(--space-3-5) var(--space-4);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-  }
-
-  .row dt {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .row dd {
-    margin: 0;
-    font-weight: var(--font-weight-semibold);
-    overflow-wrap: anywhere;
-    white-space: pre-line;
-  }
-
-  .provenance {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-3-5) var(--space-4);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-sunken);
-  }
-
-  .provenanceTitle {
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .provenanceRow {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .provenanceRow > svg {
-    flex: none;
-    color: var(--color-text-secondary);
+  .rowSkeleton {
+    block-size: 11rem;
+    border-radius: 2.75rem;
   }
 
   .versions {
-    display: grid;
-    gap: var(--space-3);
+    padding-inline: var(--space-2);
   }
 
   .versionsToggle {
     color: var(--color-text-link);
-    font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
-    text-decoration: underline;
     cursor: pointer;
   }
 
   .version {
-    display: grid;
-    gap: var(--space-2);
-    margin-block-start: var(--space-3);
+    margin-block-start: var(--space-4);
   }
 
   .versionTitle {
     color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
+    font-family: inherit;
+    font-size: var(--text-hint-size);
     font-weight: var(--font-weight-bold);
   }
 
   .versionMain {
-    font-family: var(--font-display);
     font-weight: var(--font-weight-bold);
-  }
-
-  .actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
-  }
-
-  .titleSkeleton {
-    block-size: 2.75rem;
-  }
-
-  .headSkeleton {
-    block-size: 3.75rem;
-  }
-
-  .rowSkeleton {
-    block-size: 4rem;
-    border-radius: var(--radius-card);
-  }
-
-  @media (width >= 64rem) {
-    .page {
-      max-inline-size: 37.5rem;
-      margin-inline: auto;
-    }
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 }

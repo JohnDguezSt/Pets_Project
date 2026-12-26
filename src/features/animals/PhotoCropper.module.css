@@ -1,25 +1,12 @@
 @layer components {
   .cropper {
     display: grid;
-    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-inline: var(--space-2);
   }
 
-  /* Escenario de tinta; la foto fuera del marco se ve oscurecida. */
-  .stage {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    padding: var(--space-6);
-    border-radius: var(--radius-card);
-    background-color: var(--color-cropper-stage);
-  }
-
-  .frame {
-    position: relative;
-    aspect-ratio: 1;
-  }
-
-  /* Misma foto en el marco, fuera de él y en las vistas previas: mismas proporciones. */
+  /* Misma foto en el recorte y en las vistas previas: mismas proporciones. */
   .picture {
     position: absolute;
     inset-block-start: calc(var(--crop-y) * 100%);
@@ -32,179 +19,86 @@
     pointer-events: none;
   }
 
-  .outside {
-    filter: var(--filter-cropper-outside);
-  }
-
   .window {
-    position: absolute;
-    inset: 0;
+    position: relative;
     overflow: hidden;
-    border-radius: var(--radius-field);
-    outline: var(--border-width-cropper-frame) solid var(--color-cropper-frame);
+    inline-size: min(100%, 16.875rem);
+    margin-inline: auto;
+    aspect-ratio: 1;
+    border-radius: 7.5rem 7.5rem 3rem 3rem;
+    background-color: var(--color-cropper-stage);
     cursor: grab;
     touch-action: none;
   }
 
-  .window:focus-visible {
-    outline-color: var(--color-cropper-focus);
-    outline-offset: var(--focus-ring-offset);
-  }
-
-  .stage[data-dragging] .window {
+  .window[data-dragging] {
     cursor: grabbing;
   }
 
-  /* Cuadrícula de tercios mientras se arrastra. */
+  /* Cuadrícula de tercios mientras se mueve. */
   .guides {
     position: absolute;
     inset: 0;
-    display: none;
     background:
       linear-gradient(var(--color-cropper-guide), var(--color-cropper-guide)) 33.33% 0 / var(--border-width-1) 100% no-repeat,
       linear-gradient(var(--color-cropper-guide), var(--color-cropper-guide)) 66.66% 0 / var(--border-width-1) 100% no-repeat,
       linear-gradient(var(--color-cropper-guide), var(--color-cropper-guide)) 0 33.33% / 100% var(--border-width-1) no-repeat,
       linear-gradient(var(--color-cropper-guide), var(--color-cropper-guide)) 0 66.66% / 100% var(--border-width-1) no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--easing-standard);
   }
 
-  .stage[data-dragging] .guides {
-    display: block;
+  .window[data-dragging] .guides,
+  .window:focus-visible .guides {
+    opacity: 0.7;
   }
 
   .hint {
-    position: absolute;
-    inset-block-end: var(--space-8);
-    inset-inline-start: 50%;
-    display: inline-flex;
-    gap: var(--space-2);
-    align-items: center;
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-on-photo-bg);
-    color: var(--color-on-photo-text);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
-    white-space: nowrap;
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-
-  .hintWheel {
-    display: none;
+    margin-block-start: var(--space-2);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
   }
 
   .side {
     display: grid;
-    gap: var(--space-5);
-  }
-
-  /* Vista previa: el cuadrado recortado dentro de cada forma, centrado, como en la app. */
-  .previews {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
-  }
-
-  .previewTitle {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .previewRow {
-    display: flex;
-    gap: var(--space-3);
-    align-items: flex-end;
-  }
-
-  .preview {
-    display: grid;
-    gap: var(--space-1);
-    justify-items: center;
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .previewBox {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    background-color: var(--color-cropper-preview-bg);
-  }
-
-  .previewBox[data-shape="card"] {
-    inline-size: 4.125rem;
-    aspect-ratio: var(--aspect-card);
-    border-radius: var(--radius-alert);
-  }
-
-  .previewBox[data-shape="wide"] {
-    inline-size: 7.5rem;
-    block-size: 5.5rem;
-    border-radius: var(--radius-alert);
-  }
-
-  .previewBox[data-shape="round"] {
-    inline-size: var(--size-thumb);
-    aspect-ratio: 1;
-    border-radius: var(--radius-pill);
-  }
-
-  .previewSquare {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-start: 50%;
-    overflow: hidden;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-  }
-
-  .previewBox[data-shape="card"] .previewSquare {
-    block-size: 100%;
-  }
-
-  .previewBox:not([data-shape="card"]) .previewSquare {
-    inline-size: 100%;
+    align-content: center;
   }
 
   .zoom {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    gap: var(--space-2) var(--space-3);
-    align-items: center;
-  }
-
-  .zoomLabel {
     display: flex;
-    grid-column: 1 / -1;
-    justify-content: space-between;
-    font-size: var(--text-caption-size);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .zoomLabel span {
-    color: var(--color-text-secondary);
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-1-5);
+    border-radius: 1.875rem;
+    background-color: var(--color-tint);
   }
 
   .round {
     display: grid;
+    flex: none;
     place-items: center;
     inline-size: var(--size-target-touch);
     block-size: var(--size-target-touch);
     padding: 0;
-    border: var(--border-width-control) solid var(--color-border-subtle);
+    border: 0;
     border-radius: var(--radius-pill);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
     cursor: pointer;
   }
 
+  .round[data-main] {
+    color: var(--color-action-primary-bg);
+  }
+
   /* Deslizador nativo con la pista rellena hasta el valor (--fill). */
   .range {
-    inline-size: 100%;
+    flex: 1;
+    min-inline-size: 0;
     block-size: var(--size-target-touch);
     margin: 0;
     background: transparent;
@@ -243,10 +137,75 @@
     background-color: var(--color-surface-card);
   }
 
+  /* Vista previa: el cuadrado recortado dentro de cada forma, centrado, como en la app. */
+  .previews {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .previewTitle {
+    margin-block-start: var(--space-1);
+    padding-inline-start: var(--space-2);
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .previewRow {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-end;
+    justify-content: space-around;
+  }
+
+  .preview {
+    display: grid;
+    gap: var(--space-1-5);
+    justify-items: center;
+    margin: 0;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .previewBox {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background-color: var(--color-cropper-preview-bg);
+  }
+
+  .previewBox[data-shape="card"] {
+    inline-size: 5.75rem;
+    block-size: 5.75rem;
+    border-radius: 1.5rem;
+  }
+
+  .previewBox[data-shape="wide"] {
+    inline-size: 6.625rem;
+    block-size: 5.875rem;
+    border-radius: 2.5rem 2.5rem 1.25rem 1.25rem;
+  }
+
+  .previewBox[data-shape="round"] {
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: var(--radius-pill);
+  }
+
+  .previewSquare {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    overflow: hidden;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+  }
+
   .tools {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 0 var(--space-4);
+    justify-content: center;
   }
 
   .tool {
@@ -254,13 +213,11 @@
     gap: var(--space-2);
     align-items: center;
     min-block-size: var(--size-target-touch);
-    padding: 0 var(--space-4);
-    border: var(--border-width-control) solid var(--color-border-strong);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--color-text-link);
     font: inherit;
-    font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
   }
@@ -271,96 +228,15 @@
     cursor: not-allowed;
   }
 
-  .round:focus-visible,
-  .tool:focus-visible,
-  .range:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
-
-  /* La ayuda de teclado visible solo en escritorio; el lector la oye siempre. */
-  .keys {
-    display: none;
-    margin: 0;
-  }
-
-  .keysVisual {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
-    align-items: center;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .keysVisual kbd {
-    display: inline-grid;
-    place-items: center;
-    min-inline-size: var(--size-6);
-    block-size: var(--size-6);
-    padding: 0 var(--space-1);
-    border: var(--border-width-control) solid var(--color-border-strong);
-    border-radius: var(--radius-2);
-    background-color: var(--color-surface-page);
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .footer {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  /* Escritorio: editor a la izquierda; vista previa, controles y botones a la derecha. */
-  @media (width >= 64rem) {
+  @media (width >= 43.75rem) {
     .cropper {
-      grid-template-columns: var(--size-cropper-stage-lg) minmax(0, 1fr);
-      gap: var(--space-8);
-      align-items: start;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-6);
+      align-items: center;
     }
 
-    .stage {
-      padding: var(--space-8);
-    }
-
-    .hint {
-      inset-block-end: var(--space-10);
-    }
-
-    .hintTouch {
-      display: none;
-    }
-
-    .hintWheel {
-      display: inline;
-    }
-
-    .previews {
-      order: -1;
-    }
-
-    .previewTitle {
-      font-size: var(--font-size-20);
-    }
-
-    .previewBox[data-shape="card"] {
-      inline-size: var(--size-24);
-    }
-
-    .previewBox[data-shape="wide"] {
-      inline-size: 11rem;
-      block-size: 8rem;
-    }
-
-    .previewBox[data-shape="round"] {
-      inline-size: 5.25rem;
-    }
-
-    .keys {
-      display: block;
+    .window {
+      inline-size: min(100%, 23.75rem);
     }
   }
 }

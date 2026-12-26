@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { crc32 } from "../../src/features/account/copy/zip";
 import { correoDePrueba } from "./helpers/correo";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
-import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { registrarMascota, subirFoto, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * «Tus datos» contra Supabase LOCAL: descargar una copia y eliminar la cuenta.
@@ -47,13 +47,10 @@ async function conDatos(page: Page) {
       await p.getByLabel(/microchip/i).filter({ visible: true }).fill("985112003456789");
     },
   });
-  await page.waitForLoadState("networkidle");
-  await page.getByLabel("Elige una foto").filter({ visible: true }).setInputFiles({ name: "f.jpg", mimeType: "image/jpeg", buffer: await imagen("#c98a3a") });
-  await boton(page, "Guardar foto").click();
-  await expect(page).toHaveURL(/listo/);
+  await subirFoto(page, id, await imagen("#c98a3a"));
 
   await page.goto(`/mis-mascotas/${id}/registrar/nota`);
-  await page.getByLabel("¿Qué quieres anotar?").fill('=1+1 <b>"comió" & durmió</b>\nmuy bien');
+  await page.getByLabel("¿Qué pasó?").fill('=1+1 <b>"comió" & durmió</b>\nmuy bien');
   await boton(page, "Guardar nota").click();
   await expect(page).toHaveURL(/aviso=nota/);
 
@@ -75,7 +72,8 @@ async function conTratamientoYPeso(page: Page, id: string) {
   await boton(page, "Guardar peso").click();
   await expect(page).toHaveURL(/aviso=peso/);
   await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
-  await campo(page, "Nombre").fill("Amoxicilina");
+  await campo(page, "¿Cómo se llama?").fill("Amoxicilina");
+  await campo(page, "Cantidad por toma").fill("1");
   await boton(page, "Activar tratamiento").click();
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
 }

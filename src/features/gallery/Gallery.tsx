@@ -10,6 +10,7 @@ import {
   useTransition,
 } from "react";
 import { Icon } from "@/design-system/icons";
+import { ToastArea, useToast } from "@/design-system/patterns";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
@@ -62,6 +63,7 @@ export function GalleryProvider({
   const [added, setAdded] = useState<ReadonlySet<string>>(() => new Set());
   const [failed, setFailed] = useState(false);
   const [choosing, startChoosing] = useTransition();
+  const { toast, notify } = useToast();
 
   // Si llegan fotos distintas (se agregó o borró una), se toma el orden nuevo y se empieza por la principal.
   if (order.length !== incoming.length || incoming.some((photo) => !order.includes(photo.id))) {
@@ -111,6 +113,12 @@ export function GalleryProvider({
     pick: setPicking,
     addMany: (files, milestone) => setBatch({ files, milestone }),
     added,
+    showAdded: (ids) => {
+      setAdded(new Set(ids));
+      // Se ve el resultado, no la hoja desde la que se agregaron.
+      setPicking(null);
+    },
+    notify,
     setTrack: (element) => {
       track.current = element;
     },
@@ -132,6 +140,7 @@ export function GalleryProvider({
   return (
     <GalleryContext value={value}>
       {children}
+      <ToastArea toast={toast} />
       <PhotoViewer
         animalId={animalId}
         name={name}
@@ -170,10 +179,7 @@ export function GalleryProvider({
         today={today}
         onDone={(ids) => {
           setBatch(null);
-          if (ids.length === 0) return;
-          setAdded(new Set(ids));
-          // Se ve el resultado, no la hoja desde la que se agregaron.
-          setPicking(null);
+          if (ids.length > 0) value.showAdded(ids);
         }}
       />
     </GalleryContext>

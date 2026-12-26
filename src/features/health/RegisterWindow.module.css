@@ -1,49 +1,87 @@
-/* Ventana «Registrar para …» (maqueta de escritorio). Solo se abre desde 64rem. */
+/* Ventana «Registrar para …». */
 @layer components {
   .around {
     display: contents;
   }
 
+  .fold {
+    --carve-fill: var(--color-tint);
+    --carve-radius: 1.75rem;
+    --carve-radius-bottom: 2.75rem;
+    --carve-soft: 1.25rem;
+  }
+
   .tabs {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: var(--space-1);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-pill);
+    display: flex;
+    block-size: 3.5rem;
   }
 
   .tab {
     --icon-size: var(--size-5);
 
     display: flex;
-    gap: var(--space-2);
+    flex: 1 1 0;
+    gap: 0.4375rem;
     align-items: center;
     justify-content: center;
-    min-block-size: var(--size-target-touch);
-    padding-inline: var(--space-2);
+    padding-inline: var(--space-1-5);
     border: 0;
-    border-radius: var(--radius-pill);
-    background-color: transparent;
-    color: var(--color-text-primary);
+    border-radius: var(--radius-panel);
+    background: none;
+    color: var(--color-text-secondary);
     font: inherit;
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
-    transition: background-color var(--duration-base) var(--easing-standard);
+    transition: color var(--motion-indicator);
   }
 
+  .tab:hover,
   .tab[aria-pressed="true"] {
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    color: var(--color-text-primary);
   }
 
-  @media (hover: hover) {
-    .tab:not([aria-pressed="true"]):hover {
-      background-color: var(--color-action-secondary-bg-hover);
-    }
+  .tab:focus-visible {
+    outline-offset: calc(-1 * var(--space-1-5));
+  }
+
+  .body {
+    padding: 1.125rem var(--space-4);
   }
 
   .panel[hidden] {
     display: none;
+  }
+
+  .disclaimer {
+    margin-block-start: var(--space-4);
+    padding-inline: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-hint-size);
+    line-height: var(--line-height-130);
+  }
+
+  /* En celular solo la activa lleva su nombre. */
+  @media (width < 43.75rem) {
+    .tab[aria-pressed="true"] {
+      flex: 2 1 auto;
+    }
+
+    .tab:not([aria-pressed="true"]) > span {
+      display: none;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .tab {
+      flex: 0 1 auto;
+      padding-inline: var(--space-5);
+    }
+
+    .body {
+      padding: var(--space-6) var(--space-6) 1.375rem;
+    }
   }
 }

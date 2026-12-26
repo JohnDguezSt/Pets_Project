@@ -12,24 +12,20 @@
     inline-size: 100%;
     min-block-size: var(--size-field);
     padding-inline: var(--space-5);
-    border: var(--border-width-control) solid var(--color-border-strong);
+    border: var(--border-width-field) solid var(--color-border-strong);
     border-radius: var(--radius-control);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: var(--text-body-size);
+    font-size: var(--text-field-size);
     font-weight: var(--text-field-weight);
+    transition: border-color var(--duration-base);
     text-align: start;
     cursor: pointer;
   }
 
-  .icon,
-  .chevron {
-    color: var(--color-text-secondary);
-  }
-
-  .chevron {
-    transition: rotate var(--duration-fast) var(--easing-standard);
+  .icon {
+    color: var(--color-text-link);
   }
 
   .value {
@@ -44,22 +40,16 @@
 
   .trigger[aria-expanded="true"] {
     border-color: var(--color-action-primary-bg);
-    box-shadow: var(--shadow-field-open);
-  }
-
-  .trigger[aria-expanded="true"] .chevron {
-    rotate: 180deg;
-    color: var(--color-option-selected-text);
   }
 
   .trigger[aria-invalid="true"] {
     border-color: var(--color-field-error-border);
-    border-width: var(--border-width-thick);
   }
 
   .trigger:disabled {
-    background-color: var(--color-action-disabled-bg);
-    color: var(--color-action-disabled-text);
+    border-style: dashed;
+    background-color: transparent;
+    color: var(--color-text-secondary);
     cursor: not-allowed;
   }
 

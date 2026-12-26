@@ -90,7 +90,7 @@ test("el calendario abre en la fecha elegida y se maneja con el teclado", async 
   await page.keyboard.press("Enter");
   await expect(calendario).toBeHidden();
   await expect(fecha).toBeFocused();
-  await expect(fecha).toHaveText("11 de abril de 2023");
+  await expect(fecha).toHaveText("11 abr 2023");
   await expect(page.locator('input[name="birth"]').first()).toHaveValue("2023-04-11");
 
   // La lista de años también abre en el año elegido.

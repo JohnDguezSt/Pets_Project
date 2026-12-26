@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, type MouseEvent, type ReactNode, use, useState } from "react";
+import { createContext, type MouseEvent, type ReactNode, use, useEffect, useEffectEvent, useState } from "react";
 import { Icon } from "@/design-system/icons";
+import { Carved } from "@/design-system/patterns";
 import type { SelectItem } from "@/design-system/primitives";
 import type { DocumentKind } from "@/domain/documents/documents";
-import { isWide } from "@/features/animals/useFormPhoto";
+import { PetPhoto } from "@/features/animals/PetPhoto";
 import { DocumentForm } from "@/features/documents/DocumentForm";
-import { Sheet } from "@/features/documents/Sheet";
+import { Sheet, sheetFace } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
 import { recordHealth } from "./actions";
 import { type HealthKind, kindBySlug } from "./form-state";
@@ -20,25 +21,43 @@ type Open = (tab: Tab, documentKind?: DocumentKind) => boolean;
 
 const WindowContext = createContext<Open | null>(null);
 
-/**
- * Abre la ventana de registro si hay una en la pantalla y cabe (escritorio);
- * si devuelve false, quien llama sigue con su camino del teléfono.
- */
+/** Abre la ventana de registro si hay una en la pantalla; si devuelve false, quien llama sigue con sus páginas. */
 export const useRegisterWindow = (): Open => use(WindowContext) ?? (() => false);
+
+/** La ventana de la pantalla visible, para el menú flotante, que vive fuera de ella. */
+let shown: { animalId: string; open: Open } | null = null;
+
+/** Qué se registra en una ruta de la mascota; null si es otra página. */
+function tabOf(path: string): Tab | null {
+  if (path === "documentos/nuevo") return "document";
+  const slug = path.replace(/^registrar\//, "");
+  return slug !== path && slug in kindBySlug ? kindBySlug[slug as keyof typeof kindBySlug] : null;
+}
+
+/** Con Ctrl, Mayús o el botón central, un enlace abre su página como siempre. */
+const isPlainClick = (event: MouseEvent) =>
+  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+
+/** Un enlace de fuera de la pantalla: si ahí está la ventana de esa mascota, la abre en lugar de cambiar de página. */
+export function openHere(event: MouseEvent, animalId: string, path: string) {
+  const tab = tabOf(path);
+  if (tab && shown?.animalId === animalId && isPlainClick(event) && shown.open(tab)) event.preventDefault();
+}
 
 const TABS: readonly Tab[] = ["vaccine", "weight", "note", "document"];
 /** El tratamiento va al final: es el único que cambia de página. */
 const options = [...registerOptions].sort((a, b) => Number(a.kind === "treatment") - Number(b.kind === "treatment"));
 
 /**
- * Registrar sin salir del perfil (maqueta de escritorio): vacuna, peso, nota y
- * documento en una ventana con pestañas. Los enlaces a esas pantallas siguen
- * siendo enlaces (teléfono, otra pestaña del navegador); en escritorio abren
- * la ventana. El tratamiento conserva su página.
+ * Registrar sin salir del perfil: vacuna, peso, nota y documento en una
+ * ventana con pestañas. Los enlaces a esas pantallas siguen siendo enlaces
+ * (sirven en otra pestaña del navegador); al tocarlos aquí, abren la ventana.
+ * El tratamiento conserva su página.
  */
 export function RegisterWindow({
   animalId,
   name,
+  photoUrl,
   today,
   suggestions,
   previousWeight,
@@ -48,6 +67,7 @@ export function RegisterWindow({
 }: {
   animalId: string;
   name: string;
+  photoUrl: string | null;
   /** «Hoy» de la persona (AAAA-MM-DD). */
   today: string;
   suggestions: readonly string[];
@@ -83,29 +103,35 @@ export function RegisterWindow({
     setSeen((list) => (list.includes(next) ? list : [...list, next]));
   };
   const openWindow: Open = (next, kind) => {
-    if (!isWide()) return false;
     if (kind) setDocumentKind(kind);
     show(next);
     setOpen(true);
     return true;
   };
 
-  // Antes de que el enlace cambie de pantalla. Con Ctrl, Mayús o el botón central, abre su página como siempre.
+  const openLatest = useEffectEvent(openWindow);
+  useEffect(() => {
+    const mine = { animalId, open: (tab: Tab) => openLatest(tab) };
+    shown = mine;
+    return () => {
+      if (shown === mine) shown = null;
+    };
+  }, [animalId]);
+
+  // Antes de que el enlace cambie de pantalla.
   const onClickCapture = (event: MouseEvent) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!isPlainClick(event)) return;
     const href = event.target instanceof Element ? event.target.closest("a")?.getAttribute("href") : null;
     const base = `/mis-mascotas/${animalId}/`;
-    if (!href?.startsWith(base)) return;
-    const path = href.slice(base.length);
-    const slug = path.replace(/^registrar\//, "");
-    const next = path === "documentos/nuevo" ? "document" : path !== slug && slug in kindBySlug ? kindBySlug[slug as keyof typeof kindBySlug] : null;
+    const next = href?.startsWith(base) ? tabOf(href.slice(base.length)) : null;
     if (next && openWindow(next)) event.preventDefault();
   };
 
-  const form = (kind: Tab) =>
+  const form = (kind: Tab, hidden: boolean) =>
     kind === "document" ? (
       <DocumentForm
         key={documentKind}
+        look="tabs"
         animalId={animalId}
         name={name}
         today={today}
@@ -114,15 +140,20 @@ export function RegisterWindow({
         links={documents.links}
         initialLink=""
         placeholders={documents.placeholders}
-        inWindow={{ onCancel: finish, onSaved: finish }}
+        cancel={finish}
+        onSaved={finish}
+        hidden={hidden}
       />
     ) : (
       <HealthForm
+        look="tabs"
         kind={kind}
         action={recordHealth.bind(null, animalId, kind)}
         today={today}
         suggestions={suggestions}
-        inWindow={{ onCancel: finish, previousWeight }}
+        previousWeight={previousWeight}
+        cancel={finish}
+        hidden={hidden}
       />
     );
 
@@ -131,27 +162,44 @@ export function RegisterWindow({
       <div className={styles.around} onClickCapture={onClickCapture}>
         {children}
       </div>
-      <Sheet open={open} wide title={t.registerFor(name)} onClose={() => setOpen(false)}>
-        <div role="group" aria-label={t.registerTitle} className={styles.tabs}>
-          {options.map(({ kind, icon, path }) =>
-            kind === "treatment" ? (
-              <Link key={kind} href={`/mis-mascotas/${animalId}/${path}`} className={styles.tab}>
-                <Icon name={icon} />
-                {t.kinds[kind].label}
-              </Link>
-            ) : (
-              <button key={kind} type="button" className={styles.tab} aria-pressed={tab === kind} onClick={() => show(kind)}>
-                <Icon name={icon} />
-                {t.kinds[kind].label}
-              </button>
-            ),
-          )}
-        </div>
-        {TABS.filter((kind) => seen.includes(kind)).map((kind) => (
-          <div key={`${session}${kind}`} hidden={tab !== kind} className={`${styles.panel} enter`}>
-            {form(kind)}
+      <Sheet
+        open={open}
+        wide
+        kicker={t.registerFor}
+        title={name}
+        lead={<PetPhoto id={animalId} name={name} url={photoUrl} className={sheetFace} />}
+        onClose={() => setOpen(false)}
+      >
+        <Carved as="div" className={styles.fold}>
+          <div data-tabs role="group" aria-label={t.registerTitle} className={styles.tabs}>
+            {options.map(({ kind, icon, path }) => {
+              const { label } = t.kinds[kind];
+              const content = (
+                <>
+                  <Icon name={icon} />
+                  <span>{label}</span>
+                </>
+              );
+              return kind === "treatment" ? (
+                <Link key={kind} href={`/mis-mascotas/${animalId}/${path}`} className={styles.tab} aria-label={label}>
+                  {content}
+                </Link>
+              ) : (
+                <button key={kind} type="button" className={styles.tab} aria-label={label} aria-pressed={tab === kind} onClick={() => show(kind)}>
+                  {content}
+                </button>
+              );
+            })}
           </div>
-        ))}
+          <div className={styles.body}>
+            {TABS.filter((kind) => seen.includes(kind)).map((kind) => (
+              <div key={`${session}${kind}`} hidden={tab !== kind} className={`${styles.panel} enter`}>
+                {form(kind, tab !== kind)}
+              </div>
+            ))}
+            <p className={styles.disclaimer}>{t.disclaimer}</p>
+          </div>
+        </Carved>
       </Sheet>
     </WindowContext>
   );

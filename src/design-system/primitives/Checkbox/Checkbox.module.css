@@ -1,19 +1,18 @@
 @layer components {
   .option {
     display: flex;
-    gap: var(--space-inline-sm);
+    gap: var(--space-3);
     align-items: flex-start;
     min-block-size: var(--size-target-touch);
-    padding-block: var(--space-stack-sm);
+    padding: var(--space-2) 0 var(--space-2) var(--space-2);
   }
 
   .checkbox {
     flex: none;
     inline-size: var(--size-check);
     block-size: var(--size-check);
-    margin-block-start: var(--space-stack-xs);
-    border: var(--border-width-control) solid var(--color-border-strong);
-    border-radius: var(--radius-2);
+    border: var(--border-width-field) solid var(--color-border-strong);
+    border-radius: var(--radius-check);
     background-color: var(--color-surface-card);
     appearance: none;
     cursor: pointer;
@@ -42,13 +41,16 @@
   }
 
   .label {
+    padding-block-start: var(--space-0-5);
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
   }
 
   .hint {
     display: block;
-    color: var(--color-text-muted);
-    font-size: var(--text-caption-size);
+    color: var(--color-text-secondary);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-semibold);
     line-height: var(--text-caption-line-height);
   }
 

@@ -17,6 +17,7 @@ export function RemovePhoto() {
         </button>
       )}
       title={t.photoRemoveTitle}
+      icon="camera"
       text={t.photoRemoveText}
       confirm={t.photoRemove}
       pendingLabel={t.photoRemoving}

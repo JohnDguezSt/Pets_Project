@@ -18,7 +18,7 @@ const FILTERS: readonly { value: HistoryFilter; icon?: IconName }[] = [
 
 export type View = "summary" | "health" | "photos" | "documents";
 
-const VIEWS: readonly View[] = ["summary", "health", "photos", "documents"];
+const ALL_VIEWS: readonly View[] = ["summary", "health", "photos", "documents"];
 const SLUG: Record<View, string | null> = { summary: null, health: "salud", photos: "fotos", documents: "documentos" };
 
 /**
@@ -43,7 +43,8 @@ export function HealthTabs({
   initial: View;
   /** Cambia cuando se llega de nuevo al perfil (p. ej. tras agregar una foto): entonces manda `initial`. */
   arrival: string;
-  summary: ReactNode;
+  /** null: sin pestaña «Resumen». */
+  summary: ReactNode | null;
   /** Tratamientos activos; null si ya no puede haberlos: falleció o fue adoptada. */
   care: ReactNode | null;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor); sin los que no aplican. */
@@ -61,12 +62,14 @@ export function HealthTabs({
 }) {
   const t = getMessages().health;
   const uid = useId();
-  const [view, setView] = useState<View>(initial);
+  const views = summary === null ? ALL_VIEWS.slice(1) : ALL_VIEWS;
+  const first = views.includes(initial) ? initial : "health";
+  const [view, setView] = useState<View>(first);
   // Next conserva el perfil montado entre visitas; sin esto se quedaría en la pestaña anterior.
   const [arrived, setArrived] = useState(arrival);
   if (arrived !== arrival) {
     setArrived(arrival);
-    setView(initial);
+    setView(first);
   }
   const [filter, setFilter] = useState<HistoryFilter>("todo");
   const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, health: null, photos: null, documents: null });
@@ -85,17 +88,17 @@ export function HealthTabs({
   const onKeyDown = (event: KeyboardEvent) => {
     if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
       event.preventDefault();
-      const index = VIEWS.indexOf(view);
-      const last = VIEWS.length - 1;
+      const index = views.indexOf(view);
+      const last = views.length - 1;
       const target =
         event.key === "Home"
           ? 0
           : event.key === "End"
             ? last
             : event.key === "ArrowRight"
-              ? (index + 1) % VIEWS.length
-              : (index + last) % VIEWS.length;
-      choose(VIEWS[target] ?? "summary", true);
+              ? (index + 1) % views.length
+              : (index + last) % views.length;
+      choose(views[target] ?? "summary", true);
     }
   };
 
@@ -131,7 +134,7 @@ export function HealthTabs({
   return (
     <Carved as="div" className={styles.fold}>
       <div role="tablist" aria-label={t.sections} data-tabs="" className={styles.tabs}>
-        {tab("summary", t.summaryTab)}
+        {summary === null ? null : tab("summary", t.summaryTab)}
         {tab("health", t.healthTab)}
         {tab("photos", getMessages().gallery.tab)}
         {tab("documents", getMessages().documents.tab)}
@@ -139,7 +142,7 @@ export function HealthTabs({
       {action ? <div className={styles.action}>{action}</div> : null}
 
       <div className={styles.body}>
-        {panel("summary", summary)}
+        {summary === null ? null : panel("summary", summary)}
         {panel(
           "health",
           <>

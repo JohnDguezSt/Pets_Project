@@ -50,7 +50,7 @@ export function AddDocument({
           {label}
         </Button>
       )}
-      <Sheet open={open} title={getMessages().documents.add} onClose={() => setOpen(false)}>
+      <Sheet open={open} icon="fileText" title={getMessages().documents.add} onClose={() => setOpen(false)}>
         <SourceOptions
           onFiles={(files) => {
             leavePendingFiles(files);

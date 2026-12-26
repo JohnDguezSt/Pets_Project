@@ -4,11 +4,11 @@
     inline-size: 100%;
     min-block-size: var(--size-field);
     padding-inline: var(--space-5);
-    border: var(--border-width-control) solid var(--color-border-strong);
+    border: var(--border-width-field) solid var(--color-border-strong);
     border-radius: var(--radius-control);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
-    font-size: var(--text-body-size); /* 16 px: evita el zoom automático en iOS */
+    font-size: var(--text-field-size); /* 16 px o más: evita el zoom automático en iOS */
     font-weight: var(--text-field-weight);
   }
 
@@ -19,12 +19,13 @@
 
   .input[aria-invalid="true"] {
     border-color: var(--color-field-error-border);
-    border-width: var(--border-width-thick);
   }
 
   .input:disabled {
-    background-color: var(--color-action-disabled-bg);
-    color: var(--color-action-disabled-text);
+    border-style: dashed;
+    background-color: transparent;
+    color: var(--color-text-secondary);
+    opacity: 1;
     cursor: not-allowed;
   }
 

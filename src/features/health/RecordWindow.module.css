@@ -1,4 +1,4 @@
-/* Ventana de un registro (maqueta de escritorio). Solo se abre desde 64rem. */
+/* Ventana de un registro. */
 @layer components {
   .around {
     display: contents;
@@ -6,73 +6,23 @@
 
   .panel {
     display: grid;
-    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
   }
 
   .panel:focus {
     outline: none;
   }
 
-  .columns {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  .data,
-  .documents {
-    display: grid;
-    gap: var(--space-3);
-    min-inline-size: 0;
-  }
-
-  .rows {
-    margin: 0;
-  }
-
-  .row {
-    display: flex;
-    gap: var(--space-4);
-    justify-content: space-between;
-    padding-block: var(--space-3);
-    border-block-end: var(--border-width-control) solid var(--color-border-subtle);
-  }
-
-  .row:last-child {
-    border-block-end: 0;
-  }
-
-  .row dt {
-    flex: none;
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .row dd {
-    margin: 0;
-    font-weight: var(--font-weight-bold);
-    overflow-wrap: anywhere;
-    text-align: end;
-    white-space: pre-line;
-  }
-
   .versions {
+    justify-self: start;
+    padding: var(--space-1) var(--space-2);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .kept {
+    padding-inline: var(--space-2);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .foot {
-    display: grid;
-    grid-auto-columns: max-content;
-    grid-auto-flow: column;
-    gap: var(--space-3);
-    justify-content: end;
-  }
-
-  /* Anulado: solo queda la ventana del motivo, que se está cerrando. */
-  .foot[data-empty] {
-    display: contents;
+    font-size: var(--text-hint-size);
   }
 }

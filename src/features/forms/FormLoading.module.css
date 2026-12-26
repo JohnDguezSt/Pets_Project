@@ -1,86 +1,60 @@
 @layer components {
-  /* Formulario mientras llegan sus datos (maqueta, sección 12) */
-  .form {
+  .window,
+  .page,
+  .groups {
     display: grid;
-    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-content: start;
     inline-size: 100%;
   }
 
-  .bar {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
+  .window {
+    max-inline-size: 45rem;
+    margin-inline: auto;
   }
 
-  .round {
-    inline-size: var(--size-round-button);
+  .head {
+    block-size: 5.75rem;
+    border-radius: 2.75rem;
   }
 
-  .title {
-    block-size: var(--size-5);
-  }
-
-  .field {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .input {
-    block-size: var(--size-control-lg);
-    border-radius: var(--radius-alert);
+  .body,
+  .group {
+    block-size: 18rem;
+    border-radius: 2.75rem;
   }
 
   .button {
+    justify-self: end;
+    inline-size: 10rem;
     block-size: var(--size-button);
   }
 
-  .cards {
-    display: grid;
-    gap: var(--space-5);
+  .panel {
+    block-size: 11rem;
+    border-radius: 2.5rem;
   }
 
-  .block {
-    block-size: 7rem;
-    border-radius: var(--radius-card);
-  }
-
-  .photo {
+  .title {
     display: none;
+    block-size: var(--size-10);
   }
 
   @media (width >= 64rem) {
     .page {
-      grid-template-columns: clamp(15rem, 26vw, 26.875rem) minmax(0, 1fr);
-      gap: var(--space-5) 1.75rem;
+      grid-template-columns: clamp(18.125rem, 31vw, 25rem) minmax(0, 1fr);
+      gap: 1.75rem;
       align-items: start;
     }
 
-    .page .bar {
-      grid-column: 1 / -1;
+    .panel {
+      block-size: 34rem;
+      border-radius: 3.25rem;
     }
 
-    .page .title {
-      max-inline-size: 18rem;
-    }
-
-    .photo {
+    .title {
       display: block;
-      block-size: auto;
-      aspect-ratio: 1 / 1.12;
-      border-radius: var(--radius-hero);
-    }
-
-    .page .block {
-      block-size: 14rem;
-    }
-
-    .form[data-card] {
-      max-inline-size: 37.5rem;
-      margin-inline: auto;
-      padding: var(--space-8);
-      border: var(--border-width-control) solid var(--color-border-subtle);
-      border-radius: var(--radius-hero);
-      background-color: var(--color-surface-card);
     }
   }
 }
