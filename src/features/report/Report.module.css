@@ -1,36 +1,50 @@
 @layer components {
-  .screen,
-  .maker,
-  .preview,
-  .options {
-    display: grid;
-    gap: var(--space-3-5);
-    align-content: start;
-    min-inline-size: 0;
-  }
-
-  .screen {
-    gap: var(--space-5);
-    inline-size: 100%;
-  }
-
-  .sheet {
-    display: grid;
-    gap: var(--space-2);
-    justify-items: center;
-    color: var(--color-text-link);
-    font-size: var(--font-size-14);
+  .title {
+    font-size: var(--font-size-32);
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    text-wrap: balance;
   }
 
-  .paper,
-  .waiting {
+  .toggles {
+    --switch-line: var(--color-panel-text);
+    --switch-off: var(--color-panel-deep);
+    --switch-on: var(--color-panel-text);
+    --switch-knob: var(--color-panel-text);
+    --switch-knob-on: var(--color-panel-bg);
+    --switch-hint: currentcolor;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-0-5) var(--space-6);
+  }
+
+  .name {
+    padding: var(--space-4);
+    border-radius: 1.875rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .open {
+    order: 1;
+    color: var(--color-text-link);
+    font-weight: var(--font-weight-bold);
+    text-underline-offset: 0.25em;
+  }
+
+  .live {
+    display: none;
+  }
+
+  /* En celular solo se asoma; «Ver completa» la abre. */
+  .paper {
     display: block;
     inline-size: 100%;
-    block-size: 14.0625rem;
+    block-size: 15.625rem;
     overflow: hidden;
     border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: 1.125rem;
+    border-radius: 1.625rem;
     background-color: var(--color-surface-card);
   }
 
@@ -40,55 +54,20 @@
     block-size: auto;
   }
 
-  .open {
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
-    text-decoration: underline;
-  }
-
-  .title {
-    font-size: 1.1875rem;
-    font-weight: var(--font-weight-bold);
-  }
-
-  .toggles {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .note {
-    display: flex;
-    gap: var(--space-2-5);
-    padding: var(--space-3) var(--space-3-5);
-    border-radius: 1.25rem;
-    background-color: var(--color-pending-bg);
-    color: var(--color-pending-text);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
-  }
-
-  .note > svg {
-    flex: none;
-  }
-
-  .message {
-    color: var(--color-danger-text);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  @media (width >= 64rem) {
-    .maker {
-      grid-template-columns: 26.875rem minmax(0, 26.875rem);
-      gap: 1.75rem;
-      align-items: start;
+  @media (width >= 43.75rem) {
+    .live {
+      display: block;
     }
 
-    .paper,
-    .waiting {
+    .paper {
       block-size: auto;
       aspect-ratio: 816 / 1056;
-      border-radius: 0.625rem;
+    }
+  }
+
+  @media (43.75rem <= width < 64rem) {
+    .toggles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 }

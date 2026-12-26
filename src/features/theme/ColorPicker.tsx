@@ -9,7 +9,7 @@ import { getMessages } from "@/i18n";
 import { applyColors } from "./apply";
 import styles from "./ColorPicker.module.css";
 
-/** Las combinaciones, cada una pintada con sus propios colores. Al tocar una cambia toda la app. */
+/** Las combinaciones, cada una como un círculo dividido en sus tres colores: menú, contenedores y acento. Al tocar una cambia toda la app. */
 export function ColorPicker({ person, saved }: { person: string; saved: ColorTheme }) {
   const t = getMessages().account.colors;
   const [current, setCurrent] = useOptimistic(saved);
@@ -34,11 +34,7 @@ export function ColorPicker({ person, saved }: { person: string; saved: ColorThe
       <div role="group" aria-label={t.title} className={`${styles.grid} enterList`}>
         {COLOR_THEMES.map((theme) => (
           <button key={theme} type="button" data-colors={theme} aria-pressed={theme === current} className={styles.option} onClick={() => choose(theme)}>
-            <span className={styles.sample} aria-hidden="true">
-              <span data-part="menu" />
-              <span data-part="panel" />
-              <span data-part="accent" />
-            </span>
+            <span className={styles.wheel} aria-hidden="true" />
             <span className={styles.name}>
               {t.names[theme]}
               <Icon name="circleCheck" className={styles.mark} />

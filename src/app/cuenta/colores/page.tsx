@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Block } from "@/design-system/patterns";
 import { parseColorTheme } from "@/domain/account/color-themes";
-import { AccountCard, AccountScreen } from "@/features/account/AccountScreen";
+import { AccountScreen } from "@/features/account/AccountScreen";
 import { ColorPicker } from "@/features/theme/ColorPicker";
 import { getMessages } from "@/i18n";
 import { getMyAccount } from "@/server/account";
@@ -23,8 +24,8 @@ async function Colors() {
   const user = await requireUser("/cuenta/colores");
   const account = await getMyAccount(user.id);
   return (
-    <AccountCard title={t.colors.title}>
+    <Block>
       <ColorPicker person={user.id} saved={parseColorTheme(account?.color_theme)} />
-    </AccountCard>
+    </Block>
   );
 }

@@ -12,7 +12,13 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
 export default function NewPasswordPage() {
   return (
-    <AuthPage title={t.title}>
+    <AuthPage
+      title={t.title}
+      intro={t.intro}
+      art={["lock", "pawPrint"]}
+      back={{ href: "/", label: getMessages().auth.signIn.back }}
+      form={{ icon: "lock", title: getMessages().auth.fields.newPassword }}
+    >
       <Suspense fallback={<FormLoading />}>
         <GuardedForm />
       </Suspense>

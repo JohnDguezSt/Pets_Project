@@ -20,6 +20,7 @@ export function DocumentViewer({
   animalId,
   petName,
   document: opened,
+  startAt = 0,
   canEdit = true,
   onClose,
 }: {
@@ -27,6 +28,8 @@ export function DocumentViewer({
   petName: string;
   /** Documento abierto, o null si está cerrado. */
   document: DocumentView | null;
+  /** Hoja con la que se abre. */
+  startAt?: number;
   /** Puede cambiar sus datos o eliminarlo; enviarlo y descargarlo, siempre. */
   canEdit?: boolean;
   onClose: () => void;
@@ -47,7 +50,7 @@ export function DocumentViewer({
   const [last, setLast] = useState<DocumentView | null>(null);
   if (opened && opened !== last) {
     setLast(opened);
-    if (opened.id !== last?.id) setPosition(0);
+    if (opened.id !== last?.id) setPosition(startAt);
   }
   const item = opened ?? last;
   const open = opened !== null;
@@ -62,8 +65,9 @@ export function DocumentViewer({
     return () => dialog.close();
   }, [open]);
   useLayoutEffect(() => {
-    if (openId) trackRef.current?.scrollTo({ left: 0, behavior: "instant" });
-  }, [openId]);
+    const track = trackRef.current;
+    if (openId && track) track.scrollTo({ left: startAt * track.clientWidth, behavior: "instant" });
+  }, [openId, startAt]);
 
   if (!item) return null;
   const { sheets } = item;

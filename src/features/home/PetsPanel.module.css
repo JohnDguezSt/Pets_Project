@@ -13,6 +13,9 @@
     --art-depth: 5.75rem;
     --art-rise: 4rem;
     --gap: var(--space-2-5);
+
+    /* Más ancha, una sola fila de fotos llenaría la pantalla. */
+    --photo-max: 18.75rem;
     --vis: 2;
     --n: 2;
     --hole: none;
@@ -144,7 +147,7 @@
 
   .slot {
     flex: none;
-    inline-size: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+    inline-size: min((100% - (var(--n) - 1) * var(--gap)) / var(--n), var(--photo-max));
     aspect-ratio: 1;
     scroll-snap-align: start;
   }
@@ -161,7 +164,7 @@
     display: block;
     block-size: 100%;
     overflow: hidden;
-    border-radius: var(--radius-photo-arch);
+    border-radius: var(--radius-photo);
     background-color: var(--color-highlight-soft);
     color: var(--color-glass-text);
     text-decoration: none;
@@ -223,7 +226,7 @@
   .tag {
     position: absolute;
     inset-block-start: var(--space-3);
-    inset-inline-start: 50%;
+    inset-inline-start: var(--space-3);
     z-index: var(--layer-sticky);
     display: flex;
     gap: var(--space-1);
@@ -235,7 +238,6 @@
     font-size: var(--font-size-13);
     font-weight: var(--font-weight-bold);
     white-space: nowrap;
-    translate: -50%;
   }
 
   .add {
@@ -247,7 +249,7 @@
     block-size: 100%;
     padding: var(--space-2);
     border: var(--border-width-thick) dashed var(--color-panel-text);
-    border-radius: var(--radius-photo-arch-wide);
+    border-radius: var(--radius-photo);
     color: var(--color-panel-text);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
@@ -271,7 +273,7 @@
     --color-skeleton-shine: var(--color-panel-deep);
 
     block-size: 100%;
-    border-radius: var(--radius-photo-arch);
+    border-radius: var(--radius-photo);
   }
 
   /* ---------- Pie y «Agregar» en el recorte (celular) ---------- */
@@ -365,7 +367,9 @@
       --gap: var(--space-4);
       --vis: 3;
       --n: 3;
-      --photo-height: calc((100vw - 7rem - 2 * var(--gap)) / 3 / 1.25);
+
+      /* Lo que mide una foto, para centrar las flechas. */
+      --photo-height: min((100vw - 7rem - 2 * var(--gap)) / 3, var(--photo-max));
     }
 
     .panel[data-count="2"] {
@@ -393,11 +397,6 @@
     .headLinks {
       display: flex;
       gap: var(--space-2-5);
-    }
-
-    .slot {
-      block-size: var(--photo-height);
-      aspect-ratio: auto;
     }
 
     .caption {
@@ -455,7 +454,7 @@
       --art-width: clamp(13.75rem, 13.75rem + (100vw - 64rem) * 0.36, 25rem);
       --art-depth: 7rem;
       --art-rise: 7.625rem;
-      --photo-height: clamp(11rem, (100vw - 23.5rem - (var(--n) - 1) * var(--gap)) / var(--n) / 1.25, 16.25rem);
+      --photo-height: min((100vw - 23.5rem - (var(--n) - 1) * var(--gap)) / var(--n), var(--photo-max));
     }
 
     .artBig {

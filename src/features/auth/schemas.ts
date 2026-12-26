@@ -25,16 +25,23 @@ export const signInSchema = z.object({
   password: z.string({ error: v.passwordRequired }).min(1, v.passwordRequired).max(PASSWORD_MAX * 4),
 });
 
-export const signUpSchema = z.object({
-  email,
-  password: newPassword,
-  // Zona IANA del navegador; si no es válida, la base de datos la descarta.
-  timeZone: z.string().max(64).optional(),
-});
+/** La contraseña escrita dos veces: evita quedarse fuera por un error de dedo. */
+const passwordPair = { password: newPassword, confirm: z.string({ error: v.confirmRequired }).min(1, v.confirmRequired) };
+const samePassword = (value: { password: string; confirm: string }) => value.password === value.confirm;
+const differ = { path: ["confirm"], error: v.passwordsDiffer };
+
+export const signUpSchema = z
+  .object({
+    email,
+    ...passwordPair,
+    // Zona IANA del navegador; si no es válida, la base de datos la descarta.
+    timeZone: z.string().max(64).optional(),
+  })
+  .refine(samePassword, differ);
 
 export const resetRequestSchema = z.object({ email });
 
-export const newPasswordSchema = z.object({ password: newPassword });
+export const newPasswordSchema = z.object(passwordPair).refine(samePassword, differ);
 
 /** Para qué se pidió el enlace: alta de cuenta o recuperación de contraseña. */
 export const linkPurposeSchema = z.enum(["alta", "recuperacion"]);

@@ -80,6 +80,10 @@ function carve(host: HTMLElement) {
       const clipped = piece.querySelector<HTMLElement>("[data-blob-clip]");
       if (clipped) clipped.style.clipPath = `path("${path}")`;
       cut = grow(shape, reach).map(([px, py]) => [px + x, py + y]);
+      // Pegada a la esquina de arriba: que no quede un resto del bloque entre la pieza y la esquina.
+      if (x + w > width - 3 && y < 3) {
+        outline = subtract(outline, roundedRect({ x: x + w / 2, y: -200, width: w / 2 + 400, height: 200 + h / 2 }, 2));
+      }
     } else {
       const size = (Math.min(w, h) / 2 + reach) * open * 2;
       const straight = Math.max(0, w - h);

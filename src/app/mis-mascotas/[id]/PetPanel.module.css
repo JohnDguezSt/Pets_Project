@@ -12,17 +12,12 @@
     transition: background-color var(--motion-indicator);
   }
 
-  /* ---------- La foto y los botones que encajan en ella ---------- */
+  /* ---------- La foto, cuadrada y completa, y sus botones ---------- */
   .hero {
-    --carve-radius: 6.875rem;
-    --carve-radius-bottom: 2.375rem;
-    --carve-soft: 1rem;
-    --carve-gap: 0.5625rem;
-
-    aspect-ratio: 1.12;
-  }
-
-  .frame {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 2.375rem;
     background-color: var(--color-highlight-soft);
   }
 
@@ -38,7 +33,7 @@
   .back,
   .actions {
     position: absolute;
-    inset-block-start: 0;
+    inset-block-start: var(--space-3-5);
     display: grid;
     place-items: center;
     block-size: var(--size-12);
@@ -48,12 +43,12 @@
   }
 
   .back {
-    inset-inline-start: 0;
+    inset-inline-start: var(--space-3-5);
     inline-size: var(--size-12);
   }
 
   .actions {
-    inset-inline-end: 0;
+    inset-inline-end: var(--space-3-5);
     grid-auto-flow: column;
     padding-inline: var(--space-1);
   }
@@ -363,10 +358,6 @@
       gap: 1.375rem;
       align-items: start;
       padding: 1.875rem;
-    }
-
-    .hero {
-      aspect-ratio: 1;
     }
   }
 

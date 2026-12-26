@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Carved } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { FormButton, fullField } from "@/features/forms/FormShell";
 import { getMessages } from "@/i18n";
@@ -22,17 +21,15 @@ export type LivePet = {
 
 function Hero({ url, icon }: { url?: string; icon: IconName }) {
   return (
-    <Carved as="div" mask className={styles.hero}>
-      <div data-photo="" className={styles.frame}>
-        {url ? (
-          // Vista local (blob:) o foto privada: no pasa por la optimización de Next.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={url} src={url} alt="" className="enter" />
-        ) : (
-          <Icon key={icon} name={icon} className="enter" />
-        )}
-      </div>
-    </Carved>
+    <div className={styles.hero}>
+      {url ? (
+        // Vista local (blob:) o foto privada: no pasa por la optimización de Next.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={url} src={url} alt="" className="enter" />
+      ) : (
+        <Icon key={icon} name={icon} className="enter" />
+      )}
+    </div>
   );
 }
 

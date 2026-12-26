@@ -43,7 +43,7 @@ async function registrar(supabase: SupabaseClient, animal: string, tipo: string,
 const hoja = (page: Page) => page.getByRole("img", { name: /Vista previa de la ficha/ });
 
 async function descargar(page: Page) {
-  const boton = page.getByRole("button", { name: "Descargar" });
+  const boton = page.getByRole("button", { name: "Descargar PDF" });
   await expect(boton).toBeEnabled();
   const [archivo] = await Promise.all([page.waitForEvent("download"), boton.click()]);
   return { nombre: archivo.suggestedFilename(), bytes: await readFile(await archivo.path()) };
@@ -113,13 +113,13 @@ test("alergias en Editar y ficha con lo que se elige", async ({ page }) => {
   await expect(texto).not.toContainText(correo);
   // Las notas pueden ser personales: solo si se eligen. Lo que la letra no tiene (emojis) se quita.
   await expect(texto).not.toContainText("Cojea");
-  await page.getByRole("checkbox", { name: "Notas recientes" }).check();
+  await page.getByRole("switch", { name: "Notas recientes" }).click();
   await expect(texto).toContainText("Cojea un poco después de correr.");
-  await page.getByRole("checkbox", { name: "Peso" }).uncheck();
+  await page.getByRole("switch", { name: "Peso" }).click();
   await expect(texto).not.toContainText("18.4 kg");
   // Sin nombre en su cuenta, se escribe aquí.
   await expect(texto).not.toContainText("Responsable");
-  await page.getByRole("checkbox", { name: "Mi nombre" }).check();
+  await page.getByRole("switch", { name: "Mi nombre" }).click();
   await page.getByLabel("Tu nombre").fill("Ana López");
   await expect(texto).toContainText("Responsable: Ana López");
   await sinViolaciones(page);

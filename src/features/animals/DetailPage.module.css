@@ -70,6 +70,24 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  .note {
+    display: flex;
+    gap: var(--space-2-5);
+    align-items: flex-start;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .note > svg {
+    flex: none;
+  }
+
+  .note a {
+    color: inherit;
+    font-weight: var(--font-weight-bold);
+    text-underline-offset: 0.25em;
+  }
+
   .big {
     display: flex;
     gap: var(--space-3);

@@ -1,6 +1,6 @@
 @layer components {
   /* ---------- Saludo de Inicio ---------- */
-  .cards {
+  .reminders {
     display: grid;
     gap: var(--space-3);
     margin: 0;
@@ -8,14 +8,14 @@
     list-style: none;
   }
 
-  .card {
+  .reminder {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2-5) var(--space-4);
     align-items: center;
   }
 
-  .cardTitle {
+  .reminderTitle {
     font-family: var(--font-body);
     font-size: inherit;
     font-weight: var(--font-weight-semibold);
@@ -23,43 +23,70 @@
     overflow-wrap: anywhere;
   }
 
-  /* ---------- Celebración: pantalla completa de tinta ---------- */
+  /* ---------- Celebración: a pantalla completa ---------- */
   .party {
     inline-size: 100%;
     block-size: 100dvh;
     max-inline-size: none;
     max-block-size: none;
     margin: 0;
-    padding: 0;
+    padding: var(--space-4);
     overflow: hidden auto;
     border: 0;
+    background-color: var(--color-surface-page);
     scale: 1;
     transition-duration: var(--motion-party-out);
   }
 
   .party[open] {
     display: grid;
-    place-items: center;
+    grid-template-columns: minmax(0, 1fr);
     transition-duration: var(--motion-party-in);
   }
 
-  /* Detrás del contenido y fijo aunque la pantalla se deslice. */
+  .party .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    overflow: hidden;
+    border-radius: 3.25rem;
+    background-color: var(--color-memory-bg);
+  }
+
+  /* El confeti, detrás de la foto y del texto. */
   .canvas {
-    position: fixed;
+    position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
     pointer-events: none;
   }
 
+  .close {
+    position: absolute;
+    inset-block-start: 1.125rem;
+    inset-inline-end: 1.125rem;
+    z-index: var(--layer-sticky);
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    cursor: pointer;
+  }
+
   .stage {
     position: relative;
     display: grid;
-    gap: 1.125rem;
-    justify-items: center;
-    inline-size: 100%;
-    padding: 4rem var(--space-6) var(--space-6);
-    text-align: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.375rem;
+    align-items: center;
+    padding: 4.5rem var(--space-6) 1.75rem;
     transition:
       opacity var(--motion-step-out) var(--easing-exit),
       scale var(--motion-party-out) var(--easing-exit);
@@ -75,8 +102,9 @@
 
   .hero {
     position: relative;
-    inline-size: 14.25rem;
-    block-size: 14.25rem;
+    inline-size: min(66%, 18.75rem, 38dvh);
+    aspect-ratio: 1;
+    margin-inline: auto;
   }
 
   .photo {
@@ -85,113 +113,79 @@
     position: relative;
     inline-size: 100%;
     block-size: 100%;
-    border: 0.4375rem solid var(--color-celebration-frame);
-    border-radius: 3.5rem;
+    border: 0.5625rem solid var(--color-celebration-frame);
+    border-radius: 3.25rem;
     object-fit: cover;
     animation: party-pop var(--motion-pop) var(--motion-pop-wait-photo) var(--easing-celebrate) both;
   }
 
-  .blobAmber,
-  .blobTeal {
+  .blobAccent,
+  .blobPanel {
     position: absolute;
+    inline-size: 78%;
+    block-size: 78%;
     border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
     animation: party-pop var(--motion-pop) var(--easing-celebrate) both;
   }
 
-  .blobAmber {
-    inset-block-start: -13%;
-    inset-inline-start: -20%;
-    inline-size: 86%;
-    block-size: 80%;
-    background-color: var(--color-accent-amber);
+  .blobAccent {
+    inset-block-start: -9%;
+    inset-inline-start: -17%;
+    background-color: var(--color-highlight);
     rotate: -14deg;
   }
 
-  .blobTeal {
-    inset-block-end: -13%;
-    inset-inline-end: -20%;
-    inline-size: 80%;
-    block-size: 84%;
-    background-color: var(--color-accent-teal);
+  .blobPanel {
+    inset-block-end: -10%;
+    inset-inline-end: -17%;
+    background-color: var(--color-panel-bg);
     rotate: 22deg;
-  }
-
-  .seal {
-    position: absolute;
-    inset-block-end: -9%;
-    inset-inline-end: -13%;
-    display: grid;
-    place-items: center;
-    inline-size: 43%;
-    aspect-ratio: 1;
-    color: var(--color-text-on-accent);
-    animation: party-pop var(--motion-pop) var(--motion-pop-wait-seal) var(--easing-celebrate) both;
-  }
-
-  .seal > svg {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    fill: var(--color-accent-amber);
-    stroke: var(--color-surface-ink);
-    stroke-width: 3;
-    animation: party-turn var(--motion-seal-turn) linear infinite;
-  }
-
-  .sealText {
-    position: relative;
-    display: grid;
-    font-family: var(--font-display);
-    font-size: 2.5625rem;
-    font-weight: var(--font-weight-extrabold);
-    line-height: 0.85;
-  }
-
-  .sealText > small {
-    font-family: var(--font-body);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
-  }
-
-  .star {
-    position: absolute;
-    inset-block-start: var(--star-y);
-    inset-inline-start: var(--star-x);
-    inline-size: var(--star-size);
-    fill: var(--color-celebration-frame);
-    animation: party-twinkle var(--motion-twinkle) calc(var(--star-delay) * var(--motion-twinkle)) 4 ease-in-out both;
-  }
-
-  .badge {
-    position: absolute;
-    inset-block-end: -1.375rem;
-    inset-inline-start: 50%;
-    display: flex;
-    gap: var(--space-1-5);
-    align-items: center;
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-on-photo-bg);
-    color: var(--color-on-photo-text);
-    font-weight: var(--font-weight-bold);
-    white-space: nowrap;
-    translate: -50%;
-    animation: party-pop var(--motion-pop) var(--motion-pop-wait-badge) var(--easing-celebrate) both;
   }
 
   .say {
     display: grid;
-    gap: var(--space-2-5);
-    justify-items: center;
-    max-inline-size: 100%;
-    margin-block-start: 1.125rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3-5);
+    justify-items: start;
+    min-inline-size: 0;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .big {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-end;
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+
+  .big > b {
+    color: var(--color-accent-amber);
+    font-family: var(--font-display);
+    font-size: 5.25rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 0.8;
+    letter-spacing: -0.03em;
+    animation: party-pop var(--motion-pop) var(--motion-pop-wait-photo) var(--easing-celebrate) both;
+  }
+
+  .big > span > span {
+    display: block;
+  }
+
+  .savedAs {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    color: var(--color-accent-amber);
+    font-weight: var(--font-weight-bold);
   }
 
   .title {
     font-size: 2.125rem;
-    font-weight: var(--font-weight-extrabold);
+    font-weight: var(--font-weight-bold);
     line-height: var(--line-height-110);
     text-wrap: balance;
     overflow-wrap: anywhere;
@@ -207,8 +201,6 @@
 
   .text {
     max-inline-size: 46ch;
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
   }
 
   .error {
@@ -216,30 +208,44 @@
     gap: var(--space-2);
     align-items: center;
     color: var(--color-field-error-text);
-    font-weight: var(--font-weight-semibold);
   }
 
   .actions {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-1-5);
     inline-size: 100%;
+    margin-block-start: var(--space-1);
   }
 
-  .actions .leave {
+  /* Tinta sobre ámbar: el botón principal del festejo. */
+  .actions > [data-variant="primary"] {
+    --button-bg: var(--color-accent-amber);
+    --button-bg-hover: var(--color-accent-amber);
+    --button-text: var(--color-text-on-accent);
+  }
+
+  .actions > [data-variant="secondary"] {
+    --button-bg: transparent;
+    --button-bg-hover: var(--color-memory-deep);
+    --button-border: var(--color-memory-text);
+  }
+
+  .actions > [data-variant="ghost"] {
+    --button-text: var(--color-memory-text);
+
     text-decoration: none;
   }
 
   .pill {
     position: absolute;
-    inset-block-start: 1.625rem;
-    inset-inline-start: 50%;
+    inset-block-start: 1.5rem;
+    inset-inline-start: 1.5rem;
     z-index: var(--layer-sticky);
     padding: 0.3125rem var(--space-3-5);
     border-radius: var(--radius-pill);
     background-color: var(--color-celebration-pill);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
-    translate: -50%;
   }
 
   .flash {
@@ -257,57 +263,62 @@
     }
   }
 
-  @media (width >= 40rem) {
+  @media (width >= 43.75rem) {
+    .party {
+      padding: var(--space-6);
+    }
+
+    .party .card {
+      border-radius: 4.5rem;
+    }
+
+    .stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: min(11vw, 8.125rem);
+      inline-size: 100%;
+      max-inline-size: 90rem;
+      margin-inline: auto;
+      padding: 3.75rem min(9vw, 8.125rem);
+    }
+
+    .hero {
+      inline-size: min(100%, 64dvh);
+    }
+
+    .big > b {
+      font-size: 6.75rem;
+    }
+
+    .title {
+      font-size: clamp(2.375rem, 4.6vw, 4.125rem);
+      line-height: 1.04;
+    }
+
+    .title[data-long] {
+      font-size: clamp(1.875rem, 3.2vw, 2.875rem);
+    }
+
     .actions {
-      max-inline-size: 24rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    .close {
+      inset-block-start: 1.75rem;
+      inset-inline-end: 1.75rem;
+    }
+
+    .pill {
+      inset-block-start: 2.25rem;
+      inset-inline-start: 2.5rem;
     }
   }
 
   @media (width >= 64rem) {
     .compactOnly {
       display: none;
-    }
-
-    .stage {
-      gap: 1.625rem;
-    }
-
-    .hero {
-      inline-size: min(20.625rem, 40dvh);
-      block-size: min(20.625rem, 40dvh);
-    }
-
-    .photo {
-      border-width: 0.5625rem;
-      border-radius: 4.75rem;
-    }
-
-    .sealText {
-      font-size: 3.75rem;
-    }
-
-    .sealText > small {
-      font-size: var(--font-size-17);
-    }
-
-    .title {
-      font-size: 3.625rem;
-    }
-
-    .title[data-long] {
-      font-size: var(--font-size-38);
-    }
-
-    .text {
-      font-size: 1.125rem;
-    }
-
-    .actions {
-      display: flex;
-      gap: var(--space-3);
-      align-items: center;
-      justify-content: center;
-      max-inline-size: none;
     }
   }
 
@@ -318,40 +329,14 @@
     }
   }
 
-  @keyframes party-turn {
-    to {
-      rotate: 1turn;
-    }
-  }
-
-  @keyframes party-twinkle {
-    0%,
-    100% {
-      opacity: 0;
-      scale: 0.2;
-      rotate: 0deg;
-    }
-
-    50% {
-      opacity: 1;
-      scale: 1;
-      rotate: 45deg;
-    }
-  }
-
   @keyframes party-flash {
     to {
       opacity: 0;
     }
   }
 
-  /* Menos movimiento: solo fundidos; las estrellas y el sello quedan quietos y no hay destello blanco. */
+  /* Menos movimiento: solo fundidos, sin destello blanco. */
   @media (prefers-reduced-motion: reduce) {
-    .seal > svg,
-    .star {
-      animation: none;
-    }
-
     .flash {
       display: none;
     }

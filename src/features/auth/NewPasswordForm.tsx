@@ -6,7 +6,7 @@ import { getMessages } from "@/i18n";
 import { updatePassword } from "./actions";
 import { initialAuthFormState } from "./form-state";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { PasswordField } from "./Fields";
+import { PasswordPair } from "./PasswordPair";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 
@@ -20,7 +20,7 @@ export function NewPasswordForm() {
     <form ref={formRef} action={action} noValidate>
       <Stack gap="md">
         <FormMessage state={state} />
-        <PasswordField kind="new" label={t.fields.newPassword} error={state.fieldErrors?.password} />
+        <PasswordPair label={t.fields.newPassword} errors={state.fieldErrors} />
         <SubmitButton block pendingLabel={t.newPassword.submitting}>{t.newPassword.submit}</SubmitButton>
       </Stack>
     </form>

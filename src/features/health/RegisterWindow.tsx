@@ -10,7 +10,7 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { Sheet, sheetFace } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
-import { recordHealth } from "./actions";
+import { recordHealth, recordVaccineHere } from "./actions";
 import { type HealthKind, kindBySlug } from "./form-state";
 import { HealthForm } from "./HealthForm";
 import { registerOptions } from "./register-options";
@@ -63,6 +63,7 @@ export function RegisterWindow({
   previousWeight,
   documents,
   saved,
+  fromCard = false,
   children,
 }: {
   animalId: string;
@@ -76,6 +77,8 @@ export function RegisterWindow({
   documents: { hasCard: boolean; links: SelectItem[]; placeholders: Record<DocumentKind, string> };
   /** Cuántos registros tiene: al cambiar, lo que se escribió ya se guardó. */
   saved: number;
+  /** Se abre desde la pantalla Cartilla: lo que se guarda para ella regresa ahí. */
+  fromCard?: boolean;
   children: ReactNode;
 }) {
   const t = getMessages().health;
@@ -139,6 +142,7 @@ export function RegisterWindow({
         initialKind={documentKind}
         links={documents.links}
         initialLink=""
+        fromCard={fromCard}
         placeholders={documents.placeholders}
         cancel={finish}
         onSaved={finish}
@@ -148,7 +152,7 @@ export function RegisterWindow({
       <HealthForm
         look="tabs"
         kind={kind}
-        action={recordHealth.bind(null, animalId, kind)}
+        action={fromCard && kind === "vaccine" ? recordVaccineHere.bind(null, animalId) : recordHealth.bind(null, animalId, kind)}
         today={today}
         suggestions={suggestions}
         previousWeight={previousWeight}

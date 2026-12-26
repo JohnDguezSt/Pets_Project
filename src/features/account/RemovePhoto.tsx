@@ -1,8 +1,8 @@
 "use client";
 
 import { Icon } from "@/design-system/icons";
+import { Button } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
-import styles from "./Account.module.css";
 import { removeMyPhoto } from "./actions";
 import { ConfirmAction } from "./ConfirmAction";
 
@@ -11,10 +11,10 @@ export function RemovePhoto() {
   return (
     <ConfirmAction
       trigger={(open) => (
-        <button type="button" className={styles.link} aria-haspopup="dialog" onClick={open}>
+        <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={open}>
           <Icon name="trash" />
           {t.photoRemove}
-        </button>
+        </Button>
       )}
       title={t.photoRemoveTitle}
       icon="camera"

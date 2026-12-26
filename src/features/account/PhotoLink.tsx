@@ -2,9 +2,9 @@
 
 import { Icon } from "@/design-system/icons";
 import { Alert, ToastArea, useToast } from "@/design-system/patterns";
+import { Button } from "@/design-system/primitives";
 import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { getMessages } from "@/i18n";
-import styles from "./Account.module.css";
 import { uploadMyPhoto } from "./actions";
 
 /** «Agregar / Cambiar foto»: se elige y encuadra en una ventana, y se guarda ahí mismo. */
@@ -24,10 +24,10 @@ export function PhotoLink({ hasPhoto }: { hasPhoto: boolean }) {
   });
   return (
     <>
-      <button type="button" className={styles.link} aria-haspopup="dialog" aria-busy={opening || undefined} disabled={opening} onClick={choose}>
+      <Button variant="secondary" size="sm" aria-haspopup="dialog" aria-busy={opening || undefined} disabled={opening} onClick={choose}>
         <Icon name="camera" />
         {opening ? getMessages().animalPhoto.opening : hasPhoto ? t.photoChange : t.photoAdd}
-      </button>
+      </Button>
       {element}
       <ToastArea toast={toast} />
       {failed && !opening ? <Alert tone="danger" announce="polite" title={getMessages().animalForm.page.photoUnreadable} /> : null}

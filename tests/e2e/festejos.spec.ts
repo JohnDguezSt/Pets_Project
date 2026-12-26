@@ -49,9 +49,9 @@ test("cumpleaños: se abre sola una vez, guarda la foto y queda en su galería",
   const id = await registrar(page, "Max", "Perro", fecha({ anios: -3 }));
 
   await page.goto("/");
-  const fiesta = page.getByRole("dialog", { name: "¡Max cumple 3 años!" });
+  const fiesta = page.getByRole("dialog", { name: "¡Feliz cumpleaños, Max!" });
   await expect(fiesta).toBeVisible();
-  await expect(fiesta.getByRole("heading", { name: "¡Max cumple 3 años!" })).toBeFocused();
+  await expect(fiesta.getByRole("heading", { name: "¡Feliz cumpleaños, Max!" })).toBeFocused();
   await sinViolaciones(page);
   await fiesta.getByRole("button", { name: "Ahora no" }).click();
   await expect(fiesta).toBeHidden();
@@ -70,7 +70,7 @@ test("cumpleaños: se abre sola una vez, guarda la foto y queda en su galería",
   await expect(guardar.getByRole("img", { name: "Foto nueva de Max" })).toBeVisible();
   await sinViolaciones(page);
   await guardar.getByRole("button", { name: "Repetir" }).click();
-  await expect(page.getByRole("dialog", { name: "¡Max cumple 3 años!" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "¡Feliz cumpleaños, Max!" })).toBeVisible();
   await elegirFoto(page, "#2878c8");
   await page.getByRole("button", { name: "Guardar en su galería" }).click();
   const listo = page.getByRole("dialog", { name: "Ya es parte de su historia" });
@@ -480,7 +480,7 @@ test("en el teléfono: dos el mismo día, una después de la otra", async ({ pag
   await registrar(page, "Luna", "Gato", fecha({ anios: -4 }));
 
   await page.goto("/mis-mascotas");
-  const primera = page.getByRole("dialog", { name: "¡Luna cumple 4 años!" });
+  const primera = page.getByRole("dialog", { name: "¡Feliz cumpleaños, Luna!" });
   await expect(primera).toBeVisible();
   await expect(primera.getByText("1 de 2")).toBeVisible();
   await expect(primera.getByRole("button", { name: "Tomar foto" })).toBeVisible();
@@ -488,7 +488,7 @@ test("en el teléfono: dos el mismo día, una después de la otra", async ({ pag
   await expect(primera.getByRole("button", { name: "Tomar o subir foto" })).toBeHidden();
   await sinViolaciones(page);
   await primera.getByRole("button", { name: "Seguir con Max" }).click();
-  const segunda = page.getByRole("dialog", { name: "¡Max cumple su primer año!" });
+  const segunda = page.getByRole("dialog", { name: "¡Feliz cumpleaños, Max!" });
   await expect(segunda.getByText("2 de 2")).toBeVisible();
   await segunda.getByRole("button", { name: "Ahora no" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);

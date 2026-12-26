@@ -38,20 +38,11 @@ export function DocumentsTab({
   const { card, others, used, limit, almostFull } = documents;
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
-  const opened = [card, ...others].find((item) => item?.id === openId) ?? null;
+  const opened = others.find((item) => item.id === openId) ?? null;
   const shown = others.filter((item) => filter === "all" || item.kind === filter);
 
   if (!canEdit && !card && others.length === 0) return <p className={styles.nothing}>{t.noneSaved}</p>;
 
-  const cardContent = (
-    <>
-      <ArtDot icon="bookOpen" large />
-      <span>
-        <b className={styles.tileTitle}>{t.cardTitle}</b>
-        {card ? t.cardUpdated(card.contents, card.updated) : t.cardMissing}
-      </span>
-    </>
-  );
   return (
     <div className={styles.tab}>
       <div className={styles.head}>
@@ -69,14 +60,14 @@ export function DocumentsTab({
       </div>
 
       <div className={styles.top}>
-        {card ? (
-          <button type="button" className={styles.tile} aria-haspopup="dialog" onClick={() => setOpenId(card.id)}>
-            {cardContent}
-          </button>
-        ) : canEdit ? (
-          <AddDocument animalId={animalId} query="tipo=cartilla" className={styles.tile}>
-            {cardContent}
-          </AddDocument>
+        {card || canEdit ? (
+          <Link href={`/mis-mascotas/${animalId}/cartilla`} className={styles.tile}>
+            <ArtDot icon="bookOpen" large />
+            <span>
+              <b className={styles.tileTitle}>{t.cardTitle}</b>
+              {card ? t.cardUpdated(card.contents, card.updated) : t.cardMissing}
+            </span>
+          </Link>
         ) : null}
         {report ? (
           <Link href={`/mis-mascotas/${animalId}/ficha`} className={styles.tile} data-tone="report">

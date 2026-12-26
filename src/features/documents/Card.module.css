@@ -1,0 +1,127 @@
+/* Pantalla Cartilla. */
+@layer components {
+  .sheets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(46%, 10.625rem), 1fr));
+    gap: var(--space-3-5);
+  }
+
+  .sheet {
+    display: block;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 1.875rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    text-align: center;
+    cursor: pointer;
+  }
+
+  .sheet > small {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* La hoja va completa dentro del cuadro: recortada no se leería. */
+  .frame {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    margin-block-end: var(--space-2);
+    padding: 9%;
+    overflow: hidden;
+    border: var(--border-width-thick) solid transparent;
+    border-radius: 1.875rem;
+    background-color: var(--color-surface-card);
+    transition: border-color var(--motion-indicator);
+  }
+
+  .frame > img {
+    min-block-size: 0;
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    border-radius: 0.625rem;
+    object-fit: contain;
+  }
+
+  .pdf {
+    --icon-size: 3rem;
+
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+    color: var(--color-text-secondary);
+  }
+
+  @media (hover: hover) {
+    .sheet:hover .frame {
+      border-color: var(--color-action-primary-bg);
+    }
+
+    .add:hover {
+      background-color: var(--color-surface-card);
+    }
+  }
+
+  .add {
+    display: grid;
+    gap: var(--space-2);
+    place-content: center;
+    justify-items: center;
+    inline-size: 100%;
+    aspect-ratio: 1;
+    padding: var(--space-2);
+    border: var(--border-width-thick) dashed var(--color-action-primary-bg);
+    border-radius: 1.875rem;
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .addIcon {
+    display: grid;
+    place-items: center;
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+  }
+
+  .failed {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .quiet {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .empty {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    max-inline-size: 48ch;
+    padding: var(--space-2);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .emptyTitle {
+    font-size: 1.375rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+}

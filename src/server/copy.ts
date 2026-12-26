@@ -75,7 +75,7 @@ export async function readMyData() {
       db
         .from("animal_documents")
         .select(
-          "id, animal_id, kind, title, issued_on, issued_precision, provider, created_at, files:animal_document_files(id, is_pdf, bytes, position)",
+          "id, animal_id, kind, title, issued_on, issued_precision, provider, created_at, files:animal_document_files(id, is_pdf, bytes, position, created_at)",
         )
         .order("created_at")
         .order("id")
@@ -92,7 +92,7 @@ export async function readMyData() {
       ...row,
       sheets: files
         .toSorted((a, b) => a.position - b.position)
-        .map((file): DocumentSheet => ({ id: file.id, isPdf: file.is_pdf, bytes: file.bytes })),
+        .map((file): DocumentSheet => ({ id: file.id, isPdf: file.is_pdf, bytes: file.bytes, createdAt: file.created_at })),
     })),
   };
 }

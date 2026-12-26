@@ -1,9 +1,12 @@
-import Link from "next/link";
 import { Icon } from "@/design-system/icons";
-import { Blob, ScreenMotion } from "@/design-system/patterns";
-import { Brand } from "@/features/shell/Brand";
+import { Block } from "@/design-system/patterns";
+import { FormLink } from "@/features/forms/FormShell";
+import { ArtDot } from "@/features/health/EntryRow";
+import { Hero, heroActions, OutsidePage } from "@/features/outside/OutsidePage";
 import { getMessages } from "@/i18n";
 import styles from "./page.module.css";
+
+const tones = ["tint", "accent", "cool"] as const;
 
 /**
  * Bienvenida sin sesión. Se ve en «/»: el proxy (src/proxy.ts) sirve esta
@@ -13,34 +16,31 @@ import styles from "./page.module.css";
 export default function WelcomePage() {
   const t = getMessages().home;
   return (
-    <ScreenMotion>
-      <main className={`${styles.welcome} toneInk`}>
-        <Blob tone="amber" shape={1} className={styles.welcomeBlobAmber} />
-        <Blob tone="teal" shape={2} className={styles.welcomeBlobTeal} />
-        <div className={styles.welcomeInner}>
-          <Brand className={styles.welcomeBrand} />
-          <h1 className={styles.welcomeTitle}>{t.welcomeTitle}</h1>
-          <p className={styles.welcomeIntro}>{t.welcomeIntro}</p>
-          <div className={styles.welcomeArt} aria-hidden="true">
-            <span className={`${styles.artCircle} ${styles.artLg}`}>
-              <Icon name="dog" />
-            </span>
-            <span className={`${styles.artCircle} ${styles.artSm}`}>
-              <Icon name="cat" />
-            </span>
-          </div>
-          <div className={styles.welcomeActions}>
-            <Link href="/entrar" className={styles.haveAccount}>
-              {t.haveAccount}
-            </Link>
-            {/* En móvil es solo la flecha; en escritorio se lee «Crear cuenta». */}
-            <Link href="/crear-cuenta" className={styles.start}>
-              <span className={styles.startLabel}>{t.start}</span>
-              <Icon name="arrowRight" />
-            </Link>
-          </div>
+    <OutsidePage kind="welcome">
+      <Hero art={["dog", "cat", "rabbit"]} title={t.welcomeTitle} text={t.welcomeIntro}>
+        <div className={heroActions}>
+          <FormLink look="solid" href="/crear-cuenta">
+            {t.start}
+            <Icon name="arrowRight" />
+          </FormLink>
+          <FormLink look="outline" href="/entrar">
+            {t.haveAccount}
+          </FormLink>
         </div>
-      </main>
-    </ScreenMotion>
+      </Hero>
+      <ul role="list" className={`${styles.points} enterList`}>
+        {t.welcomePoints.map(({ icon, title, text }, index) => (
+          <li key={title}>
+            <Block tone={tones[index]} className={styles.point}>
+              <ArtDot icon={icon} large />
+              <div>
+                <h2 className={styles.title}>{title}</h2>
+                <p className={styles.text}>{text}</p>
+              </div>
+            </Block>
+          </li>
+        ))}
+      </ul>
+    </OutsidePage>
   );
 }

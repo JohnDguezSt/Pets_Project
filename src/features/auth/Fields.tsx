@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { type ComponentProps, useId, useState } from "react";
 import { FormField } from "@/design-system/patterns";
 import { Input, inputToggleClass } from "@/design-system/primitives";
 import { Icon } from "@/design-system/icons";
@@ -35,13 +35,15 @@ export function PasswordField({
   kind,
   label,
   name = "password",
+  onBlur,
+  onInput,
 }: {
   error?: string;
   name?: string;
   label?: string;
-  /** `current` al entrar; `new` al crear o cambiar la contraseña. */
-  kind: "current" | "new";
-}) {
+  /** `current` al entrar; `new` al crear o cambiar la contraseña; `confirm`, para escribirla otra vez. */
+  kind: "current" | "new" | "confirm";
+} & Pick<ComponentProps<"input">, "onBlur" | "onInput">) {
   const t = getMessages().auth.fields;
   const id = `${useId()}password`;
   const [visible, setVisible] = useState(false);
@@ -70,8 +72,10 @@ export function PasswordField({
               <Icon name={visible ? "eye" : "eyeOff"} />
             </button>
           }
-          autoComplete={kind === "new" ? "new-password" : "current-password"}
+          autoComplete={kind === "current" ? "current-password" : "new-password"}
           minLength={kind === "new" ? 8 : undefined}
+          onBlur={onBlur}
+          onInput={onInput}
         />
       )}
     </FormField>

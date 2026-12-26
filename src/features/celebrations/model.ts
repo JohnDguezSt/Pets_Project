@@ -18,9 +18,10 @@ export type CelebrationItem = {
   careGroup: string;
   photoUrl: string | null;
   slug: string;
-  /** Número y unidad del sello («3» «años»). */
+  /** Número enorme y, a su lado, la unidad y una aclaración («3», «años», «hoy»). */
   number: number;
   unit: string;
+  unitNote: string | null;
   /** «Guardada: 3 años». */
   label: string;
   title: string;
@@ -66,7 +67,7 @@ function describe(animal: AnimalSummary, celebration: Celebration, done: boolean
       ? (past ? t.homePast : t.home)(name, amount)
       : kind === "month"
         ? (past ? t.monthPast : t.month)(name, amount)
-        : (past ? t.birthdayPast : t.birthday)(name, number);
+        : past ? t.birthdayPast(name, number) : t.birthday(name);
   const text = kind === "home" ? t.homeText : kind === "month" ? t.monthText : t.birthdayText;
   const when =
     daysAgo === 1 ? t.yesterday : daysAgo >= 7 ? t.weekAgo : t.onWeekday(format(date, { weekday: "long" }));
@@ -80,6 +81,7 @@ function describe(animal: AnimalSummary, celebration: Celebration, done: boolean
     slug: milestoneSlug(milestone),
     number,
     unit: kind === "month" ? t.monthsUnit(number) : t.yearsUnit(number),
+    unitNote: kind === "home" ? t.unitWithYou : wholeMonth ? t.unitThisMonth : past ? null : t.unitToday,
     label: amount,
     title,
     text: wholeMonth ? `${t.wholeMonthDetail(amount, format(date, { month: "long" }))} ${text}` : text,

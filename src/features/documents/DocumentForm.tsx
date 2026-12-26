@@ -59,6 +59,8 @@ type DocumentFormProps = {
   initialLink: string;
   /** Se llegó desde ese registro: al guardar se regresa a él. */
   origin?: string;
+  /** Se llegó desde la pantalla Cartilla: sus hojas regresan ahí. */
+  fromCard?: boolean;
   /** `block`: los campos en su bloque de color. `tabs`: el bloque lo pone la ventana con pestañas. */
   look?: "block" | "tabs";
   /** Cancelar: cierra la ventana o vuelve a otra página. */
@@ -148,6 +150,7 @@ function Fields({
   links,
   initialLink,
   origin,
+  fromCard = false,
   look = "block",
   cancel,
   onSaved,
@@ -294,7 +297,8 @@ function Fields({
     markSaved();
     onSaved?.();
     if (stays) return true;
-    const back = origin && input.link === initialLink ? `${origin}?` : `/mis-mascotas/${animalId}?vista=documentos&`;
+    const back =
+      isCard && fromCard ? `/mis-mascotas/${animalId}/cartilla?` : origin && input.link === initialLink ? `${origin}?` : `/mis-mascotas/${animalId}?vista=documentos&`;
     startTransition(() => router.push(`${back}documento=${result.id}&aviso=${notice}`));
     return true;
   };

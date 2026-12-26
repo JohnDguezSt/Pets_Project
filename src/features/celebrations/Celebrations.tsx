@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, type CSSProperties, useEffect, useId, useRef, useState, useTransition } from "react";
+import { type ChangeEvent, useEffect, useId, useRef, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button, ButtonLink, Checkbox } from "@/design-system/primitives";
 import { centeredCrop } from "@/features/animals/crop";
@@ -18,25 +18,6 @@ const ACCEPT = "image/jpeg,image/png,image/webp";
 const OPEN_DELAY = 350;
 /** Lo que tarda en irse un paso antes de que entre el siguiente (--motion-step-out). */
 const STEP_OUT = 160;
-
-/** Sello festoneado: 12 ondas alrededor de un círculo. */
-const SEAL_PATH = `${Array.from({ length: 121 }, (_, index) => {
-  const angle = (index * 3 * Math.PI) / 180;
-  const radius = 45 + 3.4 * Math.cos(angle * 12);
-  return `${index ? "L" : "M"}${(50 + radius * Math.cos(angle)).toFixed(1)} ${(50 + radius * Math.sin(angle)).toFixed(1)}`;
-}).join("")}Z`;
-const STAR_PATH = "M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z";
-/** Destellos alrededor de la foto: x, y, tamaño (% de la foto) y retraso (fracción de su ciclo). */
-const STARS = [
-  [-24, 2, 13, 0],
-  [108, -8, 17, 0.2],
-  [-13, 88, 10, 0.47],
-  [118, 46, 9, 0.65],
-  [48, -20, 11, 0.35],
-  [-30, 48, 8, 0.82],
-  [86, -20, 7, 0.12],
-  [70, 108, 8, 0.59],
-] as const;
 
 const seenKey = (key: string) => `festejo:${key}`;
 
@@ -60,9 +41,10 @@ function markSeen(key: string) {
 type Step = "party" | "keep" | "saved";
 
 /**
- * Celebración de cumpleaños, de cada mes o de aniversario (maqueta aprobada):
- * pantalla completa de tinta con la foto al centro, confeti y destellos, y la
- * opción de tomar una foto que se guarda en su galería. Se abre sola la
+ * Celebración de cumpleaños, de cada mes o de aniversario (maqueta aprobada el
+ * 26 dic 2026): pantalla completa con la foto entera, sin nada encima, el
+ * número a un lado, confeti que sale desde abajo y la opción de tomar una foto
+ * que se guarda en su galería. Se abre sola la
  * primera vez que se entra ese día; con `cards` queda además su botón en el
  * saludo de Inicio para volver a verla.
  */
@@ -232,10 +214,10 @@ export function Celebrations({
   return (
     <>
       {shown.length > 0 ? (
-        <ul role="list" className={`${styles.cards} enterList`}>
+        <ul role="list" className={`${styles.reminders} enterList`}>
           {shown.map((entry) => (
-            <li key={entry.key} className={styles.card}>
-              <h2 className={styles.cardTitle}>{entry.cardTitle}</h2>
+            <li key={entry.key} className={styles.reminder}>
+              <h2 className={styles.reminderTitle}>{entry.cardTitle}</h2>
               <Button aria-label={t.celebrateName(entry.name)} onClick={() => begin([entry])}>
                 <Icon name="cake" />
                 {t.celebrate}
@@ -247,18 +229,21 @@ export function Celebrations({
 
       <dialog
         ref={dialogRef}
-        className={`${styles.party} toneInk`}
+        className={styles.party}
         aria-labelledby={`${uid}title`}
         onClose={() => setOpen(false)}
       >
         {item ? (
-          <>
+          <div className={`${styles.card} toneInk`}>
             <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
             {queue.length > 1 ? <span className={styles.pill}>{t.position(index + 1, queue.length)}</span> : null}
+            <button type="button" className={styles.close} aria-label={t.close} disabled={saving} onClick={close}>
+              <Icon name="x" />
+            </button>
             <div key={`${item.key}-${step}`} className={styles.stage} data-leaving={leaving || undefined}>
               <div className={styles.hero}>
-                <span className={styles.blobAmber} aria-hidden="true" />
-                <span className={styles.blobTeal} aria-hidden="true" />
+                <span className={styles.blobAccent} aria-hidden="true" />
+                <span className={styles.blobPanel} aria-hidden="true" />
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element -- foto local, aún sin subir.
                   <img src={photo.url} alt={t.newPhotoAlt(item.name)} className={styles.photo} />
@@ -271,46 +256,28 @@ export function Celebrations({
                     className={styles.photo}
                   />
                 )}
-                {step === "party" ? (
-                  <span className={styles.seal} aria-hidden="true">
-                    <svg viewBox="0 0 100 100">
-                      <path d={SEAL_PATH} />
-                    </svg>
-                    <span className={styles.sealText}>
-                      {item.number}
-                      <small>{item.unit}</small>
-                    </span>
-                  </span>
-                ) : null}
-                {step === "saved" ? (
-                  <span className={styles.badge}>
-                    <Icon name="check" />
-                    {t.savedBadge(item.label)}
-                  </span>
-                ) : null}
-                {STARS.map(([x, y, size, delay]) => (
-                  <svg
-                    key={`${x}-${y}`}
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                    className={styles.star}
-                    style={{ "--star-x": `${x}%`, "--star-y": `${y}%`, "--star-size": `${size}%`, "--star-delay": delay } as CSSProperties}
-                  >
-                    <path d={STAR_PATH} />
-                  </svg>
-                ))}
               </div>
 
               <div className={styles.say}>
-                <h2
-                  id={`${uid}title`}
-                  ref={titleRef}
-                  tabIndex={-1}
-                  className={styles.title}
-                  data-long={(step === "party" && item.name.length > 18) || undefined}
-                >
+                {step === "party" ? (
+                  <p className={styles.big}>
+                    <b>{item.number}</b>
+                    <span>
+                      {item.unit}
+                      {item.unitNote ? <span>{item.unitNote}</span> : null}
+                    </span>
+                  </p>
+                ) : null}
+                {step === "saved" ? (
+                  <p className={styles.savedAs}>
+                    <Icon name="circleCheck" />
+                    {t.savedBadge(item.label)}
+                  </p>
+                ) : null}
+                <h2 id={`${uid}title`} ref={titleRef} tabIndex={-1} className={styles.title} data-long={(step === "party" && item.name.length > 18) || undefined}>
                   {step === "party" ? item.title : step === "keep" ? t.keepTitle : t.savedTitle}
                 </h2>
+                <p className={styles.text}>{step === "party" ? item.text : step === "keep" ? t.keepText(item.label) : t.savedText(item.name)}</p>
                 {step === "keep" ? (
                   <Checkbox
                     id={`${uid}main`}
@@ -319,83 +286,80 @@ export function Celebrations({
                     disabled={saving}
                     onChange={(event) => setAsMain(event.currentTarget.checked)}
                   />
-                ) : (
-                  <p className={styles.text}>{step === "party" ? item.text : t.savedText(item.name)}</p>
-                )}
+                ) : null}
                 {error ? (
                   <p role="alert" className={styles.error}>
                     <Icon name="danger" size="sm" />
                     {error}
                   </p>
                 ) : null}
-              </div>
-
-              <div className={styles.actions}>
-                {step === "party" ? (
-                  <>
-                    {/* Teléfono y tableta: abre la cámara, o las fotos. Escritorio: un solo botón. */}
-                    <Button
-                      className={styles.compactOnly}
-                      loading={opening}
-                      loadingLabel={t.opening}
-                      onClick={() => cameraRef.current?.click()}
-                    >
-                      <Icon name="camera" />
-                      {t.takePhoto}
-                    </Button>
-                    <Button
-                      className={styles.wideOnly}
-                      loading={opening}
-                      loadingLabel={t.opening}
-                      onClick={() => filesRef.current?.click()}
-                    >
-                      <Icon name="camera" />
-                      {t.takeOrUpload}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      className={styles.compactOnly}
-                      disabled={opening}
-                      onClick={() => filesRef.current?.click()}
-                    >
-                      <Icon name="images" />
-                      {t.choosePhoto}
-                    </Button>
-                    <Button variant="ghost" className={styles.leave} onClick={advance}>
-                      {leaveLabel ?? t.notNow}
-                    </Button>
-                  </>
-                ) : step === "keep" ? (
-                  <>
-                    <Button loading={saving} loadingLabel={t.saving} onClick={save}>
-                      <Icon name="images" />
-                      {t.save}
-                    </Button>
-                    <Button variant="secondary" disabled={saving} onClick={() => swap(resetStep)}>
-                      <Icon name="rotateCcw" />
-                      {t.retake}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <ButtonLink href={`/mis-mascotas/${item.animalId}?vista=fotos&foto=${savedId}`} onClick={close}>
-                      <Icon name="images" />
-                      {t.seeGallery}
-                    </ButtonLink>
-                    <Button variant="secondary" className={styles.wideOnly} onClick={advance}>
-                      {leaveLabel ?? t.done}
-                    </Button>
-                    <Button variant="ghost" className={`${styles.leave} ${styles.compactOnly}`} onClick={advance}>
-                      {leaveLabel ?? t.done}
-                    </Button>
-                  </>
-                )}
+                <div className={styles.actions}>
+                  {step === "party" ? (
+                    <>
+                      {/* Teléfono y tableta: abre la cámara, o las fotos. Escritorio: un solo botón. */}
+                      <Button
+                        className={styles.compactOnly}
+                        loading={opening}
+                        loadingLabel={t.opening}
+                        onClick={() => cameraRef.current?.click()}
+                      >
+                        <Icon name="camera" />
+                        {t.takePhoto}
+                      </Button>
+                      <Button
+                        className={styles.wideOnly}
+                        loading={opening}
+                        loadingLabel={t.opening}
+                        onClick={() => filesRef.current?.click()}
+                      >
+                        <Icon name="camera" />
+                        {t.takeOrUpload}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        className={styles.compactOnly}
+                        disabled={opening}
+                        onClick={() => filesRef.current?.click()}
+                      >
+                        <Icon name="images" />
+                        {t.choosePhoto}
+                      </Button>
+                      <Button variant="ghost" className={styles.leave} onClick={advance}>
+                        {leaveLabel ?? t.notNow}
+                      </Button>
+                    </>
+                  ) : step === "keep" ? (
+                    <>
+                      <Button loading={saving} loadingLabel={t.saving} onClick={save}>
+                        <Icon name="images" />
+                        {t.save}
+                      </Button>
+                      <Button variant="secondary" disabled={saving} onClick={() => swap(resetStep)}>
+                        <Icon name="rotateCcw" />
+                        {t.retake}
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <ButtonLink href={`/mis-mascotas/${item.animalId}?vista=fotos&foto=${savedId}`} onClick={close}>
+                        <Icon name="images" />
+                        {t.seeGallery}
+                      </ButtonLink>
+                      <Button variant="secondary" className={styles.wideOnly} onClick={advance}>
+                        {leaveLabel ?? t.done}
+                      </Button>
+                      <Button variant="ghost" className={`${styles.leave} ${styles.compactOnly}`} onClick={advance}>
+                        {leaveLabel ?? t.done}
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
             {step === "keep" ? <span key={photo?.url} className={styles.flash} aria-hidden="true" /> : null}
             <input ref={cameraRef} type="file" hidden accept={ACCEPT} capture="environment" data-testid="celebration-camera" onChange={onFile} />
             <input ref={filesRef} type="file" hidden accept={ACCEPT} data-testid="celebration-files" onChange={onFile} />
-          </>
+          </div>
         ) : null}
       </dialog>
     </>

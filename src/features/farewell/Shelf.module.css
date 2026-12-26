@@ -197,10 +197,10 @@
     place-items: center;
     inline-size: 10.75rem;
     margin: var(--space-1);
-    aspect-ratio: 1.08;
+    aspect-ratio: 1;
     overflow: hidden;
     border: 0.5625rem solid var(--color-altar-frame-mat);
-    border-radius: 5.375rem 5.375rem 1.375rem 1.375rem;
+    border-radius: 1.75rem;
     outline: var(--space-1) solid var(--color-altar-frame);
     background-color: var(--color-highlight-soft);
     color: var(--color-text-primary);
@@ -438,9 +438,7 @@
     }
 
     .shelf[data-few] .frame {
-      inline-size: 15rem;
-      border-start-start-radius: 7.5rem;
-      border-start-end-radius: 7.5rem;
+      inline-size: 14rem;
     }
 
     /* Una sola repisa de lado a lado: solo se redondean sus puntas. */
@@ -474,8 +472,6 @@
 
     .year .shelf .frame {
       inline-size: 9.125rem;
-      border-start-start-radius: 5.375rem;
-      border-start-end-radius: 5.375rem;
     }
   }
 

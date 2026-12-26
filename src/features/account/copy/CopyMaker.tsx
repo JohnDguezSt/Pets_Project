@@ -101,13 +101,13 @@ export function CopyMaker({ photos, documents }: { photos: string | null; docume
       {working ? null : (
         <div className={styles.actions}>
           {state.step === "ready" ? (
-            <Button ref={saveRef} block="mobile" onClick={() => download([state.copy.file])}>
+            <Button ref={saveRef} onClick={() => download([state.copy.file])}>
               <Icon name="download" />
               {t.save}
             </Button>
           ) : null}
           {state.step === "ready" && state.copy.missing === 0 ? null : (
-            <Button variant={state.step === "ready" ? "secondary" : "primary"} block="mobile" onClick={prepare}>
+            <Button variant={state.step === "ready" ? "secondary" : "primary"} onClick={prepare}>
               {state.step === "ready" ? null : <Icon name="download" />}
               {state.step === "ready" ? t.again : t.prepare}
             </Button>

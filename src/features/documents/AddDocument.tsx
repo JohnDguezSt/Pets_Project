@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
+import { FormButton } from "@/features/forms/FormShell";
 import { useRegisterWindow } from "@/features/health/RegisterWindow";
 import { getMessages } from "@/i18n";
 import { leavePendingFiles } from "./pending-files";
@@ -19,6 +20,7 @@ export function AddDocument({
   variant,
   size,
   className,
+  onPanel = false,
   children,
 }: {
   animalId: string;
@@ -29,6 +31,8 @@ export function AddDocument({
   variant?: "primary" | "secondary";
   size?: "sm";
   className?: string;
+  /** El botón principal del panel de color. */
+  onPanel?: boolean;
   /** Contenido propio, con el aspecto de `className`, en lugar del botón de siempre. */
   children?: ReactNode;
 }) {
@@ -44,6 +48,11 @@ export function AddDocument({
         <button type="button" className={className} aria-haspopup="dialog" onClick={start}>
           {children}
         </button>
+      ) : onPanel ? (
+        <FormButton look="solid" aria-haspopup="dialog" onClick={start}>
+          {icon ? <Icon name={icon} /> : null}
+          {label}
+        </FormButton>
       ) : (
         <Button variant={variant} size={size} className={className} aria-haspopup="dialog" onClick={start}>
           {icon ? <Icon name={icon} /> : null}

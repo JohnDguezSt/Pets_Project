@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Documentos de una mascota (hito 4) contra Supabase LOCAL (con Storage).
@@ -84,7 +84,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await page.setViewportSize(TELEFONO);
   await abrirPestana(page, id);
   await expect(page.getByRole("tab", { name: "Documentos" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("button", { name: /Cartilla.*Toma foto a cada hoja/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Cartilla.*Toma foto a cada hoja/ })).toBeVisible();
   await sinViolaciones(page);
 
   await page.getByRole("button", { name: "Agregar documento" }).click();
@@ -108,7 +108,11 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await expect(page.getByRole("status").filter({ hasText: "Hojas agregadas a su cartilla." })).toBeVisible();
   await expect(page.getByText(/3 hojas · actualizada el/)).toBeVisible();
 
-  await page.getByRole("button", { name: /^Cartilla.*3 hojas/ }).click();
+  await page.getByRole("link", { name: /^Cartilla.*3 hojas/ }).click();
+  await expect(page).toHaveURL(/\/cartilla$/);
+  await expect(page.getByText("de 10 hojas")).toBeVisible();
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: /^Hoja 1/ }).click();
   const visor = page.getByRole("dialog", { name: "Cartilla de vacunación" });
   const hoja = visor.getByRole("img", { name: "Hoja 1 de 3" });
   await expect(hoja).toBeVisible();
@@ -128,7 +132,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.enviado)).toBe("cartilla-de-vacunacion-max.pdf");
   await visor.getByRole("button", { name: "Opciones" }).click();
   const descarga = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Descargar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Descargar" }).click();
   const archivo = await descarga;
   expect(archivo.suggestedFilename()).toBe("cartilla-de-vacunacion-max.pdf");
   const trozos: Buffer[] = [];
@@ -140,9 +144,42 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   const pregunta = page.getByRole("dialog", { name: "¿Eliminar este documento?" });
   await sinViolaciones(page);
   await pregunta.getByRole("button", { name: "Eliminar" }).click();
-  await expect(page.getByRole("button", { name: /Cartilla.*Toma foto a cada hoja/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Empieza por su cartilla" })).toBeVisible();
+  await sinViolaciones(page);
   // Se borró de verdad, no solo de la lista.
   expect((await page.request.get(respuesta.url())).status()).toBe(404);
+});
+
+test("cartilla: agregar hojas y anotar una vacuna sin salir de la pantalla; nadie más la ve", async ({ page, browser }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("cartilla"));
+  const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  await page.goto(`/mis-mascotas/${id}/cartilla`);
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Agregar la primera hoja" }).click();
+  const ventana = page.getByRole("dialog").filter({ visible: true });
+  await expect(ventana.getByRole("radio", { name: "Cartilla" })).toBeChecked();
+  await elegirArchivos(page, /Arrastra aquí fotos/, [await foto("1.jpg"), await foto("2.jpg", "#36aaa3")]);
+  await ventana.getByRole("button", { name: "Guardar documento" }).click();
+  await expect(page).toHaveURL(/\/cartilla\?documento=/);
+  await expect(page.getByRole("button", { name: /^Hoja 2/ })).toBeVisible();
+
+  await page.getByRole("link", { name: "Anotar una vacuna" }).click();
+  await ventana.getByRole("combobox", { name: /^Vacuna/ }).or(ventana.getByRole("textbox", { name: /^Vacuna/ })).first().fill("Rabia");
+  await page.keyboard.press("Tab");
+  await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-01-10");
+  await ventana.getByRole("button", { name: "Guardar vacuna" }).click();
+  await expect(page).toHaveURL(/\/cartilla\?aviso=vacuna$/);
+  await expect(page.getByRole("link", { name: /Rabia/ })).toBeVisible();
+  await sinViolaciones(page);
+
+  // Se abre en la hoja que se tocó.
+  await page.getByRole("button", { name: /^Hoja 2/ }).click();
+  await expect(page.getByRole("dialog", { name: "Cartilla de vacunación" }).getByRole("img", { name: "Hoja 2 de 2" })).toBeInViewport();
+
+  const otra = await (await browser.newContext({ baseURL: "http://localhost:3100" })).newPage();
+  await crearCuentaConfirmada(otra, correoDePrueba("cartilla-ajena"));
+  await otra.goto(`/mis-mascotas/${id}/cartilla`);
+  await expect(otra.getByRole("heading", { level: 1, name: "No encontramos este animal" })).toBeVisible();
 });
 
 test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", async ({ page }) => {

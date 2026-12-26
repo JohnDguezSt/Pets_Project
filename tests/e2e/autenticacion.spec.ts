@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { cerrarSesion, CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba, enlaceDelCorreo } from "./helpers/correo";
+import { sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Recorridos de cuenta contra Supabase LOCAL (Docker). Envían correos reales
@@ -79,6 +80,39 @@ test.describe("cuenta", () => {
     await expect(page.getByLabel("Contraseña", { exact: true }).filter({ visible: true })).toHaveValue("");
   });
 
+  test("las contraseñas distintas se avisan al salir del campo y no crean la cuenta", async ({ page }) => {
+    await page.goto("/crear-cuenta");
+    await page.waitForLoadState("networkidle");
+    const confirma = page.getByLabel("Confirma tu contraseña").filter({ visible: true });
+    await page.getByLabel("Correo electrónico").filter({ visible: true }).fill(correoDePrueba("distintas"));
+    await page.getByLabel("Contraseña", { exact: true }).filter({ visible: true }).fill(CONTRASENA);
+    await confirma.fill("una frase distinta");
+    await confirma.blur();
+    await expect(confirma).toHaveAccessibleDescription(/no coinciden/);
+    await sinViolaciones(page);
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(confirma).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("heading", { name: "Revisa tu correo" })).toHaveCount(0);
+  });
+
+  test("si el correo no llegó, se envía otra vez y ese enlace confirma", async ({ page }) => {
+    const correo = correoDePrueba("reenvio");
+    await page.goto("/crear-cuenta");
+    await page.getByLabel("Correo electrónico").filter({ visible: true }).fill(correo);
+    await page.getByLabel("Contraseña", { exact: true }).filter({ visible: true }).fill(CONTRASENA);
+    await page.getByLabel("Confirma tu contraseña").filter({ visible: true }).fill(CONTRASENA);
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Revisa tu correo" })).toBeVisible();
+    await sinViolaciones(page);
+    // Supabase pide un segundo entre dos envíos a la misma persona.
+    await page.waitForTimeout(1200);
+    await page.getByRole("button", { name: "envíalo otra vez" }).click();
+    await expect(page.getByText("Si hacía falta confirmarlo, te enviamos otro enlace.")).toBeVisible();
+    await page.goto(await enlaceDelCorreo(correo, /Confirm|Confirma/));
+    await page.getByRole("button", { name: "Confirmar" }).click();
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
+  });
+
   test("contraseña incorrecta: mensaje genérico", async ({ page }) => {
     await page.goto("/entrar");
     await entrar(page, correoDePrueba("nadie"), "contraseña equivocada");
@@ -116,7 +150,8 @@ test.describe("cuenta", () => {
     await page.goto("/recuperar");
     await page.getByLabel("Correo electrónico").filter({ visible: true }).fill(correo);
     await page.getByRole("button", { name: "Enviar enlace" }).click();
-    await expect(page.getByRole("status")).toContainText("Si hay una cuenta con ese correo");
+    await expect(page.getByRole("heading", { level: 1, name: "Revisa tu correo" })).toBeFocused();
+    await expect(page.getByText(/Si hay una cuenta con ese correo/)).toBeVisible();
 
     const enlace = await enlaceDelCorreo(correo, /Reset|Restablece/);
     await page.goto(enlace);
@@ -126,6 +161,11 @@ test.describe("cuenta", () => {
 
     const nueva = "otra frase larga distinta";
     await page.getByLabel("Contraseña nueva").filter({ visible: true }).fill(nueva);
+    await page.getByLabel("Confirma tu contraseña").filter({ visible: true }).fill("otra cosa distinta");
+    await page.getByRole("button", { name: "Guardar contraseña" }).click();
+    await expect(page.getByLabel("Confirma tu contraseña").filter({ visible: true })).toHaveAccessibleDescription(/no coinciden/);
+    await page.getByLabel("Contraseña nueva").filter({ visible: true }).fill(nueva);
+    await page.getByLabel("Confirma tu contraseña").filter({ visible: true }).fill(nueva);
     await page.getByRole("button", { name: "Guardar contraseña" }).click();
     await expect(page).toHaveURL(/\/entrar\?aviso=contrasena-actualizada$/);
     await expect(page.getByText("Ya puedes entrar con tu contraseña nueva")).toBeVisible();
@@ -154,8 +194,9 @@ test.describe("cuenta", () => {
     await page.goto("/crear-cuenta");
     await page.getByLabel("Correo electrónico").filter({ visible: true }).fill(correo);
     await page.getByLabel("Contraseña", { exact: true }).filter({ visible: true }).fill(CONTRASENA);
+    await page.getByLabel("Confirma tu contraseña").filter({ visible: true }).fill(CONTRASENA);
     await page.getByRole("button", { name: "Crear cuenta" }).click();
-    await expect(page.getByRole("status")).toContainText("Revisa tu correo");
+    await expect(page.getByRole("heading", { level: 1, name: "Revisa tu correo" })).toBeFocused();
 
     const otro = await browser.newPage();
     await otro.goto(await enlaceDelCorreo(correo, /Confirm|Confirma/));

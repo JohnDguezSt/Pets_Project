@@ -3,8 +3,8 @@ import { getMessages } from "@/i18n";
 import styles from "./Button.module.css";
 
 type ButtonProps = {
-  /** primary: la acción principal (una por vista). danger: acciones irreversibles, siempre con ConfirmDialog. */
-  variant?: "primary" | "secondary" | "ghost" | "danger";
+  /** primary: la acción principal (una por vista). danger: acciones irreversibles; dangerOutline: abre la ventana donde se confirman. */
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "dangerOutline";
   size?: "sm" | "md";
   /** Ocupa todo el ancho; con "mobile", solo en móvil y tableta (en escritorio, su ancho natural). */
   block?: boolean | "mobile";
