@@ -59,7 +59,8 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | Hito 4: documentos en bucket privado `animal-documents` (WebP o PDF, 4 MB por archivo, 10 hojas por documento, una cartilla por animal); solo el tutor vigente los ve, más estricto que las fotos | Implementada (hito 4, PR A) | Doc. 4 R24 |
 | 50 MB de documentos por persona, medidos en la base sobre lo que ocupa en Storage (`PT413` al pasarse); lo guardado nunca se bloquea | Aprobada 22 dic 2026 (D1) | — |
 | Eliminar un documento lo borra de verdad; el registro o tratamiento ligado se queda | Implementada (hito 4, PRs B y C) (D3) | — |
-| Alergias y condiciones en `animals.health_alerts`, texto libre opcional; vacío es «Sin registrar», nunca «Ninguna» | Aprobada 22 dic 2026 (D2) | — |
+| Alergias y condiciones en `animals.health_alerts`, texto libre opcional; vacío es «Sin registrar», nunca «Ninguna» | Sustituida el 26 dic 2026 por los antecedentes; el texto se conserva hasta que la persona lo clasifique | — |
+| Afecciones, alergias, reacciones y cirugías en `animal_conditions`, una por registro; se corrigen o anulan, no se borran. «Ninguna que yo sepa» es una respuesta con fecha (`animals.no_conditions_on`). Todavía no cambian las revisiones sugeridas | Implementada (maqueta aprobada 26 dic 2026) | Falta la revisión de un veterinario |
 | Los PDF se comprimen en el dispositivo antes de subirlos y se les quitan los metadatos; los firmados o con contraseña se guardan intactos y se avisa | Implementada (hito 4, PR B) | — |
 | El perfil pasa a cuatro pestañas: Resumen, Salud (Cuidados e Historial juntos), Fotos y Documentos | Implementada (hito 4, PR B) | Maqueta del hito 4 |
 | «Perfil» y «Configuración» se juntan en «Cuenta»; verificación en dos pasos, correo y notificaciones quedan para después | Aprobada 23 dic 2026 | Maqueta del hito 5 |

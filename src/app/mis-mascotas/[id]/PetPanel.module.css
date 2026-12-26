@@ -192,31 +192,37 @@
     background-color: var(--color-panel-text);
     color: var(--color-panel-inverse-text);
     line-height: var(--line-height-125);
+    text-decoration: none;
+    transition: translate var(--motion-indicator);
+  }
+
+  a.alerts:hover {
+    translate: 0 -0.125rem;
   }
 
   .alerts svg {
     flex: none;
   }
 
-  .alerts dl {
+  .alertsText {
+    flex: 1;
     min-inline-size: 0;
-    margin: 0;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
   }
 
-  .alerts dt,
   .marks dt {
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-semibold);
   }
 
-  .alerts dd {
-    margin: 0;
+  .alertsText > b {
+    display: block;
     font-family: var(--font-display);
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
     overflow-wrap: anywhere;
-    white-space: pre-line;
   }
 
   /* ---------- Señas y microchip ---------- */

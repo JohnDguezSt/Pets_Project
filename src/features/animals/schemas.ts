@@ -3,7 +3,7 @@ import type { CivilDate } from "@/domain/animals/age";
 import { parseCivilDate, toIsoDate } from "@/domain/animals/age";
 import { isValidMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { getMessages } from "@/i18n";
-import { ALERTS_MAX, type AnimalFormValues, BREED_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
+import { type AnimalFormValues, BREED_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 
 const v = getMessages().animalForm.validation;
 
@@ -42,7 +42,6 @@ const paragraphs = (max: number, tooLong: string) =>
     .refine((value) => value.length <= max, tooLong)
     .refine((value) => !/\p{Cc}/u.test(value.replaceAll("\n", "")), v.textInvalid);
 const marksSchema = paragraphs(MARKS_MAX, v.marksTooLong);
-const alertsSchema = paragraphs(ALERTS_MAX, v.alertsTooLong);
 
 const microchipSchema = z
   .string()
@@ -69,7 +68,6 @@ export function animalSchema(today: CivilDate) {
       celebrateMonths: z.boolean().optional(),
       breed: z.string().optional(),
       marks: z.string().optional(),
-      alerts: z.string().optional(),
       microchip: z.string().optional(),
     })
     .transform((input, ctx) => {
@@ -123,9 +121,8 @@ export function animalSchema(today: CivilDate) {
 
       const breed = breedSchema.safeParse(input.breed ?? "");
       const marks = marksSchema.safeParse(input.marks ?? "");
-      const alerts = alertsSchema.safeParse(input.alerts ?? "");
       const microchip = microchipSchema.safeParse(input.microchip ?? "");
-      for (const [path, result] of Object.entries({ breed, marks, alerts, microchip })) {
+      for (const [path, result] of Object.entries({ breed, marks, microchip })) {
         if (!result.success) {
           ctx.addIssue({ code: "custom", path: [path], message: result.error.issues[0]!.message });
         }
@@ -144,8 +141,6 @@ export function animalSchema(today: CivilDate) {
         celebrateMonths: input.celebrateMonths,
         breed: breed.data || null,
         marks: marks.data || null,
-        /** undefined = el formulario no lo preguntó (alta): no se cambia. */
-        alerts: input.alerts === undefined ? undefined : alerts.data || null,
         microchip: microchip.data || null,
       };
     });
@@ -176,7 +171,6 @@ export function readAnimalForm(formData: FormData): AnimalFormValues {
     celebrateMonths: formData.has("celebrate_months_asked") ? formData.get("celebrate_months") === "on" : undefined,
     breed: text("breed"),
     marks: skipped ? undefined : text("marks"),
-    alerts: text("alerts"),
     microchip: skipped ? undefined : text("microchip"),
     microchipSeen: text("microchip_seen"),
   };

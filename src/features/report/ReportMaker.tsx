@@ -7,6 +7,7 @@ import { Alert, Block, FormField, NoticeMotion, Skeleton, SkeletonMotion } from 
 import { Button, Input, Switch } from "@/design-system/primitives";
 import { DetailPage, detailHead, detailKicker, detailNote } from "@/features/animals/DetailPage";
 import { canSend, download, slug } from "@/features/documents/document-files";
+import { conditionsHref } from "@/features/conditions/ConditionsRow";
 import { FormButton } from "@/features/forms/FormShell";
 import { getMessages } from "@/i18n";
 import type { ReportData } from "./data";
@@ -156,14 +157,14 @@ export function ReportMaker({
               {message}
             </p>
           ) : null}
-          {data.alerts ? null : (
+          {data.conditionsMissing ? (
             <p className={detailNote}>
               <Icon name="firstAid" />
               <span>
-                {t.noAlerts} <Link href={`/mis-mascotas/${pet.id}/editar`}>{t.addAlerts}</Link>
+                {t.noConditions} <Link href={conditionsHref(pet.id)}>{t.addConditions}</Link>
               </span>
             </p>
-          )}
+          ) : null}
           <p className={detailNote}>
             <Icon name="warning" />
             <span>{t.notice}</span>

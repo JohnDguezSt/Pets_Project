@@ -35,6 +35,7 @@ export function copyData(
   const health = getMessages().health;
   const care = getMessages().treatments;
   const documents = getMessages().documents;
+  const conditions = getMessages().conditions;
   const today = toIsoDate(todayIn(person.timeZone, now));
 
   const names = new Map(data.animals.map((animal) => [animal.id, animal.name]));
@@ -110,6 +111,7 @@ export function copyData(
           animal.arrived_on,
           animal.distinguishing_marks,
           animal.health_alerts,
+          animal.no_conditions_on,
           animal.microchip,
           t.petStatus[animal.status],
           dateOf(animal.deceased_on, animal.deceased_precision),
@@ -208,6 +210,24 @@ export function copyData(
           record.note,
           t.recordStatus[record.status],
         ]),
+      ),
+      sheet(
+        "conditions",
+        data.conditions.map((item) => {
+          const isCondition = item.kind === "condition";
+          return [
+            nameOf(item.animal_id),
+            conditions.kinds[item.kind],
+            item.name,
+            isCondition ? conditions.form.sources[item.suspected ? "me" : "vet"] : null,
+            isCondition ? conditions.form.states[item.resolved ? "past" : "now"] : null,
+            item.on_medication ? t.yes : null,
+            dateOf(item.since_on, item.since_precision),
+            item.veterinarian_name,
+            item.note,
+            t.recordStatus[item.status],
+          ];
+        }),
       ),
       sheet("photos", photos.map((photo) => photo.row)),
       sheet("documents", papers.map((paper) => paper.row)),
