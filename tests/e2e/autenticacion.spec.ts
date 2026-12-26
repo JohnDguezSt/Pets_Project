@@ -164,6 +164,8 @@ test.describe("cuenta", () => {
     await page.getByLabel("Confirma tu contraseña").filter({ visible: true }).fill("otra cosa distinta");
     await page.getByRole("button", { name: "Guardar contraseña" }).click();
     await expect(page.getByLabel("Confirma tu contraseña").filter({ visible: true })).toHaveAccessibleDescription(/no coinciden/);
+    // El campo avisa solo; hay que esperar además al servidor, porque al responder vacía los campos.
+    await expect(page.getByText("Revisa los datos marcados.")).toBeVisible();
     await page.getByLabel("Contraseña nueva").filter({ visible: true }).fill(nueva);
     await page.getByLabel("Confirma tu contraseña").filter({ visible: true }).fill(nueva);
     await page.getByRole("button", { name: "Guardar contraseña" }).click();

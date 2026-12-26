@@ -133,6 +133,8 @@ test("contraseña: pide la actual, cierra las demás sesiones y aquí sigues den
   await campo(page, "Confirma tu contraseña").fill("no es la misma");
   await page.getByRole("button", { name: "Cambiar contraseña" }).click();
   await expect(campo(page, "Confirma tu contraseña")).toHaveAccessibleDescription(/no coinciden/);
+  // El campo avisa solo; hay que esperar además al servidor, porque al responder vacía los campos.
+  await expect(page.getByText("Revisa los datos marcados.").filter({ visible: true })).toBeVisible();
 
   await campo(page, "Contraseña actual").fill("no es esta contraseña");
   await campo(page, "Contraseña nueva").fill(NUEVA);
