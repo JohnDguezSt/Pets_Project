@@ -19,6 +19,8 @@ export type HealthFormValues = {
   dateYear?: string;
   hasNext?: boolean;
   nextDue?: string;
+  /** Aceptó la fecha que sugirió la app. */
+  nextSuggested?: boolean;
   administeredBy?: string;
   note?: string;
   value?: string;
@@ -55,6 +57,7 @@ type RecordLike = {
   vaccine: {
     name: string;
     nextDueOn: string | null;
+    nextDueSuggested: boolean;
     administeredBy: string | null;
   } | null;
   weight: { value: number; unit: string; method: string } | null;
@@ -72,6 +75,7 @@ export function valuesFromRecord(record: RecordLike): HealthFormValues {
     vaccineName: record.vaccine?.name,
     hasNext: Boolean(record.vaccine?.nextDueOn),
     nextDue: record.vaccine?.nextDueOn ?? undefined,
+    nextSuggested: record.vaccine?.nextDueSuggested,
     administeredBy: record.vaccine?.administeredBy ?? undefined,
     value: record.weight ? String(record.weight.value) : undefined,
     unit: record.weight?.unit,

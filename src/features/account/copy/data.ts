@@ -124,6 +124,7 @@ export function copyData(
           record.vaccine?.vaccine_name ?? null,
           dateOf(record.occurred_on, record.occurred_precision),
           record.vaccine?.next_due_on ?? null,
+          record.vaccine?.next_due_on ? t.nextDueOrigin[record.vaccine.next_due_suggested ? "suggested" : "own"] : null,
           record.vaccine?.administered_by ?? null,
           record.note,
           t.recordStatus[record.status],

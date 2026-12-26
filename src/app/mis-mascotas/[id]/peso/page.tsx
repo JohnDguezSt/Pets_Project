@@ -168,7 +168,6 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
                     .map((item) => documentView(item, today, { records, treatments: [] })),
               })}
               today={today}
-              suggestions={[]}
               placeholders={placeholderTitles(today)}
               canEdit={animal.canEdit}
               documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}

@@ -9,8 +9,10 @@ import { kindBySlug } from "@/features/health/form-state";
 import { HealthForm } from "@/features/health/HealthForm";
 import { kindIcons } from "@/features/health/kind-icons";
 import { AppShell } from "@/features/shell/AppShell";
+import { vaccineAid } from "@/features/health/vaccine-aid";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
+import { listHealthRecords } from "@/server/health";
 import { requireUser } from "@/server/auth";
 
 const t = getMessages().health;
@@ -44,8 +46,9 @@ async function Register({
   if (!kind) notFound();
 
   const user = await requireUser(`/mis-mascotas/${id}/registrar/${tipo}`);
-  const [animal, timeZone] = await Promise.all([
+  const [animal, records, timeZone] = await Promise.all([
     getMyAnimal(id),
+    kind === "vaccine" ? listHealthRecords(id) : [],
     getMyTimeZone(user.id),
   ]);
   // Sin vínculo de tutor no se ofrece registrar; la base lo impediría de todos modos.
@@ -58,7 +61,7 @@ async function Register({
         kind={kind}
         action={recordHealth.bind(null, animal.id, kind)}
         today={toIsoDate(todayIn(timeZone))}
-        suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
+        aid={kind === "vaccine" ? vaccineAid(animal, records) : undefined}
         // Desde un recordatorio ya se sabe cuál vacuna es.
         initialValues={kind === "vaccine" && typeof nombre === "string" ? { vaccineName: nombre.slice(0, 120) } : undefined}
         cancel={back}

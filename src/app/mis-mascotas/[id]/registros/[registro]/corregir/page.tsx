@@ -9,10 +9,11 @@ import { valuesFromRecord } from "@/features/health/form-state";
 import { recordTitle } from "@/features/health/format";
 import { HealthForm } from "@/features/health/HealthForm";
 import { AppShell } from "@/features/shell/AppShell";
+import { vaccineAid } from "@/features/health/vaccine-aid";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
-import { getHealthRecord } from "@/server/health";
+import { getHealthRecord, listHealthRecords } from "@/server/health";
 
 const t = getMessages().health;
 
@@ -41,9 +42,10 @@ async function Correct({
   const user = await requireUser(
     `/mis-mascotas/${id}/registros/${registro}/corregir`,
   );
-  const [animal, found, timeZone] = await Promise.all([
+  const [animal, found, records, timeZone] = await Promise.all([
     getMyAnimal(id),
     getHealthRecord(id, registro),
+    listHealthRecords(id),
     getMyTimeZone(user.id),
   ]);
   // Solo el tutor vigente corrige, y nunca un registro anulado.
@@ -63,7 +65,8 @@ async function Correct({
         kind={record.kind}
         action={correctHealth.bind(null, animal.id, record.id, record.kind)}
         today={toIsoDate(todayIn(timeZone))}
-        suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
+        aid={record.kind === "vaccine" ? vaccineAid(animal, records) : undefined}
+        recordId={record.id}
         initialValues={valuesFromRecord(record)}
         submitLabel={t.saveCorrection}
         cancel={back}

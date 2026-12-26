@@ -12,13 +12,19 @@
   }
 
   .option {
-    display: flex;
-    align-items: center;
+    display: grid;
+    align-content: center;
     min-block-size: var(--size-target-touch);
     padding-inline: var(--space-3-5);
     border-radius: var(--radius-field);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
+  }
+
+  .hint {
+    color: var(--color-text-secondary);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-semibold);
   }
 
   .wrapper[data-navigation="pointer"] .option[data-active] {

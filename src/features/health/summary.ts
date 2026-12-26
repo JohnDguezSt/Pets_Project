@@ -1,7 +1,7 @@
 import type { HealthRecord } from "@/server/health";
 
 export type HealthSummary = {
-  /** La próxima fecha que indicó el veterinario, de hoy en adelante. */
+  /** La próxima fecha anotada, de hoy en adelante. */
   nextVaccine: HealthRecord | null;
   lastVaccine: HealthRecord | null;
   lastWeight: HealthRecord | null;
@@ -19,9 +19,9 @@ const vaccineKey = (name: string) =>
 
 /**
  * Resumen de salud (maqueta, sección 14). Solo cuenta lo vigente: lo anulado
- * queda en el Historial. La app no calcula fechas (D5): la próxima vacuna es
- * la fecha que anotó la persona, y de cada vacuna solo cuenta la aplicación
- * más reciente (una dosis nueva reemplaza la fecha que indicaba la anterior).
+ * queda en el Historial. La próxima vacuna es la fecha que
+ * guardó la persona, indicada por su veterinario o sugerida por la app, y de cada vacuna solo cuenta la aplicación
+ * más reciente (una dosis nueva reemplaza la fecha de la anterior).
  *
  * `records` llega ordenado de lo más reciente a lo más antiguo.
  */

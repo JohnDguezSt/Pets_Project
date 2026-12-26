@@ -13,6 +13,7 @@ import {
   formatUntil,
   formatWeight,
   historyGroup,
+  nextDueText,
 } from "./format";
 import styles from "./Health.module.css";
 import { kindIcons } from "./kind-icons";
@@ -112,7 +113,7 @@ export function HealthSummaryCards({
           href={recordHref(nextVaccine)}
           lead={<ArtDot icon="syringe" />}
           tone="highlight"
-          kicker={t.summary.nextVaccine}
+          kicker={nextVaccine.vaccine.nextDueSuggested ? t.summary.nextVaccineSuggested : t.summary.nextVaccine}
           title={nextVaccine.vaccine.name}
           tag={formatUntil(due, today).replace(/^./, (letter) => letter.toLocaleUpperCase("es-MX"))}
         >
@@ -246,10 +247,10 @@ export function HistoryList({
   const row = (record: HealthRecord) => {
     const voided = record.status === "voided";
     const { title, meta, text } = describe(record);
-    const next = record.vaccine?.nextDueOn;
+    const next = record.vaccine ? nextDueText(record.vaccine) : null;
     const tags = [
       voided ? t.history.voided : record.version > 1 ? t.history.corrected : null,
-      next && !voided ? t.history.next(formatRecordDate(next, "day", "short")) : null,
+      next && !voided ? t.history.next(next) : null,
       documented.has(record.id) ? t.history.withDocument : null,
     ].filter((tag) => tag !== null);
     return (

@@ -11,6 +11,10 @@ type ComboboxProps = {
   name: string;
   /** Sugerencias; la persona puede escribir cualquier otro texto. */
   suggestions: readonly string[];
+  /** Una línea chica bajo la sugerencia, por nombre. */
+  hints?: Readonly<Record<string, string>>;
+  /** Al escribir y al elegir. */
+  onValueChange?: (value: string) => void;
   defaultValue?: string;
   maxLength?: number;
   placeholder?: string;
@@ -37,6 +41,8 @@ export function Combobox({
   id,
   name,
   suggestions,
+  hints,
+  onValueChange,
   defaultValue = "",
   maxLength,
   placeholder,
@@ -65,9 +71,14 @@ export function Combobox({
     setActive(-1);
   };
 
+  const change = (next: string) => {
+    setValue(next);
+    onValueChange?.(next);
+  };
+
   const choose = (index: number) => {
     const item = shown[index];
-    if (item !== undefined) setValue(item);
+    if (item !== undefined) change(item);
     close();
     inputRef.current?.focus();
   };
@@ -123,7 +134,7 @@ export function Combobox({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         onChange={(event) => {
-          setValue(event.target.value);
+          change(event.target.value);
           setActive(-1);
           setOpen(true);
         }}
@@ -161,6 +172,7 @@ export function Combobox({
             onClick={() => choose(index)}
           >
             {item}
+            {hints?.[item] ? <small className={styles.hint}>{hints[item]}</small> : null}
           </div>
         ))}
       </Popover>

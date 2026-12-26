@@ -16,6 +16,8 @@ type RecordKind = Exclude<Enums["health_record_kind"], "visit">;
 export type VaccineDetails = {
   name: string;
   nextDueOn: string | null;
+  /** La próxima fecha es la que sugirió la app, no una que indicó el veterinario. */
+  nextDueSuggested: boolean;
   administeredBy: string | null;
 };
 export type WeightDetails = {
@@ -57,7 +59,7 @@ export type HealthRecordVersion = {
 };
 
 const columns =
-  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, vaccine:health_record_vaccines(vaccine_name, next_due_on, administered_by), weight:health_record_weights(value, unit, grams, method)";
+  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by), weight:health_record_weights(value, unit, grams, method)";
 
 type Row = {
   id: string;
@@ -76,6 +78,7 @@ type Row = {
   vaccine: {
     vaccine_name: string;
     next_due_on: string | null;
+    next_due_suggested: boolean;
     administered_by: string | null;
   } | null;
   weight: {
@@ -105,6 +108,7 @@ function toRecord(row: Row): HealthRecord {
       ? {
           name: row.vaccine.vaccine_name,
           nextDueOn: row.vaccine.next_due_on,
+          nextDueSuggested: row.vaccine.next_due_suggested,
           administeredBy: row.vaccine.administered_by,
         }
       : null,
@@ -187,6 +191,8 @@ const snapshot = z.object({
     .object({
       vaccine_name: z.string().optional(),
       next_due_on: z.string().nullable().optional(),
+      // Las versiones guardadas antes de las sugerencias no lo traen.
+      next_due_suggested: z.boolean().optional(),
       administered_by: z.string().nullable().optional(),
       value: z.coerce.number().optional(),
       unit: z.enum(["kg", "g", "lb"]).optional(),
@@ -213,6 +219,7 @@ function toVersion(
         ? {
             name: details.vaccine_name,
             nextDueOn: details.next_due_on ?? null,
+            nextDueSuggested: details.next_due_suggested ?? false,
             administeredBy: details.administered_by ?? null,
           }
         : null,

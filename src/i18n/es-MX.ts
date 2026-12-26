@@ -370,6 +370,7 @@ export const esMX = {
         yes: "Sí",
         petStatus: { active: "Contigo", deceased: "En tu recuerdo", archived: "Adoptada" },
         recordStatus: { active: "Vigente", voided: "Anulado" },
+        nextDueOrigin: { suggested: "Sugerida por la app", own: "Anotada por ti" },
         treatmentStatus: { active: "Activo", finished: "Terminado", voided: "Anulado" },
         doseStatus: { pending: "Pendiente", given: "Administrada", skipped: "Omitida", cancelled: "Cancelada" },
         sheets: {
@@ -395,7 +396,7 @@ export const esMX = {
           },
           vaccines: {
             name: "Vacunas",
-            columns: ["Mascota", "Vacuna", "Fecha", "Próxima fecha", "Clínica o veterinario", "Nota", "Estado"],
+            columns: ["Mascota", "Vacuna", "Fecha", "Próxima fecha", "Origen de la próxima fecha", "Clínica o veterinario", "Nota", "Estado"],
           },
           treatments: {
             name: "Tratamientos",
@@ -1061,12 +1062,8 @@ export const esMX = {
     backToProfile: "Volver al perfil",
     vaccineName: "Vacuna",
     vaccineNameHint: "Como aparece en la cartilla",
-    /** Nombres frecuentes para completar; la persona puede escribir cualquier otro. */
-    vaccineSuggestions: {
-      perros: ["Rabia", "Múltiple", "Parvovirus", "Moquillo", "Bordetella (tos de las perreras)", "Leptospirosis"],
-      gatos: ["Rabia", "Triple felina", "Leucemia felina"],
-      otros: ["Rabia"],
-    } as Record<string, readonly string[]>,
+    /** Para completar el nombre en especies sin lista propia (`domain/vaccines/schedule.ts`). */
+    vaccineSuggestions: ["Rabia"],
     appliedWhen: "¿Cuándo se la pusieron?",
     measuredOn: "Fecha",
     noteOn: "Fecha",
@@ -1074,7 +1071,53 @@ export const esMX = {
     year: "Año",
     noMonth: "No lo sé",
     nextDue: "Próxima fecha",
-    nextDueHint: "La que anotó tu veterinario. La app no la calcula.",
+    nextDueHint: "La que anotó tu veterinario.",
+    /** Próxima fecha sugerida según la vacuna: nunca se guarda sin aceptarla. */
+    suggest: {
+      emptyHint: "La que anotó tu veterinario. Si no la tienes, escribe la vacuna y te sugerimos una.",
+      vetFirst: "Si tu veterinario te dio una fecha, elige esa.",
+      usually: (years: number) => (years === 1 ? "Suele ir cada año" : `Suele ir cada ${years} años`),
+      every: (years: number) => (years === 1 ? "Cada año" : `Cada ${years} años`),
+      everyLegend: "Cada cuánto",
+      needsDate: "Dinos cuándo se la pusieron y te sugerimos la fecha.",
+      needsMonth: { title: "Falta el mes", text: "Con solo el año no podemos sugerirte una fecha." },
+      unknown: {
+        title: "Esta la decide tu veterinario",
+        text: "No tenemos una frecuencia clara. Escribe la fecha que te dio o pregúntale en su próxima visita.",
+      },
+      superseded: {
+        title: "No hace falta otra fecha",
+        text: (name: string, date: string) => `${name} tiene una más reciente, del ${date}. Esta queda en su historial.`,
+      },
+      first: {
+        title: (name: string) => `¿Es la primera de ${name}?`,
+        text: "De eso depende la fecha que te sugerimos.",
+        yes: "Sí, la primera",
+        no: "No, es refuerzo",
+      },
+      past: {
+        title: (date: string, approximate: boolean) => `Su refuerzo tocaba ${approximate ? "en" : "el"} ${date}`,
+        text: "Pregunta a tu veterinario cuándo ponérselo.",
+      },
+      kicker: "Fecha sugerida",
+      kickerApprox: "Fecha sugerida, aproximada",
+      reasons: {
+        atMonths: (months: number) => `Lleva otra dosis al cumplir ${months} meses.`,
+        young: (young: string, weeks: number, untilWeeks: number) =>
+          `Todavía es ${young}: suele llevar otra dosis en ${weeks} semanas, hasta las ${untilWeeks} semanas de edad.`,
+        second: (weeks: number) => `Tras la primera dosis suele ir otra en ${weeks} semanas.`,
+        firstBooster: "El primer refuerzo suele ir al año.",
+        booster: (years: number) => `Su refuerzo suele ir ${years === 1 ? "cada año" : `cada ${years} años`}.`,
+      },
+      young: (species: string, female: boolean) => `${species === "gato" ? "gatit" : "cachorr"}${female ? "a" : "o"}`,
+      newTab: "(se abre en otra pestaña)",
+      use: "Usar esta fecha",
+      accepted: { title: "Fecha sugerida", text: "Si tu veterinario te da otra, cámbiala: la suya manda." },
+      remove: "Quitar fecha",
+      own: { title: "Queda la fecha que tú pusiste", text: (date: string) => `Nuestra sugerencia era el ${date}.` },
+      /** Junto a la fecha guardada, donde no hay más espacio para explicarlo. */
+      tagged: (date: string) => `${date} (sugerida)`,
+    },
     administeredBy: "Clínica o veterinario",
     administeredByExample: "¿Dónde se la pusieron?",
     optional: "Opcional",
@@ -1138,6 +1181,7 @@ export const esMX = {
     summary: {
       title: "Resumen de salud",
       nextVaccine: "Próxima vacuna · la indicó tu veterinario",
+      nextVaccineSuggested: "Próxima vacuna · fecha sugerida",
       lastVaccine: "Última vacuna",
       lastWeight: "Último peso",
       lastNote: "Última nota",
@@ -1421,7 +1465,7 @@ export const esMX = {
       },
       vaccines: {
         title: "Vacunas",
-        columns: ["Vacuna", "Aplicada", "Próxima indicada", "Clínica o veterinario", "Respaldo"],
+        columns: ["Vacuna", "Aplicada", "Próxima fecha", "Clínica o veterinario", "Respaldo"],
         none: "Sin vacunas registradas.",
       },
       notes: { title: "Notas recientes", columns: ["Fecha", "Nota"], none: "Sin notas registradas." },
@@ -1489,7 +1533,8 @@ export const esMX = {
       snooze: "Posponer",
       snoozeTitle: "Posponer aviso",
       snoozeDoseText: "Solo mueve el aviso. No cambia el horario del tratamiento.",
-      snoozeVaccineText: "Solo mueve el aviso. No cambia la fecha indicada en su cartilla.",
+      suggestedDate: "Fecha sugerida. Confírmala con tu veterinario.",
+      snoozeVaccineText: "Solo mueve el aviso. No cambia la fecha de la vacuna.",
       snoozeMinutes: { 30: "30 minutos", 60: "1 hora", 120: "2 horas" },
       snoozeDays: { 1: "1 día", 3: "3 días", 7: "1 semana" },
       snoozed: "Aviso pospuesto",
