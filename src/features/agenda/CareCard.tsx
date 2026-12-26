@@ -114,14 +114,16 @@ function CareRow({
       <span className={styles.art} data-unread={!item.read || undefined} aria-hidden="true">
         <Icon name={item.kind === "dose" ? "pill" : "syringe"} />
       </span>
-      <span className={styles.text}>
-        <span className={styles.name}>
-          {item.title}
-          {item.read ? null : <span className="visuallyHidden"> ({getMessages().agenda.unread})</span>}
+      <span className={styles.main}>
+        <span className={styles.text}>
+          <span className={styles.name}>
+            {item.title}
+            {item.read ? null : <span className="visuallyHidden"> ({getMessages().agenda.unread})</span>}
+          </span>
+          {reminderMeta(item, petName, data.today)}
         </span>
-        {reminderMeta(item, petName, data.today)}
+        <DueChip item={item} today={data.today} />
       </span>
-      <DueChip item={item} today={data.today} />
       <Icon name="ellipsis" className={styles.more} />
     </button>
   );
