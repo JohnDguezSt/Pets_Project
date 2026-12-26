@@ -109,6 +109,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"animal_veterinarians": {
+                  Row: {
+                    "animal_id": string,"created_at": string,"party_id": string,"veterinarian_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"created_at"?: string,"party_id": string,"veterinarian_id": string
+                  }
+                  Update: {
+                    "animal_id"?: string,"created_at"?: string,"party_id"?: string,"veterinarian_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "animal_veterinarians_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "animal_veterinarians_own"
+      columns: ["veterinarian_id","party_id"]
+isOneToOne: false
+      referencedRelation: "veterinarians"
+      referencedColumns: ["id","party_id"]
+    }
+                  ]
                 },"animals": {
                   Row: {
                     "archived_at": string | null,"arrived_on": string | null,"birth_date": string | null,"birth_date_precision": Database["public"]['Enums']["date_precision"] | null,"breed": string | null,"celebrate_months": boolean,"created_at": string,"created_by": string,"deceased_on": string | null,"deceased_precision": Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks": string | null,"farewell_words": string | null,"health_alerts": string | null,"id": string,"microchip": string | null,"name": string,"photo_path": string | null,"schema_version": number,"sex": Database["public"]['Enums']["animal_sex"] | null,"status": Database["public"]['Enums']["animal_status"],"sterilized": Database["public"]['Enums']["tri_state"] | null,"taxon_certainty": Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at": string,"updated_by": string | null
@@ -138,6 +164,50 @@ isOneToOne: false
       columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "parties"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"appointments": {
+                  Row: {
+                    "animal_id": string,"closed_at": string | null,"created_at": string,"created_by": string,"detail": string | null,"from_visit_id": string | null,"id": string,"note_ids": (string)[],"questions": (string)[],"reason": Database["public"]['Enums']["visit_reason"],"scheduled_on": string,"scheduled_time": string | null,"status": Database["public"]['Enums']["appointment_status"],"stopped_by_farewell": boolean,"time_zone": string,"updated_at": string,"version": number,"veterinarian_id": string | null,"veterinarian_name": string | null,"visit_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"closed_at"?: string | null,"created_at"?: string,"created_by": string,"detail"?: string | null,"from_visit_id"?: string | null,"id"?: string,"note_ids"?: (string)[],"questions"?: (string)[],"reason": Database["public"]['Enums']["visit_reason"],"scheduled_on": string,"scheduled_time"?: string | null,"status"?: Database["public"]['Enums']["appointment_status"],"stopped_by_farewell"?: boolean,"time_zone": string,"updated_at"?: string,"version"?: number,"veterinarian_id"?: string | null,"veterinarian_name"?: string | null,"visit_id"?: string | null
+                  }
+                  Update: {
+                    "animal_id"?: string,"closed_at"?: string | null,"created_at"?: string,"created_by"?: string,"detail"?: string | null,"from_visit_id"?: string | null,"id"?: string,"note_ids"?: (string)[],"questions"?: (string)[],"reason"?: Database["public"]['Enums']["visit_reason"],"scheduled_on"?: string,"scheduled_time"?: string | null,"status"?: Database["public"]['Enums']["appointment_status"],"stopped_by_farewell"?: boolean,"time_zone"?: string,"updated_at"?: string,"version"?: number,"veterinarian_id"?: string | null,"veterinarian_name"?: string | null,"visit_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointments_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointments_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointments_from_visit_id_fkey"
+      columns: ["from_visit_id"]
+isOneToOne: false
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointments_veterinarian_id_fkey"
+      columns: ["veterinarian_id"]
+isOneToOne: false
+      referencedRelation: "veterinarians"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointments_visit_id_fkey"
+      columns: ["visit_id"]
+isOneToOne: true
+      referencedRelation: "health_records"
       referencedColumns: ["id"]
     }
                   ]
@@ -233,6 +303,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"health_record_visits": {
+                  Row: {
+                    "answers": (string)[],"attended_by": string | null,"detail": string | null,"instructions": string | null,"questions": (string)[],"reason": Database["public"]['Enums']["visit_reason"],"record_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: (string)[],"attended_by"?: string | null,"detail"?: string | null,"instructions"?: string | null,"questions"?: (string)[],"reason": Database["public"]['Enums']["visit_reason"],"record_id": string
+                  }
+                  Update: {
+                    "answers"?: (string)[],"attended_by"?: string | null,"detail"?: string | null,"instructions"?: string | null,"questions"?: (string)[],"reason"?: Database["public"]['Enums']["visit_reason"],"record_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_record_visits_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: true
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"health_record_weights": {
                   Row: {
                     "grams": number | null,"method": Database["public"]['Enums']["weight_method"],"record_id": string,"unit": Database["public"]['Enums']["weight_unit"],"value": number
@@ -255,14 +345,14 @@ isOneToOne: true
                   ]
                 },"health_records": {
                   Row: {
-                    "animal_id": string,"created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["health_record_kind"],"note": string | null,"occurred_on": string,"occurred_precision": Database["public"]['Enums']["date_precision"],"schema_version": number,"source": Database["public"]['Enums']["record_source"],"status": Database["public"]['Enums']["record_status"],"updated_at": string,"updated_by": string | null,"validated_by": string | null,"version": number,"void_note": string | null,"void_reason": Database["public"]['Enums']["void_reason"] | null,"voided_at": string | null,"voided_by": string | null
+                    "animal_id": string,"created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["health_record_kind"],"note": string | null,"occurred_on": string,"occurred_precision": Database["public"]['Enums']["date_precision"],"schema_version": number,"source": Database["public"]['Enums']["record_source"],"status": Database["public"]['Enums']["record_status"],"updated_at": string,"updated_by": string | null,"validated_by": string | null,"version": number,"visit_id": string | null,"void_note": string | null,"void_reason": Database["public"]['Enums']["void_reason"] | null,"voided_at": string | null,"voided_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "animal_id": string,"created_at"?: string,"created_by": string,"id"?: string,"kind": Database["public"]['Enums']["health_record_kind"],"note"?: string | null,"occurred_on": string,"occurred_precision": Database["public"]['Enums']["date_precision"],"schema_version"?: number,"source"?: Database["public"]['Enums']["record_source"],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"updated_by"?: string | null,"validated_by"?: string | null,"version"?: number,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "animal_id": string,"created_at"?: string,"created_by": string,"id"?: string,"kind": Database["public"]['Enums']["health_record_kind"],"note"?: string | null,"occurred_on": string,"occurred_precision": Database["public"]['Enums']["date_precision"],"schema_version"?: number,"source"?: Database["public"]['Enums']["record_source"],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"updated_by"?: string | null,"validated_by"?: string | null,"version"?: number,"visit_id"?: string | null,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Update: {
-                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["health_record_kind"],"note"?: string | null,"occurred_on"?: string,"occurred_precision"?: Database["public"]['Enums']["date_precision"],"schema_version"?: number,"source"?: Database["public"]['Enums']["record_source"],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"updated_by"?: string | null,"validated_by"?: string | null,"version"?: number,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null
+                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["health_record_kind"],"note"?: string | null,"occurred_on"?: string,"occurred_precision"?: Database["public"]['Enums']["date_precision"],"schema_version"?: number,"source"?: Database["public"]['Enums']["record_source"],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"updated_by"?: string | null,"validated_by"?: string | null,"version"?: number,"visit_id"?: string | null,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -288,6 +378,12 @@ isOneToOne: false
       columns: ["validated_by"]
 isOneToOne: false
       referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "health_records_visit_id_fkey"
+      columns: ["visit_id"]
+isOneToOne: false
+      referencedRelation: "health_records"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "health_records_voided_by_fkey"
@@ -429,14 +525,14 @@ isOneToOne: false
                   ]
                 },"treatments": {
                   Row: {
-                    "animal_id": string,"created_at": string,"created_by": string,"day_step": number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other": string | null,"duration_days": number | null,"ends_before_local": string,"finished_at": string | null,"finished_by": string | null,"id": string,"instructions": string | null,"interval_hours": number | null,"medication": string,"prescribed_by": string | null,"route": Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source": Database["public"]['Enums']["record_source"],"starts_at_local": string,"status": Database["public"]['Enums']["treatment_status"],"stopped_by_farewell": boolean,"time_zone": string,"times": (string)[],"updated_at": string,"void_note": string | null,"void_reason": Database["public"]['Enums']["void_reason"] | null,"voided_at": string | null,"voided_by": string | null,"weekdays": (number)[] | null
+                    "animal_id": string,"created_at": string,"created_by": string,"day_step": number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other": string | null,"duration_days": number | null,"ends_before_local": string,"finished_at": string | null,"finished_by": string | null,"id": string,"instructions": string | null,"interval_hours": number | null,"medication": string,"prescribed_by": string | null,"route": Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source": Database["public"]['Enums']["record_source"],"starts_at_local": string,"status": Database["public"]['Enums']["treatment_status"],"stopped_by_farewell": boolean,"time_zone": string,"times": (string)[],"updated_at": string,"visit_id": string | null,"void_note": string | null,"void_reason": Database["public"]['Enums']["void_reason"] | null,"voided_at": string | null,"voided_by": string | null,"weekdays": (number)[] | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "animal_id": string,"created_at"?: string,"created_by": string,"day_step"?: number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local": string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication": string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local": string,"status"?: Database["public"]['Enums']["treatment_status"],"stopped_by_farewell"?: boolean,"time_zone": string,"times": (string)[],"updated_at"?: string,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
+                    "animal_id": string,"created_at"?: string,"created_by": string,"day_step"?: number,"dose_amount": number,"dose_count": number,"dose_unit": Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local": string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication": string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule": Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local": string,"status"?: Database["public"]['Enums']["treatment_status"],"stopped_by_farewell"?: boolean,"time_zone": string,"times": (string)[],"updated_at"?: string,"visit_id"?: string | null,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
                   }
                   Update: {
-                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"day_step"?: number,"dose_amount"?: number,"dose_count"?: number,"dose_unit"?: Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication"?: string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule"?: Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local"?: string,"status"?: Database["public"]['Enums']["treatment_status"],"stopped_by_farewell"?: boolean,"time_zone"?: string,"times"?: (string)[],"updated_at"?: string,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
+                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"day_step"?: number,"dose_amount"?: number,"dose_count"?: number,"dose_unit"?: Database["public"]['Enums']["dose_unit"],"dose_unit_other"?: string | null,"duration_days"?: number | null,"ends_before_local"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"id"?: string,"instructions"?: string | null,"interval_hours"?: number | null,"medication"?: string,"prescribed_by"?: string | null,"route"?: Database["public"]['Enums']["administration_route"] | null,"schedule"?: Database["public"]['Enums']["treatment_schedule"],"source"?: Database["public"]['Enums']["record_source"],"starts_at_local"?: string,"status"?: Database["public"]['Enums']["treatment_status"],"stopped_by_farewell"?: boolean,"time_zone"?: string,"times"?: (string)[],"updated_at"?: string,"visit_id"?: string | null,"void_note"?: string | null,"void_reason"?: Database["public"]['Enums']["void_reason"] | null,"voided_at"?: string | null,"voided_by"?: string | null,"weekdays"?: (number)[] | null
                   }
                   Relationships: [
                     {
@@ -458,8 +554,34 @@ isOneToOne: false
       referencedRelation: "parties"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "treatments_visit_id_fkey"
+      columns: ["visit_id"]
+isOneToOne: false
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "treatments_voided_by_fkey"
       columns: ["voided_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"veterinarians": {
+                  Row: {
+                    "address": string | null,"clinic": string | null,"created_at": string,"handles_emergencies": boolean,"hours": string | null,"id": string,"name": string,"party_id": string,"phone": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"clinic"?: string | null,"created_at"?: string,"handles_emergencies"?: boolean,"hours"?: string | null,"id"?: string,"name": string,"party_id": string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"clinic"?: string | null,"created_at"?: string,"handles_emergencies"?: boolean,"hours"?: string | null,"id"?: string,"name"?: string,"party_id"?: string,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "veterinarians_party_id_fkey"
+      columns: ["party_id"]
 isOneToOne: false
       referencedRelation: "parties"
       referencedColumns: ["id"]
@@ -483,6 +605,9 @@ isOneToOne: false
 "archive_animal":
 { Args: { "p_animal_id": string }; Returns: undefined
                            },
+"cancel_appointment":
+{ Args: { "p_appointment_id": string,"p_missed"?: boolean }; Returns: undefined
+                           },
 "check_my_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -491,6 +616,9 @@ isOneToOne: false
                            },
 "correct_health":
 { Args: { "p_details"?: Json,"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"],"p_record_id": string }; Returns: undefined
+                           },
+"correct_visit":
+{ Args: { "p_details": Json,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"],"p_visit_id": string }; Returns: undefined
                            },
 "create_animal":
 { Args: { "p_birth_date"?: string,"p_birth_date_precision"?: Database["public"]['Enums']["date_precision"],"p_breed"?: string,"p_distinguishing_marks"?: string,"p_microchip"?: string,"p_name": string,"p_sex"?: Database["public"]['Enums']["animal_sex"],"p_sterilized"?: Database["public"]['Enums']["tri_state"],"p_taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"p_taxon_id": string }; Returns: string
@@ -510,6 +638,9 @@ isOneToOne: false
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"delete_veterinarian":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "document_usage":
 { Args: Record<PropertyKey, never>; Returns: {
               "limit_bytes": number,"used_bytes": number
@@ -523,6 +654,9 @@ isOneToOne: false
                            },
 "light_altar_candles":
 { Args: { "p_animal_id": string }; Returns: undefined
+                           },
+"link_to_visit":
+{ Args: { "p_record_id"?: string,"p_treatment_id"?: string,"p_visit_id": string }; Returns: undefined
                            },
 "mark_dose":
 { Args: { "p_dose_id": string,"p_extra"?: boolean,"p_given_at"?: string,"p_note"?: string,"p_skip_reason"?: Database["public"]['Enums']["dose_skip_reason"],"p_status": Database["public"]['Enums']["dose_status"] }; Returns: string
@@ -540,11 +674,23 @@ isOneToOne: false
 "record_health":
 { Args: { "p_animal_id": string,"p_details"?: Json,"p_kind": Database["public"]['Enums']["health_record_kind"],"p_note"?: string,"p_occurred_on": string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"] }; Returns: string
                            },
+"record_visit":
+{ Args: { "p_animal_id": string,"p_appointment_id"?: string,"p_details": Json,"p_occurred_on"?: string,"p_occurred_precision"?: Database["public"]['Enums']["date_precision"] }; Returns: string
+                           },
+"remember_veterinarian":
+{ Args: { "p_name": string }; Returns: string
+                           },
 "remove_altar":
 { Args: { "p_animal_id": string }; Returns: undefined
                            },
 "restore_animal":
 { Args: { "p_animal_id": string }; Returns: undefined
+                           },
+"save_veterinarian":
+{ Args: { "p_animal_ids"?: (string)[],"p_id": string,"p_input": Json }; Returns: string
+                           },
+"schedule_appointment":
+{ Args: { "p_animal_id": string,"p_input": Json }; Returns: string
                            },
 "set_altar":
 { Args: { "p_animal_id": string,"p_candles"?: number,"p_details"?: (string)[],"p_flowers"?: string,"p_toys"?: (string)[] }; Returns: undefined
@@ -561,6 +707,9 @@ isOneToOne: false
 "set_reminder":
 { Args: { "p_action": string,"p_dose_ids"?: (string)[],"p_record_id"?: string,"p_until"?: string }; Returns: undefined
                            },
+"update_appointment":
+{ Args: { "p_appointment_id": string,"p_input": Json }; Returns: undefined
+                           },
 "update_document":
 { Args: { "p_document_id": string,"p_issued_on"?: string,"p_issued_precision"?: Database["public"]['Enums']["date_precision"],"p_kind": Database["public"]['Enums']["document_kind"],"p_provider"?: string,"p_record_id"?: string,"p_title"?: string,"p_treatment_id"?: string }; Returns: undefined
                            },
@@ -572,7 +721,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","date_precision": "day"|"month"|"year","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","health_record_kind": "vaccine"|"weight"|"note","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
+            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","appointment_status": "scheduled"|"completed"|"cancelled"|"missed","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","date_precision": "day"|"month"|"year","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","health_record_kind": "vaccine"|"weight"|"note"|"visit","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","visit_reason": "checkup"|"vaccines"|"sick"|"follow_up"|"studies"|"surgery"|"other","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -688,7 +837,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"date_precision": ["day", "month", "year"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"health_record_kind": ["vaccine", "weight", "note"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
+            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"appointment_status": ["scheduled", "completed", "cancelled", "missed"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"date_precision": ["day", "month", "year"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"health_record_kind": ["vaccine", "weight", "note", "visit"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"visit_reason": ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
           }
         }
 } as const

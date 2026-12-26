@@ -7,6 +7,12 @@ import { createSupabaseServerClient } from "./supabase";
 
 type Enums = Database["public"]["Enums"];
 
+/**
+ * Tipos que la interfaz muestra hoy. La base ya admite consultas («visit»),
+ * pero ninguna pantalla las crea todavía.
+ */
+type RecordKind = Exclude<Enums["health_record_kind"], "visit">;
+
 export type VaccineDetails = {
   name: string;
   nextDueOn: string | null;
@@ -23,7 +29,7 @@ export type WeightDetails = {
 export type HealthRecord = {
   id: string;
   animalId: string;
-  kind: Enums["health_record_kind"];
+  kind: RecordKind;
   occurredOn: string;
   precision: DatePrecision;
   note: string | null;
@@ -56,7 +62,7 @@ const columns =
 type Row = {
   id: string;
   animal_id: string;
-  kind: Enums["health_record_kind"];
+  kind: RecordKind;
   occurred_on: string;
   occurred_precision: DatePrecision;
   note: string | null;
