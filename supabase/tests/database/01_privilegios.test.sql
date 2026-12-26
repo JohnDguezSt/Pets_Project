@@ -74,6 +74,7 @@ select bag_eq(
             ('remember_veterinarian'), ('save_veterinarian'), ('delete_veterinarian'),
             ('schedule_appointment'), ('update_appointment'), ('cancel_appointment'),
             ('record_visit'), ('correct_visit'), ('link_to_visit'),
+            ('set_care_profile'), ('answer_care'),
             ('my_storage_files'), ('check_my_account_deletion'), ('delete_my_account') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );
