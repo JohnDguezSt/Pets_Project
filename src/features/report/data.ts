@@ -2,7 +2,7 @@ import { ageFrom, type CivilDate, parseCivilDate, toIsoDate } from "@/domain/ani
 import { formatMicrochip } from "@/domain/animals/microchip";
 import { formatAge } from "@/features/animals/format-age";
 import { initialOf } from "@/features/animals/species-icon";
-import { formatRecordDate, formatWeight } from "@/features/health/format";
+import { formatRecordDate, formatWeight, nextDueText } from "@/features/health/format";
 import { formatRange, formatSchedule, lastCivilDay } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { AnimalDetail } from "@/server/animals";
@@ -87,7 +87,7 @@ export function reportData({
             [
               record.vaccine.name,
               date(record),
-              record.vaccine.nextDueOn ? formatRecordDate(record.vaccine.nextDueOn, "day", "short") : missing,
+              nextDueText(record.vaccine) ?? missing,
               record.vaccine.administeredBy ?? missing,
               documented.has(record.id) ? t.withDocument : t.withoutDocument,
             ],

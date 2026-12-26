@@ -34,7 +34,7 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
   await expect(nombre).toBeFocused();
   await expect(ventana(page).getByLabel(/Clínica o veterinario/)).toHaveValue("Clínica Patitas");
   await nombre.fill("rab");
-  await page.getByRole("option", { name: "Rabia", exact: true }).click();
+  await page.getByRole("option", { name: "Rabia" }).click();
   await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-03-12");
   await elegirFecha(page, /^Próxima fecha/, "2027-03-12");
 

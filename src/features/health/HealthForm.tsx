@@ -12,6 +12,8 @@ import { VetField } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import type { HealthField, HealthFormState, HealthFormValues, HealthKind } from "./form-state";
 import styles from "./HealthForm.module.css";
+import { NextDue } from "./NextDue";
+import type { VaccineAid } from "./vaccine-aid";
 
 type HealthFormProps = {
   kind: HealthKind;
@@ -19,8 +21,10 @@ type HealthFormProps = {
   action: (state: HealthFormState, formData: FormData) => Promise<HealthFormState>;
   /** «Hoy» de la persona (AAAA-MM-DD). */
   today: string;
-  /** Sugerencias de nombres de vacuna según el grupo de cuidado. */
-  suggestions?: readonly string[];
+  /** Nombres de vacuna y próxima fecha según la especie. */
+  aid?: VaccineAid;
+  /** El registro que se corrige. */
+  recordId?: string;
   initialValues?: HealthFormValues;
   /** «El anterior fue 12.1 kg, el 10 de diciembre.» */
   previousWeight?: string;
@@ -44,7 +48,8 @@ export function HealthForm({
   kind,
   action: submit,
   today,
-  suggestions = [],
+  aid,
+  recordId,
   initialValues,
   previousWeight,
   submitLabel,
@@ -65,7 +70,8 @@ export function HealthForm({
           key={state.attempt}
           kind={kind}
           today={today}
-          suggestions={suggestions}
+          aid={aid}
+          recordId={recordId}
           values={state.values ?? {}}
           errors={state.fieldErrors ?? {}}
           previousWeight={previousWeight}
@@ -108,17 +114,20 @@ export function HealthForm({
 type FieldsProps = {
   kind: HealthKind;
   today: string;
-  suggestions: readonly string[];
+  aid?: VaccineAid;
+  recordId?: string;
   values: HealthFormValues;
   errors: Partial<Record<HealthField, string>>;
   previousWeight?: string;
   withNote: boolean;
 };
 
-function Fields({ kind, today, suggestions, values, errors, previousWeight, withNote }: FieldsProps) {
+function Fields({ kind, today, aid, recordId, values, errors, previousWeight, withNote }: FieldsProps) {
   const t = getMessages().health;
   const uid = useId();
   const id = (name: string) => `${uid}${name}`;
+  const [vaccine, setVaccine] = useState(values.vaccineName ?? "");
+  const [applied, setApplied] = useState(() => appliedDate(values));
 
   const note = (
     <div className={styles.full}>
@@ -193,8 +202,9 @@ function Fields({ kind, today, suggestions, values, errors, previousWeight, with
             name="vaccine_name"
             maxLength={80}
             placeholder={t.vaccineNameHint}
-            suggestions={suggestions}
+            suggestions={aid?.names ?? []}
             defaultValue={values.vaccineName}
+            onValueChange={setVaccine}
           />
         )}
       </FormField>
@@ -204,8 +214,17 @@ function Fields({ kind, today, suggestions, values, errors, previousWeight, with
         )}
       </FormField>
       {/* Se copia de la cartilla: la fecha no empieza en hoy. */}
-      <WhenField uid={uid} label={t.appliedWhen} today={today} values={values} error={errors.date} />
-      <NextDue id={id("next_due")} today={today} values={values} error={errors.nextDue} />
+      <WhenField uid={uid} label={t.appliedWhen} today={today} values={values} error={errors.date} onValueChange={setApplied} />
+      <NextDue
+        id={id("next_due")}
+        today={today}
+        values={values}
+        error={errors.nextDue}
+        pet={aid?.pet}
+        vaccine={vaccine}
+        applied={applied}
+        recordId={recordId}
+      />
       {note}
     </>
   );
@@ -252,29 +271,12 @@ function WeightField({
   );
 }
 
-/** Basta con poner la fecha: así se sabe que hay una próxima. */
-function NextDue({ id, today, values, error }: { id: string; today: string; values: HealthFormValues; error?: string }) {
-  const t = getMessages().health;
-  const [hasNext, setHasNext] = useState(values.hasNext ?? false);
-  return (
-    <>
-      {hasNext ? <input type="hidden" name="has_next" value="on" /> : null}
-      <FormField id={id} label={<OptionalLabel>{t.nextDue}</OptionalLabel>} hint={t.nextDueHint} error={error}>
-        {(control) => (
-          <DatePicker
-            {...control}
-            name="next_due"
-            min="1900-01-01"
-            max={`${Number(today.slice(0, 4)) + 10}-12-31`}
-            today={today}
-            defaultValue={values.nextDue}
-            clearable
-            onValueChange={(value) => setHasNext(value !== "")}
-          />
-        )}
-      </FormField>
-    </>
-  );
+/** Lo que se sabe de la fecha: AAAA-MM-DD, AAAA-MM, AAAA o nada todavía. */
+function appliedDate({ datePrecision = "day", dateDay = "", dateMonth = "", dateYear = "" }: HealthFormValues): string {
+  if (datePrecision === "day") return dateDay;
+  const year = dateYear.trim();
+  if (!/^\d{4}$/.test(year)) return "";
+  return dateMonth ? `${year}-${dateMonth.padStart(2, "0")}` : year;
 }
 
 /** El día o, si no se sabe, el mes y el año, o solo el año. */
@@ -285,6 +287,7 @@ function WhenField({
   fallback,
   values,
   error,
+  onValueChange,
 }: {
   uid: string;
   label: string;
@@ -293,12 +296,21 @@ function WhenField({
   fallback?: string;
   values: HealthFormValues;
   error?: string;
+  /** La fecha que se va formando, como en `appliedDate`. */
+  onValueChange?: (date: string) => void;
 }) {
   const t = getMessages().health;
   const [exact, setExact] = useState((values.datePrecision ?? "day") === "day");
   const [month, setMonth] = useState(values.dateMonth ?? "");
+  const [year, setYear] = useState(values.dateYear ?? "");
+  const partial = (dateMonth: string, dateYear: string) => onValueChange?.(appliedDate({ datePrecision: "month", dateMonth, dateYear }));
+  const toggle = () => {
+    setExact(!exact);
+    if (exact) partial(month, year);
+    else onValueChange?.(values.dateDay ?? fallback ?? "");
+  };
   const change = (
-    <button type="button" className={styles.linkButton} onClick={() => setExact(!exact)}>
+    <button type="button" className={styles.linkButton} onClick={toggle}>
       {exact ? t.dayUnknown : t.dayKnown}
     </button>
   );
@@ -315,6 +327,7 @@ function WhenField({
               max={today}
               today={today}
               defaultValue={values.dateDay ?? fallback}
+              onValueChange={onValueChange}
             />
           )}
         </FormField>
@@ -331,7 +344,10 @@ function WhenField({
               {...control}
               name="date_month"
               defaultValue={month}
-              onValueChange={setMonth}
+              onValueChange={(value) => {
+                setMonth(value);
+                partial(value, year);
+              }}
               options={[
                 { value: "", label: t.noMonth },
                 ...getMessages().animalForm.months.map((name, index) => ({
@@ -351,7 +367,11 @@ function WhenField({
               autoComplete="off"
               maxLength={4}
               placeholder={today.slice(0, 4)}
-              defaultValue={values.dateYear}
+              value={year}
+              onChange={(event) => {
+                setYear(event.target.value);
+                partial(month, event.target.value);
+              }}
             />
           )}
         </FormField>

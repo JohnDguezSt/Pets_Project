@@ -55,8 +55,10 @@ export type DoseReminder = Common & {
 export type VaccineReminder = Common & {
   kind: "vaccine";
   recordId: string;
-  /** Fecha indicada; en las ya aplicadas, la fecha de aplicación. */
+  /** Próxima fecha; en las ya aplicadas, la fecha de aplicación. */
   date: string;
+  /** La sugirió la app: falta confirmarla con el veterinario. */
+  suggested: boolean;
 };
 
 /** Una cita: siempre a la vista hasta que se cancela o se cuenta cómo les fue. No se pospone ni se archiva. */
@@ -174,6 +176,7 @@ export function buildReminders(input: {
         ...common,
         key: `${record.id}:done`,
         date: record.occurredOn,
+        suggested: false,
         day: record.occurredOn,
         days: daysBetween(today, record.occurredOn),
         state: "done",
@@ -188,7 +191,7 @@ export function buildReminders(input: {
     const saved = input.states.vaccines.get(record.id);
     const state = saved?.dueOn === due ? saved : undefined;
     if (state?.dismissed) continue;
-    list.push({ ...common, ...base(state, due), key: record.id, date: due, state: state?.archived ? "archived" : "pending" });
+    list.push({ ...common, ...base(state, due), key: record.id, date: due, suggested: record.vaccine.nextDueSuggested, state: state?.archived ? "archived" : "pending" });
   }
 
   for (const visit of input.visits) {

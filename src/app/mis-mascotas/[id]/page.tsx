@@ -35,6 +35,7 @@ import { formatAge } from "@/features/animals/format-age";
 import { AppShell } from "@/features/shell/AppShell";
 import { StickyColumn } from "@/features/shell/StickyColumn";
 import { HabitualVet } from "@/features/vets/HabitualVet";
+import { vaccineAid } from "@/features/health/vaccine-aid";
 import { VetNames } from "@/features/vets/VetField";
 import { vetPets } from "@/features/vets/vet-view";
 import { VisitCards } from "@/features/visits/VisitCards";
@@ -283,7 +284,7 @@ async function Profile({
     </>
   );
 
-  const suggestions = health.vaccineSuggestions[animal.careGroup] ?? health.vaccineSuggestions.otros ?? [];
+  const aid = vaccineAid(animal, records);
   const placeholders = placeholderTitles(todayIso);
 
   return (
@@ -310,7 +311,7 @@ async function Profile({
                 .map((item) => documentView(item, todayIso, { records, treatments: [] })),
           })}
           today={todayIso}
-          suggestions={suggestions}
+          aid={aid}
           placeholders={placeholders}
           canEdit={animal.canEdit}
           documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
@@ -338,7 +339,7 @@ async function Profile({
               name={animal.name}
               photoUrl={animal.photoUrl}
               today={todayIso}
-              suggestions={suggestions}
+              aid={aid}
               previousWeight={
                 lastWeight?.weight
                   ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))

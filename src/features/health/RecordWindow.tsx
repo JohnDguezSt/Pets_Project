@@ -12,6 +12,7 @@ import { kindIcons } from "./kind-icons";
 import { RecordDetail } from "./RecordDetail";
 import type { RecordView } from "./record-view";
 import styles from "./RecordWindow.module.css";
+import type { VaccineAid } from "./vaccine-aid";
 
 /** Lo que muestra la ventana. Al corregir recuerda la versión: cuando llega otra, ya se guardó. */
 type Mode = { name: "view"; notice?: string } | { name: "correct"; version: number } | { name: "attach" };
@@ -28,7 +29,7 @@ export function RecordWindow({
   name,
   records,
   today,
-  suggestions,
+  aid,
   placeholders,
   canEdit,
   documents,
@@ -39,7 +40,7 @@ export function RecordWindow({
   records: RecordView[];
   /** «Hoy» de la persona (AAAA-MM-DD). */
   today: string;
-  suggestions: readonly string[];
+  aid?: VaccineAid;
   /** Nombres que propone la app para un documento, por tipo. */
   placeholders: Record<DocumentKind, string>;
   /** Puede corregir y anular. */
@@ -99,7 +100,8 @@ export function RecordWindow({
                 kind={record.kind}
                 action={correctHealthHere.bind(null, record.id, record.kind)}
                 today={today}
-                suggestions={suggestions}
+                aid={aid}
+                recordId={record.id}
                 initialValues={record.values}
                 submitLabel={t.saveCorrection}
                 cancel={() => setMode(VIEW)}

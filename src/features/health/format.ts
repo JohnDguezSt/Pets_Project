@@ -59,6 +59,13 @@ export function formatRecordDate(
   }
 }
 
+/** «12 mar 2027», y si la sugirió la app, «12 mar 2027 (sugerida)». */
+export function nextDueText({ nextDueOn, nextDueSuggested }: { nextDueOn: string | null; nextDueSuggested: boolean }): string | null {
+  if (!nextDueOn) return null;
+  const date = formatRecordDate(nextDueOn, "day", "short");
+  return nextDueSuggested ? getMessages().health.suggest.tagged(date) : date;
+}
+
 /** Fecha dentro del mes del Historial: «12 mar»; si es parcial, la frase completa. */
 export function formatDayInMonth(
   iso: string,

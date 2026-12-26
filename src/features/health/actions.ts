@@ -9,6 +9,7 @@ import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import type { Json } from "@/server/database.types";
 import { createSupabaseServerClient } from "@/server/supabase";
+import { boosterHref } from "@/features/visits/visit-view";
 import { rememberVeterinarian } from "@/server/veterinarians";
 import {
   type HealthFormState,
@@ -88,8 +89,11 @@ async function save(
 
   await rememberVeterinarian(input.details.administered_by);
   revalidatePath("/mis-mascotas", "layout");
-  redirect(next);
+  redirect(wantsVisit(formData) && values.vaccineName ? boosterHref(encodeURIComponent(animalId), values.vaccineName.trim()) : next);
 }
+
+/** Se guardó con «Guardar y agendar cita». */
+const wantsVisit = (formData: FormData) => formData.has("then_visit");
 
 /** Traduce el código de error de la base a un mensaje en el formulario. */
 function writeError(

@@ -22,6 +22,8 @@ type ComboboxProps = {
   /** Lo escrito que no está en la lista se ofrece también, al final: «Usar «X»». */
   offerNew?: { label: (text: string) => string; detail: string };
   defaultValue?: string;
+  /** Al escribir y al elegir. */
+  onValueChange?: (value: string) => void;
   maxLength?: number;
   placeholder?: string;
   required?: boolean;
@@ -50,6 +52,7 @@ export function Combobox({
   heading,
   offerNew,
   defaultValue = "",
+  onValueChange,
   maxLength,
   placeholder,
   required,
@@ -68,7 +71,11 @@ export function Combobox({
   const query = fold(value);
   const items = suggestions.map((item): Shown => (typeof item === "string" ? { value: item, label: item } : { label: item.value, ...item }));
   const known = items.some((item) => fold(item.value) === query);
-  const matches = items.filter((item) => fold(`${item.value} ${item.detail ?? ""}`).includes(query) && fold(item.value) !== query);
+  const byName = (item: Shown) => fold(item.value).includes(query);
+  // También busca en el detalle, pero primero van las que coinciden por su nombre.
+  const matches = items
+    .filter((item) => fold(`${item.value} ${item.detail ?? ""}`).includes(query) && fold(item.value) !== query)
+    .sort((a, b) => Number(byName(b)) - Number(byName(a)));
   const saved = matches.length;
   // Al corregir, lo que ya decía el campo no se ofrece como nuevo.
   if (offerNew && query && !known && query !== fold(defaultValue)) matches.push({ value: value.trim(), label: offerNew.label(value.trim()), detail: offerNew.detail, icon: "plus" });
@@ -83,9 +90,14 @@ export function Combobox({
     setActive(-1);
   };
 
+  const change = (next: string) => {
+    setValue(next);
+    onValueChange?.(next);
+  };
+
   const choose = (index: number) => {
     const item = shown.list[index];
-    if (item !== undefined) setValue(item.value);
+    if (item !== undefined) change(item.value);
     close();
     inputRef.current?.focus();
   };
@@ -141,7 +153,7 @@ export function Combobox({
         aria-describedby={describedBy}
         aria-invalid={invalid || undefined}
         onChange={(event) => {
-          setValue(event.target.value);
+          change(event.target.value);
           setActive(-1);
           setOpen(true);
         }}

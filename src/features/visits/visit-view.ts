@@ -15,8 +15,6 @@ export const visitHref = (visit: Pick<Appointment, "id" | "animalId">) => `/mis-
 export const boosterHref = (animalId: string, vaccine: string) =>
   `/mis-mascotas/${animalId}/registrar/cita?motivo=vacunas&detalle=${encodeURIComponent(getMessages().visits.form.boosterOf(vaccine))}` as const;
 
-export const isReason = (value: unknown): value is VisitReason => VISIT_REASONS.some((reason) => reason === value);
-
 /** El veterinario guardado de una cita. Si se eliminó y se volvió a guardar, se reconoce por su nombre. */
 export const vetOf = (visit: Pick<Appointment, "veterinarianId" | "veterinarian">, vets: readonly Veterinarian[]) => {
   const name = visit.veterinarian?.toLocaleLowerCase("es-MX");

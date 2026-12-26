@@ -220,6 +220,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
           <>
             {single?.view.canMark ? option("circleCheck", t.menu.given, () => mark(single), { tone: "primary" }) : null}
             {dose?.tutor && !dose.view.canMark ? <p className={styles.hint}>{markableFrom(dose)}</p> : null}
+            {current.kind === "vaccine" && current.suggested ? <p className={styles.hint}>{t.menu.suggestedDate}</p> : null}
             {!dose && current.tutor ? (
               <Link href={vaccineHref(current)} className={styles.option} data-tone="primary" onClick={close}>
                 <Icon name="circleCheck" />
