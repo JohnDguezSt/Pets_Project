@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Carved, Skeleton } from "@/design-system/patterns";
+import { Skeleton } from "@/design-system/patterns";
 import { breedKind } from "@/domain/animals/breed";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { PhotoCaption, PhotoCarousel } from "@/features/gallery/Gallery";
@@ -13,24 +13,22 @@ import styles from "./PetPanel.module.css";
 
 const t = getMessages().animalProfile;
 
-/** El bloque de color y su foto recortada, donde encajan los botones; igual mientras carga. */
+/** El bloque de color con su foto cuadrada y sus botones; igual mientras carga. */
 function Panel({ photo, back, actions, children }: { photo: ReactNode; back: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
     <div className={styles.panel}>
-      <Carved as="div" mask className={styles.hero}>
-        <div data-photo="" className={styles.frame}>
-          {photo}
-        </div>
+      <div className={styles.hero}>
+        {photo}
         {back}
         {actions}
-      </Carved>
+      </div>
       <div className={styles.info}>{children}</div>
     </div>
   );
 }
 
 const BackLink = ({ href, label }: { href: string; label: string }) => (
-  <Link href={href} data-cut="pill" className={styles.back} aria-label={label}>
+  <Link href={href} className={styles.back} aria-label={label}>
     <Icon name="arrowLeft" />
   </Link>
 );
@@ -79,7 +77,7 @@ export function PetPanel({ animal, age, back }: { animal: AnimalDetail; age: str
       back={<BackLink {...back} />}
       actions={
         animal.canEdit ? (
-          <div data-cut="pill" className={styles.actions}>
+          <div className={styles.actions}>
             <Link href={editHref} aria-label={t.edit}>
               <Icon name="pencil" />
             </Link>

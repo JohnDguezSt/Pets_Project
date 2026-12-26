@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { Icon } from "@/design-system/icons";
 import { FormField, ToastArea, useToast } from "@/design-system/patterns";
 import { Input, Select } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
@@ -30,6 +31,7 @@ export function ProfileForm({ name, timeZone, email }: { name: string; timeZone:
   return (
     <form ref={formRef} action={action} className={styles.form} noValidate>
       <FormMessage state={state} />
+      <div className={styles.fields}>
       <FormField id={`${id}name`} label={t.profile.name} hint={t.profile.nameHint} error={state.fieldErrors?.name}>
         {(control) => (
           <Input
@@ -42,18 +44,22 @@ export function ProfileForm({ name, timeZone, email }: { name: string; timeZone:
           />
         )}
       </FormField>
-      <FormField id={`${id}zone`} label={t.profile.timeZone} error={state.fieldErrors?.timeZone}>
+      <FormField id={`${id}zone`} label={t.profile.timeZone} hint={t.profile.timeZoneHint} error={state.fieldErrors?.timeZone}>
         {(control) => <Select {...control} name="timeZone" options={timeZoneOptions(timeZone)} defaultValue={timeZone} />}
       </FormField>
       {email ? (
         <dl className={styles.readOnly}>
           <dt>{t.profile.email}</dt>
-          <dd className={styles.readOnlyValue}>{email}</dd>
+          <dd className={styles.readOnlyValue}>
+            <span>{email}</span>
+            <Icon name="lock" />
+          </dd>
           <dd className={styles.muted}>{t.profile.emailHint}</dd>
         </dl>
       ) : null}
+      </div>
       <div className={styles.actions}>
-        <SubmitButton block="mobile" pendingLabel={t.profile.submitting}>
+        <SubmitButton pendingLabel={t.profile.submitting}>
           {t.profile.submit}
         </SubmitButton>
       </div>

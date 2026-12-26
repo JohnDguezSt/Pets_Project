@@ -1,4 +1,5 @@
 @layer components {
+  /* Sobre un fondo de color, quien lo usa cambia las variables --switch-*. */
   .row {
     display: flex;
     gap: var(--space-3-5);
@@ -8,7 +9,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--color-text-primary);
+    color: inherit;
     font: inherit;
     text-align: start;
     cursor: pointer;
@@ -23,7 +24,7 @@
 
   .hint {
     display: block;
-    color: var(--color-text-secondary);
+    color: var(--switch-hint, var(--color-text-secondary));
     font-size: var(--text-caption-size);
     font-weight: var(--font-weight-semibold);
   }
@@ -33,9 +34,9 @@
     flex: none;
     inline-size: 3.375rem;
     block-size: 2rem;
-    border: var(--border-width-thick) solid transparent;
+    border: var(--border-width-thick) solid var(--switch-line, transparent);
     border-radius: var(--radius-pill);
-    background-color: var(--color-border-strong);
+    background-color: var(--switch-off, var(--color-border-strong));
     background-clip: border-box;
     transition: background-color var(--motion-tab-in) var(--easing-standard);
   }
@@ -46,16 +47,19 @@
     inset-inline-start: 0.125rem;
     inline-size: 1.5rem;
     border-radius: var(--radius-pill);
-    background-color: var(--color-control-checked-mark);
+    background-color: var(--switch-knob, var(--color-control-checked-mark));
     content: "";
-    transition: translate var(--motion-tab-in) var(--easing-standard);
+    transition:
+      translate var(--motion-tab-in) var(--easing-standard),
+      background-color var(--motion-tab-in) var(--easing-standard);
   }
 
   .row[aria-checked="true"] .track {
-    background-color: var(--color-control-checked-bg);
+    background-color: var(--switch-on, var(--color-control-checked-bg));
   }
 
   .row[aria-checked="true"] .track::after {
+    background-color: var(--switch-knob-on, var(--color-control-checked-mark));
     translate: 1.375rem 0;
   }
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AccountCard, AccountScreen, InfoRow } from "@/features/account/AccountScreen";
+import { AccountBlock, AccountScreen, InfoList } from "@/features/account/AccountScreen";
 import { setShowCelebrations, setShowRemembrances } from "@/features/account/actions";
 import { NoticeSwitch } from "@/features/account/NoticeSwitch";
 import { getMessages } from "@/i18n";
@@ -23,7 +23,7 @@ async function Notices() {
   const account = await getMyAccount(user.id);
   return (
     <>
-      <AccountCard title={t.notices.insideTitle}>
+      <AccountBlock tone="tint" icon="house" title={t.notices.insideTitle}>
         <NoticeSwitch
           label={t.notices.celebrations}
           hint={t.notices.celebrationsHint}
@@ -36,12 +36,16 @@ async function Notices() {
           checked={account?.show_remembrances ?? false}
           save={setShowRemembrances}
         />
-      </AccountCard>
-      <AccountCard title={t.notices.outsideTitle}>
-        <InfoRow icon="calendar" tone="teal" title={t.notices.calendar} hint={t.notices.calendarHint} />
-        <InfoRow icon="mail" tone="violet" title={t.notices.email} hint={t.notices.emailHint} soon />
-        <InfoRow icon="bell" tone="violet" title={t.notices.push} hint={t.notices.pushHint} soon />
-      </AccountCard>
+      </AccountBlock>
+      <AccountBlock tone="accent" icon="bell" title={t.notices.outsideTitle}>
+        <InfoList
+          rows={[
+            { icon: "calendar", title: t.notices.calendar, hint: t.notices.calendarHint },
+            { icon: "mail", title: t.notices.email, hint: t.notices.emailHint, soon: true },
+            { icon: "devices", title: t.notices.push, hint: t.notices.pushHint, soon: true },
+          ]}
+        />
+      </AccountBlock>
     </>
   );
 }

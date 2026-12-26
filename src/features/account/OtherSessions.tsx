@@ -11,9 +11,9 @@ export function OtherSessions() {
   return (
     <ConfirmAction
       trigger={(open) => (
-        <Button variant="secondary" block="mobile" aria-haspopup="dialog" onClick={open}>
+        <Button variant="secondary" aria-haspopup="dialog" onClick={open}>
           <Icon name="logOut" />
-          {t.sessionsButton}
+          {t.sessionsConfirm}
         </Button>
       )}
       title={t.sessionsConfirmTitle}

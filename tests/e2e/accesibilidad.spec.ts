@@ -7,6 +7,7 @@ const pages = [
   { name: "Entrar", path: "/entrar" },
   { name: "Crear cuenta", path: "/crear-cuenta" },
   { name: "Recuperar contraseña", path: "/recuperar" },
+  { name: "Página que no existe", path: "/no-existe" },
   { name: "Confirmar enlace", path: "/auth/confirmar?token_hash=x&type=email" },
 ];
 

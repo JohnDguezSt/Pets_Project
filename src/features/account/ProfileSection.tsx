@@ -1,11 +1,10 @@
-import { appear } from "@/design-system/patterns";
+import { appear, Block } from "@/design-system/patterns";
 import { Avatar } from "@/features/shell/Account";
 import { getMessages } from "@/i18n";
 import { getMyAccount } from "@/server/account";
 import { getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import styles from "./Account.module.css";
-import { AccountCard } from "./AccountScreen";
 import { PhotoLink } from "./PhotoLink";
 import { ProfileForm } from "./ProfileForm";
 import { RemovePhoto } from "./RemovePhoto";
@@ -16,27 +15,23 @@ export async function ProfileSection({ returnTo }: { returnTo: string }) {
   const [account, timeZone] = await Promise.all([getMyAccount(user.id), getMyTimeZone(user.id)]);
   const t = getMessages().account;
   return (
-    <div className={appear}>
-      <AccountCard
-        title={
-          <>
-            <span className={styles.desktopOnly}>{t.sections.profile.title}</span>
-            <span className={styles.mobileOnly}>{t.profile.photoTitle}</span>
-          </>
-        }
-      >
-        <div className={styles.who}>
+    <>
+      <Block tone="tint" className={appear}>
+        <div className={styles.photo}>
           <Avatar name={account?.display_name} email={user.email} photoPath={account?.photo_path} className={styles.avatar} />
-          <div className={styles.whoText}>
-            <div className={styles.links}>
+          <div>
+            <h2 className={styles.photoTitle}>{t.profile.photoTitle}</h2>
+            <p className={styles.muted}>{t.profile.photoHint}</p>
+            <div className={styles.actions}>
               <PhotoLink hasPhoto={Boolean(account?.photo_path)} />
               {account?.photo_path ? <RemovePhoto /> : null}
             </div>
-            <p className={styles.muted}>{t.profile.photoHint}</p>
           </div>
         </div>
+      </Block>
+      <Block className={appear}>
         <ProfileForm name={account?.display_name ?? ""} timeZone={timeZone} email={user.email} />
-      </AccountCard>
-    </div>
+      </Block>
+    </>
   );
 }

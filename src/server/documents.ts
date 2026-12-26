@@ -10,7 +10,7 @@ export const DOCUMENT_BUCKET = "animal-documents";
 export const SHEET_FILES = ["hoja.webp", "miniatura.webp", "archivo.pdf"] as const;
 export type SheetFile = (typeof SHEET_FILES)[number];
 
-export type DocumentSheet = { id: string; isPdf: boolean; bytes: number };
+export type DocumentSheet = { id: string; isPdf: boolean; bytes: number; createdAt: string };
 export type AnimalDocument = {
   id: string;
   animalId: string;
@@ -29,7 +29,7 @@ export type AnimalDocument = {
 export const sheetUrl = (animalId: string, sheetId: string, file: SheetFile) => `/documentos/${animalId}/${sheetId}/${file}`;
 
 const COLUMNS =
-  "id, animal_id, kind, title, issued_on, issued_precision, provider, record_id, treatment_id, created_at, updated_at, files:animal_document_files(id, is_pdf, bytes, position)";
+  "id, animal_id, kind, title, issued_on, issued_precision, provider, record_id, treatment_id, created_at, updated_at, files:animal_document_files(id, is_pdf, bytes, position, created_at)";
 
 /** Documentos de un animal, del más reciente al más antiguo. RLS: solo su tutor vigente. */
 export async function listDocuments(animalId: string): Promise<AnimalDocument[]> {
@@ -57,7 +57,7 @@ export async function listDocuments(animalId: string): Promise<AnimalDocument[]>
       updatedAt: row.updated_at,
       sheets: row.files
         .toSorted((a, b) => a.position - b.position)
-        .map((file) => ({ id: file.id, isPdf: file.is_pdf, bytes: file.bytes })),
+        .map((file) => ({ id: file.id, isPdf: file.is_pdf, bytes: file.bytes, createdAt: file.created_at })),
     }))
     .toSorted((a, b) => dayOf(b).localeCompare(dayOf(a)));
 }

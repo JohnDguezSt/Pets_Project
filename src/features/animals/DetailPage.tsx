@@ -62,6 +62,8 @@ export function BigNumber({ value, children }: { value: string; children: ReactN
 export const detailKicker = styles.kicker;
 export const detailTitle = styles.title;
 export const detailText = styles.text;
+/** Aclaración con su icono, al pie del panel. */
+export const detailNote = styles.note;
 /** Bloques que se acomodan de dos en dos. */
 export const detailPair = styles.pair;
 /** Título y aclaración en un renglón. */

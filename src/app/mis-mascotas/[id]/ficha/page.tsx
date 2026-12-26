@@ -2,11 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn } from "@/domain/animals/age";
-import { appear } from "@/design-system/patterns";
-import { ScreenBar } from "@/features/animals/ScreenBar";
-import { FormLoading } from "@/features/forms/FormLoading";
+import { DetailLoading } from "@/features/animals/DetailPage";
 import { reportData } from "@/features/report/data";
-import styles from "@/features/report/Report.module.css";
 import { ReportMaker } from "@/features/report/ReportMaker";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -20,11 +17,11 @@ const t = getMessages().report;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
-/** Ficha para el veterinario: un PDF con lo importante, hecho en el dispositivo (maqueta del hito 4). */
+/** Ficha para el veterinario: un PDF con lo importante, hecho en el dispositivo (maqueta aprobada el 26 dic 2026). */
 export default function ReportScreen(props: PageProps<"/mis-mascotas/[id]/ficha">) {
   return (
-    <AppShell current="pets">
-      <Suspense fallback={<FormLoading />}>
+    <AppShell current="pets" tabBar>
+      <Suspense fallback={<DetailLoading />}>
         <Maker {...props} />
       </Suspense>
     </AppShell>
@@ -45,21 +42,16 @@ async function Maker({ params }: PageProps<"/mis-mascotas/[id]/ficha">) {
   if (!animal || !animal.canEdit) notFound();
 
   return (
-    <div className={`${styles.screen} ${appear}`}>
-      <ScreenBar back={{ href: `/mis-mascotas/${animal.id}?vista=documentos`, label: getMessages().documents.form.back }}>
-        {t.title}
-      </ScreenBar>
-      <ReportMaker
-        data={reportData({
-          animal,
-          records,
-          treatments,
-          documented: new Set(documents.flatMap((item) => item.recordId ?? [])),
-          today: todayIn(timeZone),
-        })}
-        myName={myName}
-        editHref={`/mis-mascotas/${animal.id}/editar`}
-      />
-    </div>
+    <ReportMaker
+      data={reportData({
+        animal,
+        records,
+        treatments,
+        documented: new Set(documents.flatMap((item) => item.recordId ?? [])),
+        today: todayIn(timeZone),
+      })}
+      myName={myName}
+      pet={{ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }}
+    />
   );
 }

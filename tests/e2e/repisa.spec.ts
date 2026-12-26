@@ -89,7 +89,8 @@ test.describe("con cuenta", () => {
     ]);
     await page.reload();
     const repisa = page.getByRole("list", { name: "En tu recuerdo" });
-    await expect(repisa.getByRole("link")).toHaveText(["Rocky", "Toby"]);
+    await expect(repisa.getByRole("link")).toHaveText(["Rocky", "Toby", "Agregar a alguien más"]);
+    await expect(page.getByText("El mejor compañero de caminatas.").filter({ visible: true })).toBeVisible();
     await expect(velas(page)).toHaveCount(2);
     // Quien fue adoptado va en su propia pared, no entre los recuerdos.
     await expect(boton(page, "Adoptados · 1")).toHaveAttribute("aria-pressed", "false");
@@ -97,8 +98,9 @@ test.describe("con cuenta", () => {
     await sinViolaciones(page);
     await sinDesborde(page);
 
+    // En el teléfono, dos por repisa: sin velas ni palabras.
     await page.setViewportSize(TELEFONO);
-    await expect(velas(page)).toHaveCount(2);
+    await expect(velas(page)).toHaveCount(0);
     await sinViolaciones(page);
     await sinDesborde(page);
     // Tocar el marco, no solo el nombre, abre su recuerdo.
@@ -151,7 +153,8 @@ test.describe("con cuenta", () => {
     await sembrar(correo, [{ nombre: "Kiwi", adoptada: true }]);
     await page.goto("/mis-mascotas/anteriores");
     await expect(boton(page, "Adoptados · 1")).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("list", { name: "Adoptados" }).getByText(/^Adoptad[oa]$/)).toHaveCount(1);
+    await expect(page.getByRole("region", { name: "Adoptados" }).getByRole("img", { name: /^Adoptad[oa]$/ })).toHaveCount(1);
+    await expect(boton(page, "Volvió conmigo: Kiwi")).toBeVisible();
     await expect(page.getByText(/^En su nuevo hogar desde el /).filter({ visible: true })).toBeVisible();
     await sinViolaciones(page);
     await sinDesborde(page);
@@ -168,6 +171,9 @@ test.describe("con cuenta", () => {
       await sinViolaciones(page);
       await sinDesborde(page);
     }
+    // Tocar su foto abre la ventana con su ficha y «Volvió conmigo».
+    await page.getByRole("button", { name: /Kiwi/ }).click();
+    await sinViolaciones(page);
     await boton(page, "Volvió conmigo: Kiwi").click();
     await expect(page.getByText("Kiwi volvió a Mis mascotas").filter({ visible: true })).toBeVisible();
 
@@ -179,8 +185,9 @@ test.describe("con cuenta", () => {
     await sinDesborde(page);
     await sinViolaciones(page);
     await page.getByRole("searchbox", { name: "Buscar por nombre" }).filter({ visible: true }).fill("nala");
-    await expect(enlace(page, "Ver su ficha: Thor")).toHaveCount(0);
-    await enlace(page, "Ver su ficha: Nala").click();
+    await expect(page.getByRole("button", { name: /Thor/ })).toHaveCount(0);
+    await page.getByRole("button", { name: /Nala/ }).click();
+    await enlace(page, "Ver su ficha").click();
     await expect(page.getByText("Nala fue adoptado y está en su nuevo hogar").filter({ visible: true })).toBeVisible();
     await enlace(page, "Volver a Recuerdos").click();
     await expect(boton(page, "Adoptados · 10")).toHaveAttribute("aria-pressed", "true");

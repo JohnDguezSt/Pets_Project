@@ -153,13 +153,13 @@ test("eliminar la cuenta: pide contraseña y la palabra, y no queda nada", async
   const foto = (await page.goto(`/mis-mascotas/${id}`), await page.locator('main img[src^="/fotos/"]').filter({ visible: true }).first().getAttribute("src"))!;
 
   await page.goto("/cuenta/datos");
-  await page.getByRole("link", { name: "Eliminar mi cuenta" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Eliminar tu cuenta" })).toBeVisible();
+  await boton(page, "Eliminar mi cuenta").click();
+  await expect(page.getByRole("dialog", { name: "¿Eliminar tu cuenta?" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "1 foto y 1 documento" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: /^1 mascota$/ })).toBeVisible();
   await sinViolaciones(page);
 
-  const eliminar = boton(page, "Eliminar para siempre");
+  const eliminar = boton(page, "Eliminar cuenta");
   await expect(eliminar).toHaveAttribute("aria-disabled", "true");
   // Tocarlo antes de tiempo dice qué falta.
   await campo(page, "Tu contraseña").fill("no es esta contraseña");

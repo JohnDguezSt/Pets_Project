@@ -18,7 +18,9 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
     <AuthPage
       title={t.welcome}
       intro={t.welcomeIntro}
-      centered
+      art={["cat", "dog"]}
+      back={{ href: "/", label: t.back }}
+      form={{ icon: "user", title: t.title }}
       footer={
         <>
           {t.noAccount} <Link href="/crear-cuenta">{t.createAccount}</Link>
@@ -37,9 +39,9 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
           }
         />
       </Stack>
-      <p className={styles.center}>
-        <Link href="/recuperar">{t.forgot}</Link>
-      </p>
+      <Link href="/recuperar" className={styles.link}>
+        {t.forgot}
+      </Link>
     </AuthPage>
   );
 }

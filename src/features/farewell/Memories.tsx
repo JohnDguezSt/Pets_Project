@@ -1,14 +1,12 @@
 "use client";
 
 import { type ReactNode, startTransition, useState } from "react";
-import { Icon } from "@/design-system/icons";
 import { Carved, Chips, ScreenMotion } from "@/design-system/patterns";
-import { ButtonLink } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
-import { AdoptedWall } from "./AdoptedWall";
+import { HungPhotos, NoAdopted, OneAdopted, Skirting } from "./AdoptedWall";
 import { NameSearch } from "./NameSearch";
-import { type Adopted, byName, byYear, MANY_FROM, type Remembered, type Room } from "./past";
-import { MemoriesBand, NoOne, Shelf } from "./Shelf";
+import { type Adopted, byName, byYear, MANY_FROM, type Remembered, type Room, SHELF_MAX } from "./past";
+import { EmptyShelf, MemoriesBand, OneShelf, Shelves } from "./Shelf";
 import styles from "./Shelf.module.css";
 
 const ALL = "*";
@@ -16,8 +14,9 @@ const ALL = "*";
 const UNDATED = "sin-fecha";
 
 /**
- * «Recuerdos» (maqueta aprobada el 25 dic 2026): la repisa de quienes
- * fallecieron y la pared de quienes fueron adoptados, cada una en su pestaña.
+ * «Recuerdos»: la repisa grande de quienes fallecieron y las fotos colgadas de
+ * quienes fueron adoptados (la vista del 24 dic 2026, con los bloques del
+ * diseño nuevo), cada una en su pestaña.
  * Con muchos (refugios, hogares temporales) van por año, con buscador.
  */
 export function Memories({ remembered, adopted, start }: { remembered: readonly Remembered[]; adopted: readonly Adopted[]; start: Room }) {
@@ -35,6 +34,30 @@ export function Memories({ remembered, adopted, start }: { remembered: readonly 
     </button>
   );
 
+  const [pet] = remembered;
+  const shelf = !pet ? (
+    <EmptyShelf />
+  ) : remembered.length === 1 ? (
+    <OneShelf pet={pet} />
+  ) : (
+    <ByYear items={remembered} label={t.remembered} show={(pets, label, small) => <Shelves pets={pets} label={label} small={small} />} />
+  );
+  const [gone] = adopted;
+  const wall = (
+    <>
+      {!gone ? (
+        <NoAdopted />
+      ) : adopted.length === 1 ? (
+        <OneAdopted pet={gone} />
+      ) : (
+        <ByYear items={adopted} label={t.adopted} show={(pets, label, small) => <HungPhotos pets={pets} label={label} small={small} />} />
+      )}
+      <Skirting />
+    </>
+  );
+  // La luz de las velas sobre la pared, cuando es una sola repisa.
+  const glow = room === "remembered" && remembered.length <= SHELF_MAX;
+
   return (
     <>
       <MemoriesBand />
@@ -44,36 +67,8 @@ export function Memories({ remembered, adopted, start }: { remembered: readonly 
           {tab("adopted", t.adopted, adopted.length)}
         </div>
         <ScreenMotion key={room} calm>
-          <div className={styles.body}>
-            {room === "remembered" ? (
-              remembered.length === 0 ? (
-                <NoOne title={t.emptyTitle} text={t.emptyText}>
-                  <ButtonLink href="/mis-mascotas/anteriores/agregar">
-                    <Icon name="plus" />
-                    {t.addFirst}
-                  </ButtonLink>
-                </NoOne>
-              ) : (
-                <>
-                  <ByYear items={remembered} show={(pets, label) => <Shelf pets={pets} label={label} />} label={t.remembered} grid />
-                  {remembered.some((pet) => pet.altar?.lit) ? (
-                    <p className={styles.lit}>
-                      <Icon name="flame" />
-                      {t.candlesLit}
-                    </p>
-                  ) : null}
-                </>
-              )
-            ) : adopted.length === 0 ? (
-              <NoOne title={t.noAdoptedTitle} text={t.noAdoptedText}>
-                <ButtonLink href="/mis-mascotas">{t.noAdoptedAction}</ButtonLink>
-              </NoOne>
-            ) : (
-              <>
-                <p className={styles.intro}>{t.adoptedIntro}</p>
-                <ByYear items={adopted} show={(pets, label) => <AdoptedWall pets={pets} label={label} />} label={t.adopted} />
-              </>
-            )}
+          <div className={styles.body} data-glow={glow || undefined}>
+            {room === "adopted" ? wall : shelf}
           </div>
         </ScreenMotion>
       </Carved>
@@ -86,18 +81,15 @@ function ByYear<T extends { name: string; year: string | null }>({
   items,
   show,
   label,
-  grid = false,
 }: {
   items: readonly T[];
-  show: (items: readonly T[], label: string) => ReactNode;
+  show: (items: readonly T[], label: string, small: boolean) => ReactNode;
   label: string;
-  /** Los años con pocos se acomodan uno junto al otro. */
-  grid?: boolean;
 }) {
   const t = getMessages().farewell.past;
   const [query, setQuery] = useState("");
   const [year, setYear] = useState(ALL);
-  if (items.length < MANY_FROM) return show(items, label);
+  if (items.length < MANY_FROM) return show(items, label, false);
 
   const found = byName(items, query);
   const groups = byYear(found).filter((group) => year === ALL || (group.year ?? UNDATED) === year);
@@ -125,11 +117,11 @@ function ByYear<T extends { name: string; year: string | null }>({
           {t.noneFound}
         </p>
       ) : (
-        <div className={styles.yearGroups} data-grid={grid || undefined}>
+        <div className={styles.yearGroups}>
           {groups.map((group) => (
-            <section key={group.year ?? UNDATED} className={styles.year} data-many={group.items.length > 1 || undefined}>
+            <section key={group.year ?? UNDATED} className={styles.year}>
               <h2 className={styles.yearTitle}>{group.year ?? t.noDate}</h2>
-              {show(group.items, group.year ?? t.noDate)}
+              {show(group.items, group.year ?? t.noDate, true)}
             </section>
           ))}
         </div>

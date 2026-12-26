@@ -1,22 +1,24 @@
 @layer components {
   .text {
+    padding-inline: var(--space-2);
     color: var(--color-text-secondary);
     font-weight: var(--font-weight-semibold);
   }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(46%, 9.375rem), 1fr));
     gap: var(--space-3);
   }
 
   .option {
     display: grid;
-    gap: var(--space-2);
-    padding: var(--space-2);
-    border: var(--border-width-thick) solid var(--color-block-line);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
+    gap: var(--space-3);
+    justify-items: center;
+    padding: 1.125rem var(--space-3) var(--space-3-5);
+    border: 0.1563rem solid transparent;
+    border-radius: 2.5rem;
+    background-color: var(--color-row);
     color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--font-size-16);
@@ -27,56 +29,50 @@
       scale var(--motion-press) var(--easing-standard);
   }
 
+  @media (hover: hover) {
+    .option:hover {
+      border-color: var(--color-tint-strong);
+    }
+  }
+
   .option[aria-pressed="true"] {
-    border-color: var(--color-text-primary);
+    border-color: var(--color-action-primary-bg);
   }
 
-  /* Una miniatura de la app: menú, contenedor de mascotas y acento. */
-  .sample {
-    position: relative;
-    display: block;
-    block-size: 5rem;
-    overflow: hidden;
-    border-radius: var(--radius-panel);
-    background-color: var(--color-surface-page);
+  /* Un círculo dividido en tres partes iguales, separadas por una línea del color del fondo. */
+  .wheel {
+    inline-size: min(100%, 6.5rem);
+    aspect-ratio: 1;
+    border-radius: var(--radius-pill);
+    background-image: conic-gradient(
+      var(--color-row) 0 1.2%,
+      var(--theme-panel) 1.2% 32.1%,
+      var(--color-row) 32.1% 34.5%,
+      var(--theme-menu) 34.5% 65.5%,
+      var(--color-row) 65.5% 67.9%,
+      var(--theme-accent) 67.9% 98.8%,
+      var(--color-row) 98.8%
+    );
+    transition: scale var(--motion-indicator) var(--easing-standard);
   }
 
-  .sample > span {
-    position: absolute;
-    border-radius: var(--space-3);
-  }
-
-  .sample > [data-part="menu"] {
-    inset: var(--space-2) auto var(--space-2) var(--space-2);
-    inline-size: 22%;
-    background-color: var(--theme-menu);
-  }
-
-  .sample > [data-part="panel"] {
-    inset: 1.5rem var(--space-2) var(--space-2) calc(22% + 1rem);
-    background-color: var(--theme-panel);
-  }
-
-  .sample > [data-part="accent"] {
-    inset-block-start: var(--space-2);
-    inset-inline-end: var(--space-2);
-    inline-size: 2.25rem;
-    block-size: 2rem;
-    border: 0.1875rem solid var(--color-surface-page);
-    border-radius: 58% 42% 55% 45% / 52% 60% 40% 48%;
-    background-color: var(--theme-accent);
+  .option[aria-pressed="true"] .wheel {
+    scale: 1.06;
   }
 
   .name {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    justify-content: space-between;
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
     min-block-size: 1.75rem;
-    padding-inline: var(--space-1);
+    padding-inline: 1.75rem;
   }
 
   .mark {
+    position: absolute;
+    inset-inline-end: var(--space-1);
+    color: var(--color-action-primary-bg);
     opacity: 0;
     scale: var(--motion-scale-from);
     transition:

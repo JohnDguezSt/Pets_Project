@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loading, Skeleton } from "@/design-system/patterns";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { candlesLit, FLOWERS } from "@/domain/animals/altar";
+import { candlesLit } from "@/domain/animals/altar";
 import { lifeYears } from "@/domain/animals/remembrance";
 import { speciesIcon } from "@/features/animals/species-icon";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
@@ -60,11 +60,8 @@ const toRemembered = (animal: PastAnimal, now: Date): Remembered => ({
   years: lifeYears(animal.birthDate, animal.deceasedOn),
   year: animal.deceasedOn?.slice(0, 4) ?? null,
   lived: livedText(animal),
-  altar: animal.altar && {
-    candles: animal.altar.candles,
-    lit: animal.altar.candles > 0 && candlesLit(animal.altar.litAt, now),
-    flowers: FLOWERS.find((flower) => flower === animal.altar?.flowers) ?? null,
-  },
+  words: animal.farewellWords,
+  candles: animal.candles && { count: animal.candles.count, lit: candlesLit(animal.candles.litAt, now) },
 });
 
 function toAdopted(animal: PastAnimal, timeZone: string): Adopted {
@@ -72,7 +69,9 @@ function toAdopted(animal: PastAnimal, timeZone: string): Adopted {
   return {
     ...pictureOf(animal),
     them: themOf(animal),
-    since: day && formatRecordDate(day, "day", "short"),
+    // «nov 2026»: cabe en el sello.
+    since: day && formatRecordDate(day, "day", "short").replace(/^\d+ /, ""),
+    sinceDay: day && formatRecordDate(day, "day"),
     year: day?.slice(0, 4) ?? null,
   };
 }

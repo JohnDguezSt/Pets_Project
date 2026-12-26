@@ -27,7 +27,7 @@ function fieldErrors(error: z.ZodError): AuthFormState["fieldErrors"] {
   const result: NonNullable<AuthFormState["fieldErrors"]> = {};
   for (const issue of error.issues) {
     const field = issue.path[0];
-    if ((field === "email" || field === "password") && !result[field]) {
+    if ((field === "email" || field === "password" || field === "confirm") && !result[field]) {
       result[field] = issue.message;
     }
   }
@@ -69,6 +69,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   const parsed = signUpSchema.safeParse({
     email,
     password: text(formData, "password"),
+    confirm: text(formData, "confirm"),
     timeZone: text(formData, "time_zone") || undefined,
   });
   if (!parsed.success) {
@@ -91,7 +92,23 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   }
 
   // Mismo mensaje exista o no la cuenta: no revela qué correos están registrados.
-  return { status: "success", message: t.signUp.sent };
+  return { status: "success", message: t.signUp.sent, values: { email: parsed.data.email } };
+}
+
+/** «Envíalo otra vez». Responde igual exista o no la cuenta, salvo que se hayan pedido demasiados. */
+export async function resendConfirmation(email: string): Promise<{ ok: boolean; message: string }> {
+  const parsed = resetRequestSchema.safeParse({ email });
+  if (!parsed.success) return { ok: false, message: t.errors.unexpected };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: `${await requestOrigin()}/auth/confirmar?tipo=alta` },
+  });
+  if (error?.code === "over_email_send_rate_limit" || error?.code === "over_request_rate_limit") {
+    return { ok: false, message: t.errors.rateLimited };
+  }
+  return { ok: true, message: t.signUp.resent };
 }
 
 export async function requestPasswordReset(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -144,7 +161,7 @@ export async function confirmEmailLink(_prev: AuthFormState, formData: FormData)
 }
 
 export async function updatePassword(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const parsed = newPasswordSchema.safeParse({ password: text(formData, "password") });
+  const parsed = newPasswordSchema.safeParse({ password: text(formData, "password"), confirm: text(formData, "confirm") });
   if (!parsed.success) {
     return { status: "error", message: t.errors.formTitle, fieldErrors: fieldErrors(parsed.error) };
   }

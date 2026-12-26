@@ -41,6 +41,15 @@ export async function recordWeightHere(
   return save(animalId, "weight", prev, formData, `/mis-mascotas/${encodeURIComponent(animalId)}/peso?aviso=peso`);
 }
 
+/** La vacuna que se anota desde la pantalla Cartilla: se queda ahí. */
+export async function recordVaccineHere(
+  animalId: string,
+  prev: HealthFormState,
+  formData: FormData,
+): Promise<HealthFormState> {
+  return save(animalId, "vaccine", prev, formData, `/mis-mascotas/${encodeURIComponent(animalId)}/cartilla?aviso=vacuna`);
+}
+
 async function save(
   animalId: string,
   kind: HealthKind,

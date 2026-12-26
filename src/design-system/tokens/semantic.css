@@ -66,8 +66,7 @@
     /* Radios de los bloques y de las fotos en arco */
     --radius-block: 2.75rem;
     --radius-row: 2.125rem;
-    --radius-photo-arch: 46% 46% 1.875rem 1.875rem / 40% 40% 1.875rem 1.875rem;
-    --radius-photo-arch-wide: 5rem 5rem 1.875rem 1.875rem;
+    --radius-photo: 1.875rem;
 
     /* Texto */
     --color-text-primary: var(--color-night-900);
@@ -79,7 +78,6 @@
     /* Marca [PROVISIONAL] (R24-1): sigue la combinación de colores que elige cada persona */
     --color-brand-primary: var(--theme-action);
     --color-brand-on-primary: var(--color-ink-0);
-    --color-brand-mark: var(--color-amber-400); /* huella del logotipo, sobre tinta */
 
     /* Acciones: cada estado es un color sólido propio */
     --color-action-primary-bg: var(--theme-action);
@@ -147,14 +145,21 @@
     --color-memory-deep: var(--color-night-700);
     --color-memory-text: var(--color-ink-0);
     --color-altar-wall: var(--color-night-850); /* pared del altar */
+    --color-altar-glow-far: var(--color-night-820); /* luz sobre la pared, de lejos a cerca */
+    --color-altar-glow-mid: var(--color-night-780);
+    --color-altar-glow-near: var(--color-night-740);
     --color-altar-frame: var(--color-wood-500);
     --color-altar-frame-mat: var(--color-wood-200);
     --color-altar-ledge: var(--color-violet-350); /* canto de la repisa */
     --color-altar-cloth: var(--color-violet-700);
+    --color-altar-trim: var(--color-amber-400);
+    --color-altar-years: var(--color-amber-100);
     --color-adopted-bg: var(--color-blue-650); /* bloque de adoptados */
     --color-adopted-soft: var(--color-blue-150);
     --color-adopted-wall: var(--color-blue-200); /* pared de adoptados */
     --color-adopted-ink-hover: var(--color-blue-800);
+    --color-adopted-panel: var(--color-blue-600); /* zócalo */
+    --color-adopted-peg: var(--color-wood-500);
     --color-confetti-1: var(--color-amber-400);
     --color-confetti-2: var(--color-teal-400);
     --color-confetti-3: var(--color-violet-250);
@@ -365,11 +370,7 @@
     --motion-step-out: var(--duration-160);
     --motion-pop: var(--duration-600);
     --motion-pop-wait-photo: var(--duration-120);
-    --motion-pop-wait-badge: var(--duration-300);
-    --motion-pop-wait-seal: var(--duration-450);
     --motion-flash: var(--duration-450);
-    --motion-twinkle: var(--duration-1700);
-    --motion-seal-turn: var(--duration-26000);
     --easing-celebrate: var(--easing-pop);
     --motion-pop-from: 0.3;
     --motion-party-leave: 0.9;
@@ -439,51 +440,6 @@
 
     background-color: var(--color-surface-page);
     color: var(--color-text-primary);
-  }
-
-  /*
-   * Tinta solo en móvil y tableta: entrar y crear cuenta son de tinta en el
-   * teléfono, y en escritorio el formulario pasa a una tarjeta blanca junto a
-   * un panel de tinta. Mismos valores que .toneInk: si cambias uno, cambia
-   * el otro.
-   */
-  @media (width < 64rem) {
-    .toneInkCompact {
-      color-scheme: dark;
-
-      --color-surface-page: var(--color-night-900);
-      --color-surface-card: var(--color-night-800);
-      --color-surface-raised: var(--color-night-800);
-      --color-surface-sunken: var(--color-night-750);
-      --color-surface-overlay: var(--color-night-800);
-      --color-text-primary: var(--color-night-50);
-      --color-text-secondary: var(--color-night-300);
-      --color-text-muted: var(--color-night-300);
-      --color-text-link: var(--color-violet-250);
-      --color-action-secondary-bg: var(--color-night-800);
-      --color-action-secondary-bg-hover: var(--color-night-750);
-      --color-action-secondary-text: var(--color-night-50);
-      --color-action-disabled-bg: var(--color-night-700);
-      --color-action-disabled-text: var(--color-night-300);
-      --color-border-subtle: var(--color-night-700);
-      --color-border-strong: var(--color-night-500);
-      --color-future-bg: var(--color-night-750);
-      --color-future-text: var(--color-night-300);
-      --color-future-border: var(--color-night-500);
-      --color-field-error-text: var(--color-red-300);
-      --color-field-error-border: var(--color-red-300);
-      --focus-ring-color: var(--color-blue-300);
-      --color-option-hover-bg: var(--color-night-750);
-      --color-option-active-bg: var(--color-night-700);
-      --color-option-selected-text: var(--color-violet-250);
-      --color-option-disabled-text: var(--color-night-500);
-      --color-scrollbar-thumb: var(--color-night-600);
-      --color-scrollbar-thumb-hover: var(--color-night-500);
-      --shadow-popover: 0 var(--space-1-5) 0 var(--color-border-subtle);
-
-      background-color: var(--color-surface-page);
-      color: var(--color-text-primary);
-    }
   }
 
   /* Densidad compacta: expediente, historial, organizaciones (doc. 20 §11) */

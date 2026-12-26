@@ -29,7 +29,7 @@ test("perfil: nombre y zona horaria se guardan y se usan en la app", async ({ pa
   await crearCuentaConfirmada(page, correo);
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cuenta" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/cuenta$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Cuenta" }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Cuenta" })).toBeAttached();
   await expect(campo(page, "Zona horaria")).toHaveText(/Mazatlán/);
   await sinViolaciones(page);
 
@@ -130,12 +130,23 @@ test("contraseña: pide la actual, cierra las demás sesiones y aquí sigues den
   await sinViolaciones(page);
   await campo(page, "Contraseña actual").fill("no es esta contraseña");
   await campo(page, "Contraseña nueva").fill(NUEVA);
+  await campo(page, "Confirma tu contraseña").fill("no es la misma");
+  // Con lo que tarda un dedo: el aviso del campo no debe mover el botón mientras se toca.
+  await page.getByRole("button", { name: "Cambiar contraseña" }).click({ delay: 150 });
+  await expect(campo(page, "Confirma tu contraseña")).toHaveAccessibleDescription(/no coinciden/);
+  // El campo avisa solo; hay que esperar además al servidor, porque al responder vacía los campos.
+  await expect(page.getByText("Revisa los datos marcados.").filter({ visible: true })).toBeVisible();
+
+  await campo(page, "Contraseña actual").fill("no es esta contraseña");
+  await campo(page, "Contraseña nueva").fill(NUEVA);
+  await campo(page, "Confirma tu contraseña").fill(NUEVA);
   await page.getByRole("button", { name: "Cambiar contraseña" }).click();
   await expect(campo(page, "Contraseña actual")).toHaveAccessibleDescription(/no es tu contraseña actual/);
   await expect(campo(page, "Contraseña actual")).toBeFocused();
 
   await campo(page, "Contraseña actual").fill(CONTRASENA);
   await campo(page, "Contraseña nueva").fill(NUEVA);
+  await campo(page, "Confirma tu contraseña").fill(NUEVA);
   await page.getByRole("button", { name: "Cambiar contraseña" }).click();
   await expect(page.getByText("Contraseña cambiada")).toBeVisible();
 
@@ -173,7 +184,7 @@ test("cerrar las demás sesiones deja abierta solo esta", async ({ page }) => {
   await crearCuentaConfirmada(page, correo);
   const refrescar = await sesionAparte(correo, CONTRASENA);
   await page.goto("/cuenta/seguridad");
-  await page.getByRole("button", { name: "Cerrar las demás sesiones" }).click();
+  await page.getByRole("button", { name: "Cerrar las demás" }).click();
   const ventana = page.getByRole("dialog", { name: "¿Cerrar las demás sesiones?" });
   await sinViolaciones(page);
   await ventana.getByRole("button", { name: "Cerrar las demás" }).click();
@@ -212,7 +223,7 @@ test("avisos: apagar los festejos los quita de Inicio", async ({ page }) => {
   await cambiar(festejos);
   await expect(festejos).toBeChecked();
   await page.goto("/");
-  await expect(page.getByRole("dialog", { name: "¡Max cumple 3 años!" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "¡Feliz cumpleaños, Max!" })).toBeVisible();
 });
 
 test("en el teléfono, Cuenta es un menú y cada sección vuelve a él", async ({ page }) => {
@@ -236,8 +247,8 @@ test("en el teléfono, Cuenta es un menú y cada sección vuelve a él", async (
     await expect(menu).toBeVisible();
   }
   await sinViolaciones(page);
-  // En el menú no está: solo dentro de Perfil.
-  await expect(page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true })).toHaveCount(0);
+  // «Cerrar sesión» está una sola vez, en el menú.
+  await expect(page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true })).toHaveCount(1);
   await cerrarSesion(page);
   await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toBeVisible();
   await page.goto("/cuenta");

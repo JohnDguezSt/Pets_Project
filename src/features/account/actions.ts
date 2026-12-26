@@ -101,11 +101,14 @@ export async function changePassword(_prev: PasswordFormState, formData: FormDat
   const user = await requireUser("/cuenta/seguridad");
   const current = String(formData.get("current") ?? "");
   const next = newPassword.safeParse(formData.get("password"));
+  const confirm = String(formData.get("confirm") ?? "");
   const fieldErrors: PasswordFormState["fieldErrors"] = {};
   if (!current) fieldErrors.current = getMessages().auth.validation.passwordRequired;
   if (!next.success) fieldErrors.password = next.error.issues[0]?.message;
   else if (next.data === current) fieldErrors.password = getMessages().auth.errors.samePassword;
-  if (!next.success || fieldErrors.current || fieldErrors.password) {
+  if (!confirm) fieldErrors.confirm = getMessages().auth.validation.confirmRequired;
+  else if (next.success && next.data !== confirm) fieldErrors.confirm = getMessages().auth.validation.passwordsDiffer;
+  if (!next.success || Object.keys(fieldErrors).length > 0) {
     return { status: "error", message: formTitle, fieldErrors };
   }
   if (!user.email) return { status: "error", message: t.unexpected };
@@ -135,9 +138,9 @@ export async function closeOtherSessions(): Promise<ActionError> {
   return error ? t.security.sessionsFailed : null;
 }
 
-/** «Eliminar para siempre». Pide la contraseña y la palabra; al terminar ya no hay sesión. */
+/** «Eliminar cuenta». Pide la contraseña y la palabra; al terminar ya no hay sesión. */
 export async function deleteAccount(_prev: DeletionFormState, formData: FormData): Promise<DeletionFormState> {
-  const user = await requireUser("/cuenta/datos/eliminar");
+  const user = await requireUser("/cuenta/datos");
   const password = String(formData.get("password") ?? "");
   const word = String(formData.get("word") ?? "").trim().toUpperCase();
   const fieldErrors: DeletionFormState["fieldErrors"] = {};

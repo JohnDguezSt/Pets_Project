@@ -7,12 +7,25 @@ import { restoreAnimal } from "./actions";
 import { useChange } from "./useChange";
 
 /** «Volvió conmigo»: quien fue adoptado regresa a Mis mascotas con todo. */
-export function RestoreButton({ animalId, name, size, className }: { animalId: string; name: string; size?: "sm"; className?: string }) {
+export function RestoreButton({
+  animalId,
+  name,
+  variant,
+  size,
+  className,
+}: {
+  animalId: string;
+  name: string;
+  variant?: "ghost";
+  size?: "sm";
+  className?: string;
+}) {
   const t = getMessages().farewell;
   const { change, pending, error } = useChange();
   return (
     <>
       <Button
+        variant={variant}
         size={size}
         className={className}
         aria-label={pending ? undefined : `${t.past.cameBack}: ${name}`}

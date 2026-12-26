@@ -1,20 +1,19 @@
-import { ButtonLink } from "@/design-system/primitives";
-import { AppShell } from "@/features/shell/AppShell";
+import { FormLink } from "@/features/forms/FormShell";
+import { Hero, heroActions, OutsidePage } from "@/features/outside/OutsidePage";
 import { getMessages } from "@/i18n";
-import styles from "./not-found.module.css";
 
 /** Igual si el animal no existe o si no es de la persona: no se revela cuál de las dos. */
 export default function AnimalNotFound() {
   const t = getMessages().animalProfile;
   return (
-    <AppShell current="pets" tabBar>
-      <div className={styles.box}>
-        <h1 className={styles.title}>{t.notFoundTitle}</h1>
-        <p className={styles.text}>{t.notFound}</p>
-        <ButtonLink href="/mis-mascotas" variant="secondary">
-          {t.back}
-        </ButtonLink>
-      </div>
-    </AppShell>
+    <OutsidePage kind="notice">
+      <Hero art={["dog", "pawPrint"]} title={t.notFoundTitle} text={t.notFound}>
+        <div className={heroActions}>
+          <FormLink look="solid" href="/mis-mascotas">
+            {getMessages().lost.pets}
+          </FormLink>
+        </div>
+      </Hero>
+    </OutsidePage>
   );
 }
