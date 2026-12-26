@@ -5,23 +5,23 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.1875rem;
-    inline-size: min(100%, 17.5rem);
+    inline-size: min(100%, var(--photo, 17.5rem));
     margin-inline: auto;
     padding: var(--space-3-5) var(--space-3-5) 1.375rem;
-    border-radius: 2.875rem;
+    border-radius: var(--round, 2.875rem);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
     text-align: start;
   }
 
   .photo {
-    --icon-size: 4.5rem;
+    --icon-size: 30%;
 
     display: grid;
     place-items: center;
     overflow: hidden;
     aspect-ratio: 1;
-    border-radius: 2.125rem;
+    border-radius: calc(var(--round, 2.875rem) - 0.75rem);
     background-color: var(--color-highlight-soft);
   }
 
@@ -58,27 +58,24 @@
 
   /* Sobre la esquina de la foto. */
   .seal {
-    --seal: 5.5rem;
-
     position: absolute;
-    inset-block-end: calc(-0.12 * var(--seal));
-    inset-inline-end: -1.375rem;
-    inline-size: var(--seal);
-    block-size: var(--seal);
+    inset-block-end: -4%;
+    inset-inline-end: -9%;
+    inline-size: min(5.5rem, 56%);
+    aspect-ratio: 1;
     font-family: var(--font-display);
     rotate: -13deg;
   }
 
   @media (width >= 64rem) {
     .seal {
-      --seal: 8rem;
-
-      inset-block-end: calc(-0.25 * var(--seal));
-      inset-inline-end: -2.25rem;
+      inset-block-end: -12.5%;
+      inset-inline-end: -14%;
+      inline-size: min(8rem, 50%);
     }
 
     .name {
-      padding-inline-end: 5rem;
+      padding-inline-end: 30%;
     }
   }
 }

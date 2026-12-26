@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { Icon } from "@/design-system/icons";
 import { Carved, CarvedBlob } from "@/design-system/patterns";
-import { Bouquet } from "@/features/altar/drawings";
+import { ButtonLink } from "@/design-system/primitives";
+import { LightCandles } from "@/features/altar/LightCandles";
 import { ShelfCandle } from "@/features/altar/ShelfCandle";
 import { getMessages } from "@/i18n";
-import type { Remembered } from "./past";
+import { type Remembered, SHELF_MAX } from "./past";
 import styles from "./Shelf.module.css";
 
 const ADD = "/mis-mascotas/anteriores/agregar";
@@ -37,60 +37,124 @@ export function MemoriesBand() {
   );
 }
 
-/** Lo que hay de un lado del marco: una vela de su altar o sus flores. Sin altar, nada. */
-function Side({ pet, index }: { pet: Remembered; index: number }) {
-  const { altar } = pet;
-  if (index === 1 && altar?.flowers) {
-    return (
-      <svg className={styles.flowers} viewBox="-40 -100 80 100" aria-hidden="true">
-        <Bouquet flower={altar.flowers} />
-      </svg>
-    );
-  }
-  if (!altar || altar.candles <= index) return null;
-  return <ShelfCandle height={index === 0 ? 46 : 34} lit={altar.lit} beat={index} className={styles.candle} />;
-}
-
-/** Cada quien en su marco, sobre la repisa. */
-export function Shelf({ pets, label }: { pets: readonly Remembered[]; label: string }) {
+function Frame({ pet, sizes }: { pet: Remembered; sizes: string }) {
   return (
-    <ul role="list" aria-label={label} className={styles.shelf} data-few={pets.length < 3 || undefined}>
-      {pets.map((pet) => {
-        const dates = [pet.years, pet.lived].filter(Boolean).join(" · ");
-        return (
-          <li key={pet.id} className={styles.place}>
-            <span className={styles.stand}>
-              <Side pet={pet} index={0} />
-              <span className={styles.frame}>
-                {pet.photo ? (
-                  // La foto ya viene en su tamaño y con caché propia (/fotos).
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={pet.photo} srcSet={pet.photoLarge ? `${pet.photo} 320w, ${pet.photoLarge} 1200w` : undefined} sizes="15rem" alt="" loading="lazy" />
-                ) : (
-                  <Icon name={pet.icon} />
-                )}
-              </span>
-              <Side pet={pet} index={1} />
-            </span>
-            <span className={styles.ledge} aria-hidden="true" />
-            <Link href={`/mis-mascotas/${pet.id}`} className={styles.name}>
-              {pet.name}
-            </Link>
-            {dates ? <span className={styles.years}>{dates}</span> : null}
-          </li>
-        );
-      })}
-    </ul>
+    <span className={styles.frame}>
+      {pet.photo ? (
+        // La foto ya viene en su tamaño y con caché propia (/fotos).
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={pet.photo} srcSet={pet.photoLarge ? `${pet.photo} 320w, ${pet.photoLarge} 1200w` : undefined} sizes={sizes} alt="" loading="lazy" />
+      ) : (
+        <Icon name={pet.icon} />
+      )}
+    </span>
   );
 }
 
-/** Todavía nadie: qué va aquí y cómo empezar. */
-export function NoOne({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+const HEIGHTS = [64, 96, 104, 60];
+
+/** Las velas de su altar. Sin altar no se dibuja ninguna. */
+function Candles({ pet, from, to }: { pet: Remembered; from: number; to: number }) {
+  if (!pet.candles) return null;
+  const { count, lit } = pet.candles;
+  const heights = HEIGHTS.slice(from, Math.min(to, count));
+  if (heights.length === 0) return null;
   return (
-    <div className={styles.empty}>
-      <b>{title}</b>
-      {text}
-      {children}
+    <span className={styles.candles}>
+      {heights.map((height, index) => (
+        <ShelfCandle key={height} height={height} lit={lit} beat={from + index} className={styles.candle} />
+      ))}
+    </span>
+  );
+}
+
+/** Repisas de lado a lado. Hasta tres, en escritorio, son una sola repisa grande con sus velas y sus palabras. */
+export function Shelves({ pets, label, small = false }: { pets: readonly Remembered[]; label: string; small?: boolean }) {
+  const t = getMessages().farewell.past;
+  const big = !small && pets.length <= SHELF_MAX;
+  return (
+    <div className={styles.fit}>
+      <ul role="list" aria-label={label} className={styles.shelves} data-small={small || undefined} data-big={big || undefined}>
+        {pets.map((pet) => (
+          <li key={pet.id} className={styles.place}>
+            <span className={styles.stand}>
+              {big ? <Candles pet={pet} from={0} to={2} /> : null}
+              <Frame pet={pet} sizes={big ? "(width >= 64rem) 20rem, 10rem" : "12rem"} />
+            </span>
+            <span className={styles.plaque}>
+              <Link href={`/mis-mascotas/${pet.id}`} className={styles.name}>
+                {pet.name}
+              </Link>
+              {pet.years ? <span className={styles.years}>{pet.years}</span> : null}
+              {big && pet.words ? <span className={styles.words}>{pet.words}</span> : null}
+            </span>
+          </li>
+        ))}
+        {big && pets.length < SHELF_MAX ? (
+          <li className={styles.place} data-add="">
+            <span className={styles.stand}>
+              <Link href={ADD} className={styles.vacant}>
+                <Icon name="plus" />
+                {t.add}
+              </Link>
+            </span>
+          </li>
+        ) : null}
+      </ul>
+    </div>
+  );
+}
+
+/** Uno solo: su marco grande, con sus palabras al lado (debajo en el teléfono). */
+export function OneShelf({ pet }: { pet: Remembered }) {
+  const t = getMessages().farewell.past;
+  const dates = [pet.years, pet.lived].filter(Boolean).join(" · ");
+  const left = pet.candles?.count === 4 ? 2 : 1;
+  return (
+    <section className={styles.fit} aria-label={t.remembered}>
+      <div className={styles.one}>
+        <div className={styles.scene}>
+          <Candles pet={pet} from={0} to={left} />
+          <Frame pet={pet} sizes="(width >= 64rem) 24rem, 12rem" />
+          <Candles pet={pet} from={left} to={4} />
+        </div>
+        <span className={styles.ledge} aria-hidden="true" />
+        <div className={styles.story}>
+          <h2 className={styles.storyName}>{pet.name}</h2>
+          {dates ? <p className={styles.storyYears}>{dates}</p> : null}
+          {pet.words ? <p className={styles.storyWords}>«{pet.words}»</p> : null}
+          <div className={styles.actions}>
+            <ButtonLink href={`/mis-mascotas/${pet.id}`} className={styles.white}>
+              {t.seeMemory}
+            </ButtonLink>
+            {pet.candles ? <LightCandles animalId={pet.id} candles={pet.candles.count} lit={pet.candles.lit} /> : null}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Todavía nadie: un marco vacío que invita a guardar un recuerdo. */
+export function EmptyShelf() {
+  const t = getMessages().farewell.past;
+  return (
+    <div className={styles.fit}>
+      <div className={styles.one} data-empty="">
+        <div className={styles.scene}>
+          <ShelfCandle height={70} lit={false} beat={0} className={styles.candle} />
+          <Link href={ADD} className={styles.vacant}>
+            <Icon name="plus" />
+            {t.addFirst}
+          </Link>
+          <ShelfCandle height={94} lit={false} beat={1} className={styles.candle} />
+        </div>
+        <span className={styles.ledge} aria-hidden="true" />
+        <div className={styles.story}>
+          <h2 className={styles.emptyTitle}>{t.emptyTitle}</h2>
+          <p>{t.emptyText}</p>
+        </div>
+      </div>
     </div>
   );
 }

@@ -100,11 +100,11 @@ test.describe("recorridos", () => {
     await page.goto("/mis-mascotas");
     await expect(visible(page, "Tu primera mascota")).toBeVisible();
     await page.getByRole("link", { name: /Recuerdos.*1 que ya no está contigo/ }).click();
-    await expect(page.getByRole("list", { name: "En tu recuerdo" }).getByRole("link", { name: "Max" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "En tu recuerdo" }).getByRole("heading", { name: "Max" })).toBeVisible();
     // Nadie le puso altar: ni velas ni invitación a ponerlo.
     await expect(visible(page, /vela|altar/i)).toHaveCount(0);
     await sinViolaciones(page);
-    await enlace(page, /^Max$/).click();
+    await enlace(page, "Ver su recuerdo").click();
 
     // Corregir: solo el mes, sin palabras.
     await enlace(page, "Editar fecha y palabras").click();
@@ -160,10 +160,10 @@ test.describe("recorridos", () => {
     }
 
     await page.goto("/mis-mascotas/anteriores");
-    await expect(page.getByRole("list", { name: "Adoptados" }).getByText("Luna", { exact: true })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Adoptados" }).getByRole("heading", { name: "Luna" })).toBeVisible();
     await expect(boton(page, "Volvió conmigo: Luna")).toBeVisible();
     await sinViolaciones(page);
-    await enlace(page, "Ver su ficha: Luna").click();
+    await enlace(page, "Ver su ficha").click();
     await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
     await expect(page.locator("main").filter({ visible: true }).getByText("Luna fue adoptada y está en su nuevo hogar")).toBeVisible();
     await expect(boton(page, "Registrar")).toHaveCount(0);
@@ -225,10 +225,10 @@ test.describe("recorridos", () => {
 
     // En la repisa salen las velas de su altar, y ahí también se encienden.
     await page.goto("/mis-mascotas/anteriores");
-    await expect(visible(page, "Las velas quedan encendidas hasta mañana")).toBeVisible();
+    await expect(visible(page, /^Encendidas? hasta mañana$/)).toBeVisible();
     await expect(page.locator("main svg[data-lit]").filter({ visible: true })).toHaveCount(1);
     await sinViolaciones(page);
-    await enlace(page, /^Michi$/).click();
+    await enlace(page, "Ver su recuerdo").click();
 
     await boton(page, "Arreglar altar").click();
     await page.getByRole("group", { name: "Velas" }).getByRole("button", { name: "Ninguna" }).click();

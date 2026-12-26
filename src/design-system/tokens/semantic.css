@@ -145,14 +145,21 @@
     --color-memory-deep: var(--color-night-700);
     --color-memory-text: var(--color-ink-0);
     --color-altar-wall: var(--color-night-850); /* pared del altar */
+    --color-altar-glow-far: var(--color-night-820); /* luz sobre la pared, de lejos a cerca */
+    --color-altar-glow-mid: var(--color-night-780);
+    --color-altar-glow-near: var(--color-night-740);
     --color-altar-frame: var(--color-wood-500);
     --color-altar-frame-mat: var(--color-wood-200);
     --color-altar-ledge: var(--color-violet-350); /* canto de la repisa */
     --color-altar-cloth: var(--color-violet-700);
+    --color-altar-trim: var(--color-amber-400);
+    --color-altar-years: var(--color-amber-100);
     --color-adopted-bg: var(--color-blue-650); /* bloque de adoptados */
     --color-adopted-soft: var(--color-blue-150);
     --color-adopted-wall: var(--color-blue-200); /* pared de adoptados */
     --color-adopted-ink-hover: var(--color-blue-800);
+    --color-adopted-panel: var(--color-blue-600); /* zócalo */
+    --color-adopted-peg: var(--color-wood-500);
     --color-confetti-1: var(--color-amber-400);
     --color-confetti-2: var(--color-teal-400);
     --color-confetti-3: var(--color-violet-250);

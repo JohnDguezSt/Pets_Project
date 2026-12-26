@@ -1,7 +1,8 @@
 import type { IconName } from "@/design-system/icons";
-import type { Flower } from "@/domain/animals/altar";
 import type { Them } from "./them";
 
+/** Cuántos caben en una sola repisa grande, con sus palabras. */
+export const SHELF_MAX = 3;
 /** Desde cuántos se ordenan por año y hay buscador. */
 export const MANY_FROM = 9;
 
@@ -21,8 +22,9 @@ export type Remembered = {
   year: string | null;
   /** «Vivió 13 años» */
   lived: string | null;
-  /** Lo que se ve de su altar; null si no se le puso (es opcional). */
-  altar: { candles: number; lit: boolean; flowers: Flower | null } | null;
+  words: string | null;
+  /** Solo si se le puso un altar con velas (es opcional). */
+  candles: { count: number; lit: boolean } | null;
 };
 
 /** Quien fue adoptado. */
@@ -33,8 +35,10 @@ export type Adopted = {
   photo: string | null;
   photoLarge: string | null;
   them: Them;
-  /** «12 nov 2026» */
+  /** «nov 2026», para su sello */
   since: string | null;
+  /** «12 de noviembre de 2026» */
+  sinceDay: string | null;
   year: string | null;
 };
 

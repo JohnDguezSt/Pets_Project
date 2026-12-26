@@ -7,7 +7,7 @@ import styles from "./Polaroid.module.css";
 export function Polaroid({ pet }: { pet: Pick<Adopted, "name" | "icon" | "photo" | "photoLarge" | "them" | "since"> }) {
   const t = getMessages().farewell.past;
   return (
-    <div className={styles.polaroid}>
+    <span className={styles.polaroid}>
       <span className={styles.frame}>
         <span className={styles.photo}>
           {pet.photo ? (
@@ -21,8 +21,8 @@ export function Polaroid({ pet }: { pet: Pick<Adopted, "name" | "icon" | "photo"
         <Seal them={pet.them} since={pet.since} />
       </span>
       <b className={styles.name}>{pet.name}</b>
-      <span className={styles.since}>{pet.since ? t.newHomeSince(pet.since) : t.newHome}</span>
-    </div>
+      <span className={styles.since}>{t.newHome}</span>
+    </span>
   );
 }
 

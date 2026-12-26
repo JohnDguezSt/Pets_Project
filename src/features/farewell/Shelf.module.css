@@ -1,4 +1,8 @@
-/* «Recuerdos» (maqueta aprobada el 25 dic 2026): banda, repisa y pared de Adoptados. */
+/*
+ * «Recuerdos»: banda, pestañas y la repisa de quienes fallecieron. La pared de
+ * adoptados está en Adopted.module.css. Las medidas de la repisa grande van en
+ * --u: 1rem cuando cabe, y se encogen juntas en pantallas más angostas.
+ */
 @layer components {
   .page {
     display: grid;
@@ -140,71 +144,45 @@
     outline-offset: calc(-1 * var(--space-1-5));
   }
 
+  /* La repisa llega de orilla a orilla: el bloque la recorta. */
   .body {
+    --edge: var(--space-5);
     --focus-ring-color: var(--color-memory-text);
 
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-    padding: 1.75rem var(--space-3-5) var(--space-4);
+    gap: var(--space-5);
+    padding-block-start: 1.75rem;
+    margin-block-end: calc(-1 * var(--border-width-thin));
+    overflow: clip;
+    border-radius: 1.75rem 1.75rem 2.75rem 2.75rem;
   }
 
-  /* ---------- La repisa ---------- */
-  .shelf {
+  /* ---------- Marco ---------- */
+  .fit {
+    container-type: inline-size;
+  }
+
+  .frame,
+  .vacant {
+    --icon-size: 38%;
+
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.625rem 0;
-  }
-
-  .place {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    justify-items: center;
-    font-weight: var(--font-weight-semibold);
-    text-align: center;
-  }
-
-  .stand {
-    display: flex;
-    gap: var(--space-1-5);
-    align-items: flex-end;
-    justify-content: center;
-    inline-size: 100%;
-    padding-inline: var(--space-1-5);
-  }
-
-  .candle {
     flex: none;
-    inline-size: 3rem;
-    margin-inline: calc(-1 * var(--space-1));
-  }
-
-  .flowers {
-    flex: none;
-    inline-size: 3.875rem;
-    block-size: 4.875rem;
-    margin-inline: calc(-1 * var(--space-1-5));
-    overflow: visible;
+    place-items: center;
+    inline-size: var(--frame);
+    aspect-ratio: 1;
+    border-radius: 1.75rem;
+    transition: translate var(--duration-base) var(--easing-standard);
   }
 
   .frame {
-    --icon-size: 3.75rem;
-
-    display: grid;
-    flex: 0 1 auto;
-    place-items: center;
-    inline-size: 10.75rem;
-    margin: var(--space-1);
-    aspect-ratio: 1;
     overflow: hidden;
-    border: 0.5625rem solid var(--color-altar-frame-mat);
-    border-radius: 1.75rem;
-    outline: var(--space-1) solid var(--color-altar-frame);
+    border: var(--space-1) solid var(--color-altar-frame);
+    outline: var(--space-1-5) solid var(--color-altar-frame-mat);
+    outline-offset: calc(-1 * var(--space-2-5));
     background-color: var(--color-highlight-soft);
     color: var(--color-text-primary);
-    transition: translate var(--duration-base) var(--easing-standard);
   }
 
   .frame > img {
@@ -213,45 +191,84 @@
     object-fit: cover;
   }
 
-  .ledge {
-    box-sizing: content-box;
-    inline-size: 100%;
-    block-size: 1.125rem;
-    border-block-end: 0.4375rem solid var(--color-altar-cloth);
-    border-radius: 0.5625rem;
-    background-color: var(--color-altar-ledge);
-  }
+  .vacant {
+    --icon-size: var(--size-6);
 
-  .name {
-    max-inline-size: 100%;
-    margin-block-start: var(--space-2);
-    color: inherit;
-    font-family: var(--font-display);
-    font-size: var(--font-size-24);
+    gap: var(--space-2);
+    align-content: center;
+    padding: var(--space-3);
+    border: var(--space-1) dashed currentcolor;
+    color: var(--color-memory-text);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
+    text-align: center;
     text-decoration: none;
-    overflow-wrap: anywhere;
   }
 
-  /* Todo el lugar abre su recuerdo: el marco y su nombre. */
-  .name::after {
+  @media (hover: hover) {
+    .vacant:hover {
+      background-color: var(--color-memory-deep);
+    }
+  }
+
+  .candles {
+    display: flex;
+    align-items: end;
+  }
+
+  .candle {
+    inline-size: calc(3.625 * var(--u));
+    block-size: calc(var(--candle) * var(--u));
+  }
+
+  /* ---------- Repisas ---------- */
+  .shelves {
+    --frame: 9.5rem;
+    --stand: var(--frame);
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--frame), 1fr));
+    gap: 1.75rem 0;
+    padding-inline: var(--space-2);
+    isolation: isolate;
+  }
+
+  .shelves[data-small] {
+    --frame: min(6.125rem, 27vw);
+    --name: var(--font-size-17);
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .place {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--stand) 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    min-inline-size: 0;
+    text-align: center;
+  }
+
+  /* El canto, el fleco y el mantel, de orilla a orilla */
+  .place::before,
+  .ledge {
+    border-block-start: var(--ledge, 0.75rem) solid var(--color-altar-ledge);
+    background: var(--trim, none) 50% 0 / 2.5rem 1.625rem repeat-x;
+    background-color: var(--color-altar-cloth);
+  }
+
+  .place::before {
     content: "";
     position: absolute;
-    inset: 0;
-    border-radius: var(--space-6);
+    inset: var(--stand) -100vw 0;
+    z-index: var(--layer-behind);
   }
 
-  .name:focus-visible {
-    outline: none;
-  }
-
-  .name:focus-visible::after {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  }
-
-  .years {
-    font-size: var(--font-size-15);
+  .stand {
+    display: flex;
+    align-items: end;
+    justify-content: center;
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -260,93 +277,153 @@
     }
   }
 
-  .lit {
-    --icon-size: var(--size-5);
-
-    display: flex;
-    gap: var(--space-2);
-    justify-content: center;
-    padding: var(--space-1-5);
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
+  .place .candles,
+  .place[data-add],
+  .words {
+    display: none;
   }
 
-  .lit svg {
-    flex: none;
-    color: var(--color-accent-amber);
-  }
-
-  /* ---------- Adoptados ---------- */
-  .intro {
-    padding-inline-start: var(--space-2);
-    font-size: var(--font-size-17);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .wall {
+  .plaque {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.875rem), 1fr));
-    gap: 1.75rem var(--space-6);
-    padding: var(--space-2) var(--space-1);
-  }
-
-  .wall > li {
-    display: grid;
-    gap: var(--space-4);
+    gap: var(--space-0-5);
     align-content: start;
+    justify-items: center;
+    max-inline-size: 100%;
+    padding: 1.375rem var(--space-1) var(--space-3-5);
+    line-height: var(--line-height-125);
   }
 
-  .wall > li > :first-child {
-    transition: rotate var(--duration-base) var(--easing-standard);
+  /* El fleco, solo cuando es una sola repisa */
+  .one,
+  .shelves[data-big] {
+    --trim: radial-gradient(circle at 1.25rem 0, var(--color-altar-trim) 1.1875rem, transparent 1.25rem);
   }
 
-  .wall > :nth-child(odd) > :first-child {
-    rotate: -2deg;
+  .shelves[data-big] .plaque {
+    padding-block-start: 2.875rem;
   }
 
-  .wall > :nth-child(even) > :first-child {
-    rotate: 1.6deg;
+  .name {
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--name, var(--font-size-19));
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .wallActions {
+  /* Todo el lugar abre su recuerdo: el marco y la placa. */
+  .name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1.75rem;
+  }
+
+  .name:focus-visible {
+    outline: none;
+  }
+
+  .name:focus-visible::after {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(-1 * var(--focus-ring-offset));
+  }
+
+  .years {
+    color: var(--color-altar-years);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Uno solo (y el marco vacío) ---------- */
+  .one {
+    --frame: 10rem;
+    --u: 0.75rem;
+    --ledge: 1.25rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
+  }
+
+  .scene {
+    display: flex;
+    gap: var(--space-1);
+    align-items: end;
+    justify-content: center;
+  }
+
+  .ledge {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-inline: -100vw;
+  }
+
+  .story {
+    z-index: var(--layer-base);
+    display: grid;
+    grid-row: 2;
+    grid-column: 1;
+    gap: var(--space-3);
+    padding: 4.125rem var(--edge) var(--space-6);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .storyName {
+    font-size: var(--font-size-38);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-100);
+    overflow-wrap: anywhere;
+  }
+
+  .storyYears {
+    color: var(--color-altar-years);
+    font-family: var(--font-display);
+    font-size: var(--font-size-19);
+    line-height: var(--line-height-120);
+  }
+
+  .storyWords {
+    display: -webkit-box;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    -webkit-line-clamp: 6;
+    line-height: var(--line-height-140);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+  }
+
+  .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
-    justify-content: center;
+    gap: var(--space-2-5);
+    align-items: center;
   }
 
   .white.white {
     --button-bg: var(--color-surface-card);
-    --button-bg-hover: var(--color-adopted-soft);
+    --button-bg-hover: var(--color-tint);
     --button-text: var(--color-text-primary);
+
+    min-block-size: 2.875rem;
   }
 
-  .outline.outline {
-    --button-bg: transparent;
-    --button-bg-hover: var(--color-adopted-ink-hover);
-    --button-text: var(--color-memory-text);
-    --button-border: currentcolor;
+  .one[data-empty] > .story {
+    justify-items: center;
+    text-align: center;
   }
 
-  /* ---------- Todavía nadie ---------- */
-  .empty {
-    --focus-ring-color: var(--color-text-link);
-
-    display: grid;
-    gap: var(--space-3);
-    justify-items: start;
-    padding: var(--space-6);
-    border-radius: 2.5rem;
-    background-color: var(--color-surface-card);
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
+  .story > p {
+    max-inline-size: 60ch;
   }
 
-  .empty > b {
-    color: var(--color-text-primary);
-    font-family: var(--font-display);
-    font-size: var(--font-size-19);
-    line-height: var(--line-height-120);
+  .emptyTitle {
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-bold);
   }
 
   /* ---------- Muchos: buscador y años ---------- */
@@ -354,6 +431,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
+    padding-inline: var(--edge);
   }
 
   .search {
@@ -362,29 +440,21 @@
   }
 
   .none {
-    padding: var(--space-2) var(--space-3-5);
+    padding: var(--space-2) var(--edge) var(--space-8);
     font-weight: var(--font-weight-semibold);
   }
 
   .yearGroups {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.625rem 0;
+    gap: 1.625rem;
   }
 
   .yearTitle {
     margin-block-end: var(--space-3-5);
-    padding-inline-start: var(--space-2);
+    padding-inline: var(--edge);
     font-size: 1.375rem;
     font-weight: var(--font-weight-bold);
-  }
-
-  .year .frame {
-    inline-size: 9.125rem;
-  }
-
-  .year .stand {
-    gap: var(--space-0-5);
   }
 
   /* ---------- Mientras carga ---------- */
@@ -426,52 +496,28 @@
     }
 
     .body {
-      padding: 2.125rem 1.75rem 1.625rem;
+      --edge: 1.75rem;
+
+      padding-block-start: 2.125rem;
     }
 
-    .shelf {
-      grid-template-columns: repeat(auto-fill, minmax(18.75rem, 1fr));
+    .one {
+      --frame: 13rem;
+      --u: 1rem;
     }
 
-    .shelf[data-few] {
-      grid-template-columns: repeat(auto-fit, minmax(18.75rem, 1fr));
+    .shelves[data-big] {
+      --frame: 12.5rem;
+
+      grid-template-columns: repeat(auto-fit, 14.5rem);
+      justify-content: center;
     }
 
-    .shelf[data-few] .frame {
-      inline-size: 14rem;
-    }
+    .shelves[data-small] {
+      --frame: 8.25rem;
 
-    /* Una sola repisa de lado a lado: solo se redondean sus puntas. */
-    .place:not(:first-child) > .ledge {
-      border-start-start-radius: 0;
-      border-end-start-radius: 0;
-    }
-
-    .place:not(:last-child) > .ledge {
-      border-start-end-radius: 0;
-      border-end-end-radius: 0;
-    }
-
-    /* Los años con uno o dos se acomodan juntos. */
-    .yearGroups[data-grid] {
-      grid-template-columns: repeat(auto-fill, minmax(16.875rem, 1fr));
-      grid-auto-flow: dense;
-    }
-
-    .yearGroups[data-grid] > .year[data-many] {
-      grid-column: span 2;
-    }
-
-    .year .shelf {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .year[data-many] .shelf {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .year .shelf .frame {
-      inline-size: 9.125rem;
+      grid-template-columns: repeat(auto-fill, minmax(9.75rem, 1fr));
+      padding-inline: var(--space-3);
     }
   }
 
@@ -490,6 +536,132 @@
 
     .head {
       font-size: var(--font-size-18);
+    }
+
+    .body {
+      --edge: 2.25rem;
+
+      padding-block-start: 2.75rem;
+    }
+
+    /* La luz de las velas, en anillos sólidos */
+    .body[data-glow] {
+      background-image: radial-gradient(
+        47rem 28rem at 38% 56%,
+        var(--color-altar-glow-near) 40%,
+        var(--color-altar-glow-mid) 40.2% 70%,
+        var(--color-altar-glow-far) 70.2% 99.8%,
+        transparent 100%
+      );
+    }
+
+    /* Entre cuatro y ocho: las mismas repisas, más grandes */
+    .shelves:not([data-small], [data-big]) {
+      --frame: 13rem;
+
+      gap: 2.25rem 0;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      padding-inline: var(--edge);
+    }
+
+    /* Hasta tres: una repisa de lado a lado */
+    .shelves[data-big] {
+      --u: min(1rem, calc(100cqi / 84));
+      --ledge: 1.25rem;
+      --stand: calc(21 * var(--u));
+
+      display: flex;
+      gap: calc(2.125 * var(--u));
+      justify-content: center;
+      padding: 0;
+    }
+
+    .shelves[data-big] > .place {
+      --frame: calc(17 * var(--u));
+
+      grid-template-columns: auto;
+    }
+
+    .shelves[data-big] > .place:first-child {
+      --frame: calc(21 * var(--u));
+    }
+
+    .shelves[data-big] > .place[data-add] {
+      --frame: calc(11.5 * var(--u));
+
+      display: grid;
+    }
+
+    .place .candles {
+      display: flex;
+    }
+
+    .shelves[data-big] .plaque {
+      gap: var(--space-1-5);
+      justify-self: end;
+      inline-size: calc(var(--frame) + 2 * var(--u));
+      max-inline-size: none;
+      margin-inline-end: calc(-1 * var(--u));
+      padding-block: 3.25rem var(--space-8);
+    }
+
+    .shelves[data-big] .name {
+      font-size: var(--font-size-26);
+    }
+
+    .shelves[data-big] .years {
+      font-family: var(--font-display);
+      font-size: var(--font-size-17);
+    }
+
+    .words {
+      display: -webkit-box;
+      overflow: hidden;
+      font-weight: var(--font-weight-semibold);
+      -webkit-line-clamp: 3;
+      line-height: var(--line-height-140);
+      overflow-wrap: anywhere;
+      -webkit-box-orient: vertical;
+    }
+
+    /* Uno solo: sus palabras junto al marco, sobre la repisa */
+    .one {
+      --u: min(1rem, calc(100cqi / 80));
+      --frame: calc(24 * var(--u));
+    }
+
+    .one:not([data-empty]) {
+      grid-template-rows: auto 6rem;
+      grid-template-columns: auto minmax(0, 32rem);
+      column-gap: calc(3 * var(--u));
+      justify-content: center;
+    }
+
+    .one:not([data-empty]) > .story {
+      grid-row: 1;
+      grid-column: 2;
+      gap: var(--space-3-5);
+      align-content: center;
+      padding: 0 0 var(--space-6);
+    }
+
+    .one[data-empty] {
+      --frame: calc(17 * var(--u));
+    }
+
+    .storyName {
+      font-size: clamp(2.75rem, 5.3cqi, 4.25rem);
+    }
+
+    .storyYears,
+    .storyWords {
+      font-size: var(--font-size-24);
+      line-height: var(--line-height-130);
+    }
+
+    .tools {
+      grid-template-columns: 21.25rem minmax(0, 1fr);
+      align-items: center;
     }
   }
 }
