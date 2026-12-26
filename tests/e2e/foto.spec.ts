@@ -214,8 +214,11 @@ test("el editor encuadra la foto: se guarda cuadrada con el recorte elegido", as
   await sinViolaciones(page);
 
   // Girar dos veces (180°): la mitad roja pasa a la derecha; con el teclado se lleva el encuadre allí.
-  await page.getByRole("button", { name: "Girar" }).click();
-  await page.getByRole("button", { name: "Girar" }).click();
+  const girar = page.getByRole("button", { name: "Girar" });
+  await girar.click();
+  await girar.click();
+  // Al terminar de girar el encuadre vuelve al centro: lo que se mueva antes se pierde.
+  await expect(girar).toBeEnabled();
   await marco.focus();
   for (let i = 0; i < 10; i++) await marco.press("Shift+ArrowLeft");
 
