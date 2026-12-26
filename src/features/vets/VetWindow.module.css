@@ -1,0 +1,108 @@
+@layer components {
+  .form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15.625rem, 34%)), 1fr));
+    gap: 1.125rem var(--space-5);
+    align-items: start;
+  }
+
+  .full {
+    grid-column: 1 / -1;
+  }
+
+  .pets {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pets > legend {
+    margin-block-end: var(--space-2);
+    padding: 0 var(--space-2);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .petList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .pet {
+    position: relative;
+    display: flex;
+    gap: 0.5625rem;
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: 3rem;
+    padding: 0 var(--space-4) 0 0.3125rem;
+    border: var(--border-width-thick) solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      border-color var(--motion-indicator);
+  }
+
+  .pet:has(:checked) {
+    border-color: var(--color-action-primary-bg);
+    background-color: var(--color-tint);
+  }
+
+  .pet:has(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Cubre la píldora: sigue siendo la casilla que se toca y se lee. */
+  .input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .petName {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mark {
+    display: none;
+  }
+
+  .pet:has(:checked) .mark {
+    display: block;
+  }
+
+  .face {
+    --initial-size: var(--font-size-16);
+
+    flex: none;
+    inline-size: var(--size-9);
+    block-size: var(--size-9);
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+  }
+
+  .hint {
+    padding-inline: var(--space-2);
+    font-size: var(--text-hint-size);
+  }
+
+  .danger.danger.danger {
+    --button-text: var(--color-status-danger-text);
+  }
+}

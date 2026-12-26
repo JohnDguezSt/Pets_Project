@@ -66,7 +66,7 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   await expect(corregir.getByRole("combobox", { name: "Vacuna" })).toBeFocused();
   await corregir.getByRole("combobox", { name: "Vacuna" }).fill("Rabia");
   await page.keyboard.press("Tab");
-  await corregir.getByLabel(/Clínica o veterinario/).fill("Clínica Patitas");
+  await corregir.getByRole("combobox", { name: /Clínica o veterinario/ }).fill("Clínica Patitas");
   await corregir.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(ventana.getByRole("status")).toHaveText(/Corrección guardada/);
   await expect(ventana.getByText("Clínica Patitas")).toBeVisible();

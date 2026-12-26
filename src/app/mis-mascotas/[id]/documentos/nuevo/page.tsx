@@ -8,12 +8,14 @@ import { WindowPage } from "@/features/documents/Sheet";
 import { placeholderTitles } from "@/features/documents/views";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
+import { VetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
+import { listMyVeterinarians } from "@/server/veterinarians";
 
 const t = getMessages().documents;
 
@@ -57,19 +59,21 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
     ? { href: origin, label: getMessages().health.detail.backToRecord }
     : { href: `/mis-mascotas/${animal.id}?vista=documentos`, label: t.form.back };
   return (
-    <WindowPage kicker={t.form.title} title={animal.name} icon="fileText" back={back}>
-      <DocumentForm
-        animalId={animal.id}
-        name={animal.name}
-        today={today}
-        hasCard={documents.some((item) => item.kind === "vaccination_card")}
-        initialKind={query.tipo === "cartilla" ? "vaccination_card" : link && registro ? "other" : "prescription"}
-        links={linkOptions(linkable, link)}
-        initialLink={link}
-        origin={origin}
-        placeholders={placeholderTitles(today)}
-        cancel={back.href}
-      />
-    </WindowPage>
+    <VetNames vets={await listMyVeterinarians()}>
+      <WindowPage kicker={t.form.title} title={animal.name} icon="fileText" back={back}>
+        <DocumentForm
+          animalId={animal.id}
+          name={animal.name}
+          today={today}
+          hasCard={documents.some((item) => item.kind === "vaccination_card")}
+          initialKind={query.tipo === "cartilla" ? "vaccination_card" : link && registro ? "other" : "prescription"}
+          links={linkOptions(linkable, link)}
+          initialLink={link}
+          origin={origin}
+          placeholders={placeholderTitles(today)}
+          cancel={back.href}
+        />
+      </WindowPage>
+    </VetNames>
   );
 }

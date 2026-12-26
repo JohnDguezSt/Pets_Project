@@ -9,9 +9,11 @@ import { kindBySlug } from "@/features/health/form-state";
 import { HealthForm } from "@/features/health/HealthForm";
 import { kindIcons } from "@/features/health/kind-icons";
 import { AppShell } from "@/features/shell/AppShell";
+import { VetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listMyVeterinarians } from "@/server/veterinarians";
 
 const t = getMessages().health;
 
@@ -53,18 +55,20 @@ async function Register({
 
   const back = `/mis-mascotas/${animal.id}`;
   return (
-    <WindowPage kicker={t.titles[kind]} title={animal.name} icon={kindIcons[kind]} back={{ href: back, label: t.backToProfile }}>
-      <HealthForm
-        kind={kind}
-        action={recordHealth.bind(null, animal.id, kind)}
-        today={toIsoDate(todayIn(timeZone))}
-        suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
-        // Desde un recordatorio ya se sabe cuál vacuna es.
-        initialValues={kind === "vaccine" && typeof nombre === "string" ? { vaccineName: nombre.slice(0, 120) } : undefined}
-        cancel={back}
-      >
-        <p>{t.disclaimer}</p>
-      </HealthForm>
-    </WindowPage>
+    <VetNames vets={await listMyVeterinarians()}>
+      <WindowPage kicker={t.titles[kind]} title={animal.name} icon={kindIcons[kind]} back={{ href: back, label: t.backToProfile }}>
+        <HealthForm
+          kind={kind}
+          action={recordHealth.bind(null, animal.id, kind)}
+          today={toIsoDate(todayIn(timeZone))}
+          suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
+          // Desde un recordatorio ya se sabe cuál vacuna es.
+          initialValues={kind === "vaccine" && typeof nombre === "string" ? { vaccineName: nombre.slice(0, 120) } : undefined}
+          cancel={back}
+        >
+          <p>{t.disclaimer}</p>
+        </HealthForm>
+      </WindowPage>
+    </VetNames>
   );
 }

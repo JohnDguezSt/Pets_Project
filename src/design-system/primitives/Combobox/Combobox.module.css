@@ -13,12 +13,37 @@
 
   .option {
     display: flex;
+    gap: var(--space-3);
     align-items: center;
     min-block-size: var(--size-target-touch);
     padding-inline: var(--space-3-5);
     border-radius: var(--radius-field);
     font-weight: var(--font-weight-bold);
     cursor: pointer;
+  }
+
+  .option:has(.detail) {
+    padding-block: var(--space-2);
+  }
+
+  .heading {
+    padding: var(--space-1) var(--space-3-5);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .label {
+    min-inline-size: 0;
+    line-height: var(--line-height-125);
+    overflow-wrap: anywhere;
+  }
+
+  .detail {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
   }
 
   .wrapper[data-navigation="pointer"] .option[data-active] {

@@ -9,10 +9,12 @@ import { valuesFromRecord } from "@/features/health/form-state";
 import { recordTitle } from "@/features/health/format";
 import { HealthForm } from "@/features/health/HealthForm";
 import { AppShell } from "@/features/shell/AppShell";
+import { VetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { getHealthRecord } from "@/server/health";
+import { listMyVeterinarians } from "@/server/veterinarians";
 
 const t = getMessages().health;
 
@@ -53,23 +55,25 @@ async function Correct({
 
   const back = `/mis-mascotas/${animal.id}/registros/${record.id}`;
   return (
-    <WindowPage
-      kicker={t.detail.correct}
-      title={record.kind === "note" ? t.detail.kinds.note : recordTitle(record)}
-      icon="pencil"
-      back={{ href: back, label: t.detail.backToRecord }}
-    >
-      <HealthForm
-        kind={record.kind}
-        action={correctHealth.bind(null, animal.id, record.id, record.kind)}
-        today={toIsoDate(todayIn(timeZone))}
-        suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
-        initialValues={valuesFromRecord(record)}
-        submitLabel={t.saveCorrection}
-        cancel={back}
+    <VetNames vets={await listMyVeterinarians()}>
+      <WindowPage
+        kicker={t.detail.correct}
+        title={record.kind === "note" ? t.detail.kinds.note : recordTitle(record)}
+        icon="pencil"
+        back={{ href: back, label: t.detail.backToRecord }}
       >
-        <p>{t.correctionKept}</p>
-      </HealthForm>
-    </WindowPage>
+        <HealthForm
+          kind={record.kind}
+          action={correctHealth.bind(null, animal.id, record.id, record.kind)}
+          today={toIsoDate(todayIn(timeZone))}
+          suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
+          initialValues={valuesFromRecord(record)}
+          submitLabel={t.saveCorrection}
+          cancel={back}
+        >
+          <p>{t.correctionKept}</p>
+        </HealthForm>
+      </WindowPage>
+    </VetNames>
   );
 }

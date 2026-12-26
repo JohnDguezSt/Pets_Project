@@ -84,6 +84,7 @@ export function HealthSummaryCards({
   today,
   canEdit,
   hideEmpty = false,
+  vet,
 }: {
   animalId: string;
   summary: HealthSummary;
@@ -91,6 +92,8 @@ export function HealthSummaryCards({
   canEdit: boolean;
   /** Sin registros pero con otra tarjeta arriba (p. ej. tratamientos): no decir «Aún no hay registros». */
   hideEmpty?: boolean;
+  /** Su veterinario habitual, después de lo próximo. */
+  vet?: ReactNode;
 }) {
   const t = getMessages().health;
   const add = t.summary.add;
@@ -123,6 +126,7 @@ export function HealthSummaryCards({
           {add.nextVaccine.text}
         </EntryRow>
       ) : null}
+      {vet}
       {lastVaccine || lastWeight || lastNote ? (
         <ul role="list" className={`${styles.latestList} enterList`}>
           {lastVaccine?.vaccine ? (

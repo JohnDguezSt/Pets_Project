@@ -76,6 +76,12 @@ async function conTratamientoYPeso(page: Page, id: string) {
   await campo(page, "Cantidad por toma").fill("1");
   await boton(page, "Activar tratamiento").click();
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
+  await page.goto("/veterinarios");
+  await page.getByRole("button", { name: "Agregar veterinario" }).filter({ visible: true }).first().click();
+  await campo(page, "Nombre").fill("Dra. Elena Prueba");
+  await page.getByRole("checkbox", { name: "Ñandú & Cía" }).check();
+  await boton(page, "Guardar").click();
+  await expect(page.getByText("Veterinario guardado")).toBeVisible();
 }
 
 async function descargarCopia(page: Page, ruta: string) {
@@ -116,11 +122,12 @@ test("descargar una copia: hoja de cálculo, fotos y documentos; se puede elegir
   expect(mascotas).toContain("Ñandú &amp; Cía");
   // Como texto: Excel no lo redondea.
   expect(mascotas).toMatch(/t="inlineStr"><is><t xml:space="preserve">985112003456789</);
-  expect(libro.get("xl/worksheets/sheet7.xml")!.toString()).toContain("=1+1 &lt;b&gt;&quot;comió&quot; &amp; durmió&lt;/b&gt;\nmuy bien");
+  expect(libro.get("xl/worksheets/sheet8.xml")!.toString()).toContain("=1+1 &lt;b&gt;&quot;comió&quot; &amp; durmió&lt;/b&gt;\nmuy bien");
 
-  expect(libro.get("xl/worksheets/sheet4.xml")!.toString()).toContain("1 tableta 2 veces al día, a las 8:00 y 20:00");
-  expect(libro.get("xl/worksheets/sheet5.xml")!.toString().match(/>Pendiente</g)).toHaveLength(14);
-  expect(libro.get("xl/worksheets/sheet6.xml")!.toString()).toContain("<v>4.2</v>");
+  expect(libro.get("xl/worksheets/sheet4.xml")!.toString()).toMatch(/Dra\. Elena Prueba<.*Ñandú &amp; Cía</);
+  expect(libro.get("xl/worksheets/sheet5.xml")!.toString()).toContain("1 tableta 2 veces al día, a las 8:00 y 20:00");
+  expect(libro.get("xl/worksheets/sheet6.xml")!.toString().match(/>Pendiente</g)).toHaveLength(14);
+  expect(libro.get("xl/worksheets/sheet7.xml")!.toString()).toContain("<v>4.2</v>");
 
   // Al cambiar lo elegido, la copia lista ya no vale.
   await page.getByRole("switch", { name: "Fotos" }).click();

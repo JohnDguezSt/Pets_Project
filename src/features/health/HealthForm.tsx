@@ -8,6 +8,7 @@ import { SheetFoot } from "@/features/documents/Sheet";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { VetField } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import type { HealthField, HealthFormState, HealthFormValues, HealthKind } from "./form-state";
 import styles from "./HealthForm.module.css";
@@ -199,14 +200,7 @@ function Fields({ kind, today, suggestions, values, errors, previousWeight, with
       </FormField>
       <FormField id={id("administered_by")} label={<OptionalLabel>{t.administeredBy}</OptionalLabel>} error={errors.administeredBy}>
         {(control) => (
-          <Input
-            {...control}
-            name="administered_by"
-            autoComplete="off"
-            maxLength={120}
-            placeholder={t.administeredByExample}
-            defaultValue={values.administeredBy}
-          />
+          <VetField {...control} name="administered_by" placeholder={t.administeredByExample} defaultValue={values.administeredBy} />
         )}
       </FormField>
       {/* Se copia de la cartilla: la fecha no empieza en hoy. */}
