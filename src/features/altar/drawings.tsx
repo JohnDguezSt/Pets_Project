@@ -185,21 +185,17 @@ const FLAG_COLORS = ["#ff9a1f", "#9b86e8", "#36aaa3", "#e06a5a", "#ffb84a"];
 export function Garland() {
   return (
     <>
-      <path d="M-1300 30H-100Q-50 24 0 22 400 48 800 22 850 24 900 30H2100" stroke="#f7f5f0" strokeWidth="2.5" fill="none" />
-      {Array.from({ length: 40 }, (_, index) => {
-        const place = index - 16;
-        // Cuelga más en el centro, como el hilo.
-        const bend = place < 0 || place > 7 ? 3.5 : Math.abs(place - 3.5);
-        return (
-          <path
-            key={index}
-            transform={`translate(${66 + place * 85} ${28 - 3 * bend})`}
-            d="M0 0h70v50l-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9Zm35 12 5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1ZM10 9a4 4 0 1 0 .1 0M60 9a4 4 0 1 0 .1 0"
-            fillRule="evenodd"
-            fill={FLAG_COLORS[(index + 2) % FLAG_COLORS.length]}
-          />
-        );
-      })}
+      <path d="M-300 26Q400 52 1100 26" stroke="#f7f5f0" strokeWidth="2.5" fill="none" />
+      {Array.from({ length: 14 }, (_, index) => (
+        <path
+          key={index}
+          // Cuelga más en el centro, como el hilo.
+          transform={`translate(${-194 + index * 85} ${(33 + (6.5 - Math.abs(index - 6.5)) * 0.9).toFixed(1)})`}
+          d="M0 0h70v50l-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9Zm35 12 5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1Z"
+          fillRule="evenodd"
+          fill={FLAG_COLORS[index % FLAG_COLORS.length]}
+        />
+      ))}
     </>
   );
 }
@@ -210,12 +206,12 @@ const scallops = (path: string, count: number) => path.repeat(count);
 export function Tables() {
   return (
     <>
-      <path d="M250 300h300v70H250Z" fill="#5b3fc4" />
-      <path d="M238 288h324v16H238Z" fill="#8c76e2" />
-      <path d={`M250 304h300v10${scallops("q-12.5 16-25 0", 12)}Z`} fill="#f7f5f0" />
-      <path d="M130 384h540v76H130Z" fill="#4a32a6" />
-      <path d="M116 370h568v18H116Z" fill="#8c76e2" />
-      <path d={`M130 388h540v12${scallops("q-13.5 18-27 0", 20)}Z`} fill="#ffad32" />
+      <rect x="250" y="300" width="300" height="74" fill="#5b3fc4" />
+      <rect x="238" y="286" width="324" height="20" rx="10" fill="#8c76e2" />
+      <path d={`M250 306h300v8${scallops("q-12.5 16-25 0", 12)}Z`} fill="#f7f5f0" />
+      <rect x="130" y="384" width="540" height="76" fill="#4a32a6" />
+      <rect x="116" y="369" width="568" height="20" rx="10" fill="#8c76e2" />
+      <path d={`M130 389h540v10${scallops("q-13.5 18-27 0", 20)}Z`} fill="#ffad32" />
     </>
   );
 }

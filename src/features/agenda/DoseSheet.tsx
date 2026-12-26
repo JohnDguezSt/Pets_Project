@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition } from "react";
-import { Alert, FormField } from "@/design-system/patterns";
+import { useId, useState, useTransition } from "react";
+import { Alert, Block, FormField } from "@/design-system/patterns";
 import { Button, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { OptionalLabel } from "@/features/animals/KindFields";
+import { Sheet as Window, SheetFoot } from "@/features/documents/Sheet";
 import { formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import { correctDose, type DoseResult, markDose } from "./actions";
@@ -40,7 +42,7 @@ export function UndoButton({ doseId, onDone }: { doseId: string; onDone: (text: 
   );
 }
 
-/** Hojas «Marcar», «Omitir» y «Corregir», y la ventana «ya registrada». Un solo `<dialog>` modal. */
+/** Hojas «Marcar», «Omitir» y «Corregir», y la ventana «ya registrada». Una sola ventana. */
 export function DoseSheet({
   sheet,
   what,
@@ -57,7 +59,6 @@ export function DoseSheet({
   const t = getMessages().agenda;
   const reasonsText = getMessages().treatments.detail.skipReasons;
   const uid = useId();
-  const ref = useRef<HTMLDialogElement>(null);
   const [pending, run] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"given" | "skipped" | "pending">("given");
@@ -69,13 +70,6 @@ export function DoseSheet({
     setError(null);
     if (sheet) setStatus(sheet.dose.status === "skipped" ? "skipped" : "given");
   }
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (sheet && !dialog.open) dialog.showModal();
-    else if (!sheet && dialog.open) dialog.close();
-  }, [sheet]);
 
   const submit = (formData: FormData) => {
     if (!sheet) return;
@@ -119,8 +113,11 @@ export function DoseSheet({
     });
   };
 
-  const dose = sheet?.dose;
-  const kind = sheet?.kind;
+  // Mientras la ventana se va, sigue mostrando la toma.
+  const [last, setLast] = useState<Sheet>(null);
+  if (sheet && sheet !== last) setLast(sheet);
+  const dose = last?.dose;
+  const kind = last?.kind;
   const title =
     kind === "mark" && dose
       ? t.markSheet.title(formatTime(dose.time))
@@ -133,113 +130,90 @@ export function DoseSheet({
     <RadioGroup
       id={`${uid}reason`}
       name="reason"
-      legend={
-        <>
-          {t.skipSheet.reason} <span className={styles.optional}>{getMessages().treatments.optional}</span>
-        </>
-      }
+      legend={<OptionalLabel>{t.skipSheet.reason}</OptionalLabel>}
       appearance="chips"
-      orientation="horizontal"
       options={REASONS.map((value) => ({ value, label: reasonsText[value].charAt(0).toUpperCase() + reasonsText[value].slice(1) }))}
       defaultValue={dose?.skipReason ?? undefined}
     />
   );
 
   return (
-    <dialog
-      ref={ref}
-      className={kind === "already" ? styles.dialog : styles.sheet}
-      role={kind === "already" ? "alertdialog" : undefined}
-      aria-labelledby={`${uid}title`}
+    <Window
+      open={sheet !== null}
+      title={title}
+      kicker={dose ? what(dose) : undefined}
+      icon={kind === "skip" ? "ban" : kind === "correct" ? "pencil" : "pill"}
+      locked={pending}
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
-      }}
     >
       {dose ? (
-        <form key={`${dose.id}-${kind}`} action={submit} className={styles.sheetContent} noValidate>
-          {kind !== "already" ? <span className={styles.grab} aria-hidden="true" /> : null}
-          <h2 id={`${uid}title`} className={styles.sheetTitle}>
-            {title}
-          </h2>
-          {kind === "mark" ? (
-            <p className={styles.sheetText}>{what(dose)}</p>
-          ) : kind === "skip" ? (
-            <>
-              <p className={styles.sheetText}>{t.skipSheet.text(what(dose))}</p>
-              {reasonGroup}
-              <FormField id={`${uid}note`} label={<>{t.skipSheet.note} <span className={styles.optional}>{getMessages().treatments.optional}</span></>}>
-                {(control) => <Input {...control} name="note" maxLength={500} autoComplete="off" placeholder={t.skipSheet.notePlaceholder} />}
-              </FormField>
-            </>
-          ) : kind === "correct" ? (
-            <>
-              <p className={styles.sheetText}>{what(dose)}</p>
-              <RadioGroup
-                id={`${uid}status`}
-                name="status"
-                legend={t.correctSheet.what}
-                options={
-                  dose.extra
-                    ? [{ value: "given", label: t.correctSheet.given }]
-                    : [
-                        { value: "given", label: t.correctSheet.given },
-                        { value: "skipped", label: t.correctSheet.skipped },
-                        { value: "pending", label: t.correctSheet.pending },
-                      ]
-                }
-                defaultValue={status}
-                onValueChange={(value) => setStatus(value as typeof status)}
-              />
-              {status === "given" ? (
-                <FormField id={`${uid}time`} label={t.correctSheet.time}>
-                  {(control) => (
-                    <Select {...control} name="time" options={TIME_OPTIONS} defaultValue={roundTo5(dose.givenTime ?? dose.time)} />
-                  )}
-                </FormField>
-              ) : status === "skipped" ? (
-                reasonGroup
-              ) : null}
-              <p className={styles.sheetHint}>{t.correctSheet.history}</p>
-            </>
-          ) : (
-            <p className={styles.sheetText}>
-              {t.already.text(
-                `${what(dose)}, ${formatTime(dose.time)}`,
-                sheet?.givenTime ? t.givenAt(formatTime(localTime(sheet.givenTime, dose.timeZone))).toLowerCase() : t.skipped(null).toLowerCase(),
-              )}
-            </p>
-          )}
-          {error ? <Alert tone="danger" announce="polite" title={error} /> : null}
-          <div className={styles.sheetButtons}>
-            {kind === "already" ? (
+        <form key={`${dose.id}-${kind}`} id={`${uid}form`} action={submit} noValidate>
+          <Block tone="tint">
+            {kind === "mark" ? (
+              <p>{t.markSheet.text}</p>
+            ) : kind === "skip" ? (
               <>
-                <Button block onClick={() => ref.current?.close()}>
-                  {t.already.keep}
-                </Button>
-                <Button block variant="secondary" type="submit" loading={pending} loadingLabel={t.working}>
-                  {t.already.extra}
-                </Button>
+                <p>{t.skipSheet.text(what(dose))}</p>
+                {reasonGroup}
+                <FormField id={`${uid}note`} label={<OptionalLabel>{t.skipSheet.note}</OptionalLabel>}>
+                  {(control) => <Input {...control} name="note" maxLength={500} autoComplete="off" placeholder={t.skipSheet.notePlaceholder} />}
+                </FormField>
+              </>
+            ) : kind === "correct" ? (
+              <>
+                <RadioGroup
+                  id={`${uid}status`}
+                  name="status"
+                  legend={t.correctSheet.what}
+                  appearance="chips"
+                  options={
+                    dose.extra
+                      ? [{ value: "given", label: t.correctSheet.given }]
+                      : [
+                          { value: "given", label: t.correctSheet.given },
+                          { value: "skipped", label: t.correctSheet.skipped },
+                          { value: "pending", label: t.correctSheet.pending },
+                        ]
+                  }
+                  defaultValue={status}
+                  onValueChange={(value) => setStatus(value as typeof status)}
+                />
+                {status === "given" ? (
+                  <FormField id={`${uid}time`} label={t.correctSheet.time}>
+                    {(control) => <Select {...control} name="time" options={TIME_OPTIONS} defaultValue={roundTo5(dose.givenTime ?? dose.time)} />}
+                  </FormField>
+                ) : status === "skipped" ? (
+                  reasonGroup
+                ) : null}
+                <p className={styles.hint}>{t.correctSheet.history}</p>
               </>
             ) : (
-              <>
-                <Button block type="submit" loading={pending} loadingLabel={t.working}>
-                  {kind === "mark" ? t.given : kind === "skip" ? t.skipSheet.confirm : t.correctSheet.confirm}
-                </Button>
-                {kind === "mark" ? (
-                  <Button block variant="secondary" disabled={pending} onClick={() => onSheet({ kind: "skip", dose })}>
-                    {t.skip}
-                  </Button>
-                ) : null}
-                <Button block variant="ghost" onClick={() => ref.current?.close()}>
-                  {getMessages().ui.cancel}
-                </Button>
-              </>
+              <p>
+                {t.already.text(
+                  `${what(dose)}, ${formatTime(dose.time)}`,
+                  last?.givenTime ? t.givenAt(formatTime(localTime(last.givenTime, dose.timeZone))).toLowerCase() : t.skipped(null).toLowerCase(),
+                )}
+              </p>
             )}
-          </div>
+            {error ? <Alert tone="danger" announce="polite" title={error} /> : null}
+          </Block>
+          <SheetFoot>
+            {kind === "mark" ? (
+              <Button variant="ghost" disabled={pending} onClick={() => onSheet({ kind: "skip", dose })}>
+                {t.skip}
+              </Button>
+            ) : (
+              <Button variant="ghost" disabled={pending} onClick={onClose}>
+                {kind === "already" ? t.already.keep : getMessages().ui.cancel}
+              </Button>
+            )}
+            <Button type="submit" form={`${uid}form`} loading={pending} loadingLabel={t.working}>
+              {kind === "mark" ? t.given : kind === "skip" ? t.skipSheet.confirm : kind === "correct" ? t.correctSheet.confirm : t.already.extra}
+            </Button>
+          </SheetFoot>
         </form>
       ) : null}
-    </dialog>
+    </Window>
   );
 }
 

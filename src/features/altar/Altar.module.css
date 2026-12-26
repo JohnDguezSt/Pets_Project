@@ -1,47 +1,72 @@
 @layer components {
-  /* ---------- El dibujo ---------- */
-  .scene {
-    --altar-height: 18.125rem;
-
-    position: relative;
+  /* ---------- Un recuerdo ---------- */
+  .board {
     display: grid;
-    justify-content: center;
-    overflow: hidden;
-    border-radius: var(--radius-hero);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.375rem;
+  }
+
+  .side,
+  .rest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem;
+    align-content: start;
+  }
+
+  /* Marco de tinta con el altar recortado adentro */
+  .block {
+    padding: var(--space-4);
+    border-radius: 3.5rem;
+    background-color: var(--color-memory-bg);
+  }
+
+  .stage {
+    --carve-radius: 5.625rem;
+    --carve-radius-bottom: 2.25rem;
+    --carve-soft: 1.25rem;
+    --carve-gap: 0.5625rem;
+
+    aspect-ratio: 1.25;
+  }
+
+  .wallpaper {
     background-color: var(--color-altar-wall);
   }
 
-  /* De lado a lado y hasta arriba: la pared sigue detrás de los botones. */
-  .scene[data-full] {
-    --altar-height: 19rem;
-
-    margin-block-start: calc(-1 * var(--space-4));
-    margin-inline: calc(-1 * var(--space-5));
-    padding-block-start: calc(var(--space-4) + var(--size-round-button) + var(--space-1));
-    border-start-start-radius: 0;
-    border-start-end-radius: 0;
+  .back {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
   }
 
-  .top {
+  /* ---------- El dibujo: llena el lugar, apoyado abajo ---------- */
+  .scene {
     position: absolute;
-    inset-block-start: var(--space-4);
-    inset-inline: var(--space-4);
-    z-index: var(--layer-sticky);
+    inset: 0;
+    container-type: size;
   }
 
   .canvas {
-    position: relative;
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    inline-size: max(100cqi, 100cqb * 800 / 460);
+    aspect-ratio: 800 / 460;
+    transform: translateX(-50%);
   }
 
-  /*
-   * Más ancho que el lugar (celular): se recorta por los lados. Más angosto
-   * (escritorio): el dibujo sigue más allá de su marco hasta llenarlo.
-   */
   .drawing {
     display: block;
-    inline-size: calc(var(--altar-height) * 800 / 460);
-    max-inline-size: none;
-    block-size: var(--altar-height);
+    inline-size: 100%;
+    block-size: 100%;
     overflow: visible;
   }
 
@@ -163,131 +188,122 @@
     }
   }
 
-  /* El hueco del marco, en proporción al dibujo (800 × 460) */
-  .frame,
-  .frameButton {
-    position: absolute;
-    inset-block-start: calc(100% * 141 / 460);
-    inset-inline-start: calc(100% * 348 / 800);
-    inline-size: calc(100% * 104 / 800);
-    block-size: calc(100% * 130 / 460);
-    border-radius: var(--space-1);
-  }
-
-  .frame {
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .frame > img {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
+  .photo {
     opacity: 0;
     transition: opacity var(--motion-glow) var(--easing-standard);
   }
 
-  .frame > img[data-shown] {
+  .photo[data-shown] {
     opacity: 1;
   }
 
+  /* El arco, en proporción al dibujo (800 × 460) */
   .frameButton {
+    position: absolute;
+    inset-block-start: calc(100% * 118 / 460);
+    inset-inline-start: calc(100% * 310 / 800);
+    inline-size: calc(100% * 180 / 800);
+    block-size: calc(100% * 165 / 460);
     padding: 0;
     border: 0;
+    border-radius: 50% 50% 5% 5%;
     background: none;
     cursor: pointer;
   }
 
-  /* ---------- Velas encendidas ---------- */
+  .frameButton:focus-visible {
+    --focus-ring-color: var(--color-memory-text);
+  }
+
+  /* ---------- Botones sobre la tinta ---------- */
   .lit {
     display: flex;
     gap: var(--space-2);
     align-items: center;
     justify-content: center;
-    min-block-size: var(--size-button);
+    min-block-size: 2.875rem;
     padding-inline: var(--space-5);
     border-radius: var(--radius-pill);
-    background-color: var(--color-tile-amber);
+    background-color: var(--color-accent-amber);
     color: var(--color-text-on-accent);
     font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  .white.white,
+  .outline.outline {
+    min-block-size: 2.875rem;
+  }
+
+  .white.white {
+    --button-bg: var(--color-surface-card);
+    --button-bg-hover: var(--color-tint);
+    --button-text: var(--color-text-primary);
+  }
+
+  .outline.outline {
+    --button-bg: transparent;
+    --button-bg-hover: var(--color-memory-deep);
+    --button-text: var(--color-memory-text);
+    --button-border: currentcolor;
   }
 
   /* ---------- Arreglar el altar ---------- */
-  .editor {
-    display: grid;
-    gap: var(--space-3-5);
-  }
-
-  /* En el celular el altar se queda a la vista mientras se eligen los adornos. */
-  .preview {
-    --altar-height: 14.375rem;
-
-    position: sticky;
-    inset-block-start: var(--space-2);
-    z-index: var(--layer-sticky);
-  }
-
-  .card {
-    display: grid;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-card);
-  }
-
   .groupTitle {
-    font-size: var(--font-size-19);
+    margin-block-end: var(--space-2);
+    padding-inline-start: var(--space-2);
+    font-family: inherit;
+    font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
-  }
-
-  .groupHint {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
   }
 
   .choices {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
-    margin-block-start: var(--space-2);
   }
 
   .choice {
-    display: grid;
-    gap: var(--space-1);
-    place-content: center;
-    justify-items: center;
-    min-block-size: 5.5rem;
-    padding: var(--space-1-5) var(--space-1);
-    border: var(--border-width-thick) solid var(--color-border-subtle);
-    border-radius: var(--radius-field);
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    min-block-size: var(--size-12);
+    padding-inline: var(--space-3-5);
+    border: var(--border-width-thick) solid var(--color-border-strong);
+    border-radius: 1.5rem;
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
     font: inherit;
-    font-size: var(--font-size-13);
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
     cursor: pointer;
     transition:
-      border-color var(--duration-base) var(--easing-standard),
-      background-color var(--duration-base) var(--easing-standard),
+      border-color var(--motion-indicator),
+      background-color var(--motion-indicator),
+      color var(--motion-indicator),
       scale var(--motion-press) var(--easing-standard);
   }
 
+  .choice:has(svg) {
+    padding-inline-start: var(--space-1-5);
+  }
+
   .choice > svg {
-    inline-size: 4.125rem;
-    block-size: 2.875rem;
-    border-radius: 0.75rem;
-    background-color: var(--color-altar-wall);
+    flex: none;
+    inline-size: 2.625rem;
+    block-size: 1.75rem;
+    border-radius: 0.875rem;
+    background-color: var(--color-tint);
+  }
+
+  .choice:hover {
+    border-color: var(--color-action-primary-bg);
   }
 
   .choice[aria-pressed="true"] {
     border-color: var(--color-action-primary-bg);
-    background-color: var(--color-tile-violet);
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
   }
 
   .actions {
@@ -296,42 +312,48 @@
     gap: var(--space-2-5);
   }
 
-  @media (width >= 64rem) {
-    .scene {
-      --altar-height: 26.875rem;
+  .actions > * {
+    flex: 1 1 auto;
+  }
+
+  /* En el celular el altar se queda a la vista mientras se eligen los adornos. */
+  @media (width < 64rem) and (height >= 40rem) {
+    .board[data-editing] > .block {
+      position: sticky;
+      inset-block-start: var(--space-2);
+      z-index: var(--layer-sticky);
     }
+  }
 
-    .scene[data-full] {
-      --altar-height: 29.375rem;
-
-      margin-block-start: calc(-1 * var(--space-8));
-      margin-inline: calc(-1 * var(--space-8));
-      padding-block-start: calc(var(--space-8) + var(--size-round-button) + var(--space-1));
-    }
-
-    .top {
-      inset-block-start: var(--space-8);
-      inset-inline: var(--space-8);
-    }
-
-    .editor {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      gap: var(--space-6);
-      align-items: start;
-    }
-
-    .preview {
-      --altar-height: 35rem;
-
-      inset-block-start: var(--space-8);
-    }
-
-    .card {
+  @media (width >= 43.75rem) {
+    .block {
       padding: var(--space-5);
     }
 
-    .choices {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+    .stage {
+      aspect-ratio: 1.75;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .board {
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr) clamp(20rem, 25vw, 26.25rem);
+      align-items: start;
+    }
+
+    .block {
+      padding: 1.625rem;
+    }
+
+    .stage {
+      block-size: clamp(23.75rem, 35vw, 37.5rem);
+      aspect-ratio: auto;
+    }
+
+    .side {
+      grid-row: 1 / 3;
+      grid-column: 2;
     }
   }
 }

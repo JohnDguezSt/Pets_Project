@@ -3,21 +3,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
-import { ButtonLink } from "@/design-system/primitives";
+import { Alert, Block } from "@/design-system/patterns";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { ScreenBar } from "@/features/animals/ScreenBar";
+import { BigNumber, DetailLoading, DetailPage, detailHead, detailKicker, detailPair, detailText, detailTitle } from "@/features/animals/DetailPage";
 import { documentView, placeholderTitles } from "@/features/documents/views";
+import { FormLink } from "@/features/forms/FormShell";
 import { recordWeightHere } from "@/features/health/actions";
-import { formatRecordDate, formatWeight, formatWeightChange } from "@/features/health/format";
-import { KindDot, recordHref } from "@/features/health/HealthParts";
+import { formatAxisMonth, formatRecordDate, formatWeight, gramsTo, weightChange } from "@/features/health/format";
+import { HealthForm } from "@/features/health/HealthForm";
+import { recordHref } from "@/features/health/HealthParts";
 import { recordViews } from "@/features/health/record-view";
 import { RecordWindow } from "@/features/health/RecordWindow";
 import { summarize } from "@/features/health/summary";
-import { WeightChart } from "@/features/health/WeightChart";
-import { WeightQuickForm } from "@/features/health/WeightQuickForm";
+import { FewWeights, WeightChart, type WeightPoint } from "@/features/health/WeightChart";
 import { AppShell } from "@/features/shell/AppShell";
-import split from "@/features/shell/Split.module.css";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -32,31 +31,14 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Peso: último valor, gráfica con 3 pesos o más y tabla (maqueta, sección 14). En escritorio, el registro va al lado. */
-export default function WeightPage(
-  props: PageProps<"/mis-mascotas/[id]/peso">,
-) {
+/** Peso: el último en el panel, cómo ha cambiado y todos sus registros. En computadora se registra ahí mismo. */
+export default function WeightPage(props: PageProps<"/mis-mascotas/[id]/peso">) {
   return (
     <AppShell current="pets" tabBar>
-      <Suspense fallback={<WeightLoading />}>
+      <Suspense fallback={<DetailLoading />}>
         <Weight {...props} />
       </Suspense>
     </AppShell>
-  );
-}
-
-function WeightLoading() {
-  return (
-    <Loading label={getMessages().ui.loadingProfile} className={split.page}>
-      <Skeleton className={styles.titleSkeleton} width="50%" />
-      <div className={split.split}>
-        <div className={split.main}>
-          <Skeleton className={styles.headSkeleton} width="60%" />
-          <Skeleton className={styles.chartSkeleton} />
-        </div>
-        <Skeleton className={styles.chartSkeleton} />
-      </div>
-    </Loading>
   );
 }
 
@@ -76,141 +58,149 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
 
   // Solo pesos vigentes (lo anulado queda en el Historial); hoy no importa aquí.
   const { weights } = summarize(records, "");
-  const last = weights[0];
-  const first = weights.at(-1);
+  const [last, previous] = weights;
+  const unit = last?.weight?.unit ?? "kg";
+  const change = last && previous ? weightChange(previous, last) : null;
+  const points: WeightPoint[] = weights.toReversed().map((record) => ({
+    date: record.occurredOn,
+    value: gramsTo(record.weight!.grams, unit),
+    label: formatWeight({ ...record.weight!, unit, value: gramsTo(record.weight!.grams, unit) }),
+    day: formatRecordDate(record.occurredOn, record.precision),
+    month: formatAxisMonth(record.occurredOn),
+  }));
+  const years = [weights.at(-1), last].map((record) => record?.occurredOn.slice(0, 4) ?? "");
 
   return (
-    <div className={`${split.page} ${appear}`}>
-      <ScreenBar
-        back={{ href: `/mis-mascotas/${animal.id}`, label: t.backToProfile }}
-      >
-        {t.weightPage.title(animal.name)}
-      </ScreenBar>
-
-      {query.aviso === "peso" ? (
-        // Con otro peso vuelve a entrar, y a anunciarse.
-        <Alert key={weights.length} tone="success" announce="polite">
-          {t.saved.weight}
-        </Alert>
-      ) : null}
-
-      <div className={split.split}>
-        <div className={split.main}>
-          <section className={`${split.card} ${styles.chartCard}`} aria-label={t.weightPage.last}>
-            {last?.weight ? (
-              <>
-                <div className={styles.head}>
-                  <KindDot kind="weight" size="lg" />
-                  <div>
-                    <p className={styles.label}>{t.weightPage.last}</p>
-                    <p className={styles.value}>{formatWeight(last.weight)}</p>
-                    <p className={styles.date}>
-                      {formatRecordDate(last.occurredOn, last.precision)}
-                      {first && first !== last ? (
-                        <span className={styles.change}> · {formatWeightChange(first, last)}</span>
-                      ) : null}
-                    </p>
-                  </div>
-                </div>
-
-                {weights.length >= 3 ? (
-                  <>
-                    <div className={styles.compact}>
-                      <WeightChart name={animal.name} weights={weights} unit={last.weight.unit} />
-                    </div>
-                    <div className={styles.large}>
-                      <WeightChart name={animal.name} weights={weights} unit={last.weight.unit} large />
-                    </div>
-                  </>
-                ) : (
-                  <p className={styles.hint}>{t.weightPage.fewPoints}</p>
-                )}
-              </>
-            ) : (
-              <p className={styles.hint}>{t.weightPage.empty}</p>
-            )}
-          </section>
-        </div>
-
-        <div className={split.side}>
-          {animal.canEdit ? (
-            <section className={`${split.card} ${split.wideOnly}`} aria-labelledby="weight-register">
-              <h2 id="weight-register" className={split.cardTitle}>
-                {t.weightPage.registerWeight}
-              </h2>
-              {/* Al guardar empieza de cero. */}
-              <WeightQuickForm
-                key={weights.length}
-                action={recordWeightHere.bind(null, animal.id)}
-                today={today}
-                unit={last?.weight?.unit ?? "kg"}
-              />
-            </section>
+    <DetailPage
+      back={{ href: `/mis-mascotas/${animal.id}`, label: t.backToProfile }}
+      pet={animal}
+      panel={
+        <>
+          <h1 className={detailKicker}>{t.weightPage.title(animal.name)}</h1>
+          {last?.weight ? (
+            <BigNumber value={formatWeight(last.weight).replace(/ \S+$/, "")}>
+              {t.units[unit]}
+              <br />
+              {t.weightPage.on(formatRecordDate(last.occurredOn, last.precision))}
+            </BigNumber>
+          ) : (
+            <div>
+              <p className={detailTitle}>{t.weightPage.empty}</p>
+              <p className={detailText}>{t.weightPage.emptyText}</p>
+            </div>
+          )}
+          {change && previous ? (
+            <p className={styles.change}>
+              <Icon name="weight" />
+              <span>
+                {t.weightPage.since(formatRecordDate(previous.occurredOn, previous.precision, "short"))}
+                <b>{change.value > 0 ? t.weightPage.up(change.amount) : change.value < 0 ? t.weightPage.down(change.amount) : t.weightPage.same}</b>
+              </span>
+            </p>
           ) : null}
-
-          {weights.length > 0 ? (
-            <section className={split.card} aria-label={t.weightPage.history}>
-              <h2 className={split.cardTitle}>{t.weightPage.history}</h2>
-              <RecordWindow
-                animalId={animal.id}
-                name={animal.name}
-                records={recordViews(records.filter((item) => item.kind === "weight"), {
-                  partyId,
-                  timeZone,
-                  documentsOf: (recordId) =>
-                    documents
-                      .filter((item) => item.recordId === recordId)
-                      .map((item) => documentView(item, today, { records, treatments: [] })),
-                })}
-                today={today}
-                suggestions={[]}
-                placeholders={placeholderTitles(today)}
-                canEdit={animal.canEdit}
-                documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
-              >
-                <table className={styles.table}>
-                  <caption className="visuallyHidden">
-                    {t.weightPage.tableCaption}
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t.weightPage.columns.date}</th>
-                      <th scope="col">{t.weightPage.columns.how}</th>
-                      <th scope="col">{t.weightPage.columns.weight}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {weights.map((record) => (
-                      <tr key={record.id}>
-                        <td>
-                          <Link href={recordHref(record)}>
-                            {formatRecordDate(
-                              record.occurredOn,
-                              record.precision,
-                              "short",
-                            )}
-                          </Link>
-                        </td>
-                        <td>{t.methodsShort[record.weight!.method]}</td>
-                        <td>{formatWeight(record.weight!)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </RecordWindow>
-            </section>
-          ) : null}
-
           {animal.canEdit ? (
-            <div className={split.phoneOnly}>
-              <ButtonLink href={`/mis-mascotas/${animal.id}/registrar/peso`} block>
+            <div className={styles.register}>
+              <FormLink look="solid" href={`/mis-mascotas/${animal.id}/registrar/peso`}>
                 <Icon name="plus" />
                 {t.weightPage.registerWeight}
-              </ButtonLink>
+              </FormLink>
             </div>
           ) : null}
-        </div>
+        </>
+      }
+      message={
+        query.aviso === "peso" ? (
+          // Con otro peso vuelve a entrar, y a anunciarse.
+          <Alert key={weights.length} tone="success" announce="polite">
+            {t.saved.weight}
+          </Alert>
+        ) : null
+      }
+    >
+      {points.length > 1 ? (
+        <Block>
+          <div className={detailHead}>
+            <h2>{t.weightPage.chart}</h2>
+            <p>
+              {t.weightPage.chartOf(
+                years[0] === years[1] ? t.weightPage.allYear(years[0]!) : t.weightPage.yearsRange(years[0]!, years[1]!),
+                t.units[unit],
+              )}
+            </p>
+          </div>
+          <WeightChart
+            points={points}
+            label={t.weightPage.chartLabel(animal.name, points[0]!.day, points.at(-1)!.day, points[0]!.label, points.at(-1)!.label)}
+          />
+        </Block>
+      ) : null}
+      <div className={detailPair}>
+        {animal.canEdit ? (
+          <Block tone="tint" title={t.weightPage.registerWeight} id="weight-register" className={styles.form}>
+            {/* Al guardar empieza de cero. */}
+            <HealthForm
+              key={weights.length}
+              kind="weight"
+              look="short"
+              action={recordWeightHere.bind(null, animal.id)}
+              today={today}
+              initialValues={{ unit }}
+              previousWeight={last?.weight ? t.previousWeight(formatWeight(last.weight), formatRecordDate(last.occurredOn, "day")) : undefined}
+            />
+          </Block>
+        ) : null}
+        {weights.length < 2 ? (
+          <Block tone="accent">
+            <FewWeights />
+          </Block>
+        ) : null}
+        {weights.length > 0 ? (
+          <Block tone="accent" title={t.weightPage.history} id="weight-history">
+            <RecordWindow
+              animalId={animal.id}
+              name={animal.name}
+              records={recordViews(records.filter((item) => item.kind === "weight"), {
+                partyId,
+                timeZone,
+                documentsOf: (recordId) =>
+                  documents
+                    .filter((item) => item.recordId === recordId)
+                    .map((item) => documentView(item, today, { records, treatments: [] })),
+              })}
+              today={today}
+              suggestions={[]}
+              placeholders={placeholderTitles(today)}
+              canEdit={animal.canEdit}
+              documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
+            >
+              <table className={styles.table}>
+                <caption className="visuallyHidden">{t.weightPage.tableCaption}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t.weightPage.columns.date}</th>
+                    <th scope="col">{t.weightPage.columns.weight}</th>
+                    <th scope="col">{t.weightPage.columns.change}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {weights.map((record, index) => {
+                    const before = weights[index + 1];
+                    return (
+                      <tr key={record.id}>
+                        <td>
+                          <Link href={recordHref(record)}>{formatRecordDate(record.occurredOn, record.precision)}</Link>
+                        </td>
+                        <td>{formatWeight(record.weight!)}</td>
+                        <td>{before ? weightChange(before, record).signed : t.weightPage.firstOne}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </RecordWindow>
+          </Block>
+        ) : null}
       </div>
-    </div>
+    </DetailPage>
   );
 }

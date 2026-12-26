@@ -63,7 +63,7 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
         title: t.editTitle(animal.name),
         back: `/mis-mascotas/${animal.id}`,
         photo: animal.photoUrl ? { url: animal.photoUrl, source: original ?? animal.photoUrl } : undefined,
-        foot: <FarewellOptions look="foot" animal={animal} />,
+        foot: <FarewellOptions animal={animal} />,
       }}
     />
   );

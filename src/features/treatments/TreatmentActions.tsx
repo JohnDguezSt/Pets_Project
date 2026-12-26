@@ -1,134 +1,91 @@
 "use client";
 
-import { type MouseEvent, useActionState, useId, useRef } from "react";
+import { useActionState, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
+import { Block } from "@/design-system/patterns";
 import { Button, ButtonLink } from "@/design-system/primitives";
+import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { Points } from "@/features/farewell/Points";
 import { FormMessage } from "@/features/forms/FormMessage";
+import { FormButton } from "@/features/forms/FormShell";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import type { FinishState } from "./actions";
-import styles from "./TreatmentActions.module.css";
 
-const closeOnBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
-  if (event.target === event.currentTarget) event.currentTarget.close();
-};
-
-type Finish = (state: FinishState, formData: FormData) => Promise<FinishState>;
-
-/** Acciones de un tratamiento activo en el teléfono (maqueta, sección 16). */
-export function TreatmentActions({
-  calendarHref,
-  changeHref,
-  remaining,
-  finish,
-}: {
-  calendarHref: string;
-  changeHref: string;
-  /** Tomas pendientes por delante (las que lleva el archivo). */
-  remaining: number;
-  finish: Finish;
-}) {
+/** Añadir al calendario: ventana con lo que hay que saber y la descarga del archivo. */
+export function CalendarButton({ href, medication, remaining }: { href: string; medication: string; remaining: number }) {
   const t = getMessages().treatments;
-  return (
-    <div className={styles.actions}>
-      <CalendarButton href={calendarHref} remaining={remaining} block />
-      <ButtonLink href={changeHref} variant="ghost" block>
-        {t.detail.changeSchedule}
-      </ButtonLink>
-      <FinishButton finish={finish} />
-    </div>
-  );
-}
-
-/** Añadir al calendario: hoja con aviso y descarga del archivo. */
-export function CalendarButton({ href, remaining, block = false }: { href: string; remaining: number; block?: boolean }) {
-  const t = getMessages().treatments;
-  const uid = useId();
-  const calendarRef = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="secondary" block={block} aria-haspopup="dialog" onClick={() => calendarRef.current?.showModal()}>
+      <Button variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <Icon name="calendar" />
         {t.detail.addToCalendar}
       </Button>
-      <dialog ref={calendarRef} className={styles.sheet} aria-labelledby={`${uid}cal-title`} onClick={closeOnBackdrop}>
-        <div className={styles.content}>
-          <span className={styles.grab} aria-hidden="true" />
-          <h2 id={`${uid}cal-title`} className={styles.title}>
-            {t.calendar.title}
-          </h2>
+      <Sheet open={open} title={t.calendar.title} kicker={medication} icon="calendar" onClose={() => setOpen(false)}>
+        <Block tone="tint">
           {remaining > 0 ? (
             <>
-              <p className={styles.text}>{t.calendar.text(remaining)}</p>
-              <p className={styles.warning}>
-                <Icon name="warning" size="sm" />
-                {t.calendar.warning}
-              </p>
-              <p className={styles.info}>
-                <Icon name="info" size="sm" />
-                {t.calendar.info}
-              </p>
-              <ButtonLink href={href} block download prefetch={false} onClick={() => calendarRef.current?.close()}>
-                <Icon name="calendar" />
-                {t.calendar.download}
-              </ButtonLink>
+              <p>{t.calendar.text(remaining)}</p>
+              <Points items={[t.calendar.warning, t.calendar.info]} icons={["warning", "info"]} />
             </>
           ) : (
-            <p className={styles.text}>{t.calendar.none}</p>
+            <p>{t.calendar.none}</p>
           )}
-          <Button variant="ghost" block onClick={() => calendarRef.current?.close()}>
+        </Block>
+        <SheetFoot>
+          <Button variant="ghost" onClick={() => setOpen(false)}>
             {t.calendar.later}
           </Button>
-        </div>
-      </dialog>
+          {remaining > 0 ? (
+            <ButtonLink href={href} download prefetch={false}>
+              <Icon name="download" />
+              {t.calendar.download}
+            </ButtonLink>
+          ) : null}
+        </SheetFoot>
+      </Sheet>
     </>
   );
 }
 
-/** Terminar antes, con confirmación. `inBar`: botón corto con borde rojo, en la barra de escritorio. */
-export function FinishButton({ finish, inBar = false }: { finish: Finish; inBar?: boolean }) {
+/** Terminar antes, con confirmación. Va en el panel del tratamiento. */
+export function FinishButton({
+  medication,
+  finish,
+}: {
+  medication: string;
+  finish: (state: FinishState, formData: FormData) => Promise<FinishState>;
+}) {
   const t = getMessages().treatments;
-  const uid = useId();
-  const finishRef = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [open, setOpen] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action] = useActionState(finish, { status: "idle", attempt: 0 });
   useFocusResult(formRef, state);
   return (
     <>
-      <Button
-        variant={inBar ? "secondary" : "ghost"}
-        block={!inBar}
-        className={inBar ? styles.finish : undefined}
-        aria-label={inBar ? t.detail.finish : undefined}
-        aria-haspopup="dialog"
-        onClick={() => finishRef.current?.showModal()}
-      >
-        {inBar ? t.detail.board.finish : t.detail.finish}
-      </Button>
-      <dialog
-        ref={finishRef}
-        className={styles.dialog}
-        aria-labelledby={`${uid}fin-title`}
-        aria-describedby={`${uid}fin-text`}
-        onClick={closeOnBackdrop}
-      >
-        <form ref={formRef} action={action} className={styles.content}>
-          <h2 id={`${uid}fin-title`} className={styles.title}>
-            {t.finishDialog.title}
-          </h2>
-          <p id={`${uid}fin-text`} className={styles.text}>
-            {t.finishDialog.text}
-          </p>
-          <FormMessage state={state} />
-          <SubmitButton variant="danger" block pendingLabel={t.finishing}>
-            {t.finishDialog.confirm}
-          </SubmitButton>
-          <Button variant="ghost" block onClick={() => finishRef.current?.close()}>
-            {t.finishDialog.cancel}
-          </Button>
+      <FormButton look="outline" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        {t.detail.finish}
+      </FormButton>
+      <Sheet open={open} title={t.finishDialog.title} kicker={medication} icon="pill" onClose={() => setOpen(false)}>
+        <form ref={formRef} id={id} action={action}>
+          <Block tone="tint">
+            <Points items={t.finishDialog.points} icons={["bell", "archive", "calendar"]} />
+            <p>{t.finishDialog.note}</p>
+            <FormMessage state={state} />
+          </Block>
+          <SheetFoot>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {t.finishDialog.cancel}
+            </Button>
+            <SubmitButton form={id} variant="danger" pendingLabel={t.finishing}>
+              {t.finishDialog.confirm}
+            </SubmitButton>
+          </SheetFoot>
         </form>
-      </dialog>
+      </Sheet>
     </>
   );
 }

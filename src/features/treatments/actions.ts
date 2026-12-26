@@ -13,21 +13,17 @@ import { parseTreatmentForm, readTreatmentForm, type TreatmentField, type Treatm
 const t = getMessages().treatments;
 
 export type TreatmentFormState = {
-  status: "idle" | "error" | "preview";
+  status: "idle" | "error";
   message?: string;
   fieldErrors?: Partial<Record<TreatmentField, string>>;
   values?: TreatmentFormValues;
-  /** Tomas calculadas por la base (instantes ISO) para el paso «Revisar». */
-  doses?: string[];
-  /** Zona horaria con la que se calcularon. */
-  timeZone?: string;
   /** Cambia en cada respuesta para volver a montar los campos con `values`. */
   attempt: number;
 };
 
 type Prepared =
   | { ok: false; state: Omit<TreatmentFormState, "attempt"> }
-  | { ok: true; input: Record<string, unknown>; timeZone: string; values: TreatmentFormValues };
+  | { ok: true; input: Record<string, unknown>; values: TreatmentFormValues };
 
 async function prepare(formData: FormData): Promise<Prepared> {
   const values = readTreatmentForm(formData);
@@ -37,7 +33,7 @@ async function prepare(formData: FormData): Promise<Prepared> {
   const parsed = parseTreatmentForm(values, toIsoDate(todayIn(timeZone)));
   if (!parsed.ok)
     return { ok: false, state: { status: "error", values, message: t.validation.formTitle, fieldErrors: parsed.fieldErrors } };
-  return { ok: true, input: { ...parsed.input, time_zone: timeZone }, timeZone, values };
+  return { ok: true, input: { ...parsed.input, time_zone: timeZone }, values };
 }
 
 /** Traduce un error de la base a un mensaje en el formulario. */
@@ -49,33 +45,6 @@ function dbError(code: string | undefined, message: string | undefined): Pick<Tr
     return { message: t.validation.formTitle, fieldErrors: { [field]: message ?? t.validation.noDoses } };
   }
   return { message: t.errors.unexpected };
-}
-
-/**
- * Paso «Revisar»: calcula las tomas con preview_treatment() sin guardar nada,
- * para mostrar el resumen exacto que se activará.
- */
-export async function previewTreatment(animalId: string, prev: TreatmentFormState, formData: FormData): Promise<TreatmentFormState> {
-  const attempt = prev.attempt + 1;
-  const prepared = await prepare(formData);
-  if (!prepared.ok) return { ...prepared.state, attempt };
-
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.rpc("preview_treatment", {
-    p_animal_id: animalId,
-    p_input: prepared.input as Json,
-  });
-  if (error) return { status: "error", values: prepared.values, attempt, ...dbError(error.code, error.message) };
-  const doses = (data ?? []).map((row) => row.scheduled_at);
-  if (doses.length === 0)
-    return {
-      status: "error",
-      values: prepared.values,
-      attempt,
-      message: t.validation.formTitle,
-      fieldErrors: { times: t.validation.noDoses },
-    };
-  return { status: "preview", values: prepared.values, doses, timeZone: prepared.timeZone, attempt };
 }
 
 /**
@@ -126,19 +95,4 @@ export async function finishTreatment(animalId: string, treatmentId: string, pre
     };
   revalidatePath("/mis-mascotas", "layout");
   redirect(`/mis-mascotas/${encodeURIComponent(animalId)}/tratamientos/${encodeURIComponent(treatmentId)}?aviso=terminado`);
-}
-
-/**
- * Un solo envío para el asistente: «Revisar» (paso 4) calcula las tomas y
- * «Activar» (paso 5) guarda. El campo oculto `intent` dice cuál.
- */
-export async function submitTreatment(
-  animalId: string,
-  replaces: string | null,
-  prev: TreatmentFormState,
-  formData: FormData,
-): Promise<TreatmentFormState> {
-  return formData.get("intent") === "activate"
-    ? createTreatment(animalId, replaces, prev, formData)
-    : previewTreatment(animalId, prev, formData);
 }

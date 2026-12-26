@@ -86,21 +86,24 @@ export type ScheduleLike = {
 export const formatSchedule = (item: ScheduleLike): string =>
   `${formatDose(item.doseAmount, item.doseUnit, item.doseUnitOther)} ${formatFrequency(item)}`;
 
-/** «cada 12 horas, a las 8:00 y 20:00»; «los lunes y jueves, a las 9:00». */
-export function formatFrequency(item: Pick<ScheduleLike, "schedule" | "intervalHours" | "times" | "weekdays">): string {
-  const times = joinList(item.times.map(formatTime));
-  const at = item.times.length === 1 && item.times[0]?.startsWith("01:") ? "a la" : "a las";
+type Frequency = Pick<ScheduleLike, "schedule" | "intervalHours" | "times" | "weekdays">;
+
+/** «cada 12 horas»; «los lunes y jueves»; «3 veces al día». */
+export function formatEvery(item: Frequency): string {
   if (item.schedule === "interval") {
     const hours = item.intervalHours ?? 24;
-    const every = hours === 24 ? "una vez al día" : hours === 48 ? "cada 2 días" : hours === 72 ? "cada 3 días" : `cada ${hours} ${hours === 1 ? "hora" : "horas"}`;
-    return `${every}, ${at} ${times}`;
+    return hours === 24 ? "una vez al día" : hours === 48 ? "cada 2 días" : hours === 72 ? "cada 3 días" : `cada ${hours} ${hours === 1 ? "hora" : "horas"}`;
   }
-  if (item.schedule === "weekdays") {
-    const days = joinList((item.weekdays ?? []).map((day) => (t().weekdayNames[day - 1] ?? "").toLowerCase()));
-    return `los ${days}, ${at} ${times}`;
-  }
+  if (item.schedule === "weekdays")
+    return `los ${joinList((item.weekdays ?? []).map((day) => (t().weekdayNames[day - 1] ?? "").toLowerCase()))}`;
   const n = item.times.length;
-  return `${n === 1 ? "una vez al día" : `${n} veces al día`}, ${at} ${times}`;
+  return n === 1 ? "una vez al día" : `${n} veces al día`;
+}
+
+/** «cada 12 horas, a las 8:00 y 20:00»; «los lunes y jueves, a las 9:00». */
+export function formatFrequency(item: Frequency): string {
+  const at = item.times.length === 1 && item.times[0]?.startsWith("01:") ? "a la" : "a las";
+  return `${formatEvery(item)}, ${at} ${joinList(item.times.map(formatTime))}`;
 }
 
 type Period = { startsAtLocal: string; endsBeforeLocal: string; durationDays: number | null };

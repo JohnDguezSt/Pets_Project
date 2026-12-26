@@ -517,10 +517,12 @@ function describe(values: AnimalFormValues, catalog: SpeciesCatalog, today: stri
   };
 }
 
+const PRECISIONS: readonly DatePrecision[] = ["day", "month", "year"];
+
 /** Su nacimiento con la precisión elegida; null mientras esté incompleto o sea futuro. */
 function birthDate(values: AnimalFormValues, today: string) {
-  const precision = values.birthPrecision;
-  if (precision !== "day" && precision !== "month" && precision !== "year") return null;
+  const precision = PRECISIONS.find((item) => item === values.birthPrecision);
+  if (!precision) return null;
   const month = precision === "month" ? values.birthMonth?.padStart(2, "0") : "01";
   const iso = precision === "day" ? values.birthDay : `${values.birthYear}-${month}-01`;
   const date = parseCivilDate(iso);

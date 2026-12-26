@@ -12,6 +12,7 @@ import { AdSlot } from "@/features/ads/AdSlot";
 import { AddedNotice } from "@/features/animals/AddedNotice";
 import { factsOf } from "@/features/celebrations/model";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
+import { livedText } from "@/features/farewell/lived";
 import { Memory } from "@/features/farewell/Memory";
 import { RestoreButton } from "@/features/farewell/RestoreButton";
 import { themOf } from "@/features/farewell/them";
@@ -149,7 +150,8 @@ async function Profile({
     );
   };
 
-  const tabs = (summaryPanel: ReactNode) => (
+  /** `null`: sin «Resumen», cuando lo de siempre ya está fuera de las pestañas. */
+  const tabs = (summaryPanel: ReactNode | null) => (
     <HealthTabs
       initial={initialView(query.vista)}
       arrival={`${String(query.vista)}:${String(query.foto)}:${String(query.documento)}`}
@@ -231,7 +233,7 @@ async function Profile({
     {gone ? (
       <div className={styles.archived}>
         <span>{getMessages().farewell.past.profileNotice(animal.name, themOf(animal))}</span>
-        {animal.isTutor ? <RestoreButton animalId={animal.id} size="sm" /> : null}
+        {animal.isTutor ? <RestoreButton animalId={animal.id} name={animal.name} size="sm" /> : null}
       </div>
     ) : null}
     <div className={`${styles.profile} ${appear}`}>
@@ -260,7 +262,7 @@ async function Profile({
               canEdit={animal.canEdit}
               hideEmpty={active > 0}
             />
-            {animal.canEdit ? <FarewellOptions look="link" animal={animal} /> : null}
+            {animal.canEdit ? <FarewellOptions animal={animal} /> : null}
           </>,
         )}
       </section>
@@ -305,8 +307,16 @@ async function Profile({
             altar={altar}
             photos={views}
             notice={notice}
-            altarRemoved={query.aviso === "sin-altar"}
-            tabs={tabs}
+            lived={livedText(animal)}
+            startEditing={query.altar === "1"}
+            tabs={
+              <section aria-labelledby="health-title">
+                <h2 id="health-title" className="visuallyHidden">
+                  {health.sections}
+                </h2>
+                {tabs(null)}
+              </section>
+            }
           />
         ) : animal.canEdit ? (
           <RegisterWindow

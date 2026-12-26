@@ -1,17 +1,18 @@
 "use client";
 
 import { type ReactNode, useState, useTransition } from "react";
-import { Alert, ToastArea, useToast } from "@/design-system/patterns";
+import { Alert, Block, ToastArea, useToast } from "@/design-system/patterns";
+import type { IconName } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
-import { Sheet } from "@/features/documents/Sheet";
+import { Sheet, SheetFoot } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
-import styles from "./Account.module.css";
 import type { ActionError } from "./form-state";
 
 /** Botón que primero explica qué va a pasar y pide confirmar en una ventana. */
 export function ConfirmAction({
   trigger,
   title,
+  icon,
   text,
   confirm,
   pendingLabel,
@@ -21,6 +22,7 @@ export function ConfirmAction({
 }: {
   trigger: (open: () => void) => ReactNode;
   title: string;
+  icon: IconName;
   text: string;
   confirm: string;
   pendingLabel: string;
@@ -50,17 +52,19 @@ export function ConfirmAction({
         setError(null);
         setOpen(true);
       })}
-      <Sheet open={open} title={title} locked={pending} onClose={() => setOpen(false)}>
-        <p className={styles.muted}>{text}</p>
-        {error ? <Alert tone="danger" title={error} announce="polite" /> : null}
-        <div className={styles.sheetActions}>
-          <Button variant={danger ? "danger" : "primary"} block loading={pending} loadingLabel={pendingLabel} onClick={onConfirm}>
-            {confirm}
-          </Button>
-          <Button variant="secondary" block disabled={pending} onClick={() => setOpen(false)}>
+      <Sheet open={open} title={title} icon={icon} locked={pending} onClose={() => setOpen(false)}>
+        <Block tone="tint">
+          <p>{text}</p>
+          {error ? <Alert tone="danger" title={error} announce="polite" /> : null}
+        </Block>
+        <SheetFoot>
+          <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
             {getMessages().ui.cancel}
           </Button>
-        </div>
+          <Button variant={danger ? "danger" : "primary"} loading={pending} loadingLabel={pendingLabel} onClick={onConfirm}>
+            {confirm}
+          </Button>
+        </SheetFoot>
       </Sheet>
       <ToastArea toast={toast} />
     </>

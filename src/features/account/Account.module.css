@@ -225,11 +225,6 @@
   }
 
   .actions,
-  .sheetActions {
-    display: grid;
-    gap: var(--space-2-5);
-  }
-
   /* ---------- Tus datos ---------- */
   .working {
     display: grid;

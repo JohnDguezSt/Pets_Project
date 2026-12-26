@@ -1,139 +1,131 @@
 "use client";
 
-import { type ReactNode, startTransition, useId, useState } from "react";
-import { Icon, type IconName } from "@/design-system/icons";
-import { ScreenMotion } from "@/design-system/patterns";
+import { type ReactNode, startTransition, useState } from "react";
+import { Icon } from "@/design-system/icons";
+import { Carved, Chips, ScreenMotion } from "@/design-system/patterns";
+import { ButtonLink } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
-import { HungPhotos, NoAdopted, OneAdopted, Skirting } from "./AdoptedWall";
-import { NameSearch, NoneFound } from "./NameSearch";
-import { type Adopted, byName, byYear, MANY_FROM, type Remembered, type Room, SHELF_MAX } from "./past";
-import { EmptyShelf, OneShelf, Shelves, Wall } from "./Shelf";
+import { AdoptedWall } from "./AdoptedWall";
+import { NameSearch } from "./NameSearch";
+import { type Adopted, byName, byYear, MANY_FROM, type Remembered, type Room } from "./past";
+import { MemoriesBand, NoOne, Shelf } from "./Shelf";
 import styles from "./Shelf.module.css";
 
-const t = getMessages().farewell.past;
+const ALL = "*";
+/** Año de quien se guardó sin fecha. */
+const UNDATED = "sin-fecha";
 
 /**
- * «Recuerdos»: la estantería de quienes fallecieron y la pared de quienes
- * fueron adoptados, cada una en su espacio. Con muchos (refugios, hogares
- * temporales) se ordenan por año, con buscador y saltos a cada año.
+ * «Recuerdos» (maqueta aprobada el 25 dic 2026): la repisa de quienes
+ * fallecieron y la pared de quienes fueron adoptados, cada una en su pestaña.
+ * Con muchos (refugios, hogares temporales) van por año, con buscador.
  */
-export function Memories({
-  remembered,
-  adopted,
-  lived,
-  start,
-}: {
-  remembered: readonly Remembered[];
-  adopted: readonly Adopted[];
-  /** Cuánto vivió, si solo hay uno en la estantería. */
-  lived: string | null;
-  start: Room;
-}) {
-  const uid = useId();
+export function Memories({ remembered, adopted, start }: { remembered: readonly Remembered[]; adopted: readonly Adopted[]; start: Room }) {
+  const t = getMessages().farewell.past;
   const [room, setRoom] = useState(start);
-  const [query, setQuery] = useState("");
-  const all = room === "remembered" ? remembered : adopted;
-  const many = all.length >= MANY_FROM;
 
   const choose = (next: Room) => {
-    startTransition(() => {
-      setRoom(next);
-      setQuery("");
-    });
+    startTransition(() => setRoom(next));
     // Para que «volver» desde una ficha regrese al mismo espacio.
     window.history.replaceState(null, "", next === "adopted" ? "?ver=adoptados" : window.location.pathname);
   };
-  const tab = (value: Room, icon: IconName, label: string, count: number) => (
+  const tab = (value: Room, label: string, count: number) => (
     <button type="button" className={styles.tab} aria-pressed={room === value} onClick={() => choose(value)}>
-      <Icon name={icon} />
       {t.tab(label, count)}
     </button>
   );
-  const tabs = (
-    <div role="group" aria-label={t.tabs} className={styles.tabs}>
-      {tab("remembered", "flame", t.remembered, remembered.length)}
-      {tab("adopted", "heartHouse", t.adopted, adopted.length)}
-    </div>
-  );
 
-  const idOf = (year: string | null) => `${uid}${year ?? "sin-fecha"}`;
-  const goTo = (year: string | null) => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(idOf(year))?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-  };
-  const byYears = <T extends { name: string; year: string | null }>(
-    items: readonly T[],
-    count: (n: number) => ReactNode,
-    show: (items: T[], label: string) => ReactNode,
-  ) => {
-    const years = byYear(byName(items, query));
-    return (
-      <div className={styles.yearList}>
-        {years.length === 0 ? <NoneFound query={query} onClear={() => setQuery("")} /> : null}
-        {years.map(({ year, items: found }) => (
-          <section key={year ?? ""} id={idOf(year)} aria-label={year ?? t.noDate} className={styles.year}>
-            <h2 className={styles.yearTitle}>
-              {year ?? t.noDate} <span>{count(found.length)}</span>
-            </h2>
-            {show(found, year ?? t.noDate)}
-          </section>
-        ))}
-      </div>
-    );
-  };
-
-  const [pet] = remembered;
-  const [gone] = adopted;
-  const shelf = many ? (
-    byYears(
-      remembered,
-      (n) => n,
-      (pets, label) => <Shelves pets={pets} label={label} small />,
-    )
-  ) : !pet ? (
-    <EmptyShelf />
-  ) : remembered.length === 1 ? (
-    <OneShelf pet={pet} lived={lived} />
-  ) : (
-    <Shelves pets={remembered} label={t.remembered} />
-  );
-  const wall = many ? (
-    byYears(adopted, t.withFamily, (pets, label) => <HungPhotos pets={pets} label={label} small />)
-  ) : !gone ? (
-    <NoAdopted />
-  ) : adopted.length === 1 ? (
-    <OneAdopted pet={gone} />
-  ) : (
-    <HungPhotos pets={adopted} label={t.adopted} />
-  );
-
-  const years = many ? byYear(byName<{ name: string; year: string | null }>(all, query)) : [];
-  const look = many || (room === "remembered" && all.length > SHELF_MAX) ? "many" : room === "adopted" ? undefined : all.length === 1 ? "one" : "glow";
   return (
-    <Wall room={room} look={look} add={room === "remembered" && remembered.length > 0}>
-      {many ? (
-        <div className={styles.tools}>
-          {tabs}
-          <NameSearch value={query} found={byName<{ name: string }>(all, query).length} onChange={setQuery} />
-          {years.length > 1 ? (
-            <nav aria-label={t.years} className={styles.jumps}>
-              {years.map(({ year }) => (
-                <button key={year ?? ""} type="button" onClick={() => goTo(year)}>
-                  {year ?? t.noDate}
-                </button>
-              ))}
-            </nav>
-          ) : null}
+    <>
+      <MemoriesBand />
+      <Carved className={styles.fold} data-room={room}>
+        <div role="group" aria-label={t.tabs} data-tabs="" className={styles.tabs}>
+          {tab("remembered", t.remembered, remembered.length)}
+          {tab("adopted", t.adopted, adopted.length)}
         </div>
+        <ScreenMotion key={room} calm>
+          <div className={styles.body}>
+            {room === "remembered" ? (
+              remembered.length === 0 ? (
+                <NoOne title={t.emptyTitle} text={t.emptyText}>
+                  <ButtonLink href="/mis-mascotas/anteriores/agregar">
+                    <Icon name="plus" />
+                    {t.addFirst}
+                  </ButtonLink>
+                </NoOne>
+              ) : (
+                <>
+                  <ByYear items={remembered} show={(pets, label) => <Shelf pets={pets} label={label} />} label={t.remembered} grid />
+                  {remembered.some((pet) => pet.altar?.lit) ? (
+                    <p className={styles.lit}>
+                      <Icon name="flame" />
+                      {t.candlesLit}
+                    </p>
+                  ) : null}
+                </>
+              )
+            ) : adopted.length === 0 ? (
+              <NoOne title={t.noAdoptedTitle} text={t.noAdoptedText}>
+                <ButtonLink href="/mis-mascotas">{t.noAdoptedAction}</ButtonLink>
+              </NoOne>
+            ) : (
+              <>
+                <p className={styles.intro}>{t.adoptedIntro}</p>
+                <ByYear items={adopted} show={(pets, label) => <AdoptedWall pets={pets} label={label} />} label={t.adopted} />
+              </>
+            )}
+          </div>
+        </ScreenMotion>
+      </Carved>
+    </>
+  );
+}
+
+/** Pocos: todos juntos. Muchos: un grupo por año, con buscador y años para filtrar. */
+function ByYear<T extends { name: string; year: string | null }>({
+  items,
+  show,
+  label,
+  grid = false,
+}: {
+  items: readonly T[];
+  show: (items: readonly T[], label: string) => ReactNode;
+  label: string;
+  /** Los años con pocos se acomodan uno junto al otro. */
+  grid?: boolean;
+}) {
+  const t = getMessages().farewell.past;
+  const [query, setQuery] = useState("");
+  const [year, setYear] = useState(ALL);
+  if (items.length < MANY_FROM) return show(items, label);
+
+  const found = byName(items, query);
+  const groups = byYear(found).filter((group) => year === ALL || (group.year ?? UNDATED) === year);
+  return (
+    <>
+      <div className={styles.tools}>
+        <NameSearch value={query} found={found.length} onChange={setQuery} />
+        <Chips
+          label={t.years}
+          options={[{ value: ALL, label: t.allYears }, ...byYear(items).map((group) => ({ value: group.year ?? UNDATED, label: group.year ?? t.noDate }))]}
+          value={year}
+          onChange={setYear}
+        />
+      </div>
+      {groups.length === 0 ? (
+        <p role="status" className={`${styles.none} enterCalm`}>
+          {t.noneFound}
+        </p>
       ) : (
-        tabs
-      )}
-      <ScreenMotion key={room} calm>
-        <div className={styles.room}>
-          {room === "remembered" ? shelf : wall}
-          {room === "adopted" && !many ? <Skirting /> : null}
+        <div className={styles.yearGroups} data-grid={grid || undefined}>
+          {groups.map((group) => (
+            <section key={group.year ?? UNDATED} className={styles.year} data-many={group.items.length > 1 || undefined}>
+              <h2 className={styles.yearTitle}>{group.year ?? t.noDate}</h2>
+              {show(group.items, group.year ?? t.noDate)}
+            </section>
+          ))}
         </div>
-      </ScreenMotion>
-    </Wall>
+      )}
+    </>
   );
 }

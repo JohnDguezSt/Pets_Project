@@ -1,72 +1,63 @@
 @layer components {
-  .chartCard {
-    display: grid;
-    gap: var(--space-4);
-    container-type: inline-size;
-  }
+  .change {
+    --icon-size: 1.625rem;
 
-  .change,
-  .large {
-    display: none;
-  }
-
-  .head {
     display: flex;
     gap: var(--space-3-5);
     align-items: center;
-  }
-
-  .label {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .value {
-    font-family: var(--font-display);
-    font-size: var(--font-size-32);
-    font-weight: var(--font-weight-extrabold);
-    line-height: var(--line-height-100);
-  }
-
-  .date {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
+    padding: var(--space-3) var(--space-5);
+    border-radius: 2rem;
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-120);
   }
 
-  .hint {
-    padding: var(--space-4);
-    border: var(--border-width-control) dashed var(--color-border-strong);
-    border-radius: var(--radius-card);
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
+  .change b {
+    display: block;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-20);
+  }
+
+  .register {
+    display: grid;
+  }
+
+  .form {
+    display: none;
   }
 
   .table {
     inline-size: 100%;
-    overflow: hidden;
-    border: var(--border-width-control) solid var(--color-border-subtle);
-    border-radius: var(--radius-card);
-    border-spacing: 0;
-    border-collapse: separate;
-    background-color: var(--color-surface-card);
-    font-size: var(--font-size-14);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
     font-weight: var(--font-weight-semibold);
   }
 
-  .table th {
-    padding: var(--space-2-5) var(--space-3-5);
-    background-color: var(--color-surface-sunken);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-12);
+  .table th,
+  .table td {
+    padding: var(--space-2-5) var(--space-2);
     text-align: start;
   }
 
-  .table td {
-    padding: var(--space-2-5) var(--space-3-5);
-    border-block-start: var(--border-width-control) solid
-      var(--color-border-subtle);
+  .table th {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .table tbody tr {
+    border-block-start: var(--border-width-control) solid var(--color-border-subtle);
+  }
+
+  .table td:nth-child(2) {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .table a {
+    color: inherit;
+    text-underline-offset: 0.25em;
   }
 
   .table th:last-child,
@@ -74,75 +65,13 @@
     text-align: end;
   }
 
-  .titleSkeleton {
-    block-size: 2.75rem;
-  }
-
-  .headSkeleton {
-    block-size: 3.75rem;
-  }
-
-  .chartSkeleton {
-    block-size: 12rem;
-    border-radius: var(--radius-card);
-  }
-
   @media (width >= 64rem) {
-    /* El dato, grande y solo; la tarjeta ya dice qué es */
-    .head > :first-child,
-    .label {
+    .register {
       display: none;
     }
 
-    .head > div {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-1) var(--space-5);
-      align-items: baseline;
-    }
-
-    .value {
-      font-size: var(--font-size-56);
-    }
-
-    .date {
-      color: var(--color-text-primary);
-      font-size: var(--font-size-16);
-      font-weight: var(--font-weight-bold);
-    }
-
-    .change {
-      display: inline;
-    }
-
-    .table {
-      border: 0;
-      border-radius: 0;
-      background: none;
-    }
-
-    .table th {
-      background: none;
-    }
-
-    .table th,
-    .table td {
-      padding-inline: var(--space-1-5);
-    }
-
-    .table td:last-child {
-      font-weight: var(--font-weight-bold);
-    }
-  }
-
-  /* La gráfica grande solo donde sus textos se leen */
-  @container (width >= 27rem) {
-    .large {
-      display: block;
-    }
-
-    .compact {
-      display: none;
+    .form {
+      display: grid;
     }
   }
 }
