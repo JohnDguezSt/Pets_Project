@@ -9,8 +9,8 @@
   }
 
   .legend {
-    padding: 0;
-    margin-block-end: var(--space-stack-xs);
+    padding: 0 0 0 var(--space-2);
+    margin-block-end: var(--space-2);
     font-size: var(--text-label-size);
     font-weight: var(--text-label-weight);
     line-height: var(--text-label-line-height);
@@ -18,13 +18,16 @@
 
   .hint,
   .optionHint {
-    color: var(--color-text-muted);
-    font-size: var(--text-caption-size);
+    padding-inline-start: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-semibold);
     line-height: var(--text-caption-line-height);
   }
 
   .optionHint {
     display: block;
+    padding-inline-start: 0;
   }
 
   .options {
@@ -51,7 +54,7 @@
     inline-size: var(--size-check);
     block-size: var(--size-check);
     margin-block-start: var(--space-stack-xs);
-    border: var(--border-width-control) solid var(--color-border-strong);
+    border: var(--border-width-field) solid var(--color-border-strong);
     border-radius: var(--radius-pill);
     background-color: var(--color-surface-card);
     appearance: none;
@@ -123,14 +126,24 @@
     display: inline-flex;
     gap: var(--space-inline-xs);
     align-items: center;
-    min-block-size: var(--size-target-touch);
-    padding-inline: var(--space-4);
-    border: var(--border-width-control) solid var(--color-border-strong);
+    min-block-size: var(--size-12);
+    padding-inline: 1.125rem;
+    border: var(--border-width-field) solid var(--color-border-strong);
     border-radius: var(--radius-pill);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
-    font-size: var(--text-caption-size);
+    font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
+    transition:
+      background-color var(--motion-indicator) var(--easing-standard),
+      border-color var(--motion-indicator) var(--easing-standard),
+      color var(--motion-indicator) var(--easing-standard);
+  }
+
+  @media (hover: hover) {
+    .options[data-appearance="chips"] .option:hover .label {
+      border-color: var(--color-action-primary-bg);
+    }
   }
 
   .options[data-appearance="chips"] .radio:checked + .label {
@@ -139,13 +152,11 @@
     color: var(--color-action-primary-text);
   }
 
-  /* Punto: el estado elegido no depende solo del color */
-  .options[data-appearance="chips"] .radio:checked + .label::before {
-    content: "";
-    inline-size: var(--space-2);
-    block-size: var(--space-2);
-    border-radius: var(--radius-pill);
-    background-color: currentcolor;
+  /* El relleno marca la elección; en contraste forzado, un borde. */
+  @media (forced-colors: active) {
+    .options[data-appearance="chips"] .radio:checked + .label {
+      outline: var(--border-width-thick) solid Highlight;
+    }
   }
 
   .options[data-appearance="chips"] .radio:focus-visible + .label {
@@ -157,67 +168,65 @@
     --icon-size: var(--size-5);
   }
 
-  /* Elegida: el punto sustituye al icono */
-  .options[data-appearance="chips"] .radio:checked + .label .optionIcon {
-    display: none;
-  }
-
   .options[data-appearance="chips"] .optionHint {
     display: none;
   }
 
-  .options[data-appearance="chips"] .tileIcon {
-    display: none;
+  /* Cuadros: el icono en su círculo punteado y el texto abajo, a todo el ancho */
+  .options[data-tiles] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.4375rem;
   }
 
-  /* Cuadros (escritorio): icono arriba y texto abajo, a todo el ancho */
-  @media (width >= 64rem) {
+  .options[data-tiles] .label {
+    display: grid;
+    flex: 1;
+    gap: var(--space-2);
+    align-content: center;
+    justify-items: center;
+    min-block-size: 6.5rem;
+    padding: var(--space-1);
+    border-color: transparent;
+    border-radius: 2.125rem 2.125rem 1.625rem 1.625rem;
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-120);
+    text-align: center;
+  }
+
+  .tileCircle {
+    --icon-size: 1.625rem;
+
+    display: grid;
+    place-items: center;
+    inline-size: 3.125rem;
+    block-size: 3.125rem;
+    border: var(--border-width-field) dashed var(--color-tint-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    color: var(--color-text-primary);
+    transition: border-color var(--motion-indicator);
+  }
+
+  .options[data-tiles] .radio:checked + .label .tileCircle {
+    border-color: transparent;
+  }
+
+  @media (width >= 43.75rem) {
     .options[data-tiles] {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-2-5);
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: var(--space-2);
     }
 
     .options[data-tiles] .label {
-      display: grid;
-      flex: 1;
-      gap: var(--space-2);
-      align-content: center;
-      justify-items: center;
-      min-block-size: 6.125rem;
-      padding: var(--space-2) var(--space-1);
-      border-color: var(--color-border-subtle);
-      border-radius: var(--radius-panel);
-      background-color: var(--color-surface-page);
-      line-height: var(--line-height-120);
-      text-align: center;
-      transition:
-        background-color var(--duration-base) var(--easing-standard),
-        color var(--duration-base) var(--easing-standard);
-    }
-
-    .options[data-tiles] .optionIcon,
-    .options[data-tiles] .radio:checked + .label .optionIcon {
-      --icon-size: 2rem;
-
-      display: block;
-    }
-
-    /* El cuadro lleno y su icono ya marcan la elección; en contraste forzado, un borde. */
-    .options[data-tiles] .radio:checked + .label::before {
-      display: none;
-    }
-
-    @media (forced-colors: active) {
-      .options[data-tiles] .radio:checked + .label {
-        outline: var(--border-width-thick) solid Highlight;
-      }
+      border-radius: 2.75rem 2.75rem 2rem 2rem;
+      font-size: var(--font-size-15);
     }
   }
 
-  @media (width >= 96rem) {
+  @media (64rem <= width < 80rem) {
     .options[data-tiles] {
-      grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 
@@ -228,7 +237,7 @@
     grid-auto-flow: column;
     gap: 0;
     padding: var(--space-1);
-    border: var(--border-width-control) solid var(--color-border-subtle);
+    border: var(--border-width-field) solid var(--color-border-strong);
     border-radius: var(--radius-card);
     background-color: var(--color-surface-sunken);
   }
@@ -267,8 +276,9 @@
     display: flex;
     gap: var(--space-inline-xs);
     align-items: center;
+    padding-inline-start: var(--space-2);
     color: var(--color-field-error-text);
-    font-size: var(--text-caption-size);
-    font-weight: var(--font-weight-medium);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-bold);
   }
 }

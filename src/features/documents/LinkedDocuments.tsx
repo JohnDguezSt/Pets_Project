@@ -1,7 +1,9 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
-import split from "@/features/shell/Split.module.css";
+import { Icon } from "@/design-system/icons";
+import { Block, type BlockTone } from "@/design-system/patterns";
+import { Button } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
 import { AddDocument } from "./AddDocument";
 import { DocumentCard } from "./DocumentCard";
@@ -14,41 +16,29 @@ export function LinkedDocuments({
   animalId,
   petName,
   documents,
-  addQuery,
+  attach,
   freshId,
   canEdit = true,
-  className,
-  wideTitle,
-  extra,
+  tone = "accent",
+  title = getMessages().documents.title,
+  children,
 }: {
   animalId: string;
   petName: string;
   documents: DocumentView[];
-  /** Dirección que deja elegido este registro en el formulario; sin ella no se puede adjuntar. */
-  addQuery?: string;
+  /** Adjuntar: lo que el formulario ya trae elegido («registro=…»), o qué hacer aquí mismo. Sin esto, no se puede. */
+  attach?: string | (() => void);
   freshId?: string;
   canEdit?: boolean;
-  className?: string;
-  /** Título en escritorio, cuando la tarjeta lleva algo más. */
-  wideTitle?: string;
-  /** Otra acción junto a «Adjuntar documento» (solo escritorio). */
-  extra?: ReactNode;
+  tone?: BlockTone;
+  title?: string;
+  /** Otra acción junto a «Adjuntar». */
+  children?: ReactNode;
 }) {
   const t = getMessages().documents;
   const [openId, setOpenId] = useState<string | null>(null);
-  if (documents.length === 0 && !addQuery) return null;
   return (
-    <section className={className ? `${styles.linked} ${className}` : styles.linked} aria-labelledby="linked-title">
-      <h3 id="linked-title" className={styles.linkedTitle}>
-        {wideTitle ? (
-          <>
-            <span className={split.phoneOnly}>{t.title}</span>
-            <span className={split.wideOnly}>{wideTitle}</span>
-          </>
-        ) : (
-          t.title
-        )}
-      </h3>
+    <Block tone={tone} title={title} id="linked-title">
       {documents.length > 0 ? (
         <ul role="list" className={`${styles.list} enterList`}>
           {documents.map((item) => (
@@ -58,10 +48,17 @@ export function LinkedDocuments({
           ))}
         </ul>
       ) : (
-        <p className={styles.linkedEmpty}>{t.linkedEmpty}</p>
+        <p className={styles.linkedEmpty}>{attach ? t.linkedEmpty : t.noneSaved}</p>
       )}
-      {addQuery ? <AddDocument animalId={animalId} label={t.attach} icon="plus" variant="secondary" query={addQuery} /> : null}
-      {extra ? <div className={split.wideOnly}>{extra}</div> : null}
+      {typeof attach === "string" ? (
+        <AddDocument animalId={animalId} label={t.attach} icon="plus" variant="secondary" query={attach} />
+      ) : attach ? (
+        <Button variant="secondary" onClick={attach}>
+          <Icon name="plus" />
+          {t.attach}
+        </Button>
+      ) : null}
+      {children}
       <DocumentViewer
         animalId={animalId}
         petName={petName}
@@ -69,6 +66,6 @@ export function LinkedDocuments({
         canEdit={canEdit}
         onClose={() => setOpenId(null)}
       />
-    </section>
+    </Block>
   );
 }

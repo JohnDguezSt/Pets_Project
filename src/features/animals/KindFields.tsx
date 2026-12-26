@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FormField } from "@/design-system/patterns";
 import { Checkbox, Combobox, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { breedKind } from "@/domain/animals/breed";
+import { fullField } from "@/features/forms/FormShell";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
 import { type AnimalField, type AnimalFormValues, BREED_MAX, OTHER_SPECIES } from "./form-state";
@@ -28,20 +29,18 @@ export function KindFields({
   values,
   errors,
   catalog,
-  hint,
-  wide = false,
+  remembered = false,
 }: {
   /** Prefijo de los ids, único por formulario. */
   uid: string;
   values: Pick<AnimalFormValues, "name" | "taxonChoice" | "taxonListed" | "uncertain" | "breed">;
   errors: Partial<Record<KindField, string>>;
   catalog: SpeciesCatalog;
-  /** Muestra la ayuda del nombre. */
-  hint: boolean;
-  /** Escritorio en una página: especies en cuadros y la raza siempre a la vista. */
-  wide?: boolean;
+  /** Quien ya no está: se pregunta en pasado. */
+  remembered?: boolean;
 }) {
   const t = getMessages().animalForm;
+  const past = getMessages().farewell.remember;
   const id = (name: string) => `${uid}${name}`;
   const [species, setSpecies] = useState(values.taxonChoice ?? "");
 
@@ -71,27 +70,29 @@ export function KindFields({
       <FormField
         id={id("name")}
         label={t.name}
-        hint={hint ? t.nameHint : undefined}
+        hint={remembered ? past.nameHint : t.nameHint}
         error={errors.name}
         required
       >
         {(control) => (
-          <Input {...control} name="name" autoComplete="off" maxLength={60} defaultValue={values.name} />
+          <Input {...control} name="name" autoComplete="off" maxLength={60} placeholder={t.nameExample} defaultValue={values.name} />
         )}
       </FormField>
 
-      <RadioGroup
-        id={id("taxon")}
-        name="taxon"
-        legend={t.species}
-        appearance="chips"
-        tiles={wide}
-        options={speciesOptions}
-        defaultValue={values.taxonChoice}
-        error={listed ? undefined : errors.taxon}
-        onValueChange={setSpecies}
-        required
-      />
+      <div className={fullField}>
+        <RadioGroup
+          id={id("taxon")}
+          name="taxon"
+          legend={remembered ? past.species : t.species}
+          appearance="chips"
+          tiles
+          options={speciesOptions}
+          defaultValue={values.taxonChoice}
+          error={listed ? undefined : errors.taxon}
+          onValueChange={setSpecies}
+          required
+        />
+      </div>
       {listed ? (
         <FormField id={id("taxon_listed")} label={t.speciesList} error={errors.taxon} required>
           {(control) => (
@@ -108,17 +109,14 @@ export function KindFields({
           )}
         </FormField>
       ) : null}
-      <Checkbox id={id("taxon_uncertain")} name="taxon_uncertain" label={t.uncertain} defaultChecked={values.uncertain} />
       {breed === "none" ? (
-        wide && !species ? (
-          <div className={`${styles.breed} ${styles.wideOnly}`}>
-            <FormField id={id("breed_wait")} label={<OptionalLabel>{t.breedLabels.breed}</OptionalLabel>}>
-              {(control) => <Input {...control} disabled placeholder={t.breedWait} />}
-            </FormField>
-          </div>
-        ) : null
+        species ? null : (
+          <FormField id={id("breed_wait")} label={<OptionalLabel>{t.breedLabels.breed}</OptionalLabel>}>
+            {(control) => <Input {...control} disabled placeholder={t.breedWait} />}
+          </FormField>
+        )
       ) : (
-        <div key={species} className={`${styles.breed} enter`}>
+        <div key={species} className="enter">
           <FormField
             id={id("breed")}
             label={<OptionalLabel>{t.breedLabels[breed]}</OptionalLabel>}
@@ -137,25 +135,22 @@ export function KindFields({
           </FormField>
         </div>
       )}
+      <Checkbox
+        id={id("taxon_uncertain")}
+        name="taxon_uncertain"
+        label={t.uncertain}
+        className={styles.uncertain}
+        defaultChecked={values.uncertain}
+      />
     </>
   );
 }
 
-/** «Raza (opcional)»: la marca va dentro de la etiqueta, en peso normal. */
+/** «Raza · Opcional»: la marca va dentro de la etiqueta, en peso normal. */
 export function OptionalLabel({ children }: { children: string }) {
   return (
     <>
-      {children} <span className={styles.optional}>({getMessages().ui.optional})</span>
-    </>
-  );
-}
-
-/** Texto distinto en móvil y en la página de escritorio; solo se ve (y se lee) uno. */
-export function ByWidth({ phone, wide }: { phone: string; wide: string }) {
-  return (
-    <>
-      <span className={styles.phoneOnly}>{phone}</span>
-      <span className={styles.wideOnly}>{wide}</span>
+      {children} <span className={styles.optional}>{getMessages().ui.optional}</span>
     </>
   );
 }

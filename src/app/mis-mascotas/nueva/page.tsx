@@ -14,13 +14,13 @@ const t = getMessages().animalForm;
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
 /**
- * Registrar mascota (M-08). Solo nombre y especie son obligatorios. En
- * escritorio, todo en una página, con la foto; en móvil, por pasos: se guarda al
+ * Registrar mascota (M-08). Solo nombre y especie son obligatorios. En tableta
+ * y computadora, todo en una página, con la foto; en celular, por pasos: se guarda al
  * terminar el paso 4 y la foto (paso 5) va en /mis-mascotas/[id]/foto?alta=1.
  */
 export default function NewAnimalPage() {
   return (
-    <AppShell current="pets">
+    <AppShell current="pets" form>
       <Suspense fallback={<PageFormLoading />}>
         <Form />
       </Suspense>

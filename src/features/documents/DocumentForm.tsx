@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, startTransition, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, FormField } from "@/design-system/patterns";
-import { Button, DatePicker, Input, RadioGroup, Select, type SelectItem } from "@/design-system/primitives";
+import { Alert, Block, FormField } from "@/design-system/patterns";
+import { Button, ButtonLink, DatePicker, Input, RadioGroup, Select, type SelectItem } from "@/design-system/primitives";
 import {
   DOCUMENT_KINDS,
   type DocumentKind,
@@ -15,6 +15,7 @@ import {
   PROVIDER_MAX,
   TITLE_MAX,
 } from "@/domain/documents/documents";
+import { OptionalLabel } from "@/features/animals/KindFields";
 import { encode, openPhoto, rotatePhoto } from "@/features/animals/reduce-photo";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import menu from "@/features/health/RegisterMenu.module.css";
@@ -23,8 +24,8 @@ import { type DocumentField, saveDocument, updateDocument, uploadDocumentSheet }
 import { cleanPdf } from "./clean-pdf";
 import styles from "./Documents.module.css";
 import { takePendingFiles } from "./pending-files";
-import { Sheet } from "./Sheet";
-import { DropZone, SourceOptions } from "./SourceOptions";
+import { Sheet, SheetFoot } from "./Sheet";
+import { SourceOptions, Sources } from "./SourceOptions";
 import type { SheetView } from "./views";
 
 type Item = {
@@ -58,13 +59,15 @@ type DocumentFormProps = {
   initialLink: string;
   /** Se llegó desde ese registro: al guardar se regresa a él. */
   origin?: string;
-  /** Va en la ventana del perfil (escritorio): hojas a la izquierda, datos a la derecha. */
-  inWindow?: {
-    onCancel: () => void;
-    onSaved: () => void;
-    /** Es del registro que se está viendo: al guardar no cambia de pantalla. */
-    stays?: boolean;
-  };
+  /** `block`: los campos en su bloque de color. `tabs`: el bloque lo pone la ventana con pestañas. */
+  look?: "block" | "tabs";
+  /** Cancelar: cierra la ventana o vuelve a otra página. */
+  cancel: string | (() => void);
+  onSaved?: () => void;
+  /** Es del registro que se está viendo en la ventana: al guardar no cambia de pantalla. */
+  stays?: boolean;
+  /** Está en una pestaña que no se ve: tampoco se ven sus botones. */
+  hidden?: boolean;
   /** «Editar datos» de un documento guardado. */
   document?: { id: string; title: string; issuedOn: string; provider: string; sheets: SheetView[] };
 };
@@ -72,8 +75,6 @@ type DocumentFormProps = {
 type Problem = { status: "error"; message: string; fieldErrors?: Partial<Record<DocumentField, string>> };
 
 const NO_PROBLEM = { status: "idle" } as const;
-
-const icons = { prescription: "pill", study: "microscope", vaccination_card: "bookOpen", other: "fileText" } as const;
 
 /** Convierte el archivo elegido en una hoja lista para subir, o en el mensaje que explica por qué no se puede. */
 async function prepare(file: File): Promise<Pick<Item, "isPdf" | "image" | "size" | "blob" | "note"> | string> {
@@ -108,7 +109,7 @@ function freshItem(file: File): Fresh {
 }
 
 /**
- * Agregar o editar un documento (maqueta del hito 4): sus hojas, qué es y sus
+ * Agregar o editar un documento: sus hojas, qué es y sus
  * datos. Next conserva montada la pantalla entre visitas: al llegar con hojas
  * nuevas, o después de guardar, el formulario empieza de cero.
  */
@@ -130,7 +131,7 @@ export function DocumentForm(props: DocumentFormProps) {
       key={session.id}
       {...props}
       files={session.files}
-      onSaved={() => {
+      markSaved={() => {
         saved.current = true;
       }}
     />
@@ -147,14 +148,18 @@ function Fields({
   links,
   initialLink,
   origin,
-  inWindow,
+  look = "block",
+  cancel,
+  onSaved,
+  stays = false,
+  hidden = false,
   document,
   files: chosen,
-  onSaved,
+  markSaved,
 }: DocumentFormProps & {
   /** Hojas que se eligieron en el perfil. */
   files: File[];
-  onSaved: () => void;
+  markSaved: () => void;
 }) {
   const t = getMessages().documents;
   const uid = useId();
@@ -183,8 +188,6 @@ function Fields({
   const [problem, setProblem] = useState<Problem | typeof NO_PROBLEM>(NO_PROBLEM);
   const [saving, setSaving] = useState<{ n: number; total: number } | null>(null);
   useFocusResult(formRef, problem);
-  /** Ya hubo una hoja: aunque se quiten todas, sigue el formulario con lo escrito. */
-  const [started, setStarted] = useState(document !== undefined);
 
   const patch = (key: string, change: Partial<Item>) =>
     setItems((list) => list.map((item) => (item.key === key ? { ...item, ...change } : item)));
@@ -195,7 +198,6 @@ function Fields({
       const ready = await prepare(file).catch(() => t.form.unreadable(file.name));
       if (typeof ready !== "string") {
         patch(item.key, ready);
-        setStarted(true);
         continue;
       }
       setNotices((list) => [...list, ready]);
@@ -289,9 +291,9 @@ function Fields({
       return setProblem({ status: "error", ...result });
     }
     const notice = document ? "documento-cambios" : joinsCard ? "cartilla" : "documento";
-    onSaved();
-    inWindow?.onSaved();
-    if (inWindow?.stays) return true;
+    markSaved();
+    onSaved?.();
+    if (stays) return true;
     const back = origin && input.link === initialLink ? `${origin}?` : `/mis-mascotas/${animalId}?vista=documentos&`;
     startTransition(() => router.push(`${back}documento=${result.id}&aviso=${notice}`));
     return true;
@@ -307,180 +309,161 @@ function Fields({
     if (!done) setSaving(null);
   };
 
-  if (items.length === 0 && !started && !inWindow) {
-    return (
-      <div className={styles.start}>
-        {notices.map((notice) => (
-          <Alert key={notice} tone="danger" title={notice} announce="polite" />
-        ))}
-        <SourceOptions onFiles={(files) => receive(files)} />
-      </div>
-    );
-  }
-
-  const optional = <span className={styles.optional}>{t.form.optional}</span>;
   const errors = (problem.status === "error" && problem.fieldErrors) || {};
-  return (
+  const fields = (
     <>
-      <form
-        ref={formRef}
-        className={inWindow ? `${styles.form} ${styles.inWindow}` : styles.form}
-        noValidate
-        onSubmit={(event) => void onSubmit(event)}
-      >
-        {problem.status === "error" ? (
-          <div data-form-message tabIndex={-1}>
-            <Alert tone="danger" title={problem.message} announce="polite" />
-          </div>
-        ) : null}
-
-        {inWindow && items.length === 0 ? (
-          <DropZone disabled={saving !== null} onFiles={receive} />
-        ) : (
-          <div role="group" aria-labelledby={`${uid}sheets`} className={styles.sheetsField}>
-            <h2 id={`${uid}sheets`} className={styles.label}>
-              {t.form.sheets}
-            </h2>
-            <ul role="list" className={styles.sheets}>
-              {items.map((item, index) => (
+      {items.length === 0 ? (
+        <Sources disabled={saving !== null} onFiles={receive} />
+      ) : (
+        <div role="group" aria-labelledby={`${uid}sheets`} className={styles.sheetsField}>
+          <h3 id={`${uid}sheets`} className="visuallyHidden">
+            {t.form.sheets}
+          </h3>
+          <ul role="list" className={styles.sheets}>
+            {items.map((item, index) => {
+              const waiting = !item.saved && !item.blob;
+              return (
                 <li key={item.key} className={styles.sheetItem}>
                   <button
                     type="button"
-                    className={styles.sheetButton}
+                    className={styles.sheet}
                     aria-label={t.form.sheet(index + 1)}
                     aria-haspopup="dialog"
-                    aria-busy={(!item.saved && !item.blob) || undefined}
-                    disabled={saving !== null || (!item.saved && !item.blob)}
+                    aria-busy={waiting || undefined}
+                    disabled={saving !== null || waiting}
                     onClick={() => setTouched(item.key)}
                   >
                     {item.image ? (
                       // Privada o todavía en el dispositivo: no pasa por la optimización de Next.
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.image} alt="" className={styles.thumb} />
-                    ) : item.isPdf ? (
-                      <span className={styles.pdf}>
-                        <Icon name="fileText" />
-                        {t.pdf}
-                      </span>
+                      <img src={item.image} alt="" />
                     ) : (
-                      <span className={styles.waiting} />
+                      <Icon name={waiting ? "image" : "fileText"} />
                     )}
-                  </button>
-                  <span className={styles.sheetNumber}>{item.isPdf ? item.size : !item.saved && !item.blob ? "…" : index + 1}</span>
-                </li>
-              ))}
-              {items.length < MAX_SHEETS ? (
-                <li className={styles.sheetItem}>
-                  <button
-                    type="button"
-                    className={styles.addSheet}
-                    aria-haspopup="dialog"
-                    disabled={saving !== null}
-                    onClick={() => {
-                      setReplacing(false);
-                      setAdding(true);
-                    }}
-                  >
-                    <Icon name="camera" />
-                    {t.form.another}
+                    <span>{item.isPdf ? `${t.pdf} · ${item.size}` : waiting ? "…" : t.form.sheet(index + 1)}</span>
                   </button>
                 </li>
-              ) : null}
-            </ul>
-            <p className={styles.hint} role="status">
-              {preparing ? t.form.preparing : items.length > 0 ? t.form.sheetsHint(items.length, MAX_SHEETS) : t.form.sheetsEmpty}
-            </p>
-          </div>
-        )}
-
-        {[...notices, ...items.flatMap((item) => (item.note ? [item.note] : []))].map((notice, index) => (
-          <Alert key={`${index}${notice}`} tone="warning" announce="polite">
-            {notice}
-          </Alert>
-        ))}
-
-        <div className={styles.data}>
-          <RadioGroup
-            id={`${uid}kind`}
-            name="kind"
-            legend={t.form.kind}
-            appearance="chips"
-            defaultValue={kind}
-            disabled={saving !== null}
-            onValueChange={(value) => setKind(value as DocumentKind)}
-            options={kinds.map((value) => ({ value, label: t.kinds[value], icon: icons[value] }))}
-          />
-
-          {joinsCard && !document ? <Alert>{t.form.hasCard(name)}</Alert> : null}
-          {/* Ocultos y no quitados: al volver de «Cartilla» sigue lo escrito. */}
-          <div className={styles.fields} hidden={isCard}>
-            <FormField id={`${uid}title`} label={<>{t.form.name} {optional}</>} error={errors.title}>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="title"
-                  autoComplete="off"
-                  maxLength={TITLE_MAX}
-                  placeholder={placeholders[kind]}
-                  defaultValue={document?.title}
-                />
-              )}
-            </FormField>
-            <FormField id={`${uid}date`} label={t.form.date} error={errors.issuedOn}>
-              {(control) => (
-                <DatePicker
-                  {...control}
-                  name="issued_on"
-                  min="1900-01-01"
-                  max={today}
-                  today={today}
-                  clearable
-                  defaultValue={document ? document.issuedOn : today}
-                />
-              )}
-            </FormField>
-            <FormField id={`${uid}provider`} label={<>{t.form.provider} {optional}</>} error={errors.provider}>
-              {(control) => (
-                <Input {...control} name="provider" autoComplete="off" maxLength={PROVIDER_MAX} defaultValue={document?.provider} />
-              )}
-            </FormField>
-            {links.length > 0 ? (
-              <FormField id={`${uid}link`} label={<>{t.form.link} {optional}</>}>
-                {(control) => (
-                  <Select {...control} name="link" options={links} defaultValue={initialLink} placeholder={t.form.linkChoose} />
-                )}
-              </FormField>
-            ) : initialLink ? (
-              <input type="hidden" name="link" value={initialLink} />
+              );
+            })}
+            {items.length < MAX_SHEETS ? (
+              <li className={styles.sheetItem}>
+                <button
+                  type="button"
+                  className={styles.sheet}
+                  data-add=""
+                  aria-haspopup="dialog"
+                  disabled={saving !== null}
+                  onClick={() => {
+                    setReplacing(false);
+                    setAdding(true);
+                  }}
+                >
+                  <Icon name="plus" />
+                  {t.form.another}
+                </button>
+              </li>
             ) : null}
-          </div>
+          </ul>
+          <p className={styles.hint} role="status">
+            {preparing ? t.form.preparing : t.form.sheetsHint(items.length, MAX_SHEETS)}
+          </p>
         </div>
+      )}
 
-        <div className={styles.foot}>
-          {inWindow ? (
-            <>
-              <p className={styles.privacy}>
-                <Icon name="lock" size="sm" />
-                {t.source.private}
-              </p>
-              <Button variant="secondary" disabled={saving !== null} onClick={inWindow.onCancel}>
-                {getMessages().ui.cancel}
-              </Button>
-            </>
-          ) : null}
+      {[...notices, ...items.flatMap((item) => (item.note ? [item.note] : []))].map((notice, index) => (
+        <Alert key={`${index}${notice}`} tone="warning" announce="polite">
+          {notice}
+        </Alert>
+      ))}
+
+      <RadioGroup
+        id={`${uid}kind`}
+        name="kind"
+        legend={t.form.kind}
+        appearance="chips"
+        defaultValue={kind}
+        disabled={saving !== null}
+        onValueChange={(value) => setKind(value as DocumentKind)}
+        options={kinds.map((value) => ({ value, label: t.kinds[value] }))}
+      />
+
+      {joinsCard && !document ? <Alert>{t.form.hasCard(name)}</Alert> : null}
+      {/* Ocultos y no quitados: al volver de «Cartilla» sigue lo escrito. */}
+      <div className={styles.fields} hidden={isCard}>
+        <FormField id={`${uid}title`} label={<OptionalLabel>{t.form.name}</OptionalLabel>} error={errors.title}>
+          {(control) => (
+            <Input
+              {...control}
+              name="title"
+              autoComplete="off"
+              maxLength={TITLE_MAX}
+              placeholder={placeholders[kind]}
+              defaultValue={document?.title}
+            />
+          )}
+        </FormField>
+        <FormField id={`${uid}date`} label={t.form.date} error={errors.issuedOn}>
+          {(control) => (
+            <DatePicker
+              {...control}
+              name="issued_on"
+              min="1900-01-01"
+              max={today}
+              today={today}
+              clearable
+              defaultValue={document ? document.issuedOn : today}
+            />
+          )}
+        </FormField>
+        <FormField id={`${uid}provider`} label={<OptionalLabel>{t.form.provider}</OptionalLabel>} error={errors.provider}>
+          {(control) => <Input {...control} name="provider" autoComplete="off" maxLength={PROVIDER_MAX} defaultValue={document?.provider} />}
+        </FormField>
+        {links.length > 0 ? (
+          <FormField id={`${uid}link`} label={<OptionalLabel>{t.form.link}</OptionalLabel>}>
+            {(control) => <Select {...control} name="link" options={links} defaultValue={initialLink} placeholder={t.form.linkChoose} />}
+          </FormField>
+        ) : initialLink ? (
+          <input type="hidden" name="link" value={initialLink} />
+        ) : null}
+      </div>
+      <p className={styles.privacy}>
+        <Icon name="lock" size="sm" />
+        {t.source.private}
+      </p>
+    </>
+  );
+  return (
+    <>
+      <form ref={formRef} id={`${uid}form`} className={styles.form} noValidate onSubmit={(event) => void onSubmit(event)}>
+        {problem.status === "error" ? (
+          <div data-form-message tabIndex={-1}>
+            <Alert tone="danger" title={problem.message} announce="polite" />
+          </div>
+        ) : null}
+        {look === "block" ? <Block tone="tint">{fields}</Block> : fields}
+        <SheetFoot hidden={hidden}>
+          {typeof cancel === "string" ? (
+            <ButtonLink variant="ghost" href={cancel}>
+              {getMessages().ui.cancel}
+            </ButtonLink>
+          ) : (
+            <Button variant="ghost" disabled={saving !== null} onClick={cancel}>
+              {getMessages().ui.cancel}
+            </Button>
+          )}
           <Button
             type="submit"
-            block={!inWindow}
+            form={`${uid}form`}
             disabled={preparing}
             loading={saving !== null}
             loadingLabel={saving ? t.form.saving(saving.n, saving.total) : undefined}
           >
             {document ? t.form.saveChanges : joinsCard ? t.form.saveCard : t.form.save}
           </Button>
-        </div>
+        </SheetFoot>
       </form>
 
-      <Sheet open={adding} title={replacing ? t.form.replace : t.add} onClose={() => setAdding(false)}>
+      <Sheet open={adding} icon="fileText" title={replacing ? t.form.replace : t.add} onClose={() => setAdding(false)}>
         <SourceOptions
           single={replacing}
           onFiles={(files) => {
@@ -492,6 +475,7 @@ function Fields({
 
       <Sheet
         open={current !== null}
+        icon="fileText"
         title={t.form.sheet(items.findIndex((item) => item.key === lastTouched?.key) + 1)}
         onClose={() => setTouched(null)}
       >

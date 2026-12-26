@@ -2,24 +2,23 @@
 
 import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
-import { Icon } from "@/design-system/icons";
-import { Blob, FormField } from "@/design-system/patterns";
-import { Button, ButtonLink, Checkbox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
+import { Icon, type IconName } from "@/design-system/icons";
+import { FormField } from "@/design-system/patterns";
+import { Checkbox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
 import { ageFrom, parseCivilDate } from "@/domain/animals/age";
 import { formatMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { SubmitButton } from "@/features/forms/SubmitButton";
+import { ActionBar, fieldNote, footLink, FormButton, FormGroup, FormLink, FormShell, fullField } from "@/features/forms/FormShell";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
 import { type AnimalField, type AnimalFormState, type AnimalFormValues, ALERTS_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { formatAge } from "./format-age";
-import { ByWidth, KindFields, kindErrors, OptionalLabel } from "./KindFields";
-import { LiveCard, type LivePet } from "./LiveCard";
+import { KindFields, kindErrors, OptionalLabel } from "./KindFields";
+import { LiveCard, type LivePet, PhotoField } from "./LiveCard";
 import { quickPickIcon } from "./species-icon";
-import { Stepper } from "./Stepper";
-import { appendPage, type FormPhoto, isWide } from "./useFormPhoto";
-import farewell from "@/features/farewell/Farewell.module.css";
+import { appendPage, type FormPhoto, isWide, useFormPhoto } from "./useFormPhoto";
 import styles from "./AnimalForm.module.css";
 
 type FieldsProps = {
@@ -32,21 +31,16 @@ type AnimalFormProps = FieldsProps & {
   /** Server Action: createAnimal para el alta o updateAnimal ligada al animal. */
   action: (state: AnimalFormState, formData: FormData) => Promise<AnimalFormState>;
   /**
-   * `create`: «Registrar mascota» por pasos (entrada, 1 nombre, especie y raza,
-   * 2 nacimiento, 3 sexo y esterilización, 4 señas y microchip; se guarda al
-   * terminar el 4).
-   * `edit`: una sola pantalla con los datos cargados.
-   * En escritorio los dos son la misma página: tarjeta viva a la izquierda y
-   * todos los datos a la derecha, sin entrada ni pasos. Lo que cambia entre un
-   * diseño y otro lo decide el CSS (64rem): así no parpadea al cargar.
+   * `create`: en celular va por pasos (1 nombre, especie y raza, 2 nacimiento,
+   * 3 sexo y esterilización, 4 señas y microchip; se guarda al terminar el 4 y
+   * la foto, el 5, va en su pantalla). `edit`: todo junto, con los datos
+   * cargados. En tableta y computadora los dos son la misma página.
    */
   mode: "create" | "edit";
   /** Datos guardados, al editar. */
   initialValues?: AnimalFormValues;
-  /** Encabezado de la pantalla de edición en móvil (botón atrás, título, avatar). */
-  header?: ReactNode;
-  /** Escritorio, al editar: título, a dónde vuelve, foto guardada y lo que va bajo la tarjeta. */
-  page?: { title: string; back: string; photo?: { url: string; source: string }; aside: ReactNode };
+  /** Al editar: título, a dónde vuelve, foto guardada y lo que va al final. */
+  page?: { title: string; back: string; photo?: { url: string; source: string }; foot: ReactNode };
 };
 
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
@@ -54,19 +48,21 @@ const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth
 
 /** Último paso del formulario: ahí se guarda. La foto (paso 5) va en otra pantalla. */
 const LAST_STEP = 4;
+const STEPS = 5;
+/** Lugar de la ilustración de cada paso. */
+const STEP_ART: readonly IconName[] = ["pawPrint", "cake", "venusAndMars", "copy"];
 
-export function AnimalForm({ catalog, today, action: submit, mode, initialValues, header, page }: AnimalFormProps) {
+export function AnimalForm({ catalog, today, action: submit, mode, initialValues, page }: AnimalFormProps) {
   const t = getMessages().animalForm;
   const [state, dispatch] = useActionState(submit, { status: "idle", attempt: 0, values: initialValues });
   const formRef = useRef<HTMLFormElement>(null);
   const stepLabelRef = useRef<HTMLParagraphElement>(null);
-  const introTitleRef = useRef<HTMLHeadingElement>(null);
   const wizard = mode === "create";
-  // 0 = entrada «¿Nueva mascota?»; 1–4 = pasos del formulario.
-  const [step, setStep] = useState(wizard ? 0 : 1);
+  const [step, setStep] = useState(1);
   const [moved, setMoved] = useState(false);
   const [live, setLive] = useState(() => describe(initialValues ?? {}, catalog, today));
   const [photo, setPhoto] = useState<FormPhoto | null>(null);
+  const picker = useFormPhoto({ source: page?.photo?.source, photo, onPhoto: setPhoto });
   const [clientErrors, setClientErrors] = useState<Partial<Record<AnimalField, string>>>({});
   const [seenAttempt, setSeenAttempt] = useState(state.attempt);
 
@@ -85,10 +81,9 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
 
   useFocusResult(formRef, state);
 
-  // Al cambiar de paso a mano, el foco va al texto «Paso N de 5» (o al título de la entrada).
+  // Al cambiar de paso a mano, el foco va al avance («Paso N de 5»).
   useEffect(() => {
-    if (!moved) return;
-    (step === 0 ? introTitleRef.current : stepLabelRef.current)?.focus();
+    if (moved) stepLabelRef.current?.focus();
   }, [step, moved]);
 
   const go = (next: number) => {
@@ -120,9 +115,9 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
       if (formRef.current) setLive(describe(valuesOf(new FormData(formRef.current)), catalog, today));
     });
 
-  /** En la página de escritorio la foto va en el mismo envío. */
+  /** La foto va en el mismo envío, salvo al registrar por pasos: ahí tiene su pantalla. */
   const action = (formData: FormData) => {
-    if (isWide()) appendPage(formData, photo);
+    if (!wizard || isWide()) appendPage(formData, photo);
     dispatch(formData);
   };
 
@@ -157,92 +152,56 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
 
   const errors = { ...state.fieldErrors, ...clientErrors };
 
+  const back = page?.back ?? "/mis-mascotas";
+  const title = page?.title ?? t.page.title;
+  const cancel = getMessages().ui.cancel;
+  const save = page ? t.saveChanges : t.page.save;
+  const photoUrl = photo?.url ?? page?.photo?.url;
+
   return (
-    <div className={wizard ? styles.wizard : styles.edit} data-intro={(wizard && step === 0) || undefined}>
-      {wizard && step > 0 ? (
-        <div className={styles.bar}>
-          <button type="button" className={styles.round} onClick={() => go(step - 1)} aria-label={t.previous}>
-            <Icon name="arrowLeft" />
-          </button>
-          <h1 className={styles.barTitle}>{t.title}</h1>
-        </div>
-      ) : null}
-      {header ? <div className={styles.phoneHeader}>{header}</div> : null}
-
-      {wizard ? (
-        <section className={styles.intro} data-off={step !== 0 || undefined} aria-labelledby="intro-title">
-          <Link href="/mis-mascotas" className={styles.round} aria-label={t.back}>
-            <Icon name="arrowLeft" />
-          </Link>
-          <div className={styles.introArt} aria-hidden="true">
-            <Blob tone="amber" shape={1} className={styles.introBlob} />
-            <span className={styles.introCircle}>
-              <Icon name="pawPrint" />
-            </span>
-          </div>
-          <h1 id="intro-title" ref={introTitleRef} tabIndex={-1} className={styles.introTitle}>
-            {t.introTitle}
-          </h1>
-          <p className={styles.secondary}>{t.introText}</p>
-          <Button block="mobile" className={styles.introStart} onClick={() => go(1)}>
-            {t.start}
-            <Icon name="arrowRight" />
-          </Button>
-          <Link href="/mis-mascotas/anteriores/agregar" className={`${farewell.quiet} ${styles.introPast}`}>
-            <Icon name="heart" />
-            {t.introPast}
-          </Link>
-        </section>
-      ) : null}
-
-      <form
-        ref={formRef}
-        action={action}
-        onSubmit={onSubmit}
-        onKeyDown={onKeyDown}
-        onChange={refresh}
-        onClick={refresh}
-        onKeyUp={refresh}
-        noValidate
-        data-off={(wizard && step === 0) || undefined}
-        className={styles.form}
-      >
-        <div className={styles.pageBar}>
-          <Link
-            href={page?.back ?? "/mis-mascotas"}
-            className={styles.round}
-            aria-label={page ? t.backToProfile : t.back}
-          >
-            <Icon name="arrowLeft" />
-          </Link>
-          <h1 className={styles.pageTitle}>{page?.title ?? t.page.title}</h1>
-          {page ? (
-            <ButtonLink href={page.back} variant="secondary">
-              {getMessages().ui.cancel}
-            </ButtonLink>
-          ) : null}
-          <SubmitButton pendingLabel={t.submitting}>
-            {page ? t.saveChanges : live.name ? t.page.registerName(live.name) : t.page.register}
-          </SubmitButton>
-        </div>
-        <div className={styles.aside}>
-          <LiveCard pet={live} saved={page?.photo} photo={photo} onPhoto={setPhoto} />
-          {page ? (
-            page.aside
+    <form
+      ref={formRef}
+      action={action}
+      onSubmit={onSubmit}
+      onKeyDown={onKeyDown}
+      onChange={refresh}
+      onClick={refresh}
+      onKeyUp={refresh}
+      noValidate
+    >
+      <FormShell
+        title={title}
+        text={page ? t.page.editText : t.page.text}
+        back={{ href: back, label: page ? t.backToProfile : t.back }}
+        phone={{
+          title: wizard ? (t.stepTitles[step - 1] ?? title) : title,
+          back: wizard && step > 1 ? { onClick: () => go(step - 1), label: t.previous } : { href: back, label: page ? t.backToProfile : t.back },
+          art: STEP_ART[wizard ? step - 1 : 0] ?? "pawPrint",
+          progress: wizard ? { step, of: STEPS, label: t.step(step, t.stepNames[step - 1] ?? ""), ref: stepLabelRef } : undefined,
+        }}
+        panelSplit
+        panel={<LiveCard pet={live} url={photoUrl} later={Boolean(page?.photo && photo)} picker={picker} />}
+        panelActions={
+          <>
+            <FormButton look="solid" type="submit" pendingLabel={t.submitting}>
+              {save}
+            </FormButton>
+            <FormLink look="outline" href={back}>
+              {cancel}
+            </FormLink>
+          </>
+        }
+        message={<FormMessage state={state} />}
+        foot={
+          page ? (
+            page.foot
           ) : (
-            <Link href="/mis-mascotas/anteriores/agregar" className={farewell.quiet}>
-              <Icon name="heart" />
+            <Link href="/mis-mascotas/anteriores/agregar" className={footLink} data-off={step > 1 || undefined}>
               {t.page.past}
             </Link>
-          )}
-        </div>
-        <div className={styles.cards}>
-        {wizard ? (
-          <div className={styles.phoneOnly}>
-            <Stepper current={Math.max(step, 1)} labelRef={stepLabelRef} />
-          </div>
-        ) : null}
-        <FormMessage state={state} />
+          )
+        }
+      >
         {/* Se vuelve a montar tras cada envío con error para mostrar lo que se escribió. */}
         <Fields
           key={state.attempt}
@@ -254,36 +213,59 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
           wizard={wizard}
           step={step}
         />
-        <div className={styles.actions}>
-          {!wizard ? (
-            <SubmitButton block="mobile" pendingLabel={t.submitting}>
-              {t.saveChanges}
-            </SubmitButton>
-          ) : step < LAST_STEP ? (
-            <>
-              <Button block="mobile" onClick={next}>
-                {t.continue}
-              </Button>
-              {step === 2 ? (
-                <Button block="mobile" variant="ghost" onClick={skipBirth}>
+        {wizard ? null : (
+          <FormGroup icon="camera" title={t.page.photo} tone="tint" phoneOnly>
+            <PhotoField url={photoUrl} later={Boolean(page?.photo && photo)} canReframe={Boolean(page?.photo && !photo)} picker={picker} />
+          </FormGroup>
+        )}
+      </FormShell>
+      {picker.element}
+
+      {wizard ? (
+          <ActionBar
+            show="phone"
+            start={
+              step === 1 ? (
+                <FormLink look="quiet" href={back}>
+                  {cancel}
+                </FormLink>
+              ) : step < LAST_STEP ? (
+                <FormButton look="quiet" onClick={step === 2 ? skipBirth : next}>
                   {t.skipStep}
-                </Button>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <SubmitButton block="mobile" pendingLabel={t.submitting}>
-                {t.saveAndContinue}
-              </SubmitButton>
-              <SubmitButton block="mobile" variant="ghost" name="skip_identity" pendingLabel={t.submitting}>
-                {t.skipStep}
-              </SubmitButton>
-            </>
-          )}
-        </div>
-        </div>
-      </form>
-    </div>
+                </FormButton>
+              ) : (
+                <FormButton look="quiet" type="submit" name="skip_identity" value="1">
+                  {t.skipStep}
+                </FormButton>
+              )
+            }
+            main={
+              step < LAST_STEP ? (
+                <FormButton key="next" look="main" icon="arrowRight" onClick={next}>
+                  {t.continue}
+                </FormButton>
+              ) : (
+                <FormButton key="save" look="main" type="submit" icon="arrowRight" pendingLabel={t.submitting}>
+                  {t.saveAndContinue}
+                </FormButton>
+              )
+            }
+          />
+      ) : null}
+      <ActionBar
+        show={wizard ? "tablet" : "both"}
+        start={
+          <FormLink look="quiet" href={back}>
+            {cancel}
+          </FormLink>
+        }
+        main={
+          <FormButton look="main" type="submit" icon="check" pendingLabel={t.submitting}>
+            {save}
+          </FormButton>
+        }
+      />
+    </form>
   );
 }
 
@@ -312,68 +294,56 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
   const birthError = errors.birth;
   const monthError = birthError === t.validation.birthMonthRequired ? birthError : undefined;
   const yearError = precision !== "day" && !monthError ? birthError : undefined;
-  const off = (n: number) => (wizard && step !== n) || undefined;
-  const title = (text: string, optional = true) => (
-    <h2 className={styles.cardTitle}>{optional ? <OptionalLabel>{text}</OptionalLabel> : text}</h2>
-  );
+  const off = (n: number) => wizard && step !== n;
 
   return (
     <>
-      <section className={`${styles.step} ${styles.who}`} data-off={off(1)}>
-        {title(t.page.who, false)}
-        <KindFields uid={uid} values={values} errors={errors} catalog={catalog} hint={wizard} wide />
-      </section>
+      <FormGroup icon="pawPrint" title={t.page.who} tone="tint" off={off(1)}>
+        <KindFields uid={uid} values={values} errors={errors} catalog={catalog} />
+      </FormGroup>
 
-      <section className={`${styles.step} ${styles.half}`} data-off={off(2)}>
-        {title(t.page.birth)}
-        <RadioGroup
-          id={id("birth_precision")}
-          name="birth_precision"
-          legend={<ByWidth phone={t.birth} wide={t.page.birthAsk} />}
-          appearance="chips"
-          defaultValue={precision}
-          onValueChange={setPrecision}
-          options={[
-            { value: "unknown", label: t.birthOptions.unknown },
-            { value: "year", label: <ByWidth phone={t.birthOptions.year} wide={t.page.birthOptions.year} /> },
-            { value: "month", label: <ByWidth phone={t.birthOptions.month} wide={t.page.birthOptions.month} /> },
-            { value: "day", label: <ByWidth phone={t.birthOptions.day} wide={t.page.birthOptions.day} /> },
-          ]}
-        />
+      <FormGroup icon="cake" title={t.page.birth} tone="accent" off={off(2)}>
+        <div className={fullField}>
+          <RadioGroup
+            id={id("birth_precision")}
+            name="birth_precision"
+            legend={t.birth}
+            appearance="chips"
+            defaultValue={precision}
+            onValueChange={setPrecision}
+            options={(["unknown", "year", "month", "day"] as const).map((value) => ({ value, label: t.birthOptions[value] }))}
+          />
+        </div>
+        {precision === "unknown" ? <p className={`${fieldNote} enter`}>{t.birthUnknown}</p> : null}
         {precision === "day" ? (
           <div className="enter">
             <FormField id={id("birth_day")} label={t.birthDate} error={birthError} required>
               {(control) => (
-                <DatePicker
+                <DatePicker {...control} name="birth_day" min="1900-01-01" max={today} today={today} defaultValue={values.birthDay} />
+              )}
+            </FormField>
+          </div>
+        ) : null}
+        {precision === "month" ? (
+          <div className="enter">
+            <FormField id={id("birth_month")} label={t.birthMonth} error={monthError} required>
+              {(control) => (
+                <Select
                   {...control}
-                  name="birth_day"
-                  min="1900-01-01"
-                  max={today}
-                  today={today}
-                  defaultValue={values.birthDay}
+                  name="birth_month"
+                  defaultValue={values.birthMonth ?? ""}
+                  placeholder={t.monthPlaceholder}
+                  options={t.months.map((month, index) => ({
+                    value: String(index + 1),
+                    label: month.charAt(0).toUpperCase() + month.slice(1),
+                  }))}
                 />
               )}
             </FormField>
           </div>
         ) : null}
         {precision === "month" || precision === "year" ? (
-          <div key={precision} className={`${styles.dateParts} enter`}>
-            {precision === "month" ? (
-              <FormField id={id("birth_month")} label={t.birthMonth} error={monthError} required>
-                {(control) => (
-                  <Select
-                    {...control}
-                    name="birth_month"
-                    defaultValue={values.birthMonth ?? ""}
-                    placeholder={t.speciesListPlaceholder}
-                    options={t.months.map((month, index) => ({
-                      value: String(index + 1),
-                      label: month.charAt(0).toUpperCase() + month.slice(1),
-                    }))}
-                  />
-                )}
-              </FormField>
-            ) : null}
+          <div key={precision} className="enter">
             <FormField id={id("birth_year")} label={t.birthYear} hint={t.birthYearHint} error={yearError} required>
               {(control) => (
                 <Input
@@ -383,48 +353,20 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
                   autoComplete="off"
                   maxLength={4}
                   pattern="[0-9]{4}"
+                  placeholder={today.slice(0, 4)}
                   defaultValue={values.birthYear}
                 />
               )}
             </FormField>
           </div>
         ) : null}
-        {/* Para los festejos (maqueta de cumpleaños): opcional y solo al editar, para no alargar el registro. */}
-        {wizard ? null : (
-          <FormField id={id("arrived_on")} label={t.arrived} hint={t.arrivedHint} error={errors.arrived}>
-            {(control) => (
-              <DatePicker
-                {...control}
-                name="arrived_on"
-                min="1900-01-01"
-                max={today}
-                today={today}
-                defaultValue={values.arrivedOn}
-                clearable
-              />
-            )}
-          </FormField>
-        )}
-        {wizard || values.celebrateMonths === undefined ? null : (
-          <>
-            <input type="hidden" name="celebrate_months_asked" value="1" />
-            <Checkbox
-              id={id("celebrate_months")}
-              name="celebrate_months"
-              label={t.celebrateMonths}
-              hint={t.celebrateMonthsHint}
-              defaultChecked={values.celebrateMonths}
-            />
-          </>
-        )}
-      </section>
+      </FormGroup>
 
-      <section className={`${styles.step} ${styles.half}`} data-off={off(3)}>
-        {title(t.page.sex)}
+      <FormGroup icon="venusAndMars" title={t.page.sex} tone="cool" off={off(3)}>
         <RadioGroup
           id={id("sex")}
           name="sex"
-          legend={<ByWidth phone={t.sex} wide={t.page.sexIs} />}
+          legend={t.sex}
           appearance="chips"
           defaultValue={values.sex}
           onValueChange={setSex}
@@ -446,30 +388,18 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
             { value: "unknown", label: t.sterilizedOptions.unknown },
           ]}
         />
-      </section>
+      </FormGroup>
 
-      <section className={`${styles.step} ${styles.identity}`} data-off={off(4)}>
-        {title(t.page.identity)}
+      <FormGroup icon="copy" title={t.page.identity} tone="white" off={off(4)}>
         <CountedField
           id={id("marks")}
           name="marks"
           label={t.marks}
-          hint={t.marksHint}
+          placeholder={t.marksExample}
           max={MARKS_MAX}
           defaultValue={values.marks}
           error={errors.marks}
         />
-        {wizard ? null : (
-          <CountedField
-            id={id("alerts")}
-            name="alerts"
-            label={t.alerts}
-            hint={t.alertsHint}
-            max={ALERTS_MAX}
-            defaultValue={values.alerts}
-            error={errors.alerts}
-          />
-        )}
         <FormField
           id={id("microchip")}
           label={<OptionalLabel>{t.microchip}</OptionalLabel>}
@@ -484,6 +414,7 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
               autoCapitalize="characters"
               spellCheck={false}
               maxLength={24}
+              placeholder={t.microchipExample}
               defaultValue={values.microchip}
               onBlur={(event) => {
                 event.target.value = formatMicrochip(normalizeMicrochip(event.target.value));
@@ -492,13 +423,56 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
           )}
         </FormField>
         {repeatedMicrochip ? (
-          <div className={`${styles.repeated} enter`} role="status" data-form-message tabIndex={-1}>
+          <div className={`${styles.repeated} ${fullField} enter`} role="status" data-form-message tabIndex={-1}>
             <Icon name="info" />
             <p>{t.microchipRepeated(repeatedMicrochip)}</p>
             <input type="hidden" name="microchip_seen" value={values.microchipSeen} />
           </div>
         ) : null}
-      </section>
+      </FormGroup>
+
+      {/* Solo al editar, para no alargar el registro. */}
+      {wizard ? null : (
+        <FormGroup icon="firstAid" title={t.page.more} tone="accent">
+          <CountedField
+            id={id("alerts")}
+            name="alerts"
+            label={t.alerts}
+            placeholder={t.alertsExample}
+            hint={t.alertsHint}
+            max={ALERTS_MAX}
+            defaultValue={values.alerts}
+            error={errors.alerts}
+          />
+          <div className={styles.arrival}>
+            <FormField id={id("arrived_on")} label={<OptionalLabel>{t.arrived}</OptionalLabel>} hint={t.arrivedHint} error={errors.arrived}>
+              {(control) => (
+                <DatePicker
+                  {...control}
+                  name="arrived_on"
+                  min="1900-01-01"
+                  max={today}
+                  today={today}
+                  defaultValue={values.arrivedOn}
+                  clearable
+                />
+              )}
+            </FormField>
+            {values.celebrateMonths === undefined ? null : (
+              <>
+                <input type="hidden" name="celebrate_months_asked" value="1" />
+                <Checkbox
+                  id={id("celebrate_months")}
+                  name="celebrate_months"
+                  label={t.celebrateMonths}
+                  hint={t.celebrateMonthsHint}
+                  defaultChecked={values.celebrateMonths}
+                />
+              </>
+            )}
+          </div>
+        </FormGroup>
+      )}
     </>
   );
 }
@@ -516,6 +490,8 @@ function valuesOf(data: FormData): AnimalFormValues {
     birthDay: text(data, "birth_day"),
     birthMonth: text(data, "birth_month"),
     birthYear: text(data, "birth_year"),
+    sex: text(data, "sex"),
+    sterilized: text(data, "sterilized"),
   };
 }
 
@@ -528,25 +504,39 @@ function describe(values: AnimalFormValues, catalog: SpeciesCatalog, today: stri
       : undefined;
   const species = quick ? (t.quickLabels[quick.slug] ?? quick.name) : listed?.name;
   const age = ageOf(values, today);
+  const unknown = values.birthPrecision === "unknown" ? t.page.notKnown : null;
   return {
     name: values.name?.trim() ?? "",
-    species,
+    kind: values.breed?.trim() || species || "",
     icon: (quick && quickPickIcon(quick.slug)) ?? (listed ? "squirrel" : "pawPrint"),
-    detail: [values.breed?.trim() || species, age].filter(Boolean).join(" · "),
+    age: age ?? unknown,
+    birth: birthOf(values, today) ?? unknown,
+    sex: t.sexOptions[values.sex as keyof typeof t.sexOptions] ?? null,
+    sterilized: t.sterilizedOptions[values.sterilized as keyof typeof t.sterilizedOptions] ?? null,
+    female: values.sex === "female",
   };
 }
 
-/** «unos 3 años»; vacío mientras la fecha esté incompleta o sea futura. */
-function ageOf(values: AnimalFormValues, today: string): string | null {
+/** Su nacimiento con la precisión elegida; null mientras esté incompleto o sea futuro. */
+function birthDate(values: AnimalFormValues, today: string) {
   const precision = values.birthPrecision;
   if (precision !== "day" && precision !== "month" && precision !== "year") return null;
   const month = precision === "month" ? values.birthMonth?.padStart(2, "0") : "01";
   const iso = precision === "day" ? values.birthDay : `${values.birthYear}-${month}-01`;
-  const birth = parseCivilDate(iso);
+  const date = parseCivilDate(iso);
+  return date && date.year >= 1900 && iso && iso <= today ? { iso, date, precision } : null;
+}
+
+function birthOf(values: AnimalFormValues, today: string): string | null {
+  const birth = birthDate(values, today);
+  return birth && formatRecordDate(birth.iso, birth.precision, "short");
+}
+
+/** «Unos 3 años». */
+function ageOf(values: AnimalFormValues, today: string): string | null {
+  const birth = birthDate(values, today);
   const now = parseCivilDate(today);
-  if (!birth || !now || birth.year < 1900 || !iso || iso > today) return null;
-  const age = formatAge(ageFrom(birth, precision, now));
-  return age.charAt(0).toLowerCase() + age.slice(1);
+  return birth && now ? formatAge(ageFrom(birth.date, birth.precision, now)) : null;
 }
 
 /** Texto de varios renglones con lo que lleva escrito: señas o alergias. */
@@ -554,6 +544,7 @@ function CountedField({
   id,
   name,
   label,
+  placeholder,
   hint,
   max,
   defaultValue = "",
@@ -562,31 +553,22 @@ function CountedField({
   id: string;
   name: string;
   label: string;
-  hint: string;
+  placeholder: string;
+  hint?: string;
   max: number;
   defaultValue?: string;
   error?: string;
 }) {
   const [length, setLength] = useState(defaultValue.replace(/\r\n?/g, "\n").length);
   return (
-    <FormField
-      id={id}
-      label={<OptionalLabel>{label}</OptionalLabel>}
-      hint={
-        <span className={styles.counted}>
-          <span>{hint}</span>
-          <span>
-            {length}/{max}
-          </span>
-        </span>
-      }
-      error={error}
-    >
+    <FormField id={id} label={<OptionalLabel>{label}</OptionalLabel>} hint={hint} error={error}>
       {(control) => (
         <Textarea
           {...control}
           name={name}
+          placeholder={placeholder}
           maxLength={max}
+          count={length}
           defaultValue={defaultValue}
           onChange={(event) => setLength(event.target.value.length)}
         />

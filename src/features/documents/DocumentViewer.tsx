@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { type KeyboardEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
+import { Block } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import menu from "@/features/health/RegisterMenu.module.css";
 import { getMessages } from "@/i18n";
 import { deleteDocument } from "./actions";
 import { canSend, documentFiles, download } from "./document-files";
 import styles from "./DocumentViewer.module.css";
-import { Sheet } from "./Sheet";
+import { Sheet, SheetFoot } from "./Sheet";
 import type { DocumentView } from "./views";
 
 const noStore = () => () => {};
@@ -247,6 +248,7 @@ export function DocumentViewer({
 
       <Sheet
         open={panel === "options"}
+        icon="fileText"
         title={item.title}
         onClose={() => setPanel((value) => (value === "options" ? null : value))}
       >
@@ -282,22 +284,27 @@ export function DocumentViewer({
 
       <Sheet
         open={panel === "delete"}
+        icon="trash"
         title={t.deleteTitle}
         locked={deleting}
         onClose={() => setPanel((value) => (value === "delete" ? null : value))}
       >
-        <p>{t.deleteText(item.title, item.link?.text)}</p>
+        <Block tone="tint">
+          <p>{t.deleteText(item.title, item.link?.text)}</p>
+        </Block>
         {message ? (
           <p role="alert" className={styles.message}>
             {message}
           </p>
         ) : null}
-        <Button block variant="danger" loading={deleting} loadingLabel={t.deleting} onClick={confirmDelete}>
-          {t.delete}
-        </Button>
-        <Button block variant="ghost" disabled={deleting} onClick={() => setPanel(null)}>
-          {t.keep}
-        </Button>
+        <SheetFoot>
+          <Button variant="ghost" disabled={deleting} onClick={() => setPanel(null)}>
+            {t.keep}
+          </Button>
+          <Button variant="danger" loading={deleting} loadingLabel={t.deleting} onClick={confirmDelete}>
+            {t.delete}
+          </Button>
+        </SheetFoot>
       </Sheet>
     </>
   );

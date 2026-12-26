@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { ScreenBar } from "@/features/animals/ScreenBar";
+import { WindowPage } from "@/features/documents/Sheet";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { correctHealth } from "@/features/health/actions";
 import { valuesFromRecord } from "@/features/health/form-state";
+import { recordTitle } from "@/features/health/format";
 import { HealthForm } from "@/features/health/HealthForm";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -50,26 +51,25 @@ async function Correct({
     notFound();
   const { record } = found;
 
+  const back = `/mis-mascotas/${animal.id}/registros/${record.id}`;
   return (
-    <HealthForm
-      kind={record.kind}
-      action={correctHealth.bind(null, animal.id, record.id, record.kind)}
-      today={toIsoDate(todayIn(timeZone))}
-      suggestions={
-        t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros
-      }
-      initialValues={valuesFromRecord(record)}
-      submitLabel={t.saveCorrection}
-      header={
-        <ScreenBar
-          back={{
-            href: `/mis-mascotas/${animal.id}/registros/${record.id}`,
-            label: t.detail.backToRecord,
-          }}
-        >
-          {t.correctTitle[record.kind]}
-        </ScreenBar>
-      }
-    />
+    <WindowPage
+      kicker={t.detail.correct}
+      title={record.kind === "note" ? t.detail.kinds.note : recordTitle(record)}
+      icon="pencil"
+      back={{ href: back, label: t.detail.backToRecord }}
+    >
+      <HealthForm
+        kind={record.kind}
+        action={correctHealth.bind(null, animal.id, record.id, record.kind)}
+        today={toIsoDate(todayIn(timeZone))}
+        suggestions={t.vaccineSuggestions[animal.careGroup] ?? t.vaccineSuggestions.otros}
+        initialValues={valuesFromRecord(record)}
+        submitLabel={t.saveCorrection}
+        cancel={back}
+      >
+        <p>{t.correctionKept}</p>
+      </HealthForm>
+    </WindowPage>
   );
 }

@@ -312,6 +312,7 @@ async function Profile({
           <RegisterWindow
             animalId={animal.id}
             name={animal.name}
+            photoUrl={animal.photoUrl}
             today={todayIso}
             suggestions={suggestions}
             previousWeight={

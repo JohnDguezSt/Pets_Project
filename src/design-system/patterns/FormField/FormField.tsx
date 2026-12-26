@@ -50,7 +50,7 @@ export function FormField({ id, label, hint, error, required = false, children }
       ) : null}
       {error ? (
         <p id={errorId} className={styles.error}>
-          <Icon name="danger" size="sm" />
+          <Icon name="warning" size="sm" />
           {error}
         </p>
       ) : null}

@@ -9,8 +9,8 @@ import { type EditablePhoto, openPhoto } from "./reduce-photo";
 /** Foto elegida en la página; se envía con el formulario. */
 export type FormPhoto = PhotoDraft & { takenOn: string | null; reframe: boolean };
 
-/** Formularios de escritorio: todo en una página. Igual que en AnimalForm.module.css. */
-export const isWide = () => window.matchMedia("(width >= 64rem)").matches;
+/** Tableta y computadora: todo en una página. Igual que en FormShell.module.css. */
+export const isWide = () => window.matchMedia("(width >= 43.75rem)").matches;
 
 /** Marca el envío como página única y le agrega la foto, si hay. Lo lee saveFormPhoto(). */
 export function appendPage(formData: FormData, photo: FormPhoto | null) {
@@ -22,7 +22,18 @@ export function appendPage(formData: FormData, photo: FormPhoto | null) {
   if (photo.reframe) formData.set("reframe", "1");
 }
 
-/** Elegir y encuadrar la foto en una ventana, sin salir del formulario. `picker` se pone junto al botón. */
+export type PhotoPicker = {
+  /** Abre la foto guardada en el encuadre o, si no hay, elige una. */
+  start: () => void;
+  /** Elige siempre una foto nueva. */
+  choose: () => void;
+  opening: boolean;
+  failed: boolean;
+  /** El campo de archivo y la ventana: van una vez en el formulario. */
+  element: ReactNode;
+};
+
+/** Elegir y encuadrar la foto en una ventana, sin salir del formulario. */
 export function useFormPhoto({
   source,
   photo,
@@ -35,7 +46,7 @@ export function useFormPhoto({
   onPhoto: (photo: FormPhoto) => void;
   /** Dónde se verá la foto; por defecto, los lugares de una mascota. */
   previews?: readonly PreviewShape[];
-}): { start: () => void; opening: boolean; failed: boolean; picker: ReactNode } {
+}): PhotoPicker {
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<EditablePhoto | null>(null);
   const origin = useRef<{ takenOn: string | null; reframe: boolean }>({ takenOn: null, reframe: false });
@@ -63,7 +74,7 @@ export function useFormPhoto({
     }, true);
   };
 
-  const picker = (
+  const element = (
     <>
       <input
         ref={input}
@@ -96,5 +107,5 @@ export function useFormPhoto({
       />
     </>
   );
-  return { start, opening, failed, picker };
+  return { start, choose, opening, failed, element };
 }

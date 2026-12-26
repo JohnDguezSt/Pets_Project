@@ -3,14 +3,37 @@
     inline-size: 100%;
     min-block-size: calc(var(--size-field) * 2);
     padding: var(--space-3-5) var(--space-5);
-    border: var(--border-width-control) solid var(--color-border-strong);
-    border-radius: var(--radius-card);
+    border: var(--border-width-field) solid var(--color-border-strong);
+    border-radius: var(--radius-textarea);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
-    font-size: var(--text-body-size); /* 16 px: evita el zoom automático en iOS */
+    font-size: var(--text-field-size); /* 16 px o más: evita el zoom automático en iOS */
     font-weight: var(--text-field-weight);
-    line-height: var(--line-height-150);
-    resize: vertical;
+    line-height: var(--line-height-140);
+    resize: none;
+  }
+
+  .counted {
+    position: relative;
+    display: block;
+  }
+
+  .counted .textarea {
+    display: block;
+    padding-block-end: 1.75rem;
+  }
+
+  .count {
+    position: absolute;
+    inset-block-end: var(--space-2);
+    inset-inline-end: 1.125rem;
+    padding-inline: var(--space-1);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
   }
 
   .textarea::placeholder {
@@ -20,6 +43,5 @@
 
   .textarea[aria-invalid="true"] {
     border-color: var(--color-field-error-border);
-    border-width: var(--border-width-thick);
   }
 }

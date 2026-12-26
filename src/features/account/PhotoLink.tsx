@@ -13,7 +13,7 @@ import { uploadMyPhoto } from "./actions";
 export function PhotoLink({ hasPhoto }: { hasPhoto: boolean }) {
   const t = getMessages().account.profile;
   const [state, upload, saving] = useActionState(uploadMyPhoto, { status: "idle" });
-  const { start, opening, failed, picker } = useFormPhoto({
+  const { start, opening, failed, element } = useFormPhoto({
     photo: null,
     previews: ["round"],
     onPhoto: (photo) => {
@@ -42,7 +42,7 @@ export function PhotoLink({ hasPhoto }: { hasPhoto: boolean }) {
         <Icon name="camera" />
         {saving ? getMessages().agenda.working : hasPhoto ? t.photoChange : t.photoAdd}
       </Link>
-      {picker}
+      {element}
       {problem && !busy ? <Alert tone="danger" announce="polite" title={problem} /> : null}
     </>
   );

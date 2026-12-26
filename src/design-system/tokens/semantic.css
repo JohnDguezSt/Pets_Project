@@ -118,7 +118,8 @@
     --color-indicator-active: var(--color-brand-primary);
     --border-width-thin: var(--border-width-1);
     --border-width-thick: var(--border-width-2);
-    --border-width-control: var(--border-width-1-5); /* campos, tarjetas y botones secundarios */
+    --border-width-control: var(--border-width-1-5); /* tarjetas y botones secundarios */
+    --border-width-field: var(--border-width-2); /* campos, píldoras y casillas */
 
     /*
      * Acentos ámbar y teal: fondos de foto, manchas y bloques de datos.
@@ -145,6 +146,9 @@
     --color-placeholder-text: var(--color-night-900);
 
     /* Celebración de cumpleaños: confeti (lo lee el lienzo), sello con la edad y destellos */
+    --color-memory-bg: var(--color-night-870); /* bloque de quien ya no está */
+    --color-memory-deep: var(--color-night-700);
+    --color-memory-text: var(--color-ink-0);
     --color-altar-wall: var(--color-night-850); /* pared del altar */
     --color-altar-glow-far: var(--color-night-820); /* luz sobre la pared, de lejos a cerca */
     --color-altar-glow-mid: var(--color-night-780);
@@ -156,6 +160,8 @@
     --color-altar-cloth: var(--color-violet-700);
     --color-altar-trim: var(--color-amber-400);
     --color-altar-years: var(--color-amber-100);
+    --color-adopted-bg: var(--color-blue-650); /* bloque de adoptados */
+    --color-adopted-soft: var(--color-blue-150);
     --color-adopted-wall: var(--color-blue-200); /* pared de adoptados */
     --color-adopted-photo: var(--color-blue-100); /* fondo de quien no tiene foto */
     --color-adopted-line: var(--color-blue-250);
@@ -265,12 +271,13 @@
     --text-body-size: var(--font-size-16);
     --text-body-weight: var(--font-weight-medium);
     --text-body-line-height: var(--line-height-150);
-    --text-label-size: var(--font-size-14);
+    --text-label-size: var(--font-size-16);
     --text-label-weight: var(--font-weight-bold);
     --text-label-line-height: var(--line-height-130);
     --text-caption-size: var(--font-size-14);
     --text-caption-weight: var(--font-weight-semibold);
-    --text-hint-size: var(--font-size-13);
+    --text-hint-size: var(--font-size-15);
+    --text-field-size: var(--font-size-17);
     --text-small-size: var(--font-size-12);
     --text-tiny-size: var(--font-size-11);
     --text-button-size: var(--font-size-17);
@@ -317,7 +324,7 @@
     --size-reading-max: 68ch;
     --size-thumb: var(--size-16);
     --size-round-button: var(--size-12);
-    --size-check: var(--size-6); /* casillas y opciones redondas */
+    --size-check: 1.75rem; /* casillas y opciones redondas */
     --size-popover-list: var(--size-75); /* alto máximo de una lista abierta */
     --size-calendar: var(--size-80);
     --size-calendar-day: var(--size-10);
@@ -327,6 +334,8 @@
     /* Radios: formas muy redondeadas; botones y campos en píldora */
     --radius-control: var(--radius-full);
     --radius-field: var(--radius-5);
+    --radius-textarea: var(--radius-6);
+    --radius-check: 0.6875rem;
     --radius-alert: var(--radius-4);
     --radius-card: var(--radius-6);
     --radius-panel: var(--radius-5);
@@ -341,7 +350,7 @@
     --shadow-popover: 0 var(--space-1-5) 0 var(--color-border-subtle);
 
     /* Campo con su lista o calendario abierto: el borde pasa a 2 px sin mover el texto */
-    --shadow-field-open: inset 0 0 0 var(--border-width-0-5) var(--color-action-primary-bg);
+    --shadow-field-open: none;
 
     /* Movimiento */
     --duration-fast: var(--duration-100);

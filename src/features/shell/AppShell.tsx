@@ -16,6 +16,8 @@ type AppShellProps = {
   current: Section;
   /** Menú flotante en celular y tableta: solo en las pantallas principales (lista, perfil, inicio). */
   tabBar?: boolean;
+  /** Formularios: en celular y tableta su barra de acciones ocupa el lugar del menú. */
+  form?: boolean;
   /** Sin márgenes en móvil: la pantalla ocupa todo (p. ej. «¡Listo!» en tinta). */
   bleed?: boolean;
   /** Pantallas de despedida y recuerdo: entran solo con un fundido. */
@@ -43,7 +45,7 @@ const account: NavItem = { section: "account", href: "/cuenta", icon: "user", ac
  * tableta. Comunidad está siempre a la vista con su etiqueta «Pronto» y, al
  * tocarla, explica qué habrá; los avisos aún no existen y no llevan a nada.
  */
-export function AppShell({ current, tabBar = false, bleed = false, calm = false, children }: AppShellProps) {
+export function AppShell({ current, tabBar = false, form = false, bleed = false, calm = false, children }: AppShellProps) {
   const t = getMessages().nav;
   const icon = (item: NavItem) => <Icon name={item.section === current ? item.activeIcon : item.icon} />;
   const sideItem = (item: NavItem) => (
@@ -107,7 +109,7 @@ export function AppShell({ current, tabBar = false, bleed = false, calm = false,
       </nav>
 
       <ScreenMotion calm={calm}>
-        <main className={styles.main} data-tab-bar={tabBar || undefined} data-bleed={bleed || undefined}>
+        <main className={styles.main} data-tab-bar={tabBar || form || undefined} data-bleed={bleed || undefined}>
           {children}
         </main>
       </ScreenMotion>

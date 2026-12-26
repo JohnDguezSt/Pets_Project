@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "@/design-system/icons";
+import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
 import { TreatmentDot, treatmentHref } from "@/features/treatments/CareList";
 import { lastCivilDay, localParts, progressText } from "@/features/treatments/format";
@@ -15,13 +15,8 @@ import {
   historyGroup,
 } from "./format";
 import styles from "./Health.module.css";
+import { kindIcons } from "./kind-icons";
 import type { HealthSummary } from "./summary";
-
-const icons: Record<HealthRecord["kind"], IconName> = {
-  vaccine: "syringe",
-  weight: "weight",
-  note: "stickyNote",
-};
 
 export const recordHref = (record: Pick<HealthRecord, "id" | "animalId">) =>
   `/mis-mascotas/${record.animalId}/registros/${record.id}` as const;
@@ -48,7 +43,7 @@ export function KindDot({
       data-size={size}
       aria-hidden="true"
     >
-      <Icon name={icons[kind]} />
+      <Icon name={kindIcons[kind]} />
     </span>
   );
 }
@@ -66,7 +61,7 @@ function LatestCard({ href, kind, label, value, meta, text }: {
     <li>
       <Link href={href} className={styles.latest}>
         <span className={styles.latestIcon} aria-hidden="true">
-          <Icon name={icons[kind]} />
+          <Icon name={kindIcons[kind]} />
         </span>
         <span className={styles.latestLabel}>{label}</span>
         <span className={styles.latestValue} data-clip={text || undefined}>

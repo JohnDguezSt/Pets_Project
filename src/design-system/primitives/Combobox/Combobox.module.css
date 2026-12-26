@@ -16,8 +16,8 @@
     align-items: center;
     min-block-size: var(--size-target-touch);
     padding-inline: var(--space-3-5);
-    border-radius: var(--radius-3);
-    font-weight: var(--font-weight-semibold);
+    border-radius: var(--radius-field);
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
   }
 

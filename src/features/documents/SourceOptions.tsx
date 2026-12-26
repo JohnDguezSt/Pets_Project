@@ -41,6 +41,8 @@ function Source({
   accept,
   multiple = false,
   capture = false,
+  tile = false,
+  disabled = false,
   onFiles,
 }: {
   icon: IconName;
@@ -49,6 +51,9 @@ function Source({
   accept: string;
   multiple?: boolean;
   capture?: boolean;
+  /** Cuadro con el icono arriba, en lugar de un renglón. */
+  tile?: boolean;
+  disabled?: boolean;
   onFiles: (files: File[]) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -68,35 +73,45 @@ function Source({
           if (files.length > 0) onFiles(files);
         }}
       />
-      <button type="button" className={styles.option} onClick={() => input.current?.click()}>
-        <span className={styles.dot} data-kind="note">
-          <Icon name={icon} />
-        </span>
-        <span className={styles.text}>
-          <span className={styles.label}>{label}</span>
-          {hint ? <span className={styles.hint}>{hint}</span> : null}
-        </span>
-        <Icon name="chevronRight" className={styles.chevron} />
-      </button>
+      {tile ? (
+        <button type="button" className={own.tileButton} disabled={disabled} onClick={() => input.current?.click()}>
+          <span className={own.dashed}>
+            <Icon name={icon} />
+          </span>
+          {label}
+        </button>
+      ) : (
+        <button type="button" className={styles.option} onClick={() => input.current?.click()}>
+          <span className={styles.dot} data-kind="note">
+            <Icon name={icon} />
+          </span>
+          <span className={styles.text}>
+            <span className={styles.label}>{label}</span>
+            {hint ? <span className={styles.hint}>{hint}</span> : null}
+          </span>
+          <Icon name="chevronRight" className={styles.chevron} />
+        </button>
+      )}
     </li>
   );
 }
 
-/** Escritorio: un lugar para soltar las hojas o elegirlas con un clic. */
-export function DropZone({
-  disabled = false,
-  compact = false,
-  title,
-  hint,
-  onFiles,
-}: {
-  disabled?: boolean;
-  /** Más baja, para ir junto a otros datos. */
-  compact?: boolean;
-  title?: string;
-  hint?: string;
-  onFiles: (files: File[]) => void;
-}) {
+/** Al empezar: tres botones en celular; con más ancho, un lugar para soltar las hojas. */
+export function Sources({ disabled, onFiles }: { disabled: boolean; onFiles: (files: File[]) => void }) {
+  const t = getMessages().documents.source;
+  return (
+    <>
+      <ul role="list" className={own.tiles}>
+        <Source tile icon="camera" label={t.camera} accept={PHOTOS} capture disabled={disabled} onFiles={onFiles} />
+        <Source tile icon="images" label={t.photos} accept={PHOTOS} multiple disabled={disabled} onFiles={onFiles} />
+        <Source tile icon="fileText" label={t.pdf} accept="application/pdf,.pdf" disabled={disabled} onFiles={onFiles} />
+      </ul>
+      <DropZone disabled={disabled} onFiles={onFiles} />
+    </>
+  );
+}
+
+function DropZone({ disabled, onFiles }: { disabled: boolean; onFiles: (files: File[]) => void }) {
   const t = getMessages().documents.source;
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -119,7 +134,6 @@ export function DropZone({
       <button
         type="button"
         className={own.drop}
-        data-compact={compact || undefined}
         data-over={over || undefined}
         disabled={disabled}
         onClick={() => input.current?.click()}
@@ -135,11 +149,11 @@ export function DropZone({
           if (files.length > 0) onFiles(files);
         }}
       >
-        <span className={own.dropIcon}>
+        <span className={own.dashed}>
           <Icon name="imageUp" />
         </span>
-        <span className={own.dropTitle}>{title ?? t.drop}</span>
-        <span className={own.hint}>{hint ?? t.dropHint(MAX_SHEETS)}</span>
+        <span className={own.dropTitle}>{t.drop}</span>
+        <span className={own.hint}>{t.dropHint(MAX_SHEETS)}</span>
       </button>
     </>
   );

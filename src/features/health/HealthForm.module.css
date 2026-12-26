@@ -1,135 +1,70 @@
 @layer components {
-  .screen,
-  .window,
-  .group,
   .form {
     display: grid;
-    gap: var(--space-5);
-    inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
   }
 
-  .optional {
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  /* Peso: número grande centrado (maqueta, sección 14) */
-  .bigNumber {
-    min-block-size: 4.75rem;
-    border-radius: var(--radius-card);
-    font-family: var(--font-family-display);
-    font-size: var(--font-size-38);
-    font-weight: var(--font-weight-extrabold);
-    text-align: center;
-  }
-
-  .unitSuffix {
-    padding-inline-end: var(--space-4);
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .dateRow {
+  .fields {
     display: grid;
-    gap: var(--space-5);
-  }
-
-  .dateParts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr));
+    gap: 1.125rem var(--space-5);
     align-items: start;
   }
 
-  .info {
-    display: flex;
-    gap: var(--space-2);
-    align-items: flex-start;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
+  .full {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
   }
 
-  .info > svg {
-    flex: none;
-    margin-block-start: var(--space-0-5);
-  }
-
-  .actions {
+  /* El número y, al lado, su unidad */
+  .weight {
     display: grid;
-    margin-block-start: var(--space-2);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
   }
 
-  .previous {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-semibold);
+  .bigNumber {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .when {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+  }
+
+  .when > :not(.linkButton) {
+    inline-size: 100%;
+  }
+
+  .parts {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: var(--space-2);
+    align-items: start;
   }
 
   .linkButton {
-    padding: 0;
+    min-block-size: 2rem;
+    padding: 0 var(--space-2);
     border: 0;
     background: none;
     color: var(--color-text-link);
     font: inherit;
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-bold);
+    text-align: start;
     text-decoration: underline;
+    text-underline-offset: 0.25em;
     cursor: pointer;
   }
 
-  /* En la ventana del perfil: dos columnas; notas, avisos y botones, a todo lo ancho */
-  .window > .form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .window > .form > :is(.actions, [data-form-message], :has(> textarea), :has(textarea)) {
-    grid-column: 1 / -1;
-  }
-
-  .window .group {
-    align-content: start;
-  }
-
-  .window .bigNumber {
-    text-align: start;
-  }
-
-  .window .dateRow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .window .actions {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: end;
-    margin-block-start: 0;
-  }
-
-  .window .info {
-    flex: 1;
-    align-items: center;
-  }
-
-  /* Escritorio: el formulario va en una tarjeta centrada, como editar */
-  @media (width >= 64rem) {
-    .screen {
-      max-inline-size: 37.5rem;
-      margin-inline: auto;
-      padding: 1.75rem var(--space-8);
-      border: var(--border-width-control) solid var(--color-border-subtle);
-      border-radius: var(--radius-hero);
-      background-color: var(--color-surface-card);
-    }
-
-    .screen .dateRow {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-4);
-      align-items: start;
-    }
-
-    .screen .actions {
-      justify-items: end;
+  @media (width < 21.875rem) {
+    .weight {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 }
