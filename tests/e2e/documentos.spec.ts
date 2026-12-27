@@ -320,3 +320,30 @@ test("otra cuenta no ve el documento ni su archivo, aunque tenga el enlace", asy
   await b.goto(`/mis-mascotas/${id}/documentos/nuevo`);
   await expect(b.getByRole("heading", { level: 1, name: "No encontramos este animal" })).toBeVisible();
 });
+
+test("las sugerencias de veterinario no tapan «Guardar documento»", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("documentos-lista"));
+  const id = await registrarMascota(page, { nombre: "Luna", especie: "Gato" });
+  await page.setViewportSize(TELEFONO);
+  await page.goto(`/mis-mascotas/${id}`);
+  await page.getByRole("button", { name: "Registro rápido" }).click();
+  await page.getByRole("link", { name: /Documento/ }).click();
+  await elegirArchivos(page, /Elegir fotos/, [await foto("receta.jpg")]);
+  const guardar = page.getByRole("button", { name: "Guardar documento" });
+  await expect(guardar).toBeEnabled();
+
+  // El campo queda justo encima del botón: hacia abajo, la lista lo taparía.
+  const campo = page.getByLabel(/^Veterinario o clínica/);
+  const boton = (await guardar.boundingBox())!;
+  await campo.evaluate((input, top) => {
+    let area = input.parentElement!;
+    while (getComputedStyle(area).overflowY !== "auto") area = area.parentElement!;
+    area.scrollTop += input.getBoundingClientRect().bottom - top + 40;
+  }, boton.y);
+  await campo.fill("Clínica Patitas");
+  const lista = page.getByRole("listbox", { name: /^Veterinario o clínica/ });
+  await expect(lista).toBeVisible();
+  await expect(lista).toHaveAttribute("data-placement", "top");
+  await guardar.click();
+  await expect(page.getByRole("button", { name: /Clínica Patitas.*1 hoja/ })).toBeVisible();
+});

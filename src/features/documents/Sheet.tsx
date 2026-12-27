@@ -169,7 +169,7 @@ export function SheetBack({ label, onClick }: { label: string; onClick: () => vo
 export function SheetFoot({ apart = false, hidden = false, children }: { apart?: boolean; hidden?: boolean; children: ReactNode }) {
   const place = use(FootContext);
   const foot = (
-    <div className={styles.foot} data-apart={apart || undefined} hidden={hidden}>
+    <div data-dock className={styles.foot} data-apart={apart || undefined} hidden={hidden}>
       {children}
     </div>
   );

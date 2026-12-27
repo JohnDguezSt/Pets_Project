@@ -48,7 +48,7 @@ export type VaccineSuggestion =
 const FIRST_YEAR_DAYS = 400;
 const SERIES_DAYS = 300;
 
-const fold = (text: string) =>
+export const fold = (text: string) =>
   text
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
@@ -56,7 +56,7 @@ const fold = (text: string) =>
     .trim();
 
 /** Suma días, meses o años a AAAA-MM-DD; si ese día no existe, el último del mes. */
-function shift(iso: string, { days = 0, months = 0, years = 0 }: { days?: number; months?: number; years?: number }): string {
+export function shift(iso: string, { days = 0, months = 0, years = 0 }: { days?: number; months?: number; years?: number }): string {
   const [year = 0, month = 1, day = 1] = iso.split("-").map(Number);
   const target = new Date(Date.UTC(year + years, month - 1 + months, 1));
   const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();

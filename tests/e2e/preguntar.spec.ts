@@ -1,0 +1,107 @@
+import { expect, test, type Page } from "@playwright/test";
+import { crearCuentaConfirmada } from "./helpers/cuentas";
+import { correoDePrueba } from "./helpers/correo";
+import { elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+
+/*
+ * Vacunas y revisiones para preguntar al veterinario, contra Supabase LOCAL.
+ * Crean cuentas con correo, así que corren solo en escritorio. Las reglas van en
+ * preguntar-reglas.spec.ts.
+ */
+test.beforeEach(({}, testInfo) => {
+  test.skip(testInfo.project.name !== "escritorio", "Recorridos con cuenta: solo en escritorio.");
+});
+
+const titulo = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
+const tarjeta = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
+const aviso = (page: Page, text: string) => page.locator("[aria-live]").filter({ hasText: text });
+
+test("se responde a cada una, se guarda y se puede deshacer", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("preguntar-perro"));
+  const id = await registrarMascota(page, { nombre: "Canela", especie: "Perro" });
+  await page.goto(`/mis-mascotas/${id}`);
+  await page.getByRole("link", { name: /Para preguntar a su veterinario.*3 vacunas/ }).click();
+  await expect(titulo(page, "Vacunas y revisiones de Canela")).toBeVisible();
+  await expect(page.getByText("No sabemos su edad")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Norma oficial mexicana/ })).toHaveAttribute("href", /dof\.gob\.mx/);
+  await sinViolaciones(page);
+
+  await tarjeta(page, "Rabia").getByRole("button", { name: "Preguntar" }).click();
+  await expect(aviso(page, "Guardada en sus preguntas")).toBeVisible();
+  await expect(page.getByText("1 guardada para su próxima visita.")).toBeVisible();
+
+  await tarjeta(page, "Leptospirosis").getByRole("button", { name: "No le toca" }).click();
+  await expect(tarjeta(page, "Leptospirosis")).toHaveCount(0);
+  await expect(titulo(page, "Vacunas y revisiones de Canela")).toBeFocused();
+  await expect(aviso(page, "Ya no la sugerimos")).toBeVisible();
+
+  await tarjeta(page, "Múltiple").getByRole("button", { name: "Ya la tiene" }).click();
+  const ventana = page.getByRole("dialog");
+  await expect(ventana.getByRole("heading", { name: /¿Sabes cuándo se la pusieron\?/ })).toBeVisible();
+  await sinViolaciones(page);
+  await ventana.getByRole("button", { name: /No lo recuerdo/ }).click();
+  await expect(ventana).toBeHidden();
+  await expect(aviso(page, "Anotado")).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(tarjeta(page, "Rabia").getByRole("button", { name: "En sus preguntas" })).toHaveAttribute("aria-pressed", "true");
+  await expect(tarjeta(page, "Múltiple")).toHaveCount(0);
+  await expect(page.getByText("Leptospirosis, dijiste que no")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: "Deshacer: Leptospirosis" }).click();
+  await expect(tarjeta(page, "Leptospirosis")).toBeVisible();
+  await expect(aviso(page, "De vuelta en la lista")).toBeVisible();
+});
+
+test("la fecha se anota desde ahí, y la vacuna queda resuelta", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("preguntar-fecha"));
+  const id = await registrarMascota(page, { nombre: "Canela", especie: "Perro" });
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  await tarjeta(page, "Rabia").getByRole("button", { name: "Ya la tiene" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: /Sí, más o menos/ }).click();
+  await expect(page.getByRole("combobox", { name: "Vacuna" })).toHaveValue("Rabia");
+  await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-01-10");
+  await page.getByRole("button", { name: "Guardar vacuna" }).click();
+  await expect(page).toHaveURL(/aviso=vacuna$/);
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  await expect(page.getByText("Rabia, la última: 10 ene 2026")).toBeVisible();
+  await expect(tarjeta(page, "Rabia")).toHaveCount(0);
+});
+
+test("cómo vive cambia la lista y avisa qué contarle antes de vacunar", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("preguntar-gato"));
+  const id = await registrarMascota(page, { nombre: "Michi", especie: "Gato" });
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  const vida = page.getByRole("group", { name: "¿Cómo vive Michi?" });
+  await expect(tarjeta(page, "Leucemia felina")).toHaveCount(0);
+  await vida.getByRole("button", { name: "Sale a la calle" }).click();
+  await expect(tarjeta(page, "Leucemia felina")).toBeVisible();
+  await page.getByRole("button", { name: "Tuvo reacción a una vacuna" }).click();
+  await expect(page.getByText("Ya tuvo una reacción a una vacuna.")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.reload();
+  await expect(vida.getByRole("button", { name: "Sale a la calle" })).toHaveAttribute("aria-pressed", "true");
+  await vida.getByRole("button", { name: "Nada de esto" }).click();
+  await expect(vida.getByRole("button", { name: "Sale a la calle" })).toHaveAttribute("aria-pressed", "false");
+  await expect(tarjeta(page, "Leucemia felina")).toHaveCount(0);
+  // Lo que debe saber su veterinario no es parte de cómo vive.
+  await expect(page.getByText("Ya tuvo una reacción a una vacuna.")).toBeVisible();
+});
+
+test("lo ajeno no se abre, y las especies sin lista no la ofrecen", async ({ page, browser }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("preguntar-duena"));
+  const id = await registrarMascota(page, { nombre: "Copo", especie: "Conejo" });
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  await expect(tarjeta(page, "Revisión anual, con dientes")).toBeVisible();
+  await expect(page.getByText("Sus vacunas las decide su veterinario")).toBeVisible();
+  await sinViolaciones(page);
+
+  const otra = await browser.newContext();
+  const ajena = await otra.newPage();
+  await crearCuentaConfirmada(ajena, correoDePrueba("preguntar-ajena"));
+  await ajena.goto(`/mis-mascotas/${id}/preguntar`);
+  await expect(ajena.getByText("Vacunas y revisiones de Copo")).toHaveCount(0);
+  await otra.close();
+});
