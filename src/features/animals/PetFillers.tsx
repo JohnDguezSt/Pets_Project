@@ -27,6 +27,7 @@ export function MemoriesCard({ count }: { count: number }) {
         <span className={styles.memoriesTitle}>{t.title}</span>
         <span>{t.cardHint(count)}</span>
       </span>
+      <Icon name="chevronRight" className={styles.chevron} />
     </Link>
   );
 }

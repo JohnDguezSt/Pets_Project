@@ -111,6 +111,11 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
   await page.getByRole("button", { name: "Cambiar cita" }).click();
   const cambio = page.getByRole("dialog", { name: "Cambiar cita" });
   await expect(cambio.getByLabel(/^Detalle/)).toHaveValue("Revisar cómo va el oído");
+  // La lista abre en la hora elegida desde la primera vez.
+  const hora = cambio.getByRole("combobox", { name: /^¿A qué hora\?/ });
+  await hora.click();
+  await expect(page.getByRole("option", { name: "11:30" })).toBeInViewport();
+  await hora.click();
   await elegirFecha(page, "¿Qué día?", dentroDe(1));
   await elegir(page, /^¿A qué hora\?/, "Sin hora");
   await cambio.getByRole("combobox", { name: /¿Con quién\?/ }).fill("Hospital Muestra");

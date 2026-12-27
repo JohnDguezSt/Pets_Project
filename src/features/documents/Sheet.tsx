@@ -4,7 +4,6 @@ import Link from "next/link";
 import { createContext, type ReactNode, use, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Carved } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import styles from "./Sheet.module.css";
 
@@ -31,7 +30,11 @@ type SheetProps = Heading & {
 /** Dónde va el pie de la ventana: fuera de lo que se desplaza. */
 const FootContext = createContext<HTMLElement | null>(null);
 
-/** Encabezado y contenido, iguales en la ventana y en la página que la sustituye. */
+/**
+ * Encabezado y contenido, iguales en la ventana y en la página que la sustituye.
+ * El título va suelto, sin bloque de color: dentro de una ventana el color de
+ * acción es solo de lo que se toca (pedido del responsable, 27 dic 2026).
+ */
 function Frame({
   title,
   kicker,
@@ -45,7 +48,7 @@ function Frame({
 }: Heading & { titleId: string; as?: "h1" | "h2"; close: ReactNode; children: ReactNode }) {
   return (
     <>
-      <Carved as="div" className={styles.head} data-tone={tone}>
+      <div className={styles.head} data-tone={tone}>
         {lead ??
           (icon ? (
             <span className={styles.icon} aria-hidden="true">
@@ -57,7 +60,7 @@ function Frame({
           {title}
         </Title>
         {close}
-      </Carved>
+      </div>
       {children}
     </>
   );
@@ -113,7 +116,6 @@ export function Sheet({ open, onClose, locked = false, wide = false, children, .
           close={
             <button
               type="button"
-              data-cut="pill"
               className={styles.close}
               aria-label={getMessages().health.close}
               disabled={locked}
@@ -142,7 +144,7 @@ export function WindowPage({ back, children, ...heading }: Heading & { back: { h
         titleId={useId()}
         as="h1"
         close={
-          <Link href={back.href} data-cut="pill" className={styles.close} aria-label={back.label}>
+          <Link href={back.href} className={styles.close} aria-label={back.label}>
             <Icon name="x" />
           </Link>
         }
