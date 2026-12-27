@@ -21,6 +21,8 @@ export type Appointment = {
   /** El nombre como se escribió: se conserva aunque se elimine al veterinario. */
   veterinarian: string | null;
   questions: string[];
+  /** Las notas que la persona eligió llevar en la ficha. */
+  noteIds: string[];
   status: Enums["appointment_status"];
   /** La consulta en la que terminó y la consulta de la que salió. */
   visitId: string | null;
@@ -30,7 +32,7 @@ export type Appointment = {
 };
 
 const COLUMNS =
-  "id, animal_id, reason, detail, scheduled_on, scheduled_time, time_zone, veterinarian_id, veterinarian_name, questions, status, visit_id, from_visit_id, version";
+  "id, animal_id, reason, detail, scheduled_on, scheduled_time, time_zone, veterinarian_id, veterinarian_name, questions, note_ids, status, visit_id, from_visit_id, version";
 
 type Row = Pick<
   Database["public"]["Tables"]["appointments"]["Row"],
@@ -44,6 +46,7 @@ type Row = Pick<
   | "veterinarian_id"
   | "veterinarian_name"
   | "questions"
+  | "note_ids"
   | "status"
   | "visit_id"
   | "from_visit_id"
@@ -61,6 +64,7 @@ const toAppointment = (row: Row): Appointment => ({
   veterinarianId: row.veterinarian_id,
   veterinarian: row.veterinarian_name,
   questions: row.questions,
+  noteIds: row.note_ids,
   status: row.status,
   visitId: row.visit_id,
   fromVisitId: row.from_visit_id,

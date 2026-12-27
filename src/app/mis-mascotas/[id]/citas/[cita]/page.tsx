@@ -7,20 +7,23 @@ import { consultHref } from "@/features/consults/consult-view";
 import { documentView } from "@/features/documents/views";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { FormLink } from "@/features/forms/FormShell";
+import { formatRecordDate } from "@/features/health/format";
 import { AppShell } from "@/features/shell/AppShell";
 import { formatDayLong, formatTime } from "@/features/treatments/format";
 import { vetPets } from "@/features/vets/vet-view";
-import { vetOf } from "@/features/visits/visit-view";
-import { VisitActions, VisitBring, VisitPlace, VisitQuestions } from "@/features/visits/VisitParts";
+import { MAX_NOTES, vetOf } from "@/features/visits/visit-view";
+import { VisitActions, VisitBring, VisitNotes, VisitPlace, VisitQuestions } from "@/features/visits/VisitParts";
 import styles from "@/features/visits/Visits.module.css";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { getAppointment } from "@/server/appointments";
 import { requireUser } from "@/server/auth";
 import { listDocuments } from "@/server/documents";
+import { listHealthRecords } from "@/server/health";
 import { listMyVeterinarians } from "@/server/veterinarians";
 
 const t = getMessages().visits;
+const RECENT_NOTES = 5;
 
 export const metadata: Metadata = { title: t.page.title, robots: { index: false } };
 
@@ -38,13 +41,14 @@ export default function VisitPage(props: PageProps<"/mis-mascotas/[id]/citas/[ci
 async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/citas/[cita]">) {
   const { id, cita } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/citas/${cita}`);
-  const [animal, visit, timeZone, vets, animals, documents, query] = await Promise.all([
+  const [animal, visit, timeZone, vets, animals, documents, records, query] = await Promise.all([
     getMyAnimal(id),
     getAppointment(id, cita),
     getMyTimeZone(user.id),
     listMyVeterinarians(),
     listMyAnimals(),
     listDocuments(id),
+    listHealthRecords(id),
     searchParams,
   ]);
   if (!animal || !visit) notFound();
@@ -54,6 +58,12 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ci
   // «viernes 29 de diciembre»: el número va aparte, enorme.
   const [weekday, day, , month] = formatDayLong(visit.date).split(" ");
   const prescription = documents.find((item) => item.kind === "prescription");
+  // Las que ya eligió, aunque sean de hace tiempo, y las más recientes.
+  const written = records.filter((item) => item.kind === "note" && item.status === "active" && item.note);
+  const notes = written
+    .filter((item, index) => index < RECENT_NOTES || visit.noteIds.includes(item.id))
+    .slice(0, MAX_NOTES)
+    .map((item) => ({ id: item.id, date: formatRecordDate(item.occurredOn, item.precision, "short"), text: item.note! }));
   const shared = { visit, petName: animal.name, today, vets };
 
   return (
@@ -92,6 +102,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ci
           {pending && visit.date >= today ? (
             <VisitBring
               animalId={animal.id}
+              visitId={visit.id}
               petName={animal.name}
               cardSheets={documents.find((item) => item.kind === "vaccination_card")?.sheets.length ?? 0}
               prescription={prescription ? documentView(prescription, today, { records: [], treatments: [] }) : null}
@@ -99,8 +110,9 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ci
             />
           ) : null}
         </div>
+        {pending && visit.date >= today ? <VisitNotes visit={visit} petName={animal.name} today={today} notes={notes} /> : null}
       </DetailPage>
-      <ArrivalToast message={query.aviso === "agendada" ? t.scheduled : null} />
+      <ArrivalToast message={{ agendada: t.scheduled, nota: getMessages().health.saved.note }[String(query.aviso)] ?? null} />
     </>
   );
 }

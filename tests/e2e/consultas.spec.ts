@@ -95,6 +95,16 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
   await page.goto(consulta);
   await expect(bloque(page, "De esta consulta").getByRole("link", { name: /Próxima cita/ })).toBeVisible();
 
+  // Una afección que le encontraron ahí, con quien los atendió ya puesto.
+  await page.getByRole("button", { name: "Afección que le encontraron" }).click();
+  const afeccion = page.getByRole("dialog", { name: "Agregar" });
+  await afeccion.getByRole("combobox", { name: /tiene/ }).fill("Otitis");
+  await expect(afeccion.getByRole("combobox", { name: /veterinario/i })).toHaveValue("Dra. Elena Prueba");
+  await afeccion.getByRole("button", { name: "Guardar" }).click();
+  await expect(bloque(page, "De esta consulta").getByRole("link", { name: /Otitis/ })).toHaveAttribute("href", /antecedentes$/);
+  const { data: afecciones } = await supabase.from("animal_conditions").select("name, visit_id, veterinarian_name");
+  expect(afecciones).toEqual([{ name: "Otitis", visit_id: consulta.split("/").at(-1), veterinarian_name: "Dra. Elena Prueba" }]);
+
   // Un tratamiento, y un documento con la consulta ya elegida.
   await expect(page.getByRole("link", { name: "Tratamiento", exact: true }).filter({ visible: true })).toHaveAttribute("href", /tratamiento\?consulta=/);
   await page.getByRole("link", { name: "Receta o estudio" }).click();
@@ -170,4 +180,72 @@ test("en el teléfono: un día que ya pasó se registra como consulta", async ({
   await page.getByRole("dialog", { name: "Corregir consulta" }).getByLabel(/^¿Qué te indicó\?/).fill("Todo bien");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(bloque(page, "Lo que te indicó")).toContainText("Todo bien");
+});
+
+test("la cita va en su ficha: motivo, preguntas, su veterinario y las notas que se eligen", async ({ page }, info) => {
+  test.slow();
+  const correo = correoDePrueba("cita-ficha");
+  await crearCuentaConfirmada(page, correo);
+  const thor = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
+  const supabase = await comoPersona(correo);
+  const ficha = page.getByRole("img", { name: /Vista previa de la ficha/ });
+
+  // Sin cita ni veterinario, la ficha no ofrece lo que no hay.
+  await page.goto(`/mis-mascotas/${thor}/ficha`);
+  await expect(ficha).toBeVisible();
+  await expect(page.getByRole("switch", { name: "Motivo y preguntas de la cita" })).toHaveCount(0);
+  await expect(page.getByRole("switch", { name: "Su veterinario habitual" })).toHaveCount(0);
+
+  const { error: sinVeterinario } = await supabase.rpc("save_veterinarian", {
+    p_id: null,
+    p_input: { name: "Dra. Elena Prueba", clinic: "Clínica Muestra", phone: "667 000 0000" },
+    p_animal_ids: [thor],
+  });
+  expect(sinVeterinario).toBeNull();
+  for (const [nota, dias] of [["Comió menos por la mañana", -2], ["Algo personal", -1]] as const) {
+    const { error } = await supabase.rpc("record_health", {
+      p_animal_id: thor,
+      p_kind: "note",
+      p_occurred_on: dentroDe(dias),
+      p_occurred_precision: "day",
+      p_note: nota,
+      p_details: {},
+    });
+    expect(error).toBeNull();
+  }
+  const { data: cita, error } = await supabase.rpc("schedule_appointment", {
+    p_animal_id: thor,
+    p_input: { reason: "sick", detail: "Se rasca el oído", scheduled_on: dentroDe(3), time_zone: ZONA, questions: ["¿Puede bañarse?"] },
+  });
+  expect(error).toBeNull();
+
+  await page.goto(`/mis-mascotas/${thor}/citas/${cita}`);
+  const guardado = page.waitForResponse((respuesta) => respuesta.request().method() === "POST");
+  await page.getByRole("switch", { name: "Comió menos por la mañana" }).click();
+  await guardado;
+  // Anotar algo más se queda en la cita.
+  await page.getByRole("button", { name: "Anotar algo más" }).click();
+  const ventana = page.getByRole("dialog", { name: "Thor" });
+  await ventana.locator("textarea").fill("Hoy cojea");
+  await ventana.getByRole("button", { name: "Guardar nota" }).click();
+  await expect(ventana).toBeHidden();
+  await expect(page.getByRole("switch", { name: "Hoy cojea" })).not.toBeChecked();
+  await expect(page.getByRole("switch", { name: "Comió menos por la mañana" })).toBeChecked();
+  await sinViolaciones(page);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: info.outputPath("cita-notas.png"), fullPage: true });
+
+  await page.getByRole("link", { name: /Ficha para el veterinario/ }).filter({ visible: true }).click();
+  for (const parte of ["Motivo de la consultaSe siente mal. Se rasca el oído1. ¿Puede bañarse?", "Comió menos por la mañana", "Veterinario habitualDra. Elena Prueba, Clínica Muestra, 667 000 0000"]) {
+    await expect(ficha).toContainText(parte);
+  }
+  await expect(ficha).not.toContainText("Algo personal");
+  await expect(ficha).not.toContainText("Hoy cojea");
+  await sinViolaciones(page);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: info.outputPath("ficha-cita.png"), fullPage: true });
+  await page.getByRole("switch", { name: "Motivo y preguntas de la cita" }).click();
+  await expect(ficha).not.toContainText("Motivo de la consulta");
+  await page.getByRole("switch", { name: "Su veterinario habitual" }).click();
+  await expect(ficha).not.toContainText("Dra. Elena Prueba");
 });

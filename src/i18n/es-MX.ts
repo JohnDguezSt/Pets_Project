@@ -413,6 +413,10 @@ export const esMX = {
             name: "Citas",
             columns: ["Mascota", "Día", "Hora", "Motivo", "Detalle", "Con quién", "Preguntas", "Estado"],
           },
+          consults: {
+            name: "Consultas",
+            columns: ["Mascota", "Fecha", "Motivo", "Detalle", "Quién los atendió", "Lo que indicó", "Preguntas y respuestas", "Estado"],
+          },
           treatments: {
             name: "Tratamientos",
             columns: ["Mascota", "Medicamento", "Dosis", "Horario", "Vía", "Empieza", "Termina", "Indicó", "Indicación", "Estado"],
@@ -438,7 +442,7 @@ export const esMX = {
       profile: "Tu perfil y tu acceso a la app",
       pets: (n: number, past: number) =>
         `${n === 1 ? "1 mascota" : `${n} mascotas`}${past === 0 ? "" : n === 1 ? ", que está en Recuerdos" : ", también las de Recuerdos"}`,
-      records: "Vacunas, tratamientos, antecedentes, peso, notas y tus veterinarios",
+      records: "Vacunas, consultas, tratamientos, antecedentes, peso, notas y tus veterinarios",
       files: (photos: number, documents: number) =>
         [
           photos > 0 ? (photos === 1 ? "1 foto" : `${photos} fotos`) : null,
@@ -1436,6 +1440,9 @@ export const esMX = {
       weight: "Peso",
       notes: "Notas recientes",
       notesHint: "Revisa que no tengan algo personal",
+      notesChosen: "Las que elegiste en su cita",
+      visit: "Motivo y preguntas de la cita",
+      vet: "Su veterinario habitual",
       owner: "Mi nombre",
       ownerHint: "Nunca tu correo, teléfono ni domicilio",
     },
@@ -1480,6 +1487,9 @@ export const esMX = {
         none: "Sin vacunas registradas.",
       },
       notes: { title: "Notas recientes", columns: ["Fecha", "Nota"], none: "Sin notas registradas." },
+      chosenNotes: "Notas",
+      visit: "Motivo de la consulta",
+      vet: "Veterinario habitual",
       withDocument: "Con documento",
       withoutDocument: "Sin documento",
       disclaimer:
@@ -1713,6 +1723,8 @@ export const esMX = {
     links: {
       weight: "Peso de ese día",
       treatment: (day: string, active: boolean) => `Tratamiento, ${active ? "termina" : "terminó"} el ${day}`,
+      condition: "Se la encontraron en esta consulta",
+      suspected: "La sospechas, sin confirmar",
     },
     next: {
       title: "¿Qué sigue?",
@@ -1721,6 +1733,7 @@ export const esMX = {
       vaccine: "Vacuna aplicada",
       document: "Receta o estudio",
       appointment: "Próxima cita",
+      condition: "Afección que le encontraron",
     },
     form: {
       title: "¿Cómo les fue?",
@@ -1839,11 +1852,18 @@ export const esMX = {
       noVet: "Todavía no dices con quién.",
       bring: "Para llevar",
       report: "Ficha para el veterinario",
-      reportText: "Un PDF con sus vacunas, tratamientos y peso",
+      reportText: "Ya incluye el motivo y tus preguntas",
       card: "Cartilla",
       cardSheets: (n: number) => (n === 1 ? "1 hoja" : `${n} hojas`),
       cardEmpty: "Aún no guardas sus hojas",
       timeZone: (zone: string) => `La hora es la de ${zone}.`,
+    },
+    notes: {
+      title: "Lo que has anotado",
+      hint: "Elige qué notas van en la ficha",
+      empty: "¿Notaste algo raro estos días? Anótalo y llévalo en su ficha.",
+      add: "Anotar algo",
+      more: "Anotar algo más",
     },
     changeWindow: { title: "Cambiar cita", submit: "Guardar cambios", submitting: "Guardando…", done: "Cita actualizada" },
     cancelWindow: {

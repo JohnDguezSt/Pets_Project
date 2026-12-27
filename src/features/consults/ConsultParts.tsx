@@ -10,6 +10,7 @@ import { DocumentViewer } from "@/features/documents/DocumentViewer";
 import { Sheet } from "@/features/documents/Sheet";
 import type { DocumentView } from "@/features/documents/views";
 import { FormButton } from "@/features/forms/FormShell";
+import { type ConditionPet, useConditionWindow } from "@/features/conditions/useConditionWindow";
 import { voidHealthHere } from "@/features/health/actions";
 import { EntryRow } from "@/features/health/EntryRow";
 import { VoidDialog } from "@/features/health/VoidDialog";
@@ -111,7 +112,7 @@ export function ConsultLinks({
       {links.length + documents.length > 0 ? (
         <ul role="list" className={styles.rows}>
           {links.map((link) => (
-            <li key={link.href}>
+            <li key={`${link.href} ${link.title}`}>
               <EntryRow
                 href={link.href}
                 compact
@@ -147,9 +148,10 @@ export function ConsultLinks({
 }
 
 /** «¿Qué sigue?»: cada cosa abre su formulario y queda unida a la consulta. */
-export function ConsultNext({ animalId, consultId, documents }: { animalId: string; consultId: string; documents: boolean }) {
+export function ConsultNext({ pet, consultId, documents }: { pet: ConditionPet; consultId: string; documents: boolean }) {
   const t = getMessages().consults.next;
-  const base = `/mis-mascotas/${animalId}`;
+  const base = `/mis-mascotas/${pet.id}`;
+  const conditions = useConditionWindow(pet);
   const item = (icon: IconName, label: string, href: string): ReactNode => (
     <li>
       <Link href={href} className={styles.next}>
@@ -171,7 +173,16 @@ export function ConsultNext({ animalId, consultId, documents }: { animalId: stri
         {item("syringe", t.vaccine, `${base}/registrar/vacuna?consulta=${consultId}`)}
         {documents ? item("fileText", t.document, `${base}/documentos/nuevo?registro=${consultId}`) : null}
         {item("calendarPlus", t.appointment, `${base}/registrar/cita?consulta=${consultId}`)}
+        <li>
+          <button type="button" className={styles.next} aria-haspopup="dialog" onClick={() => conditions.add("condition")}>
+            <span className={styles.nextIcon} aria-hidden="true">
+              <Icon name="firstAid" />
+            </span>
+            {t.condition}
+          </button>
+        </li>
       </ul>
+      {conditions.element}
     </Block>
   );
 }

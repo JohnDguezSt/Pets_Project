@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/server/auth";
 import type { Json } from "@/server/database.types";
 import { createSupabaseServerClient } from "@/server/supabase";
 import { consultHref } from "@/features/consults/consult-view";
-import { boosterHref } from "@/features/visits/visit-view";
+import { boosterHref, visitHref } from "@/features/visits/visit-view";
 import { rememberVeterinarian } from "@/server/veterinarians";
 import {
   type HealthFormState,
@@ -51,6 +51,16 @@ export async function recordVaccineHere(
   formData: FormData,
 ): Promise<HealthFormState> {
   return save(animalId, "vaccine", prev, formData, `/mis-mascotas/${encodeURIComponent(animalId)}/cartilla?aviso=vacuna`);
+}
+
+/** La nota que se anota desde una cita: se queda ahí, para elegir si va en la ficha. */
+export async function recordNoteForVisit(
+  animalId: string,
+  appointmentId: string,
+  prev: HealthFormState,
+  formData: FormData,
+): Promise<HealthFormState> {
+  return save(animalId, "note", prev, formData, `${visitHref({ animalId: encodeURIComponent(animalId), id: encodeURIComponent(appointmentId) })}?aviso=nota`);
 }
 
 async function save(

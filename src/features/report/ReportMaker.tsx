@@ -34,7 +34,7 @@ export function ReportMaker({
   pet: { id: string; name: string; photoUrl: string | null };
 }) {
   const t = getMessages().report;
-  const [included, setIncluded] = useState({ vaccines: true, treatments: true, weight: true, notes: false, owner: myName !== null });
+  const [included, setIncluded] = useState({ vaccines: true, treatments: true, weight: true, notes: data.notesChosen, visit: true, vet: true, owner: myName !== null });
   /** Quien no tiene nombre en su cuenta lo escribe aquí; aparte de la casilla para animarlo. */
   const [asksName, setAsksName] = useState(false);
   const [owner, setOwner] = useState(myName ?? "");
@@ -115,7 +115,9 @@ export function ReportMaker({
               <Switch {...toggle("vaccines")} />
               <Switch {...toggle("treatments")} />
               <Switch {...toggle("weight")} />
-              <Switch {...toggle("notes")} hint={t.options.notesHint} />
+              <Switch {...toggle("notes")} hint={data.notesChosen ? t.options.notesChosen : t.options.notesHint} />
+              {data.visit ? <Switch {...toggle("visit")} /> : null}
+              {data.vet ? <Switch {...toggle("vet")} /> : null}
               <Switch {...toggle("owner")} hint={t.options.ownerHint} />
             </div>
           </div>

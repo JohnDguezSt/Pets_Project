@@ -9,7 +9,7 @@ import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
 import { line } from "./fields";
-import { MAX_DAYS_AHEAD, MAX_LINE, MAX_QUESTIONS, VISIT_REASONS } from "./visit-view";
+import { MAX_DAYS_AHEAD, MAX_LINE, MAX_NOTES, MAX_QUESTIONS, VISIT_REASONS } from "./visit-view";
 
 const t = getMessages().visits.errors;
 
@@ -99,6 +99,14 @@ export async function saveQuestions(appointmentId: string, questions: string[]):
   const parsed = questionsInput.safeParse(questions);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? t.unexpected);
   return update(appointmentId, { questions: parsed.data });
+}
+
+/** Guarda qué notas van en la ficha. La base rechaza las que no son de esa mascota o se anularon. */
+export async function saveNotes(appointmentId: string, noteIds: string[]): Promise<VisitResult> {
+  if (!(await getCurrentUser())) return fail(t.session);
+  const parsed = z.array(z.uuid()).max(MAX_NOTES).safeParse(noteIds);
+  if (!parsed.success) return fail(t.unexpected);
+  return update(appointmentId, { note_ids: parsed.data });
 }
 
 async function update(appointmentId: string, changes: Record<string, string | string[] | null>): Promise<VisitResult> {

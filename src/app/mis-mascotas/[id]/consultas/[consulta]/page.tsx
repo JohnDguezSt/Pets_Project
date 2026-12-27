@@ -5,21 +5,26 @@ import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { Icon } from "@/design-system/icons";
 import { Alert, Block, Facts } from "@/design-system/patterns";
 import { DetailLoading, DetailPage, detailKicker, detailNote, detailPair, detailText, detailTitle } from "@/features/animals/DetailPage";
+import { conditionLabel } from "@/features/conditions/format";
+import { conditionsHref } from "@/features/conditions/ConditionsRow";
 import { reasonText } from "@/features/consults/consult-view";
 import { AddInstructions, ConsultActions, type ConsultLink, ConsultLinks, ConsultNext } from "@/features/consults/ConsultParts";
 import styles from "@/features/consults/Consults.module.css";
 import { documentView } from "@/features/documents/views";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
+import { themOf } from "@/features/farewell/them";
 import { formatRecordDate, formatWeight } from "@/features/health/format";
 import { recordHref } from "@/features/health/HealthParts";
 import { recordRows, recordViews } from "@/features/health/record-view";
 import { AppShell } from "@/features/shell/AppShell";
 import { formatDayLong, formatTime, lastCivilDay } from "@/features/treatments/format";
+import { VetNames } from "@/features/vets/VetField";
 import { visitHref } from "@/features/visits/visit-view";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { listMyAppointments } from "@/server/appointments";
 import { requireUser } from "@/server/auth";
+import { listConditions } from "@/server/conditions";
 import { listDocuments } from "@/server/documents";
 import { getHealthRecord, listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
@@ -43,12 +48,13 @@ export default function ConsultPage(props: PageProps<"/mis-mascotas/[id]/consult
 async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/consultas/[consulta]">) {
   const { id, consulta } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/consultas/${consulta}`);
-  const [animal, found, records, treatments, documents, appointments, vets, timeZone, partyId, query] = await Promise.all([
+  const [animal, found, records, treatments, documents, conditions, appointments, vets, timeZone, partyId, query] = await Promise.all([
     getMyAnimal(id),
     getHealthRecord(id, consulta),
     listHealthRecords(id),
     listTreatments(id),
     listDocuments(id),
+    listConditions(id),
     listMyAppointments(),
     listMyVeterinarians(),
     getMyTimeZone(user.id),
@@ -79,6 +85,14 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/co
     ...own.flatMap((item) =>
       item.vaccine ? [{ href: recordHref(item), icon: "syringe" as const, title: item.vaccine.name, text: getMessages().health.detail.kinds.vaccine }] : [],
     ),
+    ...conditions
+      .filter((item) => item.visitId === record.id)
+      .map((item) => ({
+        href: conditionsHref(animal.id),
+        icon: "firstAid" as const,
+        title: conditionLabel(item),
+        text: item.suspected ? t.links.suspected : t.links.condition,
+      })),
     ...appointments
       .filter((item) => item.fromVisitId === record.id)
       .map((item) => ({
@@ -179,7 +193,23 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/co
             canEdit={animal.canKeep}
           />
         </div>
-        {editable ? <ConsultNext animalId={animal.id} consultId={record.id} documents={animal.canKeep} /> : null}
+        {editable ? (
+          <VetNames vets={vets}>
+            <ConsultNext
+              pet={{
+                id: animal.id,
+                name: animal.name,
+                photoUrl: animal.photoUrl,
+                speciesSlug: animal.speciesSlug,
+                them: themOf(animal),
+                vet: visit.attendedBy,
+                visitId: record.id,
+              }}
+              consultId={record.id}
+              documents={animal.canKeep}
+            />
+          </VetNames>
+        ) : null}
       </DetailPage>
       <ArrivalToast
         message={

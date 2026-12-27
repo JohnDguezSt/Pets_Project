@@ -20,6 +20,8 @@ export type Condition = {
   sincePrecision: DatePrecision | null;
   veterinarian: string | null;
   note: string | null;
+  /** La consulta en la que se la encontraron. */
+  visitId: string | null;
 };
 
 /** Los antecedentes vigentes de una mascota, del primero al último que se anotó. RLS solo devuelve los suyos. */
@@ -28,7 +30,7 @@ export const listConditions = cache(async (animalId: string): Promise<Condition[
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animal_conditions")
-    .select("id, kind, name, suspected, resolved, on_medication, since_on, since_precision, veterinarian_name, note")
+    .select("id, kind, name, suspected, resolved, on_medication, since_on, since_precision, veterinarian_name, note, visit_id")
     .eq("animal_id", animalId)
     .eq("status", "active")
     .order("created_at")
@@ -45,5 +47,6 @@ export const listConditions = cache(async (animalId: string): Promise<Condition[
     sincePrecision: row.since_precision,
     veterinarian: row.veterinarian_name,
     note: row.note,
+    visitId: row.visit_id,
   }));
 });

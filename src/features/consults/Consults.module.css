@@ -106,7 +106,12 @@
     gap: var(--space-2-5);
   }
 
-  /* Cuatro en fila donde caben enteros; si no, dos y dos, nunca uno solo abajo. */
+  /* La afección va en su propio renglón, a todo lo ancho. */
+  .nextList > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Cuatro en fila donde caben enteros; si no, dos y dos. */
   @media (width >= 44rem) and (width < 64rem), (width >= 88rem) {
     .nextList {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -114,23 +119,33 @@
   }
 
   .next {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: var(--space-2-5);
-    justify-items: center;
+    align-items: center;
+    inline-size: 100%;
     block-size: 100%;
     padding: var(--space-4) var(--space-3);
+    border: 0;
     border-radius: var(--radius-photo);
     background-color: var(--color-surface-card);
     color: inherit;
+    font: inherit;
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
     text-align: center;
     text-decoration: none;
+    cursor: pointer;
     transition: translate var(--motion-indicator);
   }
 
   .next:hover {
     translate: 0 -0.125rem;
+  }
+
+  .nextList > :last-child > .next {
+    flex-direction: row;
+    justify-content: center;
   }
 
   .versions summary {

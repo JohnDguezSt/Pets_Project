@@ -45,12 +45,14 @@ function since(month: string, year: string, today: string): { on: string | null;
 
 /**
  * Agrega (`conditionId` nulo) o corrige. La base toma la persona de la sesión y
- * rechaza mascotas ajenas. `alert`: lo que se está pasando del texto de antes.
+ * rechaza mascotas y consultas ajenas. `alert`: lo que se está pasando del
+ * texto de antes. `visitId`: la consulta en la que se la encontraron.
  */
 export async function saveCondition(
   animalId: string,
   conditionId: string | null,
   alert: string | null,
+  visitId: string | null,
   formData: FormData,
 ): Promise<ConditionResult> {
   const user = await getCurrentUser();
@@ -95,6 +97,8 @@ export async function saveCondition(
       since_precision: when.precision,
       veterinarian_name: isCondition && !suspected ? data.vet : null,
       note: data.note,
+      // Solo cuenta al agregar.
+      visit_id: visitId,
     },
   });
   if (error) return fail(error.code === "42501" ? t.gone : t.unexpected);

@@ -21,6 +21,10 @@ export type ReportOptions = {
   treatments: boolean;
   weight: boolean;
   notes: boolean;
+  /** Motivo y preguntas de su próxima cita. */
+  visit: boolean;
+  /** Su veterinario habitual. */
+  vet: boolean;
   /** Nombre de la persona responsable; vacío si no lo quiere incluir. */
   owner: string;
 };
@@ -174,14 +178,18 @@ export function layoutReport(data: ReportData, options: ReportOptions, measure: 
   /* ---------- Afecciones y antecedentes: siempre ---------- */
   const alertTitle: Style = { font: "title", size: 17 };
   const alertStyle: Style = { font: "text", size: 15 };
-  for (const { title, lines } of data.conditions) {
-    // Muchos renglones cortos se juntan para que no ocupen toda la hoja.
-    const alertLines = (lines.length > 8 ? [lines.join(" · ")] : lines).flatMap((text) => split(text, WIDTH - PAD * 2, alertStyle));
-    const alertHeight = 26 + lineHeight(alertTitle) + alertLines.length * lineHeight(alertStyle);
-    reserve(alertHeight);
-    put({ type: "box", x: LEFT, y, width: WIDTH, height: alertHeight, radius: 16, color: "#ffe3b8" });
-    write(alertLines, LEFT + PAD, write([title], LEFT + PAD, y + 13, alertTitle), alertStyle);
-    y += alertHeight + GAP / 2;
+  const note = (title: string, lines: readonly string[], color: string) => {
+    const written = lines.flatMap((text) => split(text, WIDTH - PAD * 2, alertStyle));
+    const height = 26 + lineHeight(alertTitle) + written.length * lineHeight(alertStyle);
+    reserve(height);
+    put({ type: "box", x: LEFT, y, width: WIDTH, height, radius: 16, color });
+    write(written, LEFT + PAD, write([title], LEFT + PAD, y + 13, alertTitle), alertStyle);
+    y += height + GAP / 2;
+  };
+  // Muchos renglones cortos se juntan para que no ocupen toda la hoja.
+  for (const { title, lines } of data.conditions) note(title, lines.length > 8 ? [lines.join(" · ")] : lines, "#ffe3b8");
+  if (options.visit && data.visit) {
+    note(t.visit, [data.visit.reason, ...data.visit.questions.map((text, index) => `${index + 1}. ${text}`)], "#dde9ea");
   }
   y += GAP / 2;
 
@@ -226,7 +234,8 @@ export function layoutReport(data: ReportData, options: ReportOptions, measure: 
   };
   if (options.treatments) table(t.treatments, [22, 38, 24, 16], data.treatments);
   if (options.vaccines) table(t.vaccines, [23, 19, 19, 22, 17], data.vaccines);
-  if (options.notes) table(t.notes, [16, 84], data.notes);
+  if (options.notes) table(data.notesChosen ? { ...t.notes, title: t.chosenNotes } : t.notes, [16, 84], data.notes);
+  if (options.vet && data.vet) note(t.vet, [data.vet], "#f7f5f0");
 
   /* ---------- Pie ---------- */
   const foot: Style = { font: "text", size: 12, color: SOFT };

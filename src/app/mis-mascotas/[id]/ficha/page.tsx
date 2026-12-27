@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { todayIn } from "@/domain/animals/age";
+import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { DetailLoading } from "@/features/animals/DetailPage";
 import { reportData } from "@/features/report/data";
 import { ReportMaker } from "@/features/report/ReportMaker";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyDisplayName, getMyTimeZone } from "@/server/animals";
+import { listMyAppointments } from "@/server/appointments";
 import { requireUser } from "@/server/auth";
 import { listConditions } from "@/server/conditions";
 import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
+import { listMyVeterinarians } from "@/server/veterinarians";
 
 const t = getMessages().report;
 
@@ -29,10 +31,10 @@ export default function ReportScreen(props: PageProps<"/mis-mascotas/[id]/ficha"
   );
 }
 
-async function Maker({ params }: PageProps<"/mis-mascotas/[id]/ficha">) {
-  const { id } = await params;
+async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ficha">) {
+  const [{ id }, { cita }] = await Promise.all([params, searchParams]);
   const user = await requireUser(`/mis-mascotas/${id}/ficha`);
-  const [animal, timeZone, myName, records, treatments, documents, conditions] = await Promise.all([
+  const [animal, timeZone, myName, records, treatments, documents, conditions, appointments, vets] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     getMyDisplayName(user.id),
@@ -40,9 +42,14 @@ async function Maker({ params }: PageProps<"/mis-mascotas/[id]/ficha">) {
     listTreatments(id),
     listDocuments(id),
     listConditions(id),
+    listMyAppointments(),
+    listMyVeterinarians(),
   ]);
   if (!animal || !animal.canEdit) notFound();
 
+  const today = todayIn(timeZone);
+  // La cita desde la que se abrió; si no, la próxima.
+  const upcoming = appointments.filter((item) => item.animalId === animal.id && item.date >= toIsoDate(today));
   return (
     <ReportMaker
       data={reportData({
@@ -51,7 +58,9 @@ async function Maker({ params }: PageProps<"/mis-mascotas/[id]/ficha">) {
         records,
         treatments,
         documented: new Set(documents.flatMap((item) => item.recordId ?? [])),
-        today: todayIn(timeZone),
+        visit: upcoming.find((item) => item.id === cita) ?? upcoming[0] ?? null,
+        vet: vets.find((item) => item.animalIds.includes(animal.id)) ?? null,
+        today,
       })}
       myName={myName}
       pet={{ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }}
