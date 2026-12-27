@@ -34,8 +34,10 @@ export type AnimalDetail = AnimalSummary & {
   speciesSlug: string;
   /** Señas particulares. */
   marks: string | null;
-  /** Alergias y condiciones; null es «sin registrar», nunca «ninguna». */
+  /** El texto libre de antes («Alergias y condiciones»), mientras no se pase a sus antecedentes. */
   alerts: string | null;
+  /** Día en que su tutor dijo que no tiene ninguna afección, que él sepa (AAAA-MM-DD). */
+  noConditionsOn: string | null;
   /** Número de microchip normalizado (sin espacios). */
   microchip: string | null;
   sterilized: Enums["tri_state"] | null;
@@ -161,7 +163,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     supabase
       .from("animals")
       .select(
-        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, distinguishing_marks, health_alerts, microchip, taxon:taxa(slug, common_name_es, care_group)",
+        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, distinguishing_marks, health_alerts, no_conditions_on, microchip, taxon:taxa(slug, common_name_es, care_group)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -186,6 +188,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     breed: row.breed,
     marks: row.distinguishing_marks,
     alerts: row.health_alerts,
+    noConditionsOn: row.no_conditions_on,
     microchip: row.microchip,
     speciesName: row.taxon.common_name_es,
     careGroup: row.taxon.care_group,

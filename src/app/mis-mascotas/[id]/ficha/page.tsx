@@ -9,6 +9,7 @@ import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyDisplayName, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listConditions } from "@/server/conditions";
 import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
@@ -31,13 +32,14 @@ export default function ReportScreen(props: PageProps<"/mis-mascotas/[id]/ficha"
 async function Maker({ params }: PageProps<"/mis-mascotas/[id]/ficha">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}/ficha`);
-  const [animal, timeZone, myName, records, treatments, documents] = await Promise.all([
+  const [animal, timeZone, myName, records, treatments, documents, conditions] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     getMyDisplayName(user.id),
     listHealthRecords(id),
     listTreatments(id),
     listDocuments(id),
+    listConditions(id),
   ]);
   if (!animal || !animal.canEdit) notFound();
 
@@ -45,6 +47,7 @@ async function Maker({ params }: PageProps<"/mis-mascotas/[id]/ficha">) {
     <ReportMaker
       data={reportData({
         animal,
+        conditions,
         records,
         treatments,
         documented: new Set(documents.flatMap((item) => item.recordId ?? [])),

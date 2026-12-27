@@ -1,6 +1,7 @@
 import { type DatePrecision, daysBetween } from "@/domain/animals/age";
 import { findVaccineRule, fold, shift } from "@/domain/vaccines/suggest";
 import { type CareFacts, type CareItem, careCatalog, type DogSize, lifestyle, sizeOfBreed, type Trait } from "./catalog";
+import { type CareCondition, conditionItems } from "./conditions";
 
 export type CareAnswer = "ask" | "done" | "declined";
 
@@ -16,6 +17,8 @@ export type CarePet = {
   birthPrecision: DatePrecision | null;
   /** Vacunas vigentes, de la más reciente a la más antigua. */
   applied: readonly Dose[];
+  /** Sus antecedentes vigentes. */
+  conditions: readonly CareCondition[];
 };
 
 /** Lo que la persona ha contado y respondido. */
@@ -51,8 +54,11 @@ function yearsOn({ birthDate, birthPrecision }: CarePet, today: string): number 
   return birthPrecision === "year" && years < 1 ? null : Math.max(0, years);
 }
 
-/** ¿Hay algo que sugerir para esta especie? */
+/** ¿Hay una lista general para esta especie? */
 export const hasCareCatalog = (species: string) => Object.hasOwn(careCatalog, species);
+
+/** ¿Hay algo que preguntar por este animal: por su especie o por sus antecedentes? */
+export const hasCare = (pet: CarePet) => hasCareCatalog(pet.species) || conditionItems(pet.species, pet.conditions).length > 0;
 
 /** Falta preguntar el tamaño: es un perro y su raza no lo dice. */
 export const asksSize = (pet: CarePet) => pet.species === "perro" && sizeOfBreed(fold(pet.breed ?? "")) === null;
@@ -75,7 +81,12 @@ export function suggestCare(pet: CarePet, state: CareState, today: string): Care
   };
   const lists: CareLists = { ask: [], later: [], settled: [] };
 
-  for (const item of careCatalog[pet.species] ?? []) {
+  // Primero lo que piden sus antecedentes; lo general que ya cubren no se repite.
+  const own = conditionItems(pet.species, pet.conditions);
+  const covered = new Set(own.flatMap(({ replaces }) => replaces ?? []));
+  const general = (careCatalog[pet.species] ?? []).filter(({ key }) => !covered.has(key));
+
+  for (const item of [...own, ...general]) {
     if (item.kind === "vaccine") {
       const dose = pet.applied.find(
         ({ name }) => findVaccineRule(pet.species, name)?.names.includes(item.rule) || item.also?.test(fold(name)),
@@ -85,11 +96,11 @@ export function suggestCare(pet: CarePet, state: CareState, today: string): Care
         continue;
       }
     }
-    if (item.when && !item.when(facts)) continue;
+    if (item.kind !== "condition" && item.when && !item.when(facts)) continue;
 
     const given = state.answers[item.key];
     // Lo que se repite vuelve a preguntarse cuando toca otra vez.
-    const again = item.kind === "check" ? item.again : undefined;
+    const again = item.kind === "vaccine" ? undefined : item.again;
     if (given && given.answer !== "ask" && (!again || today < shift(given.on, { months: again }))) {
       lists.settled.push({ item, how: given.answer });
     } else if (item.kind === "vaccine" && facts.days !== null && facts.days < item.fromDays) {

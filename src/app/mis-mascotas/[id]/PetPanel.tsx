@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Skeleton } from "@/design-system/patterns";
 import { breedKind } from "@/domain/animals/breed";
+import { conditionsHref } from "@/features/conditions/ConditionsRow";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { PhotoCaption, PhotoCarousel } from "@/features/gallery/Gallery";
 import { formatRecordDate } from "@/features/health/format";
@@ -55,8 +56,40 @@ function Fact({ icon, label, value, addHref, addLabel }: { icon: IconName; label
   );
 }
 
+/** Sus afecciones y alergias, a la vista; lleva a su página si se pueden cambiar. */
+function Conditions({ href, summary }: { href?: string; summary: string }) {
+  const content = (
+    <>
+      <Icon name="firstAid" />
+      <span className={styles.alertsText}>
+        {getMessages().conditions.title}
+        <b>{summary}</b>
+      </span>
+    </>
+  );
+  return href ? (
+    <Link href={href} className={styles.alerts}>
+      {content}
+      <Icon name="chevronRight" size="sm" />
+    </Link>
+  ) : (
+    <div className={styles.alerts}>{content}</div>
+  );
+}
+
 /** Todo lo que es de la mascota: su foto, su nombre y sus datos (maqueta aprobada el 25 dic 2026). */
-export function PetPanel({ animal, age, back }: { animal: AnimalDetail; age: string | null; back: { href: string; label: string } }) {
+export function PetPanel({
+  animal,
+  conditions,
+  age,
+  back,
+}: {
+  animal: AnimalDetail;
+  /** Sus antecedentes en una línea; null si no hay nada anotado. */
+  conditions: string | null;
+  age: string | null;
+  back: { href: string; label: string };
+}) {
   const editHref = `/mis-mascotas/${animal.id}/editar` as const;
   const addHref = animal.canEdit ? editHref : undefined;
   const breed = breedKind(animal.speciesSlug);
@@ -128,15 +161,7 @@ export function PetPanel({ animal, age, back }: { animal: AnimalDetail; age: str
             </span>
           </p>
         ) : null}
-        {animal.alerts ? (
-          <div className={styles.alerts}>
-            <Icon name="firstAid" />
-            <dl>
-              <dt>{t.alerts}</dt>
-              <dd>{animal.alerts}</dd>
-            </dl>
-          </div>
-        ) : null}
+        {conditions ? <Conditions href={animal.canEdit ? conditionsHref(animal.id) : undefined} summary={conditions} /> : null}
         {animal.marks || animal.microchip ? (
           <MarksAndChip marks={animal.marks} microchip={animal.microchip} />
         ) : addHref ? (

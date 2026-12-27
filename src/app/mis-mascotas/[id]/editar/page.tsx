@@ -4,8 +4,10 @@ import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { updateAnimal } from "@/features/animals/actions";
 import { AnimalForm } from "@/features/animals/AnimalForm";
+import { conditionsHref } from "@/features/conditions/ConditionsRow";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { formValuesFrom } from "@/features/animals/form-values";
+import { ArtDot, EntryRow } from "@/features/health/EntryRow";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import {
@@ -63,6 +65,11 @@ async function Edit({ params }: PageProps<"/mis-mascotas/[id]/editar">) {
         title: t.editTitle(animal.name),
         back: `/mis-mascotas/${animal.id}`,
         photo: animal.photoUrl ? { url: animal.photoUrl, source: original ?? animal.photoUrl } : undefined,
+        conditions: (
+          <EntryRow href={conditionsHref(animal.id)} lead={<ArtDot icon="firstAid" />} title={getMessages().conditions.title}>
+            {getMessages().conditions.profile.fromEdit}
+          </EntryRow>
+        ),
         foot: <FarewellOptions animal={animal} />,
       }}
     />
