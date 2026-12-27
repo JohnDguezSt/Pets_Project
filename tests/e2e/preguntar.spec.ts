@@ -70,7 +70,8 @@ test("la fecha se anota desde ahí, y la vacuna queda resuelta", async ({ page }
   await expect(tarjeta(page, "Rabia")).toHaveCount(0);
 });
 
-test("cómo vive cambia la lista y avisa qué contarle antes de vacunar", async ({ page }) => {
+test("cómo vive cambia la lista, y sus antecedentes también", async ({ page }, info) => {
+  test.slow();
   await crearCuentaConfirmada(page, correoDePrueba("preguntar-gato"));
   const id = await registrarMascota(page, { nombre: "Michi", especie: "Gato" });
   await page.goto(`/mis-mascotas/${id}/preguntar`);
@@ -78,16 +79,66 @@ test("cómo vive cambia la lista y avisa qué contarle antes de vacunar", async 
   await expect(tarjeta(page, "Leucemia felina")).toHaveCount(0);
   await vida.getByRole("button", { name: "Sale a la calle" }).click();
   await expect(tarjeta(page, "Leucemia felina")).toBeVisible();
-  await page.getByRole("button", { name: "Tuvo reacción a una vacuna" }).click();
-  await expect(page.getByText("Ya tuvo una reacción a una vacuna.")).toBeVisible();
   await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(vida.getByRole("button", { name: "Sale a la calle" })).toHaveAttribute("aria-pressed", "true");
   await vida.getByRole("button", { name: "Nada de esto" }).click();
   await expect(vida.getByRole("button", { name: "Sale a la calle" })).toHaveAttribute("aria-pressed", "false");
   await expect(tarjeta(page, "Leucemia felina")).toHaveCount(0);
-  // Lo que debe saber su veterinario no es parte de cómo vive.
-  await expect(page.getByText("Ya tuvo una reacción a una vacuna.")).toBeVisible();
+
+  // Una sospecha solo se pregunta; una reacción se avisa antes de vacunar.
+  await page.getByRole("link", { name: "¿Tiene alguna afección o alergia?" }).click();
+  const ventana = page.getByRole("dialog", { name: "Agregar antecedente" });
+  const guardar = async () => {
+    await ventana.getByRole("button", { name: "Guardar" }).click();
+    await expect(ventana).toBeHidden();
+  };
+  await page.getByRole("button", { name: "Agregar la primera" }).click();
+  await expect(ventana.getByText("Qué cambia con esto")).toBeVisible();
+  await ventana.getByRole("combobox", { name: "¿Qué tiene?" }).fill("Diabetes");
+  await expect(ventana.getByText("Control completo de su diabetes")).toBeVisible();
+  await expect(ventana.getByRole("link", { name: /AAHA 2018/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("ventana.png") });
+  await sinViolaciones(page);
+  await ventana.getByRole("radio", { name: "Es sospecha mía" }).check();
+  await expect(ventana.getByText("Suma una pregunta")).toBeVisible();
+  await guardar();
+  await expect(page.getByText("Suma una pregunta para confirmarla.")).toBeVisible();
+  await page.getByRole("button", { name: "Alergia", exact: true }).click();
+  await ventana.getByRole("radio", { name: "Reacción" }).check();
+  await ventana.getByRole("combobox", { name: "¿A qué tuvo una reacción?" }).fill("Vacuna");
+  await ventana.getByLabel(/^Nota/).fill("Se le hinchó la cara");
+  await guardar();
+  await expect(page.getByText("Guardado: ajustamos sus revisiones")).toBeVisible();
+  await page.getByRole("link", { name: "Ver 4 para preguntar" }).click();
+  await expect(tarjeta(page, "Confirmar: diabetes").getByText("Por tu sospecha")).toBeVisible();
+  await expect(tarjeta(page, "Cómo ponerle las próximas vacunas")).toBeVisible();
+  await expect(page.getByText("Ya tuvo una reacción a una vacuna. Se le hinchó la cara.")).toBeVisible();
+
+  // Al confirmarla, su revisión toma el lugar de la pregunta y se responde igual que las demás.
+  await page.getByRole("link", { name: "Ver antecedentes" }).click();
+  await page.getByRole("button", { name: "Editar Diabetes" }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "Su veterinario" }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click();
+  await expect(page.getByText("Control completo de su diabetes, cada 6 meses")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Guardado: ajustamos sus revisiones").filter({ visible: true })).toHaveCount(0, { timeout: 10_000 });
+  await sinViolaciones(page);
+  await page.screenshot({ path: info.outputPath("antecedentes.png"), fullPage: true });
+  await page.getByRole("link", { name: "Ver 4 para preguntar" }).click();
+  await expect(tarjeta(page, "Confirmar: diabetes")).toHaveCount(0);
+  await expect(page.getByText("Tiene diabetes.")).toBeVisible();
+  await sinViolaciones(page);
+  await page.screenshot({ path: info.outputPath("lista.png"), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sinViolaciones(page);
+  await page.screenshot({ path: info.outputPath("lista-celular.png"), fullPage: true });
+  await tarjeta(page, "Control completo de su diabetes").getByRole("button", { name: "Ya se hizo" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Menos de 6 meses/ }).click();
+  await expect(page.getByText("Control completo de su diabetes, ya se hizo")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.goto(`/mis-mascotas/${id}`);
+  await expect(page.getByRole("link", { name: /Para preguntar a su veterinario.*Según su edad, su raza y sus antecedentes/ }).first()).toBeVisible();
 });
 
 test("lo ajeno no se abre, y las especies sin lista no la ofrecen", async ({ page, browser }) => {

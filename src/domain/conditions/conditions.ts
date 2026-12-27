@@ -7,38 +7,12 @@ export const CONDITION_NAME_MAX = 80;
 /** Lo mismo que cabía en el texto libre de antes: al clasificarlo no se pierde nada. */
 export const CONDITION_NOTE_MAX = 500;
 
-const SHARED = {
+/** Lo más común, para no escribirlo; siempre se puede escribir otra cosa. Las afecciones, en `care/conditions.ts`. */
+export const COMMON_NAMES: Record<Exclude<ConditionKind, "condition">, readonly string[]> = {
   allergy: ["Pollo", "Res", "Picadura de pulga", "Penicilina"],
   reaction: ["Vacuna", "Anestesia", "Antiinflamatorio"],
   surgery: ["Esterilización", "Fractura", "Cirugía de rodilla"],
-} as const;
-
-/** Afecciones frecuentes de cada especie, para no escribirlas; siempre se puede escribir otra. */
-const CONDITIONS: Record<string, readonly string[]> = {
-  perro: [
-    "Soplo en el corazón",
-    "Epilepsia",
-    "Enfermedad renal",
-    "Diabetes",
-    "Hipotiroidismo",
-    "Síndrome de Cushing",
-    "Artrosis",
-    "Cálculos en la orina",
-  ],
-  gato: [
-    "Enfermedad renal",
-    "Hipertiroidismo",
-    "Diabetes",
-    "Enfermedad del corazón",
-    "Leucemia felina",
-    "Inmunodeficiencia felina",
-    "Artrosis",
-  ],
-  conejo: ["Problema de dientes"],
 };
-
-export const suggestedNames = (kind: ConditionKind, speciesSlug: string): readonly string[] =>
-  kind === "condition" ? (CONDITIONS[speciesSlug] ?? []) : SHARED[kind];
 
 /** Cada cosa del texto libre de antes: una por renglón, frase o punto y coma. */
 export const splitAlerts = (text: string | null): string[] =>

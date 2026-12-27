@@ -1482,9 +1482,10 @@ export const esMX = {
   conditions: {
     title: "Afecciones y antecedentes",
     healthOf: (name: string) => `Salud de ${name}`,
-    about: "Lo que anotas aquí sale en su ficha para el veterinario. La app no diagnostica.",
+    about: "Lo que anotas aquí ajusta las revisiones que te sugerimos y sale en su ficha. La app no diagnostica.",
     backToPet: (name: string) => `Volver al perfil de ${name}`,
     add: "Agregar",
+    toAsk: (count: number) => `Ver ${count} para preguntar`,
     edit: (name: string) => `Editar ${name}`,
     kinds: { condition: "Afección", allergy: "Alergia", reaction: "Reacción", surgery: "Cirugía o lesión" },
     written: {
@@ -1496,14 +1497,14 @@ export const esMX = {
     },
     empty: {
       title: (name: string) => `¿${name} tiene algo que cuidar?`,
-      text: "Una enfermedad, una alergia, una cirugía o una reacción a una vacuna. Así su veterinario lo ve en su ficha y nadie lo olvida.",
+      text: "Una enfermedad, una alergia, una cirugía o una reacción a una vacuna. Con eso te decimos qué revisiones preguntar y cada cuánto.",
       declaredTitle: (name: string) => `${name} no tiene ninguna, que tú sepas`,
       declaredText: (date: string) => `Lo dijiste el ${date}. Si algo cambia, agrégalo aquí.`,
       add: "Agregar la primera",
       none: "Ninguna que yo sepa",
       declared: "Anotado con la fecha de hoy",
     },
-    current: { title: "Lo que tiene ahora", text: "Su veterinario debe tenerlo presente" },
+    current: { title: "Lo que tiene ahora", text: "Cada una puede sumar una revisión" },
     allergies: { title: "Alergias y reacciones", text: "Para que nadie se las dé por error" },
     past: { title: "Lo que ya pasó", text: "Se conserva en su ficha" },
     missing: "¿Falta algo?",
@@ -1521,10 +1522,28 @@ export const esMX = {
     pastOnly: (n: number) => (n === 1 ? "1 que ya pasó" : `${n} que ya pasaron`),
     profile: {
       ask: "¿Tiene alguna afección o alergia?",
-      askText: "Sale en su ficha para el veterinario",
+      askText: "Ajusta las revisiones que te sugerimos",
       none: "Ninguna que sepas",
       noneText: (date: string) => `Lo dijiste el ${date}`,
       fromEdit: "Ver, agregar o corregir en su propia página",
+    },
+    /** Lo que cada uno cambia, en su renglón de la página. */
+    effect: {
+      toConfirm: "Suma una pregunta para confirmarla.",
+      every: (every: string) => `, ${every}`,
+      vetDecides: ". Su veterinario dice cada cuánto",
+      report: "Sale en su ficha para el veterinario",
+    },
+    /** Lo mismo, mientras se escribe en la ventana. */
+    preview: {
+      start: { title: "Qué cambia con esto", text: "Escribe qué es y te decimos si suma alguna revisión." },
+      toConfirm: { title: "Suma una pregunta", text: "Cuando su veterinario la confirme, cámbiala aquí y ajustamos sus revisiones." },
+      adds: "Suma a sus revisiones",
+      nothing: {
+        title: "No cambia sus revisiones",
+        allergy: "Sale en su ficha, para que su veterinario lo vea.",
+        other: "Queda en sus antecedentes y en su ficha.",
+      },
     },
     form: {
       addTitle: "Agregar antecedente",
@@ -1557,11 +1576,12 @@ export const esMX = {
       save: "Guardar",
       saving: "Guardando…",
       saved: "Guardado en sus antecedentes",
+      savedChecks: "Guardado: ajustamos sus revisiones",
       void: "Anular",
     },
     voiding: {
       title: (name: string) => `¿Anular «${name}»?`,
-      points: ["Ya no sale en su perfil ni en su ficha", "Úsalo si lo anotaste por error. Si ya no la tiene, mejor edítala y elige «Ya pasó»"],
+      points: ["Ya no sale en su perfil ni en su ficha, ni cuenta en sus revisiones", "Úsalo si lo anotaste por error. Si ya no la tiene, mejor edítala y elige «Ya pasó»"],
       cancel: "No anular",
       confirm: "Anular",
       pending: "Anulando…",
@@ -1675,8 +1695,8 @@ export const esMX = {
     title: (name: string) => `Vacunas y revisiones de ${name}`,
     toAsk: ["para preguntar", "a su veterinario"],
     nothing: "Nada nuevo por preguntar",
-    disclaimer:
-      "Es una guía general según su edad, su raza y cómo vive. No quiere decir que tenga algo. Su veterinario decide qué y cuándo.",
+    disclaimer: "Es una guía general según su edad, su raza y cómo vive. No quiere decir que tenga algo. Su veterinario decide qué y cuándo.",
+    disclaimerConditions: "Es una guía general según su edad, su raza, sus antecedentes y cómo vive. Su veterinario decide qué y cuándo.",
     kept: (count: number) =>
       count === 0
         ? "Marca «Preguntar» en las que quieras llevar a su próxima visita."
@@ -1694,9 +1714,11 @@ export const esMX = {
           .filter(Boolean)
           .join(" y "),
       basis: "Según su edad, su raza y cómo vive",
+      basisConditions: "Según su edad, su raza y sus antecedentes",
       tellUs: "Te decimos si hay algo que preguntar a su veterinario",
       review: "Revisa la lista o cambia cómo vive",
     },
+    conditions: { title: "Por sus antecedentes", link: "Ver antecedentes", because: (name: string) => `Por ${name}`, suspected: "Por tu sospecha" },
     vaccines: { title: "Vacunas", text: "No las tienes anotadas. Puede que ya se las hayan puesto." },
     checks: { title: "Revisiones y estudios", text: "Lo que suele sugerirse para su edad o su raza" },
     source: (name: string) => `${name} (se abre en otra pestaña)`,
@@ -1712,12 +1734,14 @@ export const esMX = {
       title: "Antes de vacunar, cuéntaselo",
       treatment: (names: readonly string[]) =>
         `Tiene ${names.length === 1 ? "un tratamiento activo" : "tratamientos activos"}: ${new Intl.ListFormat("es-MX", { type: "conjunction" }).format(names)}.`,
-      reaction: "Ya tuvo una reacción a una vacuna.",
-      ill: (female: boolean) => `Está ${female ? "enferma" : "enfermo"} o toma medicina.`,
+      /** `to` nulo: a una vacuna, sin saber cuál. */
+      reaction: (to: string | null, note: string | null) =>
+        `Ya tuvo una reacción${to ? `: ${to}` : " a una vacuna"}.${note ? ` ${note.replace(/[.\s]+$/, "")}.` : ""}`,
+      conditions: (names: readonly string[]) => `Tiene ${new Intl.ListFormat("es-MX", { type: "conjunction" }).format(names)}.`,
       pregnant: "Podría estar preñada.",
       why: "Puede cambiar qué vacuna le pone o cuándo.",
     },
-    empty: { title: "No hay nada nuevo por preguntar", text: "La lista cambia cuando cumple años o si cambias cómo vive." },
+    empty: { title: "No hay nada nuevo por preguntar", text: "La lista cambia cuando cumple años, si cambias cómo vive o si agregas un antecedente." },
     noAge: {
       title: "No sabemos su edad",
       text: "Con una fecha aproximada también te sugerimos las revisiones de su edad.",
@@ -1734,15 +1758,12 @@ export const esMX = {
       none: "Nada de esto",
       size: "¿De qué tamaño es?",
       sizes: { small: "Chico", medium: "Mediano", large: "Grande" },
-      conditions: "Algo que su veterinario deba saber",
-      reaction: "Tuvo reacción a una vacuna",
-      ill: (female: boolean) => `Está ${female ? "enferma" : "enfermo"} o toma medicina`,
       pregnant: "Podría estar preñada",
     },
     settled: {
       title: "Ya resueltas",
       last: (date: string) => `, la última: ${date}`,
-      done: { vaccine: ", ya la tiene", check: ", ya se hizo" },
+      done: { vaccine: ", ya la tiene", check: ", ya se hizo", condition: ", ya se hizo" },
       declined: ", dijiste que no",
       undo: "Deshacer",
       undoOf: (name: string) => `Deshacer: ${name}`,

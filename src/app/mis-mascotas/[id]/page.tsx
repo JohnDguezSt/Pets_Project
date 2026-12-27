@@ -160,7 +160,7 @@ async function Profile({
 
   /** Lo que conviene preguntar a su veterinario. */
   const careRow = (always?: boolean) =>
-    animal.canEdit ? <CareRow animalId={animal.id} name={animal.name} pet={carePet(animal, records)} state={care} today={todayIso} always={always} /> : null;
+    animal.canEdit ? <CareRow animalId={animal.id} name={animal.name} pet={carePet(animal, records, conditions)} state={care} today={todayIso} always={always} /> : null;
 
   /** El Historial de un tipo, o un aviso si no hay nada. */
   const history = (kind?: HealthRecord["kind"], shown = kind ? [] : finished) => {

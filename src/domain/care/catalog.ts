@@ -3,8 +3,9 @@
  * lugar donde se cambian estas listas. Son guías generales, consultadas el 26 dic
  * 2026; la app nunca dice que algo falta, solo que se pregunte.
  *
- * Por raza solo entra lo que tiene una guía detrás. Para sumar otro dato del
- * animal (por ejemplo, sus antecedentes) se agrega a `CareFacts` y se usa en `when`.
+ * Por raza solo entra lo que tiene una guía detrás. Para sumar otro dato del animal
+ * se agrega a `CareFacts` y se usa en `when`. Lo que suman sus antecedentes va en
+ * `conditions.ts`.
  *
  * [PENDIENTE] Que las revise un veterinario, sobre todo: desde qué edad un perro es
  * mayor (`SENIOR_YEARS` es un cálculo propio, no de la guía), leptospirosis,
@@ -22,8 +23,6 @@ export type Trait =
   | "outdoor_mates"
   | "events"
   | "none"
-  | "reaction"
-  | "ill"
   | "pregnant";
 
 /** Lo que se sabe del animal al decidir. */
@@ -60,11 +59,30 @@ export type VaccineItem = Item & {
 };
 export type CheckItem = Item & {
   kind: "check";
-  icon: "stethoscope" | "microscope" | "heart" | "shieldCheck" | "firstAid" | "image";
+  icon: "stethoscope" | "microscope" | "heart" | "shieldCheck" | "firstAid" | "image" | "weight" | "lightning" | "drop";
   /** Meses para volver a sugerirla; sin él, se hace una vez. */
   again?: number;
 };
-export type CareItem = VaccineItem | CheckItem;
+/** Lo que suma un antecedente suyo (`conditions.ts`). */
+export type ConditionItem = {
+  kind: "condition";
+  key: string;
+  name: string;
+  icon: CheckItem["icon"] | "syringe" | "circleHelp";
+  /** El antecedente del que sale, para decir «Por epilepsia». */
+  because?: string;
+  /** Es una sospecha: solo se pregunta si la tiene. */
+  toConfirm?: boolean;
+  /** «cada 6 meses»; sin él, lo define su veterinario. */
+  every?: string;
+  again?: number;
+  /** Claves de las generales que ya cubre. */
+  replaces?: readonly string[];
+  why: () => string;
+  source?: CareSource;
+};
+export type CatalogItem = VaccineItem | CheckItem;
+export type CareItem = CatalogItem | ConditionItem;
 
 const NOM_011 = { name: "Norma oficial mexicana", url: "https://dof.gob.mx/normasOficiales/4570/salud/salud.htm" };
 const AAHA_VACCINES = {
@@ -118,7 +136,7 @@ const between = (years: number | null, from: number, to = Infinity) => years !==
 const DEEP_CHEST = /gran danes|san bernardo|weimaraner|setter irlandes|basset hound|doberman|poodle estandar/;
 
 /** Por especie (`taxa.slug`), en el orden en que se muestran. */
-export const careCatalog: Readonly<Record<string, readonly CareItem[]>> = {
+export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
   perro: [
     {
       kind: "vaccine",

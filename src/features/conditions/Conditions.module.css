@@ -15,6 +15,7 @@
 
   .row {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
     align-items: flex-start;
     padding: var(--space-4);
@@ -22,7 +23,7 @@
 
   .text {
     display: grid;
-    flex: 1;
+    flex: 1 1 0;
     justify-items: start;
     min-inline-size: 0;
     color: var(--color-text-secondary);
@@ -48,6 +49,61 @@
     color: var(--color-highlight-text);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
+  }
+
+  /* Lo que cambia en sus revisiones: en su renglón y, mientras se escribe, en la ventana */
+  .effect {
+    display: flex;
+    flex: 1 0 100%;
+    gap: var(--space-2-5);
+    padding: var(--space-3) var(--space-3-5);
+    border-radius: 1.375rem;
+    background-color: var(--color-tint);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .effect > svg {
+    flex: none;
+    color: var(--color-action-primary-bg);
+  }
+
+  .effect[data-quiet] {
+    background-color: transparent;
+    padding-block: 0;
+  }
+
+  .preview {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-photo);
+    background-color: var(--color-surface-card);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .preview b,
+  .preview small {
+    display: block;
+  }
+
+  .preview small {
+    font-size: var(--text-hint-size);
+  }
+
+  .preview b {
+    font-size: var(--font-size-19);
+    line-height: var(--line-height-120);
+  }
+
+  .preview a {
+    color: var(--color-text-link);
+    font-weight: var(--font-weight-bold);
+    text-underline-offset: 0.25em;
   }
 
   .round {

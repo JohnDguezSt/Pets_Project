@@ -1,17 +1,18 @@
 "use client";
 
 import { type ReactNode, type SubmitEvent, useId, useRef, useState, useTransition } from "react";
-import { Icon } from "@/design-system/icons";
+import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, Block, FormField, ToastArea, useToast } from "@/design-system/patterns";
 import { Button, Combobox, Input, RadioGroup, Select } from "@/design-system/primitives";
+import { commonConditions, conditionCare } from "@/domain/care/conditions";
 import {
   type AlertAnswer,
+  COMMON_NAMES,
   CONDITION_KINDS,
   CONDITION_NAME_MAX,
   CONDITION_NOTE_MAX,
   type ConditionKind,
   draftFromAlert,
-  suggestedNames,
 } from "@/domain/conditions/conditions";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { PetPhoto } from "@/features/animals/PetPhoto";
@@ -147,7 +148,9 @@ export function useConditionWindow(pet: ConditionPet): {
             setProblem(null);
             setOpen("voiding");
           }}
-          onSave={(data) => send(() => saveCondition(pet.id, target.id, target.alert, data), t.form.saved)}
+          onSave={(data, changesChecks) =>
+            send(() => saveCondition(pet.id, target.id, target.alert, data), changesChecks ? t.form.savedChecks : t.form.saved)
+          }
         />
       </Sheet>
       {confirmation("voiding", { ...t.voiding, title: t.voiding.title(values.name) }, () => voidCondition(target.id ?? ""))}
@@ -186,7 +189,8 @@ function ConditionForm({
   problem: Problem | null;
   onCancel: () => void;
   onVoid: () => void;
-  onSave: (data: FormData) => void;
+  /** `changesChecks`: suma algo a sus revisiones. */
+  onSave: (data: FormData, changesChecks: boolean) => void;
 }) {
   const { form: t, kinds } = getMessages().conditions;
   const id = useId();
@@ -195,6 +199,7 @@ function ConditionForm({
   const [name, setName] = useState(values.name);
   const [suspected, setSuspected] = useState(values.suspected);
   const [resolved, setResolved] = useState(values.resolved);
+  const [medication, setMedication] = useState(values.medication);
   const [state, setState] = useState<{ status: "idle" | "error"; message?: string }>({ status: "idle" });
   const [known, setKnown] = useState(problem);
   if (known !== problem) {
@@ -205,9 +210,22 @@ function ConditionForm({
 
   const condition = kind === "condition";
   const errors = problem?.fieldErrors ?? {};
+  const written = name.trim();
+  const care =
+    written.length < 3
+      ? null
+      : conditionCare(pet.speciesSlug, {
+          id: "",
+          kind,
+          name: written,
+          suspected: condition && suspected,
+          resolved: condition && resolved,
+          onMedication: condition && medication,
+          note: null,
+        });
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSave(new FormData(event.currentTarget));
+    onSave(new FormData(event.currentTarget), care !== null && !care.toConfirm);
   };
 
   return (
@@ -235,7 +253,7 @@ function ConditionForm({
                   name="name"
                   maxLength={CONDITION_NAME_MAX}
                   placeholder={t.examples[kind]}
-                  suggestions={suggestedNames(kind, pet.speciesSlug)}
+                  suggestions={kind === "condition" ? commonConditions(pet.speciesSlug) : COMMON_NAMES[kind]}
                   defaultValue={name}
                   onValueChange={setName}
                 />
@@ -269,13 +287,17 @@ function ConditionForm({
                     name="medication"
                     legend={t.medication}
                     appearance="chips"
-                    defaultValue={values.medication ? "yes" : "no"}
+                    defaultValue={medication ? "yes" : "no"}
+                    onValueChange={(value) => setMedication(value === "yes")}
                     options={(["yes", "no"] as const).map((value) => ({ value, label: t[value] }))}
                   />
                 </div>
               )}
             </>
           ) : null}
+          <div className={styles.full} aria-live="polite">
+            <Preview kind={kind} started={written.length >= 3} care={care} />
+          </div>
           <SinceField id={`${id}since`} label={condition && !resolved ? t.since : t.when} values={values} error={errors.year} />
           {condition && !suspected ? (
             <div className="enter">
@@ -316,6 +338,43 @@ function ConditionForm({
         </Button>
       </SheetFoot>
     </form>
+  );
+}
+
+/** Qué cambia en sus revisiones con lo que va escrito, antes de guardarlo. */
+function Preview({ kind, started, care }: { kind: ConditionKind; started: boolean; care: ReturnType<typeof conditionCare> }) {
+  const { preview: t } = getMessages().conditions;
+  const card = (key: string, icon: IconName, body: ReactNode) => (
+    <div key={key} className={`${styles.preview} enter`}>
+      <Icon name={icon} />
+      <div>{body}</div>
+    </div>
+  );
+  const text = (item: { title: string; text: string }) => (
+    <>
+      <b>{item.title}</b>
+      {item.text}
+    </>
+  );
+  if (!started) return card("start", "lightbulb", text(t.start));
+  if (!care) {
+    const plain = kind === "allergy" || kind === "reaction" ? t.nothing.allergy : t.nothing.other;
+    return card(plain, "filePdf", text({ title: t.nothing.title, text: plain }));
+  }
+  if (care.toConfirm) return card("confirm", "circleHelp", text(t.toConfirm));
+  return card(
+    care.key,
+    care.icon,
+    <>
+      <small>{t.adds}</small>
+      <b>{care.name}</b>
+      {care.why()}{" "}
+      {care.source ? (
+        <a href={care.source.url} target="_blank" rel="noreferrer" aria-label={getMessages().care.source(care.source.name)}>
+          {care.source.name}
+        </a>
+      ) : null}
+    </>,
   );
 }
 

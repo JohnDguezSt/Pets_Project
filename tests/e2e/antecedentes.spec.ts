@@ -76,7 +76,8 @@ test("agregar, corregir y anular; el perfil y Editar llevan ahí", async ({ page
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("ventana.png") });
   await guardar(page);
-  await expect(page.getByText("Guardado en sus antecedentes")).toBeVisible();
+  await expect(page.getByText("Guardado: ajustamos sus revisiones")).toBeVisible();
+  await expect(page.getByText("Sangre y nivel de su medicina, cada 6 meses")).toBeVisible();
   await expect(page.getByText("Desde 2025, lo dijo Dra. Elena Prueba, toma medicina")).toBeVisible();
 
   // Una sospecha, una alergia y una cirugía.

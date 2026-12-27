@@ -1,4 +1,5 @@
 import type { IconName } from "@/design-system/icons";
+import { inSentence } from "@/domain/care/conditions";
 import { type ConditionKind, splitAlerts } from "@/domain/conditions/conditions";
 import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
@@ -12,7 +13,6 @@ export const conditionIcons: Record<ConditionKind, IconName> = {
   surgery: "history",
 };
 
-const lower = (text: string) => text.replace(/^./, (letter) => letter.toLocaleLowerCase("es-MX"));
 const upper = (text: string) => text.replace(/^./, (letter) => letter.toLocaleUpperCase("es-MX"));
 
 /** Lo que tiene ahora, sus alergias y reacciones, y lo que ya pasó. */
@@ -44,8 +44,8 @@ export function conditionDetail(item: Condition): string {
 /** Su nombre, diciendo si es una alergia o una reacción: «Alergia: pollo». */
 export function conditionLabel({ kind, name }: Condition): string {
   const t = getMessages().conditions;
-  if (kind === "allergy") return t.allergyTo(lower(name));
-  return kind === "reaction" ? t.reactionTo(lower(name)) : name;
+  if (kind === "allergy") return t.allergyTo(inSentence(name));
+  return kind === "reaction" ? t.reactionTo(inSentence(name)) : name;
 }
 
 type Alerts = Pick<AnimalDetail, "alerts" | "noConditionsOn">;
@@ -71,7 +71,7 @@ export function conditionGroups({ alerts, noConditionsOn }: Alerts, conditions: 
   const { current, allergies, past } = groupConditions(conditions);
   const line = (item: Condition) => {
     const since = sinceText(item);
-    const head = [item.name, item.suspected ? t.unconfirmed : null, since && lower(since)].filter(Boolean).join(", ");
+    const head = [item.name, item.suspected ? t.unconfirmed : null, since && inSentence(since)].filter(Boolean).join(", ");
     return item.note ? `${head}. ${item.note}` : head;
   };
   const written = splitAlerts(alerts);

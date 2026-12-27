@@ -4,9 +4,10 @@ import { type ReactNode, ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { Block, type BlockTone, SwapMotion } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
+import { conditionCare } from "@/domain/care/conditions";
 import { splitAlerts } from "@/domain/conditions/conditions";
 import { DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@/features/animals/DetailPage";
-import { FormButton } from "@/features/forms/FormShell";
+import { FormButton, FormLink } from "@/features/forms/FormShell";
 import { ArtDot } from "@/features/health/EntryRow";
 import { getMessages } from "@/i18n";
 import type { Condition } from "@/server/conditions";
@@ -19,11 +20,14 @@ import { type ConditionPet, useConditionWindow } from "./useConditionWindow";
 export function ConditionsBoard({
   pet,
   conditions,
+  toAsk,
   alerts,
   declaredOn,
 }: {
   pet: ConditionPet;
   conditions: readonly Condition[];
+  /** Cuántas vacunas y revisiones hay para preguntar. */
+  toAsk: number;
   /** El texto libre de antes, mientras no se clasifique. */
   alerts: string | null;
   /** Cuándo dijo que no tiene ninguna, ya escrito. */
@@ -42,7 +46,7 @@ export function ConditionsBoard({
           {items.map((item) => (
             <ViewTransition key={item.id} enter="rowIn" exit="rowOut" default="none">
               <li>
-                <ConditionRow item={item} onEdit={() => edit(item)} />
+                <ConditionRow species={pet.speciesSlug} item={item} onEdit={() => edit(item)} />
               </li>
             </ViewTransition>
           ))}
@@ -68,6 +72,12 @@ export function ConditionsBoard({
             <Icon name="plus" />
             {t.add}
           </FormButton>
+          {toAsk > 0 ? (
+            <FormLink look="outline" href={`/mis-mascotas/${pet.id}/preguntar`}>
+              <Icon name="listChecks" />
+              {t.toAsk(toAsk)}
+            </FormLink>
+          ) : null}
         </>
       }
     >
@@ -147,9 +157,10 @@ function Section({ id, tone, title, text, children }: { id: string; tone: BlockT
   );
 }
 
-function ConditionRow({ item, onEdit }: { item: Condition; onEdit: () => void }) {
+function ConditionRow({ species, item, onEdit }: { species: string; item: Condition; onEdit: () => void }) {
   const t = getMessages().conditions;
   const detail = conditionDetail(item);
+  const care = conditionCare(species, item);
   return (
     <div className={styles.row}>
       <ArtDot icon={conditionIcons[item.kind]} />
@@ -162,6 +173,26 @@ function ConditionRow({ item, onEdit }: { item: Condition; onEdit: () => void })
       <button type="button" className={styles.round} aria-haspopup="dialog" aria-label={t.edit(item.name)} onClick={onEdit}>
         <Icon name="pencil" />
       </button>
+      {care ? (
+        <p className={styles.effect}>
+          <Icon name="listChecks" />
+          <span>
+            {care.toConfirm ? (
+              t.effect.toConfirm
+            ) : (
+              <>
+                <b>{care.name}</b>
+                {care.every ? t.effect.every(care.every) : t.effect.vetDecides}
+              </>
+            )}
+          </span>
+        </p>
+      ) : item.kind === "allergy" || item.kind === "reaction" ? (
+        <p className={styles.effect} data-quiet>
+          <Icon name="filePdf" />
+          <span>{t.effect.report}</span>
+        </p>
+      ) : null}
     </div>
   );
 }
