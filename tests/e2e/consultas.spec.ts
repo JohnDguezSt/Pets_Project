@@ -180,6 +180,9 @@ test("en el teléfono: un día que ya pasó se registra como consulta", async ({
   await page.getByRole("dialog", { name: "Corregir consulta" }).getByLabel(/^¿Qué te indicó\?/).fill("Todo bien");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(bloque(page, "Lo que te indicó")).toContainText("Todo bien");
+  await page.getByRole("button", { name: "Afección que le encontraron" }).click();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: info.outputPath("afeccion-celular.png") });
 });
 
 test("la cita va en su ficha: motivo, preguntas, su veterinario y las notas que se eligen", async ({ page }, info) => {
@@ -234,6 +237,12 @@ test("la cita va en su ficha: motivo, preguntas, su veterinario y las notas que 
   await sinViolaciones(page);
   await page.waitForTimeout(800);
   await page.screenshot({ path: info.outputPath("cita-notas.png"), fullPage: true });
+  const escritorioC = page.viewportSize()!;
+  await page.setViewportSize(TELEFONO);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath("cita-notas-celular.png"), fullPage: true });
+  await page.setViewportSize(escritorioC);
 
   await page.getByRole("link", { name: /Ficha para el veterinario/ }).filter({ visible: true }).click();
   for (const parte of ["Motivo de la consultaSe siente mal. Se rasca el oído1. ¿Puede bañarse?", "Comió menos por la mañana", "Veterinario habitualDra. Elena Prueba, Clínica Muestra, 667 000 0000"]) {
@@ -244,6 +253,12 @@ test("la cita va en su ficha: motivo, preguntas, su veterinario y las notas que 
   await sinViolaciones(page);
   await page.waitForTimeout(800);
   await page.screenshot({ path: info.outputPath("ficha-cita.png"), fullPage: true });
+  const escritorioF = page.viewportSize()!;
+  await page.setViewportSize(TELEFONO);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: info.outputPath("ficha-cita-celular.png"), fullPage: true });
+  await page.setViewportSize(escritorioF);
   await page.getByRole("switch", { name: "Motivo y preguntas de la cita" }).click();
   await expect(ficha).not.toContainText("Motivo de la consulta");
   await page.getByRole("switch", { name: "Su veterinario habitual" }).click();
