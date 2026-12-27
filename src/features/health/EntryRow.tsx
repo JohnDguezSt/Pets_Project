@@ -43,21 +43,23 @@ export function EntryRow({
   text?: boolean;
   voided?: boolean;
   fresh?: boolean;
-  /** Etiqueta a la derecha. */
+  /** Etiqueta a la derecha; si no cabe junto al texto, baja debajo de él. */
   tag?: string;
   children?: ReactNode;
 }) {
   const content = (
     <>
       {lead}
-      <span className={styles.text}>
-        {kicker ? <span className={styles.kicker}>{kicker}</span> : null}
-        <span className={styles.title} data-clip={text || undefined}>
-          {title}
+      <span className={styles.main}>
+        <span className={styles.text}>
+          {kicker ? <span className={styles.kicker}>{kicker}</span> : null}
+          <span className={styles.title} data-clip={text || undefined}>
+            {title}
+          </span>
+          {children}
         </span>
-        {children}
+        {tag ? <span className={styles.tag}>{tag}</span> : null}
       </span>
-      {tag ? <span className={styles.tag}>{tag}</span> : null}
       <Icon name={tone === "add" ? "plus" : "chevronRight"} className={styles.chevron} />
     </>
   );

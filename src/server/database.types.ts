@@ -25,6 +25,46 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"animal_care_answers": {
+                  Row: {
+                    "animal_id": string,"answer": Database["public"]['Enums']["care_answer"],"answered_at": string,"item": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"answer": Database["public"]['Enums']["care_answer"],"answered_at"?: string,"item": string
+                  }
+                  Update: {
+                    "animal_id"?: string,"answer"?: Database["public"]['Enums']["care_answer"],"answered_at"?: string,"item"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "animal_care_answers_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"animal_care_profiles": {
+                  Row: {
+                    "animal_id": string,"size": string | null,"traits": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"size"?: string | null,"traits"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "animal_id"?: string,"size"?: string | null,"traits"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "animal_care_profiles_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: true
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"animal_conditions": {
                   Row: {
                     "animal_id": string,"created_at": string,"created_by": string,"id": string,"kind": Database["public"]['Enums']["condition_kind"],"name": string,"note": string | null,"on_medication": boolean,"resolved": boolean,"since_on": string | null,"since_precision": Database["public"]['Enums']["date_precision"] | null,"status": Database["public"]['Enums']["record_status"],"suspected": boolean,"updated_at": string,"veterinarian_name": string | null,"visit_id": string | null
@@ -634,6 +674,9 @@ isOneToOne: false
 "add_document_files":
 { Args: { "p_document_id": string,"p_files": (string)[] }; Returns: undefined
                            },
+"answer_care":
+{ Args: { "p_animal_id": string,"p_answer"?: Database["public"]['Enums']["care_answer"],"p_item": string }; Returns: undefined
+                           },
 "archive_animal":
 { Args: { "p_animal_id": string }; Returns: undefined
                            },
@@ -733,6 +776,9 @@ isOneToOne: false
 "set_altar":
 { Args: { "p_animal_id": string,"p_candles"?: number,"p_details"?: (string)[],"p_flowers"?: string,"p_toys"?: (string)[] }; Returns: undefined
                            },
+"set_care_profile":
+{ Args: { "p_animal_id": string,"p_size"?: string,"p_traits": (string)[] }; Returns: undefined
+                           },
 "set_photo_cover":
 { Args: { "p_animal_id": string,"p_photo_id": string }; Returns: undefined
                            },
@@ -762,7 +808,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","appointment_status": "scheduled"|"completed"|"cancelled"|"missed","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","condition_kind": "condition"|"allergy"|"reaction"|"surgery","date_precision": "day"|"month"|"year","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","health_record_kind": "vaccine"|"weight"|"note"|"visit","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","visit_reason": "checkup"|"vaccines"|"sick"|"follow_up"|"studies"|"surgery"|"other","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
+            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","appointment_status": "scheduled"|"completed"|"cancelled"|"missed","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","care_answer": "ask"|"done"|"declined","condition_kind": "condition"|"allergy"|"reaction"|"surgery","date_precision": "day"|"month"|"year","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","health_record_kind": "vaccine"|"weight"|"note"|"visit","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","visit_reason": "checkup"|"vaccines"|"sick"|"follow_up"|"studies"|"surgery"|"other","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -878,7 +924,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"appointment_status": ["scheduled", "completed", "cancelled", "missed"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"condition_kind": ["condition", "allergy", "reaction", "surgery"],"date_precision": ["day", "month", "year"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"health_record_kind": ["vaccine", "weight", "note", "visit"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"visit_reason": ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
+            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"appointment_status": ["scheduled", "completed", "cancelled", "missed"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"care_answer": ["ask", "done", "declined"],"condition_kind": ["condition", "allergy", "reaction", "surgery"],"date_precision": ["day", "month", "year"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"health_record_kind": ["vaccine", "weight", "note", "visit"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"visit_reason": ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
           }
         }
 } as const

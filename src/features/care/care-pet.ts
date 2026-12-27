@@ -1,0 +1,19 @@
+import type { CarePet } from "@/domain/care/suggest";
+import type { AnimalDetail } from "@/server/animals";
+import type { HealthRecord } from "@/server/health";
+
+/** Lo que las sugerencias necesitan de la mascota y su expediente. */
+export const carePet = (
+  animal: Pick<AnimalDetail, "speciesSlug" | "breed" | "sex" | "sterilized" | "birthDate" | "birthDatePrecision">,
+  records: readonly HealthRecord[],
+): CarePet => ({
+  species: animal.speciesSlug,
+  breed: animal.breed,
+  female: animal.sex === "female",
+  notSterilized: animal.sterilized === "no",
+  birthDate: animal.birthDate,
+  birthPrecision: animal.birthDatePrecision,
+  applied: records.flatMap(({ vaccine, status, occurredOn: on, precision }) =>
+    vaccine && status === "active" ? [{ name: vaccine.name, on, precision }] : [],
+  ),
+});

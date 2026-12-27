@@ -36,6 +36,8 @@ import { documentView, documentViews, placeholderTitles } from "@/features/docum
 import { formatAge } from "@/features/animals/format-age";
 import { AppShell } from "@/features/shell/AppShell";
 import { StickyColumn } from "@/features/shell/StickyColumn";
+import { carePet } from "@/features/care/care-pet";
+import { CareRow } from "@/features/care/CareRow";
 import { HabitualVet } from "@/features/vets/HabitualVet";
 import { VetNames } from "@/features/vets/VetField";
 import { vetPets } from "@/features/vets/vet-view";
@@ -44,6 +46,7 @@ import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
 import { getMyAnimal, getMyPartyId, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { getCareState } from "@/server/care";
 import { listConditions } from "@/server/conditions";
 import { getDocumentUsage, listDocuments } from "@/server/documents";
 import { listPhotos } from "@/server/gallery";
@@ -102,7 +105,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, conditions] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, care, conditions] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -114,6 +117,7 @@ async function Profile({
     getMyPartyId(user.id),
     listMyVeterinarians(),
     listMyAnimals(),
+    getMyTimeZone(user.id).then((zone) => getCareState(id, zone)),
     listConditions(id),
   ]);
   if (!animal) notFound();
@@ -154,6 +158,10 @@ async function Profile({
     ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today), { short: true })
     : null;
 
+  /** Lo que conviene preguntar a su veterinario. */
+  const careRow = (always?: boolean) =>
+    animal.canEdit ? <CareRow animalId={animal.id} name={animal.name} pet={carePet(animal, records)} state={care} today={todayIso} always={always} /> : null;
+
   /** El Historial de un tipo, o un aviso si no hay nada. */
   const history = (kind?: HealthRecord["kind"], shown = kind ? [] : finished) => {
     const list = kind ? records.filter((record) => record.kind === kind) : records;
@@ -176,11 +184,13 @@ async function Profile({
             {animal.canEdit ? conditionsRow : null}
             <SectionTitle>{health.activeTitle(active)}</SectionTitle>
             <ActiveCare treatments={treatments} today={todayIso} />
+            {careRow(true)}
           </>
         ) : animal.canEdit ? (
           <>
             {conditionsRow}
             <AddCare animalId={animal.id} />
+            {careRow(true)}
           </>
         ) : null
       }
@@ -280,7 +290,14 @@ async function Profile({
               today={todayIso}
               canEdit={animal.canEdit}
               hideEmpty={active > 0}
-              vet={animal.canEdit ? <HabitualVet animalId={animal.id} vets={vets} pets={pets} /> : null}
+              vet={
+                animal.canEdit ? (
+                  <>
+                    {careRow()}
+                    <HabitualVet animalId={animal.id} vets={vets} pets={pets} />
+                  </>
+                ) : null
+              }
             />
             {/* Lo que ya tiene anotado está siempre a la vista, en su panel. */}
             {animal.canEdit && !conditionsLine ? conditionsRow : null}
