@@ -46,9 +46,19 @@
     outline-offset: calc(-1 * var(--border-width-thick));
   }
 
+  /* El texto conserva un ancho legible: si la etiqueta no cabe a su lado, baja. */
+  .main {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: var(--space-1-5) var(--space-3-5);
+    align-items: center;
+    min-inline-size: 0;
+  }
+
   .text {
     display: grid;
-    flex: 1;
+    flex: 1 1 11rem;
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }

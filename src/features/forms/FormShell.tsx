@@ -155,7 +155,7 @@ export const footLink = styles.footLink;
 /** Barra flotante de acciones en celular y tableta: el botón principal encaja en su recorte. */
 export function ActionBar({ show = "both", start, main }: { show?: "phone" | "tablet" | "both"; start: ReactNode; main: ReactNode }) {
   return (
-    <Carved as="div" role="group" aria-label={getMessages().ui.actions} className={styles.bar} data-show={show}>
+    <Carved as="div" role="group" aria-label={getMessages().ui.actions} className={styles.bar} data-dock="" data-show={show}>
       {start}
       <div data-cut="pill" className={styles.barMain}>
         {main}

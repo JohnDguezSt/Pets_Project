@@ -153,3 +153,28 @@ test("en la Agenda avisa que falta confirmarla", async ({ page }) => {
   await expect(page.getByText("Fecha sugerida. Confírmala con tu veterinario.")).toBeVisible();
   await sinViolaciones(page);
 });
+
+test("en celular, la etiqueta de la próxima vacuna no aprieta el nombre", async ({ page }) => {
+  const id = await mascota(page, "vacuna-celular", "Perro");
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
+  await nombre(page).fill("Múltiple");
+  await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
+  await page.getByRole("button", { name: "No, es refuerzo" }).click();
+  await usar(page).click();
+  await page.getByRole("button", { name: "Guardar vacuna" }).click();
+
+  const tarjeta = page.getByRole("link", { name: /Próxima vacuna · fecha sugerida/ });
+  const titulo = (await tarjeta.getByText("Múltiple", { exact: true }).boundingBox())!;
+  const etiqueta = (await tarjeta.getByText(/^En /).boundingBox())!;
+  expect(titulo.height).toBeLessThan(30);
+  expect(etiqueta.y).toBeGreaterThan(titulo.y + titulo.height);
+
+  // Con espacio, la etiqueta vuelve a la derecha.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(async () => {
+    const texto = (await tarjeta.getByText("Múltiple", { exact: true }).boundingBox())!;
+    const derecha = (await tarjeta.getByText(/^En /).boundingBox())!;
+    expect(derecha.x).toBeGreaterThan(texto.x + texto.width);
+  }).toPass();
+});

@@ -1688,6 +1688,102 @@ export const esMX = {
       unexpected: "No pudimos guardar el cambio. Inténtalo de nuevo.",
     },
   },
+  care: {
+    pageTitle: "Vacunas y revisiones para preguntar",
+    title: (name: string) => `Vacunas y revisiones de ${name}`,
+    toAsk: ["para preguntar", "a su veterinario"],
+    nothing: "Nada nuevo por preguntar",
+    disclaimer:
+      "Es una guía general según su edad, su raza y cómo vive. No quiere decir que tenga algo. Su veterinario decide qué y cuándo.",
+    kept: (count: number) =>
+      count === 0
+        ? "Marca «Preguntar» en las que quieras llevar a su próxima visita."
+        : count === 1
+          ? "1 guardada para su próxima visita."
+          : `${count} guardadas para su próxima visita.`,
+    row: {
+      kicker: "Para preguntar a su veterinario",
+      /** «1 vacuna y 4 revisiones». */
+      count: (vaccines: number, checks: number) =>
+        [
+          vaccines > 0 ? `${vaccines} ${vaccines === 1 ? "vacuna" : "vacunas"}` : "",
+          checks > 0 ? `${checks} ${checks === 1 ? "revisión" : "revisiones"}` : "",
+        ]
+          .filter(Boolean)
+          .join(" y "),
+      basis: "Según su edad, su raza y cómo vive",
+      tellUs: "Te decimos si hay algo que preguntar a su veterinario",
+      review: "Revisa la lista o cambia cómo vive",
+    },
+    vaccines: { title: "Vacunas", text: "No las tienes anotadas. Puede que ya se las hayan puesto." },
+    checks: { title: "Revisiones y estudios", text: "Lo que suele sugerirse para su edad o su raza" },
+    source: (name: string) => `${name} (se abre en otra pestaña)`,
+    already: { vaccine: "Ya la tiene", check: "Ya se hizo" },
+    ask: "Preguntar",
+    marked: "En sus preguntas",
+    declined: { vaccine: "No le toca", check: "No por ahora" },
+    saved: "Guardada en sus preguntas",
+    unsaved: "Se quitó de sus preguntas",
+    declinedDone: "Ya no la sugerimos",
+    failed: "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    before: {
+      title: "Antes de vacunar, cuéntaselo",
+      treatment: (names: readonly string[]) =>
+        `Tiene ${names.length === 1 ? "un tratamiento activo" : "tratamientos activos"}: ${new Intl.ListFormat("es-MX", { type: "conjunction" }).format(names)}.`,
+      reaction: "Ya tuvo una reacción a una vacuna.",
+      ill: (female: boolean) => `Está ${female ? "enferma" : "enfermo"} o toma medicina.`,
+      pregnant: "Podría estar preñada.",
+      why: "Puede cambiar qué vacuna le pone o cuándo.",
+    },
+    empty: { title: "No hay nada nuevo por preguntar", text: "La lista cambia cuando cumple años o si cambias cómo vive." },
+    noAge: {
+      title: "No sabemos su edad",
+      text: "Con una fecha aproximada también te sugerimos las revisiones de su edad.",
+      action: "Agregar su nacimiento",
+    },
+    noVaccines: {
+      title: "Sus vacunas las decide su veterinario",
+      text: "Para su especie dependen de la zona. Lo que te diga, anótalo y te recordamos la siguiente.",
+    },
+    later: { title: "Más adelante", text: "Cuando cumpla la edad", from: (date: string) => `desde el ${date}` },
+    lifestyle: {
+      title: (name: string) => `¿Cómo vive ${name}?`,
+      text: "La lista cambia con lo que marques",
+      none: "Nada de esto",
+      size: "¿De qué tamaño es?",
+      sizes: { small: "Chico", medium: "Mediano", large: "Grande" },
+      conditions: "Algo que su veterinario deba saber",
+      reaction: "Tuvo reacción a una vacuna",
+      ill: (female: boolean) => `Está ${female ? "enferma" : "enfermo"} o toma medicina`,
+      pregnant: "Podría estar preñada",
+    },
+    settled: {
+      title: "Ya resueltas",
+      last: (date: string) => `, la última: ${date}`,
+      done: { vaccine: ", ya la tiene", check: ", ya se hizo" },
+      declined: ", dijiste que no",
+      undo: "Deshacer",
+      undoOf: (name: string) => `Deshacer: ${name}`,
+      undone: "De vuelta en la lista",
+    },
+    window: {
+      noted: "Anotado",
+      notedAgain: "Anotado: vuelve a la lista cuando toque otra vez",
+      recentText: "Vuelve a la lista cuando toque otra vez.",
+      olderText: "La dejamos en sus preguntas.",
+      check: (months: number) => {
+        const period = months === 6 ? "6 meses" : months === 12 ? "un año" : `${months / 12} años`;
+        return { title: "¿Hace cuánto se hizo?", recent: `Menos de ${period}`, older: "Más, o no recuerdo" };
+      },
+      vaccine: {
+        title: "¿Sabes cuándo se la pusieron?",
+        known: "Sí, más o menos",
+        knownText: "Anota el día, o solo el mes o el año.",
+        unknown: "No lo recuerdo",
+        unknownText: "Dejamos de sugerirla. Búscala en su cartilla cuando puedas.",
+      },
+    },
+  },
   agenda: {
     title: "Agenda",
     /** Debajo del título, según lo que haya. */
