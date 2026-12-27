@@ -188,9 +188,20 @@ export function FormButton({ look, icon, type = "button", pendingLabel, busy = f
 }
 
 /** «Cancelar»: enlace con el aspecto de los botones de la barra o del panel. */
-export function FormLink({ look, href, children }: { look: "main" | "quiet" | "solid" | "outline"; href: string; children: ReactNode }) {
+export function FormLink({
+  look,
+  href,
+  download = false,
+  children,
+}: {
+  look: "main" | "quiet" | "solid" | "outline";
+  href: string;
+  /** Baja un archivo en lugar de cambiar de página. */
+  download?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <Link href={href} className={styles.button} data-look={look}>
+    <Link href={href} {...(download ? { download: true, prefetch: false } : {})} className={styles.button} data-look={look}>
       {children}
     </Link>
   );

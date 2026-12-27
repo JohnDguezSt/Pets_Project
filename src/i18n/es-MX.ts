@@ -91,6 +91,7 @@ export const esMX = {
       /** Volver de «¿Para quién?» a las acciones. */
       back: "Elegir otra acción",
       labels: {
+        visit: "Agendar cita",
         vaccine: "Vacuna",
         treatment: "Tratamiento",
         weight: "Peso",
@@ -100,6 +101,7 @@ export const esMX = {
       },
       /** Qué se va a hacer, al elegir la mascota. */
       titles: {
+        visit: "Agendar cita",
         vaccine: "Registrar vacuna",
         treatment: "Registrar tratamiento",
         weight: "Registrar peso",
@@ -115,7 +117,7 @@ export const esMX = {
       listLabel: "Lista de próximos cuidados",
       reminders: "recordatorios",
       emptyTitle: "Nada pendiente por ahora",
-      empty: "Agrega una vacuna o un tratamiento y su próxima fecha aparecerá aquí.",
+      empty: "Agrega una cita, una vacuna o un tratamiento y su próxima fecha aparecerá aquí.",
       noPetsTitle: "Aquí verás lo que toca cada día",
       noPetsText: "Registra a tu mascota y después agrega sus vacunas y tratamientos.",
       addPet: "Registrar mascota",
@@ -406,6 +408,10 @@ export const esMX = {
           vets: {
             name: "Veterinarios",
             columns: ["Nombre", "Clínica", "Teléfono", "Horario", "Dirección", "Atiende urgencias", "Habitual de"],
+          },
+          visits: {
+            name: "Citas",
+            columns: ["Mascota", "Día", "Hora", "Motivo", "Detalle", "Con quién", "Preguntas", "Estado"],
           },
           treatments: {
             name: "Tratamientos",
@@ -1052,6 +1058,7 @@ export const esMX = {
     choosePetBack: "Elegir otra mascota",
     close: "Cerrar",
     kinds: {
+      visit: { label: "Cita", hint: "El día que van al veterinario" },
       vaccine: { label: "Vacuna", hint: "Copia lo de su cartilla" },
       weight: { label: "Peso", hint: "En kg, g o lb" },
       note: { label: "Nota", hint: "Algo que quieras recordar" },
@@ -1102,6 +1109,7 @@ export const esMX = {
       past: {
         title: (date: string, approximate: boolean) => `Su refuerzo tocaba ${approximate ? "en" : "el"} ${date}`,
         text: "Pregunta a tu veterinario cuándo ponérselo.",
+        book: "Guardar y agendar cita",
       },
       kicker: "Fecha sugerida",
       kickerApprox: "Fecha sugerida, aproximada",
@@ -1640,7 +1648,7 @@ export const esMX = {
     completeOf: (name: string) => `Agregar teléfono y dirección de ${name}`,
     empty: {
       title: "Guarda a su veterinario una sola vez",
-      text: "Tendrás su teléfono y dirección en el perfil de tu mascota, y ya no tendrás que escribirlo en cada vacuna o documento.",
+      text: "Tendrás su teléfono y dirección en el perfil de tu mascota, y ya no tendrás que escribirlo en cada vacuna, documento o cita.",
     },
     habitual: {
       kicker: "Su veterinario habitual",
@@ -1686,6 +1694,130 @@ export const esMX = {
       invalidText: "Quita los caracteres que no son texto.",
       review: "Revisa los datos marcados",
       gone: "No encontramos este veterinario. Puede que ya lo hayas eliminado.",
+      session: "Tu sesión terminó. Vuelve a entrar para guardar.",
+      unexpected: "No pudimos guardar el cambio. Inténtalo de nuevo.",
+    },
+  },
+  visits: {
+    /** ¿A qué va? */
+    reasons: {
+      checkup: "Revisión general",
+      vaccines: "Vacunas",
+      sick: "Se siente mal",
+      follow_up: "Seguimiento",
+      studies: "Estudios",
+      surgery: "Cirugía",
+      other: "Otro",
+    },
+    /** Cómo se llama la cita en Inicio, la Agenda y el perfil. */
+    titles: {
+      checkup: "Revisión general",
+      vaccines: "Cita para vacunas",
+      sick: "Cita porque se siente mal",
+      follow_up: "Cita de seguimiento",
+      studies: "Cita para estudios",
+      surgery: "Cirugía",
+      other: "Cita con el veterinario",
+    },
+    /** En su propia página ya se sabe que es una cita. */
+    otherReason: "Otro motivo",
+    status: { scheduled: "Pendiente", completed: "Ya fueron", cancelled: "Cancelada", missed: "No fueron" },
+    form: {
+      for: "Cita de",
+      reason: "¿A qué va?",
+      day: "¿Qué día?",
+      time: "¿A qué hora?",
+      noTime: "Sin hora",
+      vet: "¿Con quién?",
+      vetPlaceholder: "Veterinario o clínica",
+      vetHabitual: "Ponemos a su veterinario habitual. Puedes cambiarlo.",
+      vetNew: "Si es nuevo, lo recordamos para la próxima.",
+      detail: "Detalle",
+      detailPlaceholder: "Ej. Revisar cómo va el oído",
+      note: "Anota aquí la cita que ya acordaste. La app te la recuerda, pero no la reserva en la clínica.",
+      submit: "Agendar cita",
+      submitting: "Agendando…",
+      /** Lo que se escribe solo al agendar desde una vacuna. */
+      boosterOf: (vaccine: string) => `Refuerzo de ${vaccine}`,
+    },
+    questions: {
+      title: "Preguntas para el veterinario",
+      hint: "Para que no se te olvide ninguna",
+      first: "Ej. ¿Le toca alguna vacuna?",
+      another: "Otra pregunta",
+      label: "Pregunta nueva",
+      add: "Agregar",
+      remove: (question: string) => `Quitar pregunta: ${question}`,
+      full: (max: number) => `Ya son ${max} preguntas. Quita alguna para agregar otra.`,
+      none: "No anotaste preguntas para esta cita.",
+    },
+    page: {
+      title: "Cita",
+      back: "Volver al perfil",
+      /** Después de «Cita con el veterinario, ». */
+      when: (days: number) => {
+        const day =
+          days === 0
+            ? "es hoy"
+            : days === 1
+              ? "es mañana"
+              : days > 1
+                ? `en ${days} días`
+                : days === -1
+                  ? "fue ayer"
+                  : `fue hace ${-days} días`;
+        return `Cita con el veterinario, ${day}`;
+      },
+      closed: { completed: "Cita a la que ya fueron", cancelled: "Cita cancelada", missed: "Cita a la que no fueron" },
+      at: (time: string) => `a las ${time}`,
+      noTime: "sin hora",
+      calendar: "Añadir a mi calendario",
+      went: "Ya fuimos",
+      howWasIt: "Contar cómo les fue",
+      change: "Cambiar cita",
+      cancel: "Cancelar",
+      cancelLong: "Cancelar cita",
+      missed: "No fuimos",
+      where: "Dónde",
+      unknownVet: "Agrega su teléfono y dirección para tenerlos a la mano.",
+      completeVet: "Completar sus datos",
+      noVet: "Todavía no dices con quién.",
+      bring: "Para llevar",
+      report: "Ficha para el veterinario",
+      reportText: "Un PDF con sus vacunas, tratamientos y peso",
+      card: "Cartilla",
+      cardSheets: (n: number) => (n === 1 ? "1 hoja" : `${n} hojas`),
+      cardEmpty: "Aún no guardas sus hojas",
+      timeZone: (zone: string) => `La hora es la de ${zone}.`,
+    },
+    changeWindow: { title: "Cambiar cita", submit: "Guardar cambios", submitting: "Guardando…", done: "Cita actualizada" },
+    cancelWindow: {
+      title: "¿Cancelar la cita?",
+      missedTitle: "¿No fueron a la cita?",
+      points: ["Se quita de Inicio y de la Agenda", "No aparece en su historial, porque no hubo consulta"],
+      tellClinic: "Avísale también a la clínica: la app no lo hace por ti",
+      keep: "Dejarla",
+      changeDate: "Cambiar fecha",
+      confirm: "Cancelar cita",
+      confirmMissed: "No fuimos",
+      working: "Guardando…",
+      done: "La cita se quitó de tu Agenda",
+    },
+    scheduled: "Cita agendada. La verás en Inicio y en la Agenda",
+    summary: { next: "Próxima cita", passed: "Cita que ya pasó" },
+    calendar: {
+      title: (title: string, pet: string) => `${title}: ${pet}`,
+      questions: "Preguntas:",
+    },
+    errors: {
+      day: "Elige el día de la cita.",
+      past: "Elige un día a partir de hoy.",
+      far: "Elige un día dentro de los próximos 3 años.",
+      tooLong: (max: number) => `Usa como máximo ${max} caracteres.`,
+      invalidText: "Quita los caracteres que no son texto.",
+      review: "Revisa los datos marcados",
+      gone: "Esta cita ya no está pendiente. Puede que ya la hayas cancelado.",
+      notAllowed: "No puedes agendar una cita para esta mascota.",
       session: "Tu sesión terminó. Vuelve a entrar para guardar.",
       unexpected: "No pudimos guardar el cambio. Inténtalo de nuevo.",
     },
@@ -1806,10 +1938,10 @@ export const esMX = {
     filterLabel: "Mostrar mascota",
     all: "Todas",
     type: "Tipo",
-    types: { all: "Todos", dose: "Tratamientos", vaccine: "Vacunas" },
+    types: { all: "Todos", dose: "Tratamientos", vaccine: "Vacunas", visit: "Citas" },
     stateLabel: "Estado",
     states: { pending: "Pendientes", done: "Hechos", archived: "Archivados" },
-    groups: { late: "Atrasados", today: "Hoy", week: "Próximos 7 días", later: "Más adelante" },
+    groups: { late: "Atrasados", passed: "Ya pasaron", today: "Hoy", week: "Próximos 7 días", later: "Más adelante" },
     /** Después del número de un grupo. */
     records: (count: number) => (count === 1 ? "recordatorio" : "recordatorios"),
     unread: "sin leer",
@@ -1823,6 +1955,8 @@ export const esMX = {
       inDays: (days: number) =>
         days < 60 ? `En ${days} días` : days < 700 ? `En ${Math.round(days / 30.4)} meses` : `En ${Math.round(days / 365)} años`,
       snoozed: (when: string) => `Pospuesto: ${when}`,
+      /** Una cita que ya pasó: no está atrasada, falta contar cómo salió. */
+      passed: "¿Cómo les fue?",
     },
     markDone: (title: string) => `Marcar como hecho: ${title}`,
     unmarkDone: (title: string) => `Desmarcar: ${title}`,
@@ -1857,6 +1991,7 @@ export const esMX = {
       unmark: "Desmarcar",
       seeTreatment: "Ver tratamiento",
       seeRecord: "Ver su expediente",
+      seeVisit: "Ver la cita",
       archive: "Archivar",
       archived: "Recordatorio archivado",
       restore: "Restaurar",
@@ -1878,7 +2013,7 @@ export const esMX = {
       day: (day: string) => `Nada para el ${day}`,
       dayText: "Elige otro día o registra un cuidado nuevo.",
       pending: "No hay nada pendiente",
-      pendingText: "Registra un tratamiento o la próxima vacuna y aquí verás cuándo toca.",
+      pendingText: "Registra una cita, un tratamiento o la próxima vacuna y aquí verás cuándo toca.",
       filtered: "Nada pendiente con este filtro",
       filteredText: "Cambia el filtro o registra un cuidado nuevo.",
       showAll: "Ver todos",
@@ -1889,7 +2024,7 @@ export const esMX = {
       seePending: "Ver pendientes",
       noPets: "Empieza por tu mascota",
     },
-    noPetsHint: "Registra a tu mascota y aquí verás sus tomas y vacunas de cada día.",
+    noPetsHint: "Registra a tu mascota y aquí verás sus citas, tomas y vacunas de cada día.",
     addPet: "Registrar mascota",
     toastGiven: (what: string) => `${what}: administrada.`,
     toastSkipped: (what: string) => `${what}: omitida.`,

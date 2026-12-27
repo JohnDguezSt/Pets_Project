@@ -414,6 +414,10 @@
     background-color: var(--color-late-group);
   }
 
+  .group[data-tone="passed"] {
+    background-color: var(--color-tint-cool);
+  }
+
   .group[data-tone="today"] {
     background-color: var(--color-highlight-soft);
   }

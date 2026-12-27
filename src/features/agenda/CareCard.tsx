@@ -8,7 +8,7 @@ import { ButtonLink } from "@/design-system/primitives";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { getMessages } from "@/i18n";
 import { type Reminder, reminderMeta, type RemindersData } from "./reminders";
-import { DueChip, useReminderMenu } from "./useReminderMenu";
+import { DueChip, reminderIcons, useReminderMenu } from "./useReminderMenu";
 import styles from "./CareCard.module.css";
 
 /** En Inicio no hace falta más: el resto está en la Agenda. */
@@ -112,7 +112,7 @@ function CareRow({
   return (
     <button type="button" className={styles.open} aria-haspopup="dialog" aria-expanded={open} onClick={(event) => onOpen(item, event.currentTarget)}>
       <span className={styles.art} data-unread={!item.read || undefined} aria-hidden="true">
-        <Icon name={item.kind === "dose" ? "pill" : "syringe"} />
+        <Icon name={reminderIcons[item.kind]} />
       </span>
       <span className={styles.main}>
         <span className={styles.text}>

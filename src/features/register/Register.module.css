@@ -41,6 +41,40 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  .visit {
+    display: flex;
+    gap: var(--space-2-5);
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    min-block-size: 3.625rem;
+    padding: 0 var(--space-5);
+    border: 0;
+    border-radius: 2rem;
+    background-color: var(--color-action-primary-bg);
+    color: var(--color-action-primary-text);
+    font-family: inherit;
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-card-out),
+      translate var(--motion-indicator);
+  }
+
+  .visitSkeleton {
+    block-size: 3.625rem;
+    border-radius: 2rem;
+  }
+
+  @media (hover: hover) {
+    .visit:hover {
+      translate: 0 -0.125rem;
+      background-color: var(--color-action-primary-bg-hover);
+    }
+  }
+
   .actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
