@@ -117,7 +117,7 @@ export function CareBoard({
           <p>{text}</p>
         </div>
         <ul role="list" aria-labelledby={id} className={styles.cards}>
-          {entries.map(({ item, why, saved: marked }) => (
+          {entries.map(({ item, why, saved: marked, maybeIn }) => (
             <Row key={item.key}>
               <div className={styles.card} role="group" aria-label={item.name}>
                 <div className={styles.line}>
@@ -130,6 +130,14 @@ export function CareBoard({
                         {item.source.name}
                       </a>
                     </p>
+                    {maybeIn ? (
+                      <p>
+                        {t.maybeIn.text(maybeIn.name, formatRecordDate(maybeIn.on, maybeIn.precision, "short"))}{" "}
+                        <Link href={`/mis-mascotas/${animal.id}/registros/${maybeIn.id}/corregir`} aria-label={`${t.maybeIn.action}: ${maybeIn.name}`}>
+                          {t.maybeIn.action}
+                        </Link>
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div className={styles.answers}>
@@ -305,12 +313,12 @@ export function CareBoard({
               {t.settled.title}
             </h2>
             <ul role="list" aria-labelledby="care-settled" className={styles.points}>
-              {lists.settled.map(({ item, how, dose }) => (
+              {lists.settled.map(({ item, how, dose, within }) => (
                 <Row key={item.key}>
                   <Icon name={(how === "declined" ? "ban" : "circleCheck") satisfies IconName} />
                   <span>
                     <b>{item.name}</b>
-                    {dose ? t.settled.last(formatRecordDate(dose.on, dose.precision, "short")) : how === "declined" ? t.settled.declined : t.settled.done[item.kind]}
+                    {dose && within ? t.settled.within(dose.name, formatRecordDate(dose.on, dose.precision, "short")) : dose ? t.settled.last(formatRecordDate(dose.on, dose.precision, "short")) : how === "declined" ? t.settled.declined : t.settled.done[item.kind]}
                   </span>
                   {how === "recorded" ? null : (
                     <button type="button" className={styles.undo} aria-label={t.settled.undoOf(item.name)} onClick={() => answer(item, null, t.settled.undone)}>

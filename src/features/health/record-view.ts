@@ -1,4 +1,5 @@
 import type { DocumentView } from "@/features/documents/views";
+import { listParts } from "@/domain/vaccines/suggest";
 import { getMessages } from "@/i18n";
 import type { HealthRecord, HealthRecordVersion } from "@/server/health";
 import { formatRecordDate, nextDueText, recordTitle } from "./format";
@@ -71,6 +72,7 @@ export function recordRows({
   const next = vaccine ? nextDueText(vaccine) : null;
   return [
     { label: kind === "vaccine" ? t.detail.applied : t.detail.date, value: formatRecordDate(occurredOn, precision, "short") },
+    vaccine?.parts ? { label: t.detail.includes, value: listParts(vaccine.parts) } : null,
     next ? { label: t.detail.next, value: next } : null,
     vaccine ? { label: t.detail.clinic, value: vaccine.administeredBy ?? t.detail.notRecorded } : null,
     weight ? { label: t.detail.method, value: t.methods[weight.method] } : null,

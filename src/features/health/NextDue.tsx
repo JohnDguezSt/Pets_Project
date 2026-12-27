@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
 import { Button, DatePicker, RadioGroup } from "@/design-system/primitives";
+import type { VaccinePart } from "@/domain/vaccines/schedule";
 import { suggestNextVaccine } from "@/domain/vaccines/suggest";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { getMessages } from "@/i18n";
@@ -21,6 +22,8 @@ type NextDueProps = {
   /** Lo que ya se escribió en los otros campos; al cambiar, se vuelve a sugerir. */
   vaccine: string;
   applied: string;
+  /** Qué incluye, si es combinada. */
+  parts?: readonly VaccinePart[];
   /** El registro que se corrige: no cuenta como aplicación anterior. */
   recordId?: string;
 };
@@ -30,11 +33,14 @@ type NextDueProps = {
  * vacuna. Lo sugerido no se guarda hasta tocar «Usar esta fecha», y se guarda
  * marcado como sugerencia.
  */
-export function NextDue({ id, today, values, error, pet, vaccine, applied, recordId }: NextDueProps) {
+export function NextDue({ id, today, values, error, pet, vaccine, applied, parts, recordId }: NextDueProps) {
   const t = getMessages().health;
   const s = t.suggest;
   const [next, setNext] = useState(values.nextDue ?? "");
   const [accepted, setAccepted] = useState(Boolean(values.nextDue && values.nextSuggested));
+  const contents = [...(parts ?? [])].sort().join();
+  /** Lo que incluía al aceptar la fecha: si cambia, se ofrece la nueva sin quitar la que ya tenía. */
+  const [agreed, setAgreed] = useState(contents);
   const [first, setFirst] = useState<boolean>();
   const [every, setEvery] = useState<number>();
   /** El calendario guarda su propio valor: cambia al poner o quitar la fecha desde la tarjeta. */
@@ -44,6 +50,7 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, recor
   const put = (date: string, suggested: boolean) => {
     setNext(date);
     setAccepted(suggested);
+    setAgreed(contents);
     setPicker((count) => count + 1);
   };
 
@@ -57,7 +64,7 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, recor
     if (accepted) put("", false);
   }
 
-  const suggestion = pet ? suggestNextVaccine(pet, { name: vaccine, applied, first, every }, today, recordId) : ({ kind: "none" } as const);
+  const suggestion = pet ? suggestNextVaccine(pet, { name: vaccine, applied, parts, first, every }, today, recordId) : ({ kind: "none" } as const);
 
   // Al elegir el día, la sugerencia queda a la vista aunque esté más abajo.
   const shownFor = useRef(applied);
@@ -76,7 +83,9 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, recor
   let hint: ReactNode = t.nextDueHint;
   let content: { tone?: "done" | "past"; key: string; body: ReactNode } | null = null;
 
-  if (accepted) {
+  const outdated = accepted && agreed !== contents && suggestion.kind === "date" && suggestion.date !== next;
+
+  if (accepted && !outdated) {
     hint = undefined;
     content = {
       key: "accepted",
@@ -99,7 +108,7 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, recor
         </>
       ),
     };
-  } else if (next) {
+  } else if (next && !outdated) {
     if (suggestion.kind === "date" && suggestion.date !== next) {
       hint = undefined;
       content = {

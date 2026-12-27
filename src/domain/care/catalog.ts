@@ -39,6 +39,8 @@ export type CareFacts = {
   /** Solo si se sabe que no. */
   notSterilized: boolean;
   has: (trait: Trait) => boolean;
+  /** Qué trae su última combinada: null si no tiene una. */
+  combined: "known" | "unknown" | null;
 };
 
 type Item = {
@@ -146,8 +148,8 @@ export const careCatalog: Readonly<Record<string, readonly CareItem[]>> = {
       name: "Leptospirosis",
       rule: "Leptospirosis",
       fromDays: 84,
-      why: ({ has }) =>
-        `Para casi todos los perros. A veces ya viene en la múltiple: revisa la etiqueta en su cartilla.${has("countryside") || has("boarding") ? " Por cómo vive, puede tener más contacto con ella." : ""}`,
+      why: ({ has, combined }) =>
+        `Para casi todos los perros. ${combined === "known" ? "Su última múltiple no la incluye." : "A veces ya viene en la múltiple: revisa la etiqueta en su cartilla."}${has("countryside") || has("boarding") ? " Por cómo vive, puede tener más contacto con ella." : ""}`,
       source: AAHA_LEPTO,
     },
     {
