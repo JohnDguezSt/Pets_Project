@@ -1,18 +1,25 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { Alert, Block } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
+import { consultHref } from "@/features/consults/consult-view";
+import { ConsultForm } from "@/features/consults/ConsultForm";
 import { Sheet, SheetFoot } from "@/features/documents/Sheet";
 import { Points } from "@/features/farewell/Points";
 import { getMessages } from "@/i18n";
 import type { Appointment } from "@/server/appointments";
 import type { Veterinarian } from "@/server/veterinarians";
 import { cancelAppointment } from "./actions";
+import { vetOf } from "./visit-view";
 import { VisitForm } from "./VisitForm";
 
-/** Las ventanas para cambiar y cancelar una cita, y cómo abrirlas. `notify` muestra el aviso de lo que se hizo. */
+type Window = "change" | "cancel" | "tell";
+type Opener = (visit: Appointment, petName: string) => void;
+
+/** Las ventanas para cambiar y cancelar una cita, y para contar cómo les fue, y cómo abrirlas. `notify` muestra el aviso de lo que se hizo. */
 export function useVisitWindow({
   today,
   vets,
@@ -24,23 +31,24 @@ export function useVisitWindow({
   notify: (text: string) => void;
   /** En lugar del aviso, cuando la pantalla ya no tiene qué mostrar. */
   onCancelled?: () => void;
-}): { change: (visit: Appointment, petName: string) => void; cancel: (visit: Appointment, petName: string) => void; element: ReactNode } {
+}): Record<Window, Opener> & { element: ReactNode } {
   const t = getMessages().visits;
+  const router = useRouter();
   /** Al cerrar se conserva: la ventana se va con lo último que mostró. */
   const [target, setTarget] = useState<{ visit: Appointment; petName: string } | null>(null);
-  const [open, setOpen] = useState<"change" | "cancel" | null>(null);
+  const [open, setOpen] = useState<Window | null>(null);
   /** Cambia en cada apertura: el formulario empieza con lo guardado. */
   const [session, setSession] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, run] = useTransition();
 
-  const show = (window: "change" | "cancel") => (visit: Appointment, petName: string) => {
+  const show = (window: Window): Opener => (visit, petName) => {
     setTarget({ visit, petName });
     setProblem(null);
     setSession((value) => value + 1);
     setOpen(window);
   };
-  const hide = (window: "change" | "cancel") => () => setOpen((now) => (now === window ? null : now));
+  const hide = (window: Window) => () => setOpen((now) => (now === window ? null : now));
   const change = show("change");
 
   const visit = target?.visit;
@@ -58,6 +66,28 @@ export function useVisitWindow({
 
   const element = (
     <>
+      <Sheet
+        open={open === "tell"}
+        wide
+        kicker={target ? getMessages().consults.form.of(target.petName) : undefined}
+        title={getMessages().consults.form.title}
+        icon="stethoscope"
+        onClose={hide("tell")}
+      >
+        {visit ? (
+          <ConsultForm
+            key={session}
+            target={{ animalId: visit.animalId, appointmentId: visit.id }}
+            values={{ vet: vetOf(visit, vets)?.name ?? visit.veterinarian, questions: visit.questions.map((question) => ({ question, answer: "" })) }}
+            vets={vets}
+            cancel={() => setOpen(null)}
+            onSaved={(id) => {
+              setOpen(null);
+              router.push(`${consultHref({ animalId: visit.animalId, id })}?aviso=guardada`);
+            }}
+          />
+        ) : null}
+      </Sheet>
       <Sheet open={open === "change"} wide kicker={target?.petName} title={t.changeWindow.title} icon="calendar" onClose={hide("change")}>
         {visit ? (
           <VisitForm
@@ -101,5 +131,5 @@ export function useVisitWindow({
     </>
   );
 
-  return { change, cancel: show("cancel"), element };
+  return { change, cancel: show("cancel"), tell: show("tell"), element };
 }

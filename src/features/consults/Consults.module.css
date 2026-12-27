@@ -1,0 +1,146 @@
+@layer components {
+  .form,
+  .answers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .answers {
+    gap: 1.125rem;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15.625rem, 34%)), 1fr));
+    gap: 1.125rem var(--space-5);
+    align-items: start;
+  }
+
+  .full {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  .note {
+    padding-inline: var(--space-3);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .muted {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2-5);
+  }
+
+  /* Lo que indicó: grande, como una cita textual */
+  .instructions {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .add {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-self: start;
+    min-block-size: var(--size-11);
+    padding-inline: var(--space-5);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  .pairs {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .pairs dt {
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .pairs dd {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .rowIcon,
+  .nextIcon {
+    --icon-size: 1.3125rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    color: var(--color-menu-bg);
+  }
+
+  .nextList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2-5);
+  }
+
+  /* Cuatro en fila donde caben enteros; si no, dos y dos, nunca uno solo abajo. */
+  @media (width >= 44rem) and (width < 64rem), (width >= 88rem) {
+    .nextList {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .next {
+    display: grid;
+    gap: var(--space-2-5);
+    justify-items: center;
+    block-size: 100%;
+    padding: var(--space-4) var(--space-3);
+    border-radius: var(--radius-photo);
+    background-color: var(--color-surface-card);
+    color: inherit;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    text-align: center;
+    text-decoration: none;
+    transition: translate var(--motion-indicator);
+  }
+
+  .next:hover {
+    translate: 0 -0.125rem;
+  }
+
+  .versions summary {
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  .version {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-4);
+  }
+}

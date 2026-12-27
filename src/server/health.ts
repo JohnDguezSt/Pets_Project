@@ -7,11 +7,7 @@ import { createSupabaseServerClient } from "./supabase";
 
 type Enums = Database["public"]["Enums"];
 
-/**
- * Tipos que la interfaz muestra hoy. La base ya admite consultas («visit»),
- * pero ninguna pantalla las crea todavía.
- */
-type RecordKind = Exclude<Enums["health_record_kind"], "visit">;
+type RecordKind = Enums["health_record_kind"];
 
 export type VaccineDetails = {
   name: string;
@@ -25,6 +21,16 @@ export type WeightDetails = {
   unit: Enums["weight_unit"];
   grams: number;
   method: Enums["weight_method"];
+};
+
+/** Una consulta con el veterinario. */
+export type VisitDetails = {
+  reason: Enums["visit_reason"];
+  detail: string | null;
+  attendedBy: string | null;
+  instructions: string | null;
+  /** Lo que se le preguntó, con su respuesta («» si no hubo). */
+  questions: { question: string; answer: string }[];
 };
 
 /** Un registro del expediente tal como lo ve la interfaz. */
@@ -45,6 +51,9 @@ export type HealthRecord = {
   createdAt: string;
   vaccine: VaccineDetails | null;
   weight: WeightDetails | null;
+  visit: VisitDetails | null;
+  /** La consulta de la que salió, si la hay. */
+  visitId: string | null;
 };
 
 /** Una versión anterior: lo que decía el registro antes de una corrección. */
@@ -56,10 +65,11 @@ export type HealthRecordVersion = {
   note: string | null;
   vaccine: VaccineDetails | null;
   weight: Omit<WeightDetails, "grams"> | null;
+  visit: VisitDetails | null;
 };
 
 const columns =
-  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by), weight:health_record_weights(value, unit, grams, method)";
+  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, visit_id, visit:health_record_visits(reason, detail, attended_by, instructions, questions, answers), vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by), weight:health_record_weights(value, unit, grams, method)";
 
 type Row = {
   id: string;
@@ -75,6 +85,15 @@ type Row = {
   version: number;
   created_by: string | null;
   created_at: string;
+  visit_id: string | null;
+  visit: {
+    reason: Enums["visit_reason"];
+    detail: string | null;
+    attended_by: string | null;
+    instructions: string | null;
+    questions: string[];
+    answers: string[];
+  } | null;
   vaccine: {
     vaccine_name: string;
     next_due_on: string | null;
@@ -88,6 +107,14 @@ type Row = {
     method: Enums["weight_method"];
   } | null;
 };
+
+const toVisit = (row: NonNullable<Row["visit"]>): VisitDetails => ({
+  reason: row.reason,
+  detail: row.detail,
+  attendedBy: row.attended_by,
+  instructions: row.instructions,
+  questions: row.questions.map((question, index) => ({ question, answer: row.answers[index] ?? "" })),
+});
 
 function toRecord(row: Row): HealthRecord {
   return {
@@ -120,6 +147,8 @@ function toRecord(row: Row): HealthRecord {
           method: row.weight.method,
         }
       : null,
+    visit: row.visit && toVisit(row.visit),
+    visitId: row.visit_id,
   };
 }
 
@@ -197,6 +226,12 @@ const snapshot = z.object({
       value: z.coerce.number().optional(),
       unit: z.enum(["kg", "g", "lb"]).optional(),
       method: z.enum(["scale", "vet", "estimate"]).optional(),
+      reason: z.enum(["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"]).optional(),
+      detail: z.string().nullable().optional(),
+      attended_by: z.string().nullable().optional(),
+      instructions: z.string().nullable().optional(),
+      questions: z.array(z.string()).optional(),
+      answers: z.array(z.string()).optional(),
     })
     .nullable(),
 });
@@ -227,6 +262,16 @@ function toVersion(
       details.value !== undefined && details.unit && details.method
         ? { value: details.value, unit: details.unit, method: details.method }
         : null,
+    visit: details.reason
+      ? toVisit({
+          reason: details.reason,
+          detail: details.detail ?? null,
+          attended_by: details.attended_by ?? null,
+          instructions: details.instructions ?? null,
+          questions: details.questions ?? [],
+          answers: details.answers ?? [],
+        })
+      : null,
   };
 }
 
@@ -246,4 +291,11 @@ export async function listMyActiveVaccines(): Promise<HealthRecord[]> {
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer las vacunas: ${error.code}`);
   return (data as unknown as Row[]).map(toRecord);
+}
+
+/** La consulta vigente de la que sale otra cosa, por su dato en la dirección; null si no es de ese animal. */
+export async function activeConsult(animalId: string, consultId: unknown): Promise<HealthRecord | null> {
+  if (typeof consultId !== "string") return null;
+  const record = (await listHealthRecords(animalId)).find((item) => item.id === consultId);
+  return record?.visit && record.status === "active" ? record : null;
 }

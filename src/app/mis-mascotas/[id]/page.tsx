@@ -219,6 +219,7 @@ async function Profile({
       summary={summaryPanel}
       history={{
         todo: history(),
+        ...(records.some((record) => record.kind === "visit") ? { consultas: history("visit") } : {}),
         vacunas: history("vaccine"),
         peso: history("weight"),
         notas: history("note"),

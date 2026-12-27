@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
+import { consultHref } from "@/features/consults/consult-view";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { linkOptions, linkView, recordLink, treatmentLink } from "@/features/documents/links";
 import { WindowPage } from "@/features/documents/Sheet";
@@ -51,12 +52,15 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
   const asked = typeof registro === "string" ? recordLink(registro) : typeof tratamiento === "string" ? treatmentLink(tratamiento) : "";
   const linkable = { records, treatments };
   const link = linkView(asked, linkable) ? asked : "";
+  const consult = link ? records.find((item) => item.kind === "visit" && recordLink(item.id) === link) : undefined;
   const origin = !link
     ? undefined
+    : consult
+    ? consultHref(consult)
     : (`/mis-mascotas/${animal.id}/${registro ? `registros/${String(registro)}` : `tratamientos/${String(tratamiento)}`}` as const);
 
   const back = origin
-    ? { href: origin, label: getMessages().health.detail.backToRecord }
+    ? { href: origin, label: consult ? getMessages().consults.see : getMessages().health.detail.backToRecord }
     : { href: `/mis-mascotas/${animal.id}?vista=documentos`, label: t.form.back };
   return (
     <VetNames vets={await listMyVeterinarians()}>
@@ -66,7 +70,7 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
           name={animal.name}
           today={today}
           hasCard={documents.some((item) => item.kind === "vaccination_card")}
-          initialKind={query.tipo === "cartilla" ? "vaccination_card" : link && registro ? "other" : "prescription"}
+          initialKind={query.tipo === "cartilla" ? "vaccination_card" : link && registro && !consult ? "other" : "prescription"}
           links={linkOptions(linkable, link)}
           initialLink={link}
           origin={origin}

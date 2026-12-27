@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { daysBetween, todayIn, toIsoDate } from "@/domain/animals/age";
 import { BigNumber, DetailLoading, DetailPage, detailKicker, detailNote, detailPair, detailText, detailTitle } from "@/features/animals/DetailPage";
+import { consultHref } from "@/features/consults/consult-view";
 import { documentView } from "@/features/documents/views";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
+import { FormLink } from "@/features/forms/FormShell";
 import { AppShell } from "@/features/shell/AppShell";
 import { formatDayLong, formatTime } from "@/features/treatments/format";
 import { vetPets } from "@/features/vets/vet-view";
@@ -76,6 +78,11 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ci
             </div>
             {visit.time && visit.timeZone !== timeZone ? <p className={detailNote}>{t.page.timeZone(visit.timeZone)}</p> : null}
             {pending ? <VisitActions {...shared} /> : null}
+            {visit.visitId ? (
+              <FormLink look="solid" href={consultHref({ animalId: animal.id, id: visit.visitId })}>
+                {getMessages().consults.see}
+              </FormLink>
+            ) : null}
           </>
         }
       >

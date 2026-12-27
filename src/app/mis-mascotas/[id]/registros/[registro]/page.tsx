@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { Facts, Loading, Skeleton } from "@/design-system/patterns";
@@ -7,6 +7,7 @@ import { WindowPage } from "@/features/documents/Sheet";
 import { documentView } from "@/features/documents/views";
 import { voidHealth } from "@/features/health/actions";
 import { recordTitle } from "@/features/health/format";
+import { recordHref } from "@/features/health/HealthParts";
 import { kindIcons } from "@/features/health/kind-icons";
 import { recordRows, recordViews } from "@/features/health/record-view";
 import { RecordDetail } from "@/features/health/RecordDetail";
@@ -64,6 +65,8 @@ async function Detail({
   ]);
   if (!animal || !found) notFound();
   const { record, versions } = found;
+  // Una consulta tiene su propia página.
+  if (record.kind === "visit") redirect(recordHref(record));
 
   const instant = (iso: string) =>
     new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone }).format(new Date(iso));

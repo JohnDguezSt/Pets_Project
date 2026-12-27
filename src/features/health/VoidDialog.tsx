@@ -11,15 +11,17 @@ import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
 import type { VoidFormState } from "./actions";
-import type { HealthKind } from "./form-state";
+import type { HealthRecord } from "@/server/health";
 
 const reasons = ["mistake", "wrong_animal", "other"] as const;
+const visitReasons = ["mistake", "wrong_animal", "repeated", "other"] as const;
 
 export type VoidAction = (state: VoidFormState, formData: FormData) => Promise<VoidFormState>;
 
 /** «¿Anular esta vacuna?»: pide el motivo. Nada se borra: el registro queda en el Historial como anulado. */
-export function VoidDialog({ kind, action: submit, open, onClose }: { kind: HealthKind; action: VoidAction; open: boolean; onClose: () => void }) {
+export function VoidDialog({ kind, action: submit, open, onClose }: { kind: HealthRecord["kind"]; action: VoidAction; open: boolean; onClose: () => void }) {
   const t = getMessages().health;
+  const visit = kind === "visit" ? getMessages().consults : null;
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [state, action] = useActionState(submit, { status: "idle", attempt: 0 });
@@ -29,7 +31,7 @@ export function VoidDialog({ kind, action: submit, open, onClose }: { kind: Heal
     <Sheet open={open} title={t.voidDialog.title[kind]} icon="ban" onClose={onClose}>
       <form ref={formRef} id={id} action={action} noValidate>
         <Block tone="tint">
-          <Points items={t.voidDialog.points} icons={["eyeOff", "archive"]} />
+          <Points items={visit?.voidPoints ?? t.voidDialog.points} icons={visit ? ["archive", "pill"] : ["eyeOff", "archive"]} />
           <FormMessage state={state} />
           <RadioGroup
             key={state.attempt}
@@ -41,7 +43,10 @@ export function VoidDialog({ kind, action: submit, open, onClose }: { kind: Heal
             defaultValue={reason || undefined}
             onValueChange={setReason}
             error={state.fieldErrors?.reason}
-            options={reasons.map((value) => ({ value, label: t.voidReasons[value] }))}
+            options={(visit ? visitReasons : reasons).map((value) => ({
+              value,
+              label: value === "repeated" ? getMessages().consults.repeated : t.voidReasons[value],
+            }))}
           />
           {reason === "other" ? (
             <div className="enter">

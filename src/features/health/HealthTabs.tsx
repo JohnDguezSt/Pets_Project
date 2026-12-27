@@ -6,10 +6,11 @@ import { Carved, Chips, SwapMotion } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import styles from "./Health.module.css";
 
-export type HistoryFilter = "todo" | "vacunas" | "peso" | "notas" | "tratamientos";
+export type HistoryFilter = "todo" | "consultas" | "vacunas" | "peso" | "notas" | "tratamientos";
 
 const FILTERS: readonly { value: HistoryFilter; icon?: IconName }[] = [
   { value: "todo" },
+  { value: "consultas", icon: "stethoscope" },
   { value: "vacunas", icon: "syringe" },
   { value: "peso", icon: "weight" },
   { value: "notas", icon: "stickyNote" },

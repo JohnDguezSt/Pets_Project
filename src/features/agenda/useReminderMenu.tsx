@@ -185,7 +185,18 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     const pet = petName(current.animalId);
     return (
       <>
-        {optionLink("calendarCheck", t.menu.seeVisit, visitHref(visit), { tone: "primary" })}
+        {current.tutor && current.days <= 0
+          ? option(
+              "circleCheck",
+              past ? tv.howWasIt : tv.went,
+              () => {
+                close();
+                visitWindow.tell(visit, pet);
+              },
+              { tone: "primary" },
+            )
+          : null}
+        {optionLink("calendarCheck", t.menu.seeVisit, visitHref(visit), { tone: current.tutor && current.days <= 0 ? undefined : "primary" })}
         {vet?.phone ? optionLink("phone", getMessages().vets.call, telHref(vet.phone), { outside: true }) : null}
         {vet?.address ? optionLink("mapPin", getMessages().vets.directions, mapHref(vet), { outside: true }) : null}
         {past ? null : optionLink("calendarPlus", tv.calendar, `${visitHref(visit)}/calendario`, { download: true })}

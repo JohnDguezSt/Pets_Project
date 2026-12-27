@@ -1,6 +1,9 @@
 /** Tipos de registro de salud que se capturan en este hito. */
 export type HealthKind = "vaccine" | "weight" | "note";
 
+/** Una consulta tiene su propia página y su propio formulario (features/consults). */
+export const isHealthKind = (kind: string): kind is HealthKind => kind in slugByKind;
+
 /** Campos que pueden mostrar un error. */
 export type HealthField =
   | "vaccineName"

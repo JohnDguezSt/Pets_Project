@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { toIsoDate, todayIn } from "@/domain/animals/age";
+import { consultHref } from "@/features/consults/consult-view";
 import { getMessages } from "@/i18n";
 import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
@@ -55,6 +56,8 @@ function dbError(code: string | undefined, message: string | undefined): Pick<Tr
 export async function createTreatment(
   animalId: string,
   replaces: string | null,
+  /** La consulta en la que se indicó. */
+  visitId: string | null,
   prev: TreatmentFormState,
   formData: FormData,
 ): Promise<TreatmentFormState> {
@@ -74,7 +77,10 @@ export async function createTreatment(
     await supabase.rpc("finish_treatment", { p_treatment_id: replaces });
   }
 
+  const linked = visitId !== null && !(await supabase.rpc("link_to_visit", { p_visit_id: visitId, p_treatment_id: id })).error;
+
   revalidatePath("/mis-mascotas", "layout");
+  if (linked) redirect(`${consultHref({ animalId: encodeURIComponent(animalId), id: visitId })}?aviso=tratamiento`);
   redirect(`/mis-mascotas/${encodeURIComponent(animalId)}/tratamientos/${encodeURIComponent(id)}?aviso=activado`);
 }
 

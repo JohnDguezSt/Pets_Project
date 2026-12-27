@@ -82,6 +82,14 @@ function parseWeight(raw: string | undefined): number | null {
   return Number(value);
 }
 
+/** Un peso suelto, con las mismas reglas que al registrarlo. */
+export function parseWeightField(raw: string, rawUnit: string): { value: number; unit: (typeof UNITS)[number] } | { error: string } {
+  const unit = UNITS.find((item) => item === rawUnit) ?? "kg";
+  const value = parseWeight(raw);
+  if (value === null) return { error: v.valueRequired };
+  return value > 0 && value <= MAX_WEIGHT[unit] ? { value, unit } : { error: v.valueRange };
+}
+
 /**
  * Convierte lo enviado en los datos de record_health(). `today` es la fecha
  * civil de la persona en su zona horaria; la base vuelve a validar todo.

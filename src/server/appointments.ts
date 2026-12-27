@@ -22,12 +22,15 @@ export type Appointment = {
   veterinarian: string | null;
   questions: string[];
   status: Enums["appointment_status"];
+  /** La consulta en la que terminó y la consulta de la que salió. */
+  visitId: string | null;
+  fromVisitId: string | null;
   /** Sube con cada cambio. */
   version: number;
 };
 
 const COLUMNS =
-  "id, animal_id, reason, detail, scheduled_on, scheduled_time, time_zone, veterinarian_id, veterinarian_name, questions, status, version";
+  "id, animal_id, reason, detail, scheduled_on, scheduled_time, time_zone, veterinarian_id, veterinarian_name, questions, status, visit_id, from_visit_id, version";
 
 type Row = Pick<
   Database["public"]["Tables"]["appointments"]["Row"],
@@ -42,6 +45,8 @@ type Row = Pick<
   | "veterinarian_name"
   | "questions"
   | "status"
+  | "visit_id"
+  | "from_visit_id"
   | "version"
 >;
 
@@ -57,6 +62,8 @@ const toAppointment = (row: Row): Appointment => ({
   veterinarian: row.veterinarian_name,
   questions: row.questions,
   status: row.status,
+  visitId: row.visit_id,
+  fromVisitId: row.from_visit_id,
   version: row.version,
 });
 

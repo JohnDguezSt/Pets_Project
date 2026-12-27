@@ -5,7 +5,7 @@ import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { WindowPage } from "@/features/documents/Sheet";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { correctHealth } from "@/features/health/actions";
-import { valuesFromRecord } from "@/features/health/form-state";
+import { isHealthKind, valuesFromRecord } from "@/features/health/form-state";
 import { recordTitle } from "@/features/health/format";
 import { HealthForm } from "@/features/health/HealthForm";
 import { AppShell } from "@/features/shell/AppShell";
@@ -54,6 +54,8 @@ async function Correct({
   if (!animal || !animal.canEdit || !found || found.record.status !== "active")
     notFound();
   const { record } = found;
+  const { kind } = record;
+  if (!isHealthKind(kind)) notFound();
 
   const back = `/mis-mascotas/${animal.id}/registros/${record.id}`;
   return (
@@ -65,8 +67,8 @@ async function Correct({
         back={{ href: back, label: t.detail.backToRecord }}
       >
         <HealthForm
-          kind={record.kind}
-          action={correctHealth.bind(null, animal.id, record.id, record.kind)}
+          kind={kind}
+          action={correctHealth.bind(null, animal.id, record.id, kind)}
           today={toIsoDate(todayIn(timeZone))}
           aid={record.kind === "vaccine" ? vaccineAid(animal, records) : undefined}
           recordId={record.id}

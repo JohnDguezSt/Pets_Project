@@ -29,7 +29,7 @@ export function VisitActions({ visit, petName, today, vets }: VisitProps) {
   const t = getMessages().visits.page;
   const router = useRouter();
   const { toast, notify } = useToast();
-  const { change, cancel, element } = useVisitWindow({ today, vets, notify, onCancelled: () => router.push("/agenda?aviso=cita") });
+  const { change, cancel, tell, element } = useVisitWindow({ today, vets, notify, onCancelled: () => router.push("/agenda?aviso=cita") });
   const past = visit.date < today;
   return (
     <>
@@ -40,10 +40,9 @@ export function VisitActions({ visit, petName, today, vets }: VisitProps) {
         </FormLink>
       )}
       {visit.date <= today ? (
-        // La consulta llega en el paso 4 del hito 6.
-        <FormButton look={past ? "solid" : "outline"} disabled>
+        <FormButton look={past ? "solid" : "outline"} aria-haspopup="dialog" onClick={() => tell(visit, petName)}>
           <Icon name="check" />
-          {past ? t.howWasIt : t.went} ({getMessages().nav.soon})
+          {past ? t.howWasIt : t.went}
         </FormButton>
       ) : null}
       <div className={styles.actions}>

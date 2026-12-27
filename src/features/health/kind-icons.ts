@@ -1,4 +1,4 @@
 import type { IconName } from "@/design-system/icons";
-import type { HealthKind } from "./form-state";
+import type { HealthRecord } from "@/server/health";
 
-export const kindIcons: Record<HealthKind, IconName> = { vaccine: "syringe", weight: "weight", note: "stickyNote" };
+export const kindIcons: Record<HealthRecord["kind"], IconName> = { vaccine: "syringe", weight: "weight", note: "stickyNote", visit: "stethoscope" };
