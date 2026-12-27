@@ -24,7 +24,7 @@ async function all<Row>(
  */
 export async function readMyData() {
   const db = await createSupabaseServerClient();
-  const [animals, records, treatments, doses, photos, documents, vets] = await Promise.all([
+  const [animals, records, treatments, doses, photos, documents, vets, visits] = await Promise.all([
     all("tus mascotas", (from, to) =>
       db
         .from("animals")
@@ -89,11 +89,20 @@ export async function readMyData() {
         .order("id")
         .range(from, to),
     ),
+    all("las citas", (from, to) =>
+      db
+        .from("appointments")
+        .select("animal_id, reason, detail, scheduled_on, scheduled_time, veterinarian_name, questions, status")
+        .order("scheduled_on", { ascending: false })
+        .order("id")
+        .range(from, to),
+    ),
   ]);
   return {
     animals,
     records,
     vets,
+    visits,
     treatments,
     doses,
     photos,

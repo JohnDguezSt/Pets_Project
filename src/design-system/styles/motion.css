@@ -45,6 +45,12 @@
   }
 
   /* Pantallas: la nueva sube y aparece; la anterior se desvanece (<ViewTransition> en AppShell). */
+
+  /* Mientras algo entra o sale, un toque en el resto de la pantalla sigue contando */
+  ::view-transition {
+    pointer-events: none;
+  }
+
   ::view-transition-new(.screenIn) {
     animation: motion-rise-in var(--motion-screen-in) var(--easing-standard) both;
   }

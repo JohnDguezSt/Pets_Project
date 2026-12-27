@@ -185,6 +185,8 @@ test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya es
   await expect(fila(page, "Refuerzo")).toBeVisible();
   await expect(fila(page, "Gotas")).toHaveCount(0);
   await page.getByRole("button", { name: "Todos", exact: true }).click();
+  // El filtro termina de cambiar antes de seguir: un toque en esos milisegundos se puede perder.
+  await expect(page.getByRole("button", { name: "Todos", exact: true })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("searchbox", { name: "Buscar recordatorio" }).fill("TRIPLÉ");
   await expect(fila(page, "Triple felina")).toBeVisible();
   await expect(fila(page, "Refuerzo")).toHaveCount(0);

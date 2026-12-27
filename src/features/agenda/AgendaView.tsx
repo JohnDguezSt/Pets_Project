@@ -11,18 +11,18 @@ import { formatDayLong, formatDayMonth, formatDayShort, formatTime } from "@/fea
 import { addDays } from "@/features/treatments/schemas";
 import { getMessages } from "@/i18n";
 import type { AgendaAnimal } from "./model";
-import { AHEAD_DAYS, type Reminder, reminderMeta, type RemindersData } from "./reminders";
-import { DueChip, markableFrom, useReminderMenu, vaccineHref } from "./useReminderMenu";
+import { AHEAD_DAYS, isLate, isPassedVisit, type Reminder, reminderMeta, type RemindersData } from "./reminders";
+import { detailHref, DueChip, markableFrom, useReminderMenu, vaccineHref } from "./useReminderMenu";
 import styles from "./AgendaView.module.css";
 
 type State = Reminder["state"];
 type Kind = "all" | Reminder["kind"];
-type GroupKey = "late" | "today" | "week" | "later" | "only";
+type GroupKey = "late" | "passed" | "today" | "week" | "later" | "only";
 type Group = { key: GroupKey; title: string; items: Reminder[] };
 type Menu = ReturnType<typeof useReminderMenu>;
 
 const STATES: readonly State[] = ["pending", "done", "archived"];
-const KINDS: readonly Kind[] = ["all", "dose", "vaccine"];
+const KINDS: readonly Kind[] = ["all", "dose", "vaccine", "visit"];
 /** Con más recordatorios que esto, «Más adelante» empieza plegado. */
 const FOLD_FROM = 8;
 
@@ -106,7 +106,8 @@ export function AgendaView({ data, initialPet }: { data: RemindersData; initialP
       : day
         ? [{ key: "today" as const, title: capital(formatDayLong(day)), items: found }]
         : [
-            { key: "late" as const, title: t.groups.late, items: found.filter((item) => item.days < 0) },
+            { key: "late" as const, title: t.groups.late, items: found.filter(isLate) },
+            { key: "passed" as const, title: t.groups.passed, items: found.filter(isPassedVisit) },
             { key: "today" as const, title: t.groups.today, items: found.filter((item) => item.days === 0) },
             { key: "week" as const, title: t.groups.week, items: found.filter((item) => item.days > 0 && item.days <= 7) },
             { key: "later" as const, title: t.groups.later, items: found.filter((item) => item.days > 7) },
@@ -251,7 +252,7 @@ function Band({
 }) {
   const t = getMessages().agenda;
   const fan = [...data.animals].sort((a, b) => Number(b.photoUrl !== null) - Number(a.photoUrl !== null)).slice(0, 3);
-  const late = listed.filter((item) => item.days < 0).length;
+  const late = listed.filter(isLate).length;
   const today = listed.filter((item) => item.days === 0).length;
   return (
     <Carved className={styles.band} aria-label={t.title}>
@@ -344,6 +345,7 @@ function Status({ item, today }: { item: Reminder; today: string }) {
       </span>
     );
   if (item.kind === "vaccine") return <span className={styles.result}>{t.vaccineApplied}</span>;
+  if (item.kind === "visit") return null;
   const { status, givenTime, time, skipReason, extra } = item.view;
   const reasons = getMessages().treatments.detail.skipReasons;
   return (
@@ -354,9 +356,15 @@ function Status({ item, today }: { item: Reminder; today: string }) {
   );
 }
 
-/** Marcar y desmarcar sin abrir el menú. Una vacuna se marca registrando su aplicación. */
+/** Marcar y desmarcar sin abrir el menú. Una vacuna se marca registrando su aplicación; una cita se abre. */
 function Check({ item, menu }: { item: Reminder; menu: Menu }): ReactNode {
   const t = getMessages().agenda;
+  if (item.kind === "visit")
+    return (
+      <Link href={detailHref(item)} className={`${styles.round} ${styles.check}`} aria-label={`${t.menu.seeVisit}: ${item.title}`}>
+        <Icon name="arrowRight" />
+      </Link>
+    );
   if (!item.tutor || item.state === "archived") return null;
   if (item.kind === "vaccine")
     return item.state === "pending" ? (

@@ -9,7 +9,9 @@ import type { DocumentKind } from "@/domain/documents/documents";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { Sheet, sheetFace } from "@/features/documents/Sheet";
+import { VisitForm } from "@/features/visits/VisitForm";
 import { getMessages } from "@/i18n";
+import type { Veterinarian } from "@/server/veterinarians";
 import { recordHealth, recordVaccineHere } from "./actions";
 import { type HealthKind, kindBySlug } from "./form-state";
 import { HealthForm } from "./HealthForm";
@@ -17,7 +19,7 @@ import { registerOptions } from "./register-options";
 import styles from "./RegisterWindow.module.css";
 import type { VaccineAid } from "./vaccine-aid";
 
-type Tab = HealthKind | "document";
+type Tab = HealthKind | "document" | "visit";
 type Open = (tab: Tab, documentKind?: DocumentKind) => boolean;
 
 const WindowContext = createContext<Open | null>(null);
@@ -31,6 +33,7 @@ let shown: { animalId: string; open: Open } | null = null;
 /** Qué se registra en una ruta de la mascota; null si es otra página. */
 function tabOf(path: string): Tab | null {
   if (path === "documentos/nuevo") return "document";
+  if (path === "registrar/cita") return "visit";
   const slug = path.replace(/^registrar\//, "");
   return slug !== path && slug in kindBySlug ? kindBySlug[slug as keyof typeof kindBySlug] : null;
 }
@@ -45,12 +48,12 @@ export function openHere(event: MouseEvent, animalId: string, path: string) {
   if (tab && shown?.animalId === animalId && isPlainClick(event) && shown.open(tab)) event.preventDefault();
 }
 
-const TABS: readonly Tab[] = ["vaccine", "weight", "note", "document"];
+const TABS: readonly Tab[] = ["visit", "vaccine", "weight", "note", "document"];
 /** El tratamiento va al final: es el único que cambia de página. */
 const options = [...registerOptions].sort((a, b) => Number(a.kind === "treatment") - Number(b.kind === "treatment"));
 
 /**
- * Registrar sin salir del perfil: vacuna, peso, nota y documento en una
+ * Registrar sin salir del perfil: cita, vacuna, peso, nota y documento en una
  * ventana con pestañas. Los enlaces a esas pantallas siguen siendo enlaces
  * (sirven en otra pestaña del navegador); al tocarlos aquí, abren la ventana.
  * El tratamiento conserva su página.
@@ -63,6 +66,7 @@ export function RegisterWindow({
   aid,
   previousWeight,
   documents,
+  vets,
   saved,
   fromCard = false,
   children,
@@ -76,6 +80,8 @@ export function RegisterWindow({
   /** «El anterior fue 12.1 kg, el 10 de diciembre.» */
   previousWeight?: string;
   documents: { hasCard: boolean; links: SelectItem[]; placeholders: Record<DocumentKind, string> };
+  /** Los de la persona, para la cita. */
+  vets: readonly Veterinarian[];
   /** Cuántos registros tiene: al cambiar, lo que se escribió ya se guardó. */
   saved: number;
   /** Se abre desde la pantalla Cartilla: lo que se guarda para ella regresa ahí. */
@@ -149,6 +155,8 @@ export function RegisterWindow({
         onSaved={finish}
         hidden={hidden}
       />
+    ) : kind === "visit" ? (
+      <VisitForm look="tabs" animalId={animalId} today={today} vets={vets} cancel={finish} onSaved={finish} hidden={hidden} />
     ) : (
       <HealthForm
         look="tabs"
@@ -202,7 +210,7 @@ export function RegisterWindow({
                 {form(kind, tab !== kind)}
               </div>
             ))}
-            <p className={styles.disclaimer}>{t.disclaimer}</p>
+            <p className={styles.disclaimer}>{tab === "visit" ? getMessages().visits.form.note : t.disclaimer}</p>
           </div>
         </Carved>
       </Sheet>

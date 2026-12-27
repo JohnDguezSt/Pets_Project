@@ -35,6 +35,7 @@ export function copyData(
   const health = getMessages().health;
   const care = getMessages().treatments;
   const documents = getMessages().documents;
+  const visitTexts = getMessages().visits;
   const today = toIsoDate(todayIn(person.timeZone, now));
 
   const names = new Map(data.animals.map((animal) => [animal.id, animal.name]));
@@ -140,6 +141,19 @@ export function copyData(
           vet.address,
           vet.handles_emergencies ? t.yes : null,
           vet.habitual.map((item) => nameOf(item.animal_id)).join(", ") || null,
+        ]),
+      ),
+      sheet(
+        "visits",
+        data.visits.map((visit) => [
+          nameOf(visit.animal_id),
+          visit.scheduled_on,
+          visit.scheduled_time?.slice(0, 5) ?? null,
+          visitTexts.reasons[visit.reason],
+          visit.detail,
+          visit.veterinarian_name,
+          visit.questions.join("\n") || null,
+          visitTexts.status[visit.status],
         ]),
       ),
       sheet(

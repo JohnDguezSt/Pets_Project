@@ -124,6 +124,14 @@ test("si no se sabe si es la primera, pregunta; la frecuencia se puede cambiar",
   await page.getByRole("option", { name: "Agosto" }).click();
   await expect(page.getByText("Su refuerzo tocaba en agosto de 2021")).toBeVisible();
   await expect(usar(page)).toHaveCount(0);
+
+  // El refuerzo ya pasó: guarda la vacuna y sigue con la cita, con el motivo puesto.
+  await page.getByRole("button", { name: "Guardar y agendar cita" }).click();
+  await expect(page).toHaveURL(/registrar\/cita\?motivo=vacunas/);
+  await expect(page.getByRole("radio", { name: "Vacunas" })).toBeChecked();
+  await expect(page.locator('input[name="detail"]')).toHaveValue("Refuerzo de Rabia");
+  await page.goto(page.url().replace(/registrar\/.*/, "cartilla"));
+  await expect(page.getByText("Rabia").first()).toBeVisible();
 });
 
 test("en la Agenda avisa que falta confirmarla", async ({ page }) => {

@@ -4,6 +4,7 @@ import { appear } from "@/design-system/patterns";
 import { AgendaLoading } from "@/features/agenda/AgendaLoading";
 import { AgendaView } from "@/features/agenda/AgendaView";
 import { loadReminders } from "@/features/agenda/load";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { requireUser } from "@/server/auth";
@@ -28,6 +29,8 @@ async function Agenda({ searchParams }: PageProps<"/agenda">) {
   return (
     <div className={appear}>
       <AgendaView data={data} initialPet={pet} />
+      {/* Fuera de su página, porque la cita ya no está. */}
+      <ArrivalToast message={query.aviso === "cita" ? getMessages().visits.cancelWindow.done : null} />
     </div>
   );
 }
