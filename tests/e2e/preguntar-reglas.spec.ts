@@ -18,6 +18,7 @@ const thor: CarePet = {
     { id: "m", name: "Refuerzo múltiple", on: "2026-06-06", precision: "day" },
     { id: "r", name: "Antirrábica", on: "2026-01-10", precision: "day" },
   ],
+  conditions: [],
 };
 const gata: CarePet = { ...thor, species: "gato", breed: "Mestizo", female: true, birthDate: "2024-10-03", applied: [] };
 const ver = (pet: CarePet, state: Partial<CareState> = {}, today = HOY) => {
@@ -96,7 +97,7 @@ test("cómo vive cambia la lista", () => {
   expect(ver(gata, { traits: ["outdoors"] }).ask).toContain("vaccine_leukemia");
   expect(ver({ ...gata, birthDate: "2026-06-01" }).ask).toContain("vaccine_leukemia");
   expect(knowsLifestyle("gato", [])).toBe(false);
-  expect(knowsLifestyle("gato", ["reaction"])).toBe(false);
+  expect(knowsLifestyle("gato", ["pregnant"])).toBe(false);
   expect(knowsLifestyle("gato", ["none"])).toBe(true);
   expect(knowsLifestyle("conejo", [])).toBe(true);
 });

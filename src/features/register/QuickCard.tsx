@@ -41,10 +41,13 @@ export function QuickCard({ animals, className }: { animals: readonly RegisterAn
 export function QuickCardLoading({ className }: { className?: string }) {
   return (
     <Card className={className}>
+      <Skeleton onCard className={styles.visitSkeleton} />
       <div className={styles.actions} aria-hidden="true">
-        {Object.keys(getMessages().home.quickActions.labels).map((kind) => (
-          <Skeleton key={kind} onCard className={styles.skeleton} />
-        ))}
+        {Object.keys(getMessages().home.quickActions.labels)
+          .filter((kind) => kind !== "visit")
+          .map((kind) => (
+            <Skeleton key={kind} onCard className={styles.skeleton} />
+          ))}
       </div>
     </Card>
   );

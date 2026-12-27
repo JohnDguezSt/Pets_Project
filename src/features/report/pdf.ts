@@ -157,7 +157,7 @@ function cleaned(data: ReportData, clean: (text: string) => string): ReportData 
     name: clean(data.name) || getMessages().report.pdf.missing,
     kind: clean(data.kind),
     marks: optional(data.marks),
-    alerts: optional(data.alerts),
+    conditions: data.conditions.map(({ title, lines }) => ({ title, lines: lines.map(clean) })),
     treatments: rows(data.treatments),
     vaccines: rows(data.vaccines),
     notes: rows(data.notes),

@@ -37,6 +37,8 @@ export function copyData(
   const health = getMessages().health;
   const care = getMessages().treatments;
   const documents = getMessages().documents;
+  const conditions = getMessages().conditions;
+  const visitTexts = getMessages().visits;
   const today = toIsoDate(todayIn(person.timeZone, now));
 
   const names = new Map(data.animals.map((animal) => [animal.id, animal.name]));
@@ -112,6 +114,7 @@ export function copyData(
           animal.arrived_on,
           animal.distinguishing_marks,
           animal.health_alerts,
+          animal.no_conditions_on,
           animal.microchip,
           t.petStatus[animal.status],
           dateOf(animal.deceased_on, animal.deceased_precision),
@@ -143,6 +146,19 @@ export function copyData(
           vet.address,
           vet.handles_emergencies ? t.yes : null,
           vet.habitual.map((item) => nameOf(item.animal_id)).join(", ") || null,
+        ]),
+      ),
+      sheet(
+        "visits",
+        data.visits.map((visit) => [
+          nameOf(visit.animal_id),
+          visit.scheduled_on,
+          visit.scheduled_time?.slice(0, 5) ?? null,
+          visitTexts.reasons[visit.reason],
+          visit.detail,
+          visit.veterinarian_name,
+          visit.questions.join("\n") || null,
+          visitTexts.status[visit.status],
         ]),
       ),
       sheet(
@@ -211,6 +227,24 @@ export function copyData(
           record.note,
           t.recordStatus[record.status],
         ]),
+      ),
+      sheet(
+        "conditions",
+        data.conditions.map((item) => {
+          const isCondition = item.kind === "condition";
+          return [
+            nameOf(item.animal_id),
+            conditions.kinds[item.kind],
+            item.name,
+            isCondition ? conditions.form.sources[item.suspected ? "me" : "vet"] : null,
+            isCondition ? conditions.form.states[item.resolved ? "past" : "now"] : null,
+            item.on_medication ? t.yes : null,
+            dateOf(item.since_on, item.since_precision),
+            item.veterinarian_name,
+            item.note,
+            t.recordStatus[item.status],
+          ];
+        }),
       ),
       sheet("photos", photos.map((photo) => photo.row)),
       sheet("documents", papers.map((paper) => paper.row)),

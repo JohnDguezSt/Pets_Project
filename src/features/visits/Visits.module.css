@@ -1,0 +1,167 @@
+@layer components {
+  .form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15.625rem, 34%)), 1fr));
+    gap: 1.125rem var(--space-5);
+    align-items: start;
+  }
+
+  .full {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+
+  /* ---------- Preguntas ---------- */
+  .questions,
+  .questionList {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .question {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border-radius: 1.875rem;
+    background-color: var(--color-surface-card);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+  }
+
+  .number {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .questionText {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .remove {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .remove:hover {
+    background-color: var(--color-tint);
+  }
+
+  .addQuestion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+
+  /* ---------- Página de la cita ---------- */
+  .date > p > b {
+    font-size: 5.75rem;
+  }
+
+  .date > p {
+    font-size: var(--font-size-19);
+  }
+
+  .date > h1 {
+    margin-block-start: var(--space-4);
+    font-size: 2rem;
+  }
+
+  .date {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2-5);
+  }
+
+  .vet {
+    display: flex;
+    gap: var(--space-3-5);
+    align-items: flex-start;
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  .vetIcon {
+    --icon-size: 1.3125rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+  }
+
+  .vetText {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .vetName {
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-120);
+  }
+
+  .muted {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .rowIcon {
+    --icon-size: 1.3125rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-tint);
+    color: var(--color-menu-bg);
+  }
+
+  .rows {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  @media (width >= 43.75rem) {
+    .date > p > b {
+      font-size: 6.5rem;
+    }
+  }
+}

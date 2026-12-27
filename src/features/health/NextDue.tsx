@@ -6,6 +6,7 @@ import { FormField } from "@/design-system/patterns";
 import { Button, DatePicker, RadioGroup } from "@/design-system/primitives";
 import type { VaccinePart } from "@/domain/vaccines/schedule";
 import { suggestNextVaccine } from "@/domain/vaccines/suggest";
+import { SubmitButton } from "@/features/forms/SubmitButton";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { getMessages } from "@/i18n";
 import type { HealthFormValues } from "./form-state";
@@ -161,10 +162,18 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
             </div>
           </>
         ) : suggestion.kind === "past" ? (
-          line("calendar", {
-            title: s.past.title(formatRecordDate(suggestion.date, suggestion.approximate ? "month" : "day", "short"), suggestion.approximate),
-            text: s.past.text,
-          })
+          <>
+            {line("calendar", {
+              title: s.past.title(formatRecordDate(suggestion.date, suggestion.approximate ? "month" : "day", "short"), suggestion.approximate),
+              text: s.past.text,
+            })}
+            {/* Guarda antes de cambiar de pantalla: así no se pierde lo escrito. Al corregir no se ofrece. */}
+            {recordId ? null : (
+              <SubmitButton name="then_visit" variant="secondary" block pendingLabel={t.saving}>
+                {s.past.book}
+              </SubmitButton>
+            )}
+          </>
         ) : (
           <>
             <Line icon="lightbulb" kicker={suggestion.approximate ? s.kickerApprox : s.kicker} title={date(suggestion.date)} big>

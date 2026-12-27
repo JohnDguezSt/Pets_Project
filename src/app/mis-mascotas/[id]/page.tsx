@@ -10,6 +10,8 @@ import {
 } from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { AddedNotice } from "@/features/animals/AddedNotice";
+import { ConditionsRow } from "@/features/conditions/ConditionsRow";
+import { conditionsSummary } from "@/features/conditions/format";
 import { factsOf } from "@/features/celebrations/model";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { livedText } from "@/features/farewell/lived";
@@ -37,15 +39,18 @@ import { StickyColumn } from "@/features/shell/StickyColumn";
 import { carePet } from "@/features/care/care-pet";
 import { CareRow } from "@/features/care/CareRow";
 import { HabitualVet } from "@/features/vets/HabitualVet";
+import { vaccineAid } from "@/features/health/vaccine-aid";
 import { VetNames } from "@/features/vets/VetField";
 import { vetPets } from "@/features/vets/vet-view";
-import { vaccineAid } from "@/features/health/vaccine-aid";
+import { VisitCards } from "@/features/visits/VisitCards";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
 import { getMyAnimal, getMyPartyId, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { getCareState } from "@/server/care";
+import { listConditions } from "@/server/conditions";
 import { getDocumentUsage, listDocuments } from "@/server/documents";
+import { listMyAppointments } from "@/server/appointments";
 import { listPhotos } from "@/server/gallery";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
@@ -102,7 +107,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, care] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -114,10 +119,13 @@ async function Profile({
     getMyPartyId(user.id),
     listMyVeterinarians(),
     listMyAnimals(),
+    listMyAppointments(),
     getMyTimeZone(user.id).then((zone) => getCareState(id, zone)),
+    listConditions(id),
   ]);
   if (!animal) notFound();
   const pets = vetPets(animals);
+  const visits = allVisits.filter((visit) => visit.animalId === animal.id);
   /** Falleció o fue adoptada: se consulta, pero ya no se registra. */
   const gone = animal.status !== "active";
   const altar = animal.status === "deceased" ? await getAltar(animal.id) : null;
@@ -144,6 +152,8 @@ async function Profile({
     ? treatments.map((item) => (item.status === "active" ? { ...item, status: "finished" as const } : item))
     : treatments;
   const finished = shownTreatments.filter((item) => item.status !== "active");
+  const conditionsLine = conditionsSummary(conditions, animal.alerts);
+  const conditionsRow = <ConditionsRow animal={animal} conditions={conditions} />;
   const active = treatments.filter((item) => item.status === "active").length;
   const documented = new Set(documents.flatMap((item) => item.recordId ?? []));
   const summary = summarize(records, todayIso);
@@ -154,7 +164,7 @@ async function Profile({
 
   /** Lo que conviene preguntar a su veterinario. */
   const careRow = (always?: boolean) =>
-    animal.canEdit && care ? <CareRow animalId={animal.id} name={animal.name} pet={carePet(animal, records)} state={care} today={todayIso} always={always} /> : null;
+    animal.canEdit && care ? <CareRow animalId={animal.id} name={animal.name} pet={carePet(animal, records, conditions)} state={care} today={todayIso} always={always} /> : null;
 
   /** El Historial de un tipo, o un aviso si no hay nada. */
   const history = (kind?: HealthRecord["kind"], shown = kind ? [] : finished) => {
@@ -175,12 +185,14 @@ async function Profile({
       care={
         gone ? null : active > 0 ? (
           <>
+            {animal.canEdit ? conditionsRow : null}
             <SectionTitle>{health.activeTitle(active)}</SectionTitle>
             <ActiveCare treatments={treatments} today={todayIso} />
             {careRow(true)}
           </>
         ) : animal.canEdit ? (
           <>
+            {conditionsRow}
             <AddCare animalId={animal.id} />
             {careRow(true)}
           </>
@@ -260,6 +272,7 @@ async function Profile({
       <StickyColumn className={styles.side}>
         <PetPanel
           animal={animal}
+          conditions={conditionsLine}
           age={age}
           back={
             gone
@@ -274,13 +287,14 @@ async function Profile({
         </h2>
         {tabs(
           <>
+            <VisitCards visits={visits} vets={vets} today={todayIso} />
             <ActiveCare treatments={treatments} today={todayIso} />
             <HealthSummaryCards
               animalId={animal.id}
               summary={summary}
               today={todayIso}
               canEdit={animal.canEdit}
-              hideEmpty={active > 0}
+              hideEmpty={active + visits.length > 0}
               vet={
                 animal.canEdit ? (
                   <>
@@ -290,6 +304,8 @@ async function Profile({
                 ) : null
               }
             />
+            {/* Lo que ya tiene anotado está siempre a la vista, en su panel. */}
+            {animal.canEdit && !conditionsLine ? conditionsRow : null}
             {animal.canEdit ? <FarewellOptions animal={animal} /> : null}
           </>,
         )}
@@ -333,6 +349,7 @@ async function Profile({
           {animal.status === "deceased" ? (
             <Memory
               animal={animal}
+              conditions={conditions}
               altar={altar}
               photos={views}
               notice={notice}
@@ -364,7 +381,8 @@ async function Profile({
                 links: linkOptions({ records, treatments }, ""),
                 placeholders: placeholders,
               }}
-              saved={records.length}
+              vets={vets}
+              saved={records.length + visits.length}
             >
               {profile}
             </RegisterWindow>

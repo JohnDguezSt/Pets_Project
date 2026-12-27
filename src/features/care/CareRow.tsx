@@ -1,4 +1,4 @@
-import { type CarePet, type CareState, hasCareCatalog, knowsLifestyle, suggestCare } from "@/domain/care/suggest";
+import { type CarePet, type CareState, hasCare, knowsLifestyle, suggestCare } from "@/domain/care/suggest";
 import { ArtDot, EntryRow } from "@/features/health/EntryRow";
 import { getMessages } from "@/i18n";
 
@@ -23,14 +23,14 @@ export function CareRow({
   always?: boolean;
 }) {
   const t = getMessages().care;
-  if (!hasCareCatalog(pet.species)) return null;
+  if (!hasCare(pet)) return null;
   const { ask } = suggestCare(pet, state, today);
   const href = `/mis-mascotas/${animalId}/preguntar`;
   if (ask.length > 0) {
     const vaccines = ask.filter(({ item }) => item.kind === "vaccine").length;
     return (
       <EntryRow href={href} lead={<ArtDot icon="circleHelp" />} kicker={t.row.kicker} title={t.row.count(vaccines, ask.length - vaccines)}>
-        {t.row.basis}
+        {pet.conditions.length > 0 ? t.row.basisConditions : t.row.basis}
       </EntryRow>
     );
   }
