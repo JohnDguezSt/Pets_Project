@@ -28,7 +28,6 @@ export function formValuesFrom(animal: AnimalDetail, catalog: SpeciesCatalog, to
     celebrateMonths: asksMonths ? animal.celebrateMonths : undefined,
     breed: animal.breed ?? undefined,
     marks: animal.marks ?? undefined,
-    alerts: animal.alerts ?? undefined,
     microchip: animal.microchip ? formatMicrochip(animal.microchip) : undefined,
   };
 }

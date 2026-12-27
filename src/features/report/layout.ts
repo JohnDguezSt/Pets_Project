@@ -171,19 +171,19 @@ export function layoutReport(data: ReportData, options: ReportOptions, measure: 
   }
   y += factsHeight + GAP;
 
-  /* ---------- Alergias y condiciones: siempre ---------- */
+  /* ---------- Afecciones y antecedentes: siempre ---------- */
   const alertTitle: Style = { font: "title", size: 17 };
   const alertStyle: Style = { font: "text", size: 15 };
-  const paragraphs = (data.alerts ?? t.missing).split(/\s*\n\s*/);
-  // Muchos renglones cortos se juntan para que no ocupen toda la hoja.
-  const alertLines = (paragraphs.length > 8 ? [paragraphs.join(" · ")] : paragraphs).flatMap((text) =>
-    split(text, WIDTH - PAD * 2, alertStyle),
-  );
-  const alertHeight = 26 + lineHeight(alertTitle) + alertLines.length * lineHeight(alertStyle);
-  reserve(alertHeight);
-  put({ type: "box", x: LEFT, y, width: WIDTH, height: alertHeight, radius: 16, color: "#ffe3b8" });
-  write(alertLines, LEFT + PAD, write([t.alerts], LEFT + PAD, y + 13, alertTitle), alertStyle);
-  y += alertHeight + GAP;
+  for (const { title, lines } of data.conditions) {
+    // Muchos renglones cortos se juntan para que no ocupen toda la hoja.
+    const alertLines = (lines.length > 8 ? [lines.join(" · ")] : lines).flatMap((text) => split(text, WIDTH - PAD * 2, alertStyle));
+    const alertHeight = 26 + lineHeight(alertTitle) + alertLines.length * lineHeight(alertStyle);
+    reserve(alertHeight);
+    put({ type: "box", x: LEFT, y, width: WIDTH, height: alertHeight, radius: 16, color: "#ffe3b8" });
+    write(alertLines, LEFT + PAD, write([title], LEFT + PAD, y + 13, alertTitle), alertStyle);
+    y += alertHeight + GAP / 2;
+  }
+  y += GAP / 2;
 
   /* ---------- Tablas ---------- */
   const headStyle: Style = { font: "text", size: 12, color: SOFT };

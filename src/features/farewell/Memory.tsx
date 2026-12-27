@@ -4,10 +4,12 @@ import { Alert, Block, Facts } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { candlesLit, firstAltar, toysFor } from "@/domain/animals/altar";
 import { formatMicrochip } from "@/domain/animals/microchip";
+import { splitAlerts } from "@/domain/conditions/conditions";
 import { lifeYears } from "@/domain/animals/remembrance";
 import { AltarBoard } from "@/features/altar/AltarBoard";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { speciesIcon } from "@/features/animals/species-icon";
+import { conditionLabel } from "@/features/conditions/format";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { PhotoCarousel, PhotoThumb } from "@/features/gallery/Gallery";
 import type { PhotoView } from "@/features/gallery/gallery-context";
@@ -15,6 +17,7 @@ import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import type { Altar } from "@/server/altar";
 import type { AnimalDetail } from "@/server/animals";
+import type { Condition } from "@/server/conditions";
 import styles from "./Memory.module.css";
 import { UndoFarewell } from "./UndoFarewell";
 
@@ -28,6 +31,7 @@ const SHOWN_PHOTOS = 8;
  */
 export function Memory({
   animal,
+  conditions,
   altar,
   photos,
   lived,
@@ -36,6 +40,7 @@ export function Memory({
   tabs,
 }: {
   animal: AnimalDetail;
+  conditions: readonly Condition[];
   altar: Altar | null;
   photos: PhotoView[];
   /** «Vivió 13 años», si se saben las dos fechas. */
@@ -56,7 +61,7 @@ export function Memory({
     { label: t.died, value: date(animal.deceasedOn, animal.deceasedPrecision) },
     { label: t.breed, value: animal.breed },
     { label: profile.marks, value: animal.marks },
-    { label: profile.alerts, value: animal.alerts },
+    { label: getMessages().conditions.title, value: [...conditions.map(conditionLabel), ...splitAlerts(animal.alerts)].join("\n") },
     {
       label: profile.microchip,
       value: animal.microchip ? (

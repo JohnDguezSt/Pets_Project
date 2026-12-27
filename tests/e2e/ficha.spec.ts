@@ -8,7 +8,7 @@ import { correoDePrueba } from "./helpers/correo";
 import { registrarMascota, subirFoto, sinViolaciones } from "./helpers/mascotas";
 
 /*
- * Alergias y ficha en PDF (hito 4, PR D) contra Supabase LOCAL. La vista
+ * Antecedentes y ficha en PDF (hito 4, PR D) contra Supabase LOCAL. La vista
  * previa se dibuja con las mismas posiciones que el PDF, así que su texto es
  * el del PDF. Crean cuentas con correo: corren solo en escritorio.
  */
@@ -49,7 +49,7 @@ async function descargar(page: Page) {
   return { nombre: archivo.suggestedFilename(), bytes: await readFile(await archivo.path()) };
 }
 
-test("alergias en Editar y ficha con lo que se elige", async ({ page }) => {
+test("antecedentes y ficha con lo que se elige", async ({ page }) => {
   // El navegador de pruebas no tiene menú de compartir.
   await page.addInitScript(() => {
     navigator.canShare = () => true;
@@ -65,19 +65,24 @@ test("alergias en Editar y ficha con lo que se elige", async ({ page }) => {
   await page.goto(`/mis-mascotas/${id}?vista=documentos`);
   await page.getByRole("link", { name: /^Ficha para el veterinario/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ficha para el veterinario" })).toBeVisible();
-  await expect(hoja(page)).toContainText("Alergias y condicionesSin registrar");
+  await expect(hoja(page)).toContainText("Afecciones y antecedentesSin registrar");
   await expect(hoja(page)).toContainText("Sin vacunas registradas.");
   await expect(hoja(page)).not.toContainText("Ninguna");
   await sinViolaciones(page);
 
-  // Alergias: se escriben en Editar y se ven en el perfil.
+  // «Agregarlas» lleva a sus antecedentes.
   await page.getByRole("link", { name: "Agregarlas" }).click();
-  await page.getByLabel(/^Alergias y condiciones/).fill("Alergia a la picadura de pulga.\nDisplasia leve de cadera.");
-  await sinViolaciones(page);
-  await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByText("Displasia leve de cadera.").filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Afecciones y antecedentes" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
+  for (const antecedente of [
+    { kind: "allergy", name: "Picadura de pulga", note: "Se rasca" },
+    { kind: "condition", name: "Displasia leve de cadera", suspected: true },
+    { kind: "surgery", name: "Fractura", since_on: "2019-01-01", since_precision: "year" },
+  ]) {
+    const { error } = await supabase.rpc("save_condition", { p_animal_id: id, p_id: null, p_input: antecedente });
+    expect(error).toBeNull();
+  }
   await registrar(supabase, id, "vaccine", "2026-03-12", {
     p_details: { vaccine_name: "Rabia", next_due_on: "2027-03-12", administered_by: "Clínica Patitas" },
   });
@@ -106,7 +111,7 @@ test("alergias en Editar y ficha con lo que se elige", async ({ page }) => {
 
   await page.goto(`/mis-mascotas/${id}/ficha`);
   const texto = hoja(page);
-  for (const parte of ["Displasia leve de cadera.", "18.4 kg", "17.9 kg", "Amoxicilina 250 mg", "Dra. Ruiz", "Clínica Patitas", "Sin documento", "1 de 1"]) {
+  for (const parte of ["Picadura de pulga. Se rasca", "Displasia leve de cadera, sin confirmar", "Ya pasaronFractura, en 2019", "18.4 kg", "17.9 kg", "Amoxicilina 250 mg", "Dra. Ruiz", "Clínica Patitas", "Sin documento", "1 de 1"]) {
     await expect(texto).toContainText(parte);
   }
   await expect(texto).not.toContainText("Parvovirus");
