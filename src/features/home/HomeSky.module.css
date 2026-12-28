@@ -20,46 +20,6 @@
     background-image: linear-gradient(to bottom, var(--color-sky) 15%, var(--color-sky-low));
   }
 
-  .wave {
-    position: absolute;
-    inset: 0;
-    display: none;
-    inline-size: 100%;
-    max-inline-size: none;
-    block-size: 100%;
-  }
-
-  .wave[data-size="phone"] {
-    display: block;
-  }
-
-  .back {
-    stop-color: var(--color-wave-back);
-  }
-
-  .backLow {
-    stop-color: var(--color-wave-back-low);
-  }
-
-  .front {
-    stop-color: var(--color-wave);
-  }
-
-  .frontLow {
-    stop-color: var(--color-wave-low);
-  }
-
-  /* Máscara del grano: solo cuenta su luz. */
-  .fadeStart {
-    stop-color: var(--color-ink-0);
-    stop-opacity: 0;
-  }
-
-  .fadeEnd {
-    stop-color: var(--color-ink-0);
-    stop-opacity: 0.32;
-  }
-
   /* ---------- La escena de cada momento ---------- */
   .light {
     --disc: 3.5rem;
@@ -263,14 +223,6 @@
       --air-height: 22.5rem;
     }
 
-    .wave[data-size="phone"] {
-      display: none;
-    }
-
-    .wave[data-size="tablet"] {
-      display: block;
-    }
-
     .cloud {
       --cloud: 12rem;
       --crossing: calc(var(--pace) * 1.4 * var(--motion-cloud));
@@ -317,14 +269,6 @@
     .sky {
       --wave-height: 32.5rem;
       --air-height: 24rem;
-    }
-
-    .wave[data-size="tablet"] {
-      display: none;
-    }
-
-    .wave[data-size="desktop"] {
-      display: block;
     }
 
     .cloud,

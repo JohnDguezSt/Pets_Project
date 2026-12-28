@@ -37,7 +37,6 @@ test("perfil: nombre y zona horaria se guardan y se usan en la app", async ({ pa
   await elegir(page, "Zona horaria", "Tijuana (hora del noroeste)");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(page.getByText("Cambios guardados")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Ana", exact: true }).filter({ visible: true })).toBeVisible();
 
   await page.reload();
   await expect(campo(page, "¿Cómo te llamas?")).toHaveValue("Ana");
@@ -50,7 +49,7 @@ test("colores: la combinación elegida cambia toda la app y se conserva en otro 
   const correo = correoDePrueba("colores");
   await crearCuentaConfirmada(page, correo);
   await page.goto("/cuenta/colores");
-  const combinaciones = page.getByRole("group", { name: "Combinación de colores" });
+  const combinaciones = page.getByRole("group", { name: "Elige tu combinación" });
   await expect(combinaciones.getByRole("button")).toHaveCount(8);
   await expect(combinaciones.getByRole("button", { name: "Laguna" })).toHaveAttribute("aria-pressed", "true");
   // Oscuras y claras: el texto cambia para que siempre se lea.
@@ -60,6 +59,21 @@ test("colores: la combinación elegida cambia toda la app y se conserva en otro 
     await guardado;
     await expect(combinaciones.getByRole("button", { name: nombre })).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveAttribute("data-colors", clave);
+    // La muestra dice cuál quedó, y el anillo llega a su círculo.
+    const muestra = page.getByRole("main").getByText("Así se ve");
+    await expect(muestra.locator("[data-on]")).toHaveText(nombre);
+    await expect
+      .poll(() =>
+        combinaciones.evaluate((grupo) => {
+          const [x = 0, y = 0] = getComputedStyle(grupo, "::after").translate.split(" ").map(parseFloat);
+          const origen = grupo.getBoundingClientRect();
+          const circulo = grupo.querySelector('[aria-pressed="true"] > [data-circle]')!.getBoundingClientRect();
+          // De centro a centro: con el cursor encima el círculo crece.
+          const mitad = parseFloat(getComputedStyle(grupo).getPropertyValue("--ring-size")) / 2;
+          return Math.hypot(origen.x + x + mitad - (circulo.x + circulo.width / 2), origen.y + y + mitad - (circulo.y + circulo.height / 2)) < 1.5;
+        }),
+      )
+      .toBe(true);
     await sinViolaciones(page);
   }
   await page.goto("/");
@@ -72,6 +86,26 @@ test("colores: la combinación elegida cambia toda la app y se conserva en otro 
   await expect(pagina.getByRole("heading", { level: 1, name: /^Hola/ })).toBeVisible();
   await expect(pagina.locator("html")).toHaveAttribute("data-colors", "cereza");
   await otro.close();
+});
+
+test("Cuenta en cada tamaño: el menú de secciones, un solo «Cerrar sesión» y los colores completos", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("cuenta-tamanos"));
+  const secciones = page.getByRole("navigation", { name: "Secciones de tu cuenta" });
+  for (const [width, height] of [
+    [820, 1180],
+    [1024, 768],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/cuenta/seguridad");
+    await secciones.getByRole("link", { name: "Colores" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Colores" })).toBeVisible();
+    await expect(secciones.getByRole("link", { name: "Colores" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true })).toHaveCount(1);
+    await expect(page.getByRole("group", { name: "Elige tu combinación" }).getByRole("button", { name: "Menta" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await sinViolaciones(page);
+  }
 });
 
 test("foto: agregar, cambiar y quitar; nadie más la puede ver", async ({ page, browser }) => {

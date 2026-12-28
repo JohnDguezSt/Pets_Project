@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Wave, type WaveShape } from "@/features/shell/Wave";
 import type { Sky } from "./sky";
 import styles from "./HomeSky.module.css";
 
@@ -28,7 +29,7 @@ const waves = [
     back: "M0 330C80 340 160 310 240 270C420 180 640 210 860 262S1240 300 1440 200V432C1240 486 1040 420 800 440S440 480 240 440C160 424 80 440 0 470Z",
     front: "M0 380C80 386 150 366 240 330C440 250 660 280 880 316S1260 346 1440 270V416C1240 470 1040 404 800 424S440 464 240 424C160 408 80 424 0 452Z",
   },
-] as const;
+] as const satisfies readonly WaveShape[];
 
 const cloud = "M20 70C4 70 0 52 14 46C10 26 36 16 50 28C60 4 104 2 112 28C130 14 156 24 154 44C176 42 190 56 178 70Z";
 
@@ -92,34 +93,7 @@ export function HomeSky({ at }: { at?: Sky }) {
           <path d="M4 20q8-9 14 0q6-9 14 0M36 8q6-7 11 0q5-7 11 0M56 30q5-6 9 0q4-6 9 0" />
         </svg>
       </div>
-      {waves.map(({ size, width, height, back, front }) => {
-        const key = `${id}${size}`;
-        return (
-          <svg key={size} data-size={size} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className={styles.wave} focusable="false">
-            <defs>
-              {(["back", "front"] as const).map((layer) => (
-                <linearGradient key={layer} id={`${key}${layer}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop className={styles[layer]} />
-                  <stop offset="1" className={styles[`${layer}Low`]} />
-                </linearGradient>
-              ))}
-              <linearGradient id={`${key}fade`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0.25" className={styles.fadeStart} />
-                <stop offset="1" className={styles.fadeEnd} />
-              </linearGradient>
-              <mask id={`${key}shade`}>
-                <path d={front} fill={`url(#${key}fade)`} />
-              </mask>
-              <pattern id={`${key}grain`} width="96" height="96" patternUnits="userSpaceOnUse">
-                <image href="/texturas/grano.png" width="96" height="96" />
-              </pattern>
-            </defs>
-            <path d={back} fill={`url(#${key}back)`} />
-            <path d={front} fill={`url(#${key}front)`} />
-            <path d={front} fill={`url(#${key}grain)`} mask={`url(#${key}shade)`} />
-          </svg>
-        );
-      })}
+      <Wave shapes={waves} />
     </div>
   );
 }

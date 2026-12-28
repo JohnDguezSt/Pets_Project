@@ -331,8 +331,10 @@ export const esMX = {
       twoStepHint: "Un código extra al entrar, para que solo tú puedas abrir tu cuenta.",
     },
     colors: {
-      title: "Combinación de colores",
-      text: "Cambia el menú, los contenedores y el acento de toda la app. La verás igual en todos tus dispositivos.",
+      title: "Elige tu combinación",
+      text: "Cambia en todos tus dispositivos.",
+      preview: "Así se ve",
+      next: "Lo que sigue",
       names: {
         laguna: "Laguna",
         uva: "Uva",
