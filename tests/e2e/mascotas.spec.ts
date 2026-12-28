@@ -101,6 +101,11 @@ test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opci
 
   await expect(page).toHaveURL(/\/listo\?aviso=alta$/);
   await page.goto("/mis-mascotas");
+  // Nació en este mes: su festejo se abre solo, un momento después de cargar, y tapa la página.
+  const fiesta = page.getByRole("dialog", { name: "¡Es el mes de Toto!" });
+  await expect(fiesta).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(fiesta).toBeHidden();
   const lista = page.getByRole("list", { name: "Tus animales" });
   await expect(lista).toContainText("Unos 2 años");
   await page.getByRole("button", { name: "Lista" }).click();
