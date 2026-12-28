@@ -1,5 +1,5 @@
 import { type DatePrecision, daysBetween } from "@/domain/animals/age";
-import { type VaccineRule, vaccineSchedule } from "./schedule";
+import { type VaccinePart, vaccineParts, type VaccineRule, vaccineSchedule } from "./schedule";
 
 /** Lo que se necesita saber del animal para sugerir una fecha. */
 export type VaccinePet = {
@@ -8,13 +8,15 @@ export type VaccinePet = {
   birthDate: string | null;
   birthPrecision: DatePrecision | null;
   /** Sus vacunas vigentes. */
-  applied: readonly { id: string; name: string; on: string }[];
+  applied: readonly { id: string; name: string; on: string; parts?: readonly VaccinePart[] | null }[];
 };
 
 export type VaccineAnswers = {
   name: string;
   /** Cuándo se la pusieron, con lo que se sepa: AAAA-MM-DD, AAAA-MM o AAAA. */
   applied: string;
+  /** Qué incluye, si es combinada y se sabe. */
+  parts?: readonly VaccinePart[];
   /** Respuesta a «¿Es la primera?». */
   first?: boolean;
   /** Años entre refuerzos que eligió. */
@@ -69,6 +71,32 @@ export function findVaccineRule(species: string, name: string): VaccineRule | nu
   return vaccineSchedule[species]?.find((rule) => rule.match.test(text)) ?? null;
 }
 
+/** ¿Esa dosis cuenta para esta vacuna? También si venía dentro de una combinada. */
+export const covers = (rule: VaccineRule, dose: { name: string; parts?: readonly VaccinePart[] | null }) =>
+  rule.match.test(fold(dose.name)) || partsAs(dose.parts).some((name) => rule.names.includes(name));
+
+/** Las vacunas sueltas a las que equivale lo que incluye. */
+export const partsAs = (parts: readonly VaccinePart[] | null | undefined): string[] =>
+  (parts ?? []).flatMap((part) => {
+    const { as } = vaccineParts[part] as { as?: string };
+    return as ? [as] : [];
+  });
+
+/** «Moquillo, parvovirus y leptospirosis». */
+export const listParts = (parts: readonly VaccinePart[]): string => {
+  const text = new Intl.ListFormat("es-MX", { type: "conjunction" }).format(parts.map((part) => vaccineParts[part].label.toLocaleLowerCase("es-MX")));
+  return text.charAt(0).toLocaleUpperCase("es-MX") + text.slice(1);
+};
+
+/** La frecuencia de una combinada depende de lo que incluye: manda lo que va cada año. */
+function withParts(rule: VaccineRule, parts: readonly VaccinePart[] = []): VaccineRule {
+  if (!rule.parts || parts.length === 0) return rule;
+  const yearly = parts.filter((part) => "yearly" in vaccineParts[part]);
+  return yearly.length > 0
+    ? { ...rule, every: 1, options: undefined, note: `Va cada año por lo que incluye: ${listParts(yearly).toLocaleLowerCase("es-MX")}.` }
+    : { ...rule, every: 3, options: [1, 3], note: "En Latinoamérica la etiqueta suele pedirla más seguido." };
+}
+
 /** Edad en días al aplicarla; null si no se sabe lo bastante. Con solo el año, basta para saber que ya no es una cría. */
 function ageInDays({ birthDate, birthPrecision }: VaccinePet, on: string): number | null {
   if (!birthDate || !birthPrecision) return null;
@@ -85,18 +113,19 @@ function ageInDays({ birthDate, birthPrecision }: VaccinePet, on: string): numbe
 export function suggestNextVaccine(pet: VaccinePet, answers: VaccineAnswers, today: string, ignore?: string): VaccineSuggestion {
   const text = fold(answers.name);
   if (text.length < 3) return { kind: "none" };
-  const rule = findVaccineRule(pet.species, text);
-  if (!rule) {
+  const found = findVaccineRule(pet.species, text);
+  if (!found) {
     // «Tri»: todavía se está escribiendo una que sí está en la lista.
     const typing = vaccineSchedule[pet.species]?.some(({ names }) => names.some((name) => fold(name).startsWith(text)));
     return { kind: typing ? "none" : "unknown" };
   }
+  const rule = withParts(found, answers.parts);
   if (/^\d{4}$/.test(answers.applied)) return { kind: "needsMonth", rule };
   if (!/^\d{4}-\d{2}(-\d{2})?$/.test(answers.applied)) return { kind: "needsDate", rule };
 
   const approximate = answers.applied.length === 7;
   const on = approximate ? `${answers.applied}-01` : answers.applied;
-  const others = pet.applied.filter((dose) => dose.id !== ignore && rule.match.test(fold(dose.name))).map((dose) => dose.on);
+  const others = pet.applied.filter((dose) => dose.id !== ignore && covers(found, dose)).map((dose) => dose.on);
   const newer = others.filter((dose) => dose > on).sort().at(-1);
   if (newer) return { kind: "superseded", rule, by: newer };
   const previous = others.filter((dose) => dose < on).sort().at(-1);

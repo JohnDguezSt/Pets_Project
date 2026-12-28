@@ -1,11 +1,12 @@
 import { type DatePrecision, daysBetween } from "@/domain/animals/age";
-import { findVaccineRule, fold, shift } from "@/domain/vaccines/suggest";
+import type { VaccinePart } from "@/domain/vaccines/schedule";
+import { covers, findVaccineRule, fold, partsAs, shift } from "@/domain/vaccines/suggest";
 import { type CareFacts, type CareItem, careCatalog, type DogSize, lifestyle, sizeOfBreed, type Trait } from "./catalog";
 import { type CareCondition, conditionItems } from "./conditions";
 
 export type CareAnswer = "ask" | "done" | "declined";
 
-type Dose = { name: string; on: string; precision: DatePrecision };
+type Dose = { id: string; name: string; on: string; precision: DatePrecision; /** Qué incluye, si es combinada y se sabe. */ parts?: readonly VaccinePart[] | null };
 
 export type CarePet = {
   /** `taxa.slug`. */
@@ -29,10 +30,10 @@ export type CareState = {
 };
 
 export type CareLists = {
-  ask: { item: CareItem; why: string; saved: boolean }[];
+  ask: { item: CareItem; why: string; saved: boolean; /** Quizá ya venía en esta combinada: no se ha dicho qué incluye. */ maybeIn?: Dose }[];
   /** Todavía no tiene la edad. */
   later: { item: CareItem; on: string }[];
-  settled: { item: CareItem; how: "recorded" | "done" | "declined"; /** La última anotada. */ dose?: Dose }[];
+  settled: { item: CareItem; how: "recorded" | "done" | "declined"; /** La última anotada. */ dose?: Dose; /** Venía dentro de esa combinada. */ within?: boolean }[];
 };
 
 /**
@@ -70,6 +71,7 @@ export const knowsLifestyle = (species: string, traits: readonly Trait[]) =>
 /** Qué preguntar al veterinario, qué viene después y qué ya quedó. No diagnostica ni decide. */
 export function suggestCare(pet: CarePet, state: CareState, today: string): CareLists {
   const breed = fold(pet.breed ?? "");
+  const lastCombined = pet.applied.find(({ name }) => findVaccineRule(pet.species, name)?.parts);
   const facts: CareFacts = {
     days: ageInDays(pet, today),
     years: yearsOn(pet, today),
@@ -78,6 +80,7 @@ export function suggestCare(pet: CarePet, state: CareState, today: string): Care
     female: pet.female,
     notSterilized: pet.notSterilized,
     has: (trait) => state.traits.includes(trait),
+    combined: lastCombined ? (lastCombined.parts?.length ? "known" : "unknown") : null,
   };
   const lists: CareLists = { ask: [], later: [], settled: [] };
 
@@ -88,11 +91,10 @@ export function suggestCare(pet: CarePet, state: CareState, today: string): Care
 
   for (const item of [...own, ...general]) {
     if (item.kind === "vaccine") {
-      const dose = pet.applied.find(
-        ({ name }) => findVaccineRule(pet.species, name)?.names.includes(item.rule) || item.also?.test(fold(name)),
-      );
+      const rule = findVaccineRule(pet.species, item.rule)!;
+      const dose = pet.applied.find((applied) => covers(rule, applied) || item.also?.test(fold(applied.name)));
       if (dose) {
-        lists.settled.push({ item, how: "recorded", dose });
+        lists.settled.push({ item, how: "recorded", dose, within: partsAs(dose.parts).includes(item.rule) });
         continue;
       }
     }
@@ -106,7 +108,13 @@ export function suggestCare(pet: CarePet, state: CareState, today: string): Care
     } else if (item.kind === "vaccine" && facts.days !== null && facts.days < item.fromDays) {
       lists.later.push({ item, on: shift(today, { days: item.fromDays - facts.days }) });
     } else {
-      lists.ask.push({ item, why: item.why(facts), saved: given?.answer === "ask" });
+      const canCome = item.kind === "vaccine" && lastCombined && partsAs(findVaccineRule(pet.species, lastCombined.name)?.parts).includes(item.rule);
+      lists.ask.push({
+        item,
+        why: item.why(facts),
+        saved: given?.answer === "ask",
+        ...(canCome && facts.combined === "unknown" ? { maybeIn: lastCombined } : {}),
+      });
     }
   }
   return lists;

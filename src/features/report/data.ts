@@ -1,5 +1,6 @@
 import { ageFrom, type CivilDate, parseCivilDate, toIsoDate } from "@/domain/animals/age";
 import { formatMicrochip } from "@/domain/animals/microchip";
+import { listParts } from "@/domain/vaccines/suggest";
 import { formatAge } from "@/features/animals/format-age";
 import { initialOf } from "@/features/animals/species-icon";
 import { type ConditionGroup, conditionGroups } from "@/features/conditions/format";
@@ -93,7 +94,7 @@ export function reportData({
       record.vaccine
         ? [
             [
-              record.vaccine.name,
+              record.vaccine.parts ? t.vaccineWith(record.vaccine.name, listParts(record.vaccine.parts)) : record.vaccine.name,
               date(record),
               nextDueText(record.vaccine) ?? missing,
               record.vaccine.administeredBy ?? missing,

@@ -1,3 +1,4 @@
+import { partsAs } from "@/domain/vaccines/suggest";
 import type { HealthRecord } from "@/server/health";
 
 export type HealthSummary = {
@@ -56,13 +57,16 @@ export function summarize(
  * reciente a lo más antiguo.
  */
 export function upcomingVaccines(records: readonly HealthRecord[], today: string): HealthRecord[] {
-  const latest = new Map<string, HealthRecord>();
+  const seen = new Set<string>();
+  const latest: HealthRecord[] = [];
   for (const record of records) {
     if (record.status !== "active" || !record.vaccine) continue;
-    const key = `${record.animalId}:${vaccineKey(record.vaccine.name)}`;
-    if (!latest.has(key)) latest.set(key, record);
+    const key = (name: string) => `${record.animalId}:${vaccineKey(name)}`;
+    if (!seen.has(key(record.vaccine.name))) latest.push(record);
+    // Una combinada también reemplaza la fecha de las sueltas que incluye.
+    for (const name of [record.vaccine.name, ...partsAs(record.vaccine.parts)]) seen.add(key(name));
   }
-  return [...latest.values()]
+  return latest
     .filter((record) => record.vaccine!.nextDueOn !== null && record.vaccine!.nextDueOn >= today)
     .sort((a, b) => a.vaccine!.nextDueOn!.localeCompare(b.vaccine!.nextDueOn!));
 }
