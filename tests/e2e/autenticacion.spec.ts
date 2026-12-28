@@ -43,6 +43,14 @@ test.describe("cuenta", () => {
     await expect(page).toHaveURL(/\/entrar\?siguiente=%2Fmis-mascotas$/);
     await entrar(page, correo, CONTRASENA);
     await expect(page).toHaveURL(/\/mis-mascotas$/);
+
+    // También si se envía antes de que llegue el campo con el destino.
+    await cerrarSesion(page);
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto("/mis-mascotas");
+    await page.locator('input[name="siguiente"]').evaluate((campo) => campo.remove());
+    await entrar(page, correo, CONTRASENA);
+    await expect(page).toHaveURL(/\/mis-mascotas$/);
   });
 
   test("la zona horaria del navegador se guarda en la cuenta", async ({ page }) => {

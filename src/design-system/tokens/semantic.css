@@ -49,7 +49,6 @@
     --color-row: var(--color-ink-50); /* renglones sobre tarjeta blanca */
     --color-row-dashed: var(--color-ink-400);
     --color-block-line: var(--color-ink-150);
-    --color-late-group: var(--theme-accent-soft);
 
     /*
      * Maqueta limpia (28 dic 2026): fondo neutro, una colina y UN acento. El
@@ -93,6 +92,13 @@
     --texture-grain-size: 6rem;
     --color-sun: var(--theme-sun);
     --color-moon: color-mix(in srgb, var(--theme-sun) 45%, var(--color-ink-0));
+
+    /* «Lo que sigue»: el tono de la combinación en toda la tarjeta, para que se distinga del fondo */
+    --gradient-next: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-hill) 42%, var(--color-surface-card)),
+      color-mix(in srgb, var(--color-hill) 62%, var(--color-surface-card)) 100%
+    );
     --color-grain: color-mix(in srgb, var(--color-hill) 55%, var(--theme-menu));
     --opacity-grain: 0.42;
     --gradient-grain: radial-gradient(130% 120% at 32% 12%, transparent 42%, #000 100%);

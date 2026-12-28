@@ -6,7 +6,7 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import { Button, Popover } from "@/design-system/primitives";
 import { Sheet } from "@/features/documents/Sheet";
-import { formatDayMonth, formatTime } from "@/features/treatments/format";
+import { formatTime } from "@/features/treatments/format";
 import { mapHref, telHref } from "@/features/vets/vet-view";
 import { useVisitWindow } from "@/features/visits/useVisitWindow";
 import { boosterHref, vetOf, visitHref } from "@/features/visits/visit-view";
@@ -14,7 +14,7 @@ import { getMessages } from "@/i18n";
 import { correctDose, type DoseResult, endTreatment, markDose, type ReminderAction, setReminder } from "./actions";
 import { DoseSheet, type Sheet as DoseSheetState } from "./DoseSheet";
 import type { TodayDose } from "./model";
-import { type DoseReminder, isPassedVisit, type Reminder, reminderMeta, type RemindersData, SNOOZE, snoozeDoseUntil, snoozeVaccineDay, type VaccineReminder, type VisitReminder } from "./reminders";
+import { type DoseReminder, type Reminder, reminderMeta, type RemindersData, SNOOZE, snoozeDoseUntil, snoozeVaccineDay, type VaccineReminder, type VisitReminder } from "./reminders";
 import { zonedToUtc } from "./zoned";
 import styles from "./Reminders.module.css";
 
@@ -406,29 +406,5 @@ function Undo({ run, onDone }: { run: () => Promise<{ error: string | null }>; o
     <button type="button" className={styles.undo} disabled={pending} onClick={() => start(async () => onDone((await run()).error))}>
       {getMessages().agenda.undo}
     </button>
-  );
-}
-
-/** Cuándo toca, en pocas palabras: siempre a la vista. */
-export function DueChip({ item, today }: { item: Reminder; today: string }) {
-  const t = getMessages().agenda.chip;
-  if (item.snoozed)
-    return (
-      <span className={styles.chip} data-tone="snoozed">
-        {t.snoozed(item.snoozed.date === today ? formatTime(item.snoozed.time) : formatDayMonth(item.snoozed.date))}
-      </span>
-    );
-  if (isPassedVisit(item)) return <span className={styles.chip}>{t.passed}</span>;
-  if (item.days < 0) return <span className={styles.chip} data-tone="late">{t.late(-item.days)}</span>;
-  if (item.days === 0)
-    return (
-      <span className={styles.chip} data-tone={item.kind === "dose" && item.late ? "late" : "today"}>
-        {item.kind === "dose" && item.late ? t.now : t.today}
-      </span>
-    );
-  return (
-    <span className={styles.chip} data-tone={item.days > 7 ? "later" : "soon"}>
-      {item.days === 1 ? t.tomorrow : t.inDays(item.days)}
-    </span>
   );
 }

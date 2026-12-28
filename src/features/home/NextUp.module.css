@@ -5,7 +5,7 @@
     padding: var(--space-5);
     border-radius: var(--radius-next);
     background-color: var(--color-surface-card);
-    background-image: var(--gradient-surface);
+    background-image: var(--next-surface, var(--gradient-next));
     transition: opacity var(--motion-card-out) var(--easing-exit);
   }
 
@@ -147,7 +147,7 @@
     block-size: var(--size-12);
     border: var(--border-width-thick) dashed var(--color-text-secondary);
     border-radius: var(--radius-pill);
-    background-color: var(--color-hill-soft);
+    background-color: var(--next-icon, var(--color-surface-card));
   }
 
   .bigSkeleton {

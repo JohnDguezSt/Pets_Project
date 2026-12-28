@@ -128,8 +128,10 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
               label: t.community,
               content: (
                 <CommunityButton className={navLink} label={`${t.community}, ${t.soon.toLowerCase()}`}>
-                  <Icon name="users" />
-                  <span className={styles.tabSoon}>{t.soon}</span>
+                  <span className={styles.tabSoon}>
+                    <Icon name="users" />
+                    {t.soon}
+                  </span>
                 </CommunityButton>
               ),
             },
