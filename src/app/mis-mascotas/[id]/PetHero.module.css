@@ -12,7 +12,7 @@
     aspect-ratio: 0.9;
     inline-size: 100%;
     min-block-size: 20rem;
-    max-block-size: max(20rem, 60dvh);
+    max-block-size: max(20rem, 60svh);
     background-color: var(--color-hill-soft);
     isolation: isolate;
   }
@@ -112,7 +112,8 @@
   /* Celular: de orilla a orilla y desde arriba, si no hay un aviso antes. */
   @media (width < 43.75rem) {
     .hero {
-      inline-size: auto;
+      /* El ancho va escrito: con `auto`, una pantalla baja lo encoge para guardar la proporción. */
+      inline-size: calc(100% + 2 * var(--space-4));
       border-start-start-radius: 0;
       border-start-end-radius: 0;
       margin-inline: calc(-1 * var(--space-4));

@@ -33,7 +33,7 @@
     color: var(--color-future-text);
   }
 
-  /* ---------- Pestañas: tarjetas chicas con icono y nombre ---------- */
+  /* ---------- Pestañas: tarjetas chicas con icono y nombre; la elegida, como globo de diálogo ---------- */
   .sections {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -48,13 +48,15 @@
   }
 
   .tab {
+    --icon-size: 1.625rem;
+
     position: relative;
     display: grid;
     flex: 1 1 auto;
     gap: var(--space-1-5);
     justify-items: center;
     min-inline-size: 0;
-    padding: var(--space-2-5) var(--space-1);
+    padding: var(--space-3) var(--space-1);
     border: 0;
     border-radius: 1.375rem;
     background: none;
@@ -84,31 +86,34 @@
     inset-block: 0;
     inset-inline-start: 0;
     z-index: var(--layer-behind);
-    inline-size: var(--tab-size, 0);
+    inline-size: var(--tab-size, 0%);
     border-radius: 1.375rem;
     background-color: var(--color-hill-soft);
     content: "";
     pointer-events: none;
-    translate: var(--tab-x, 0);
+    translate: var(--tab-x, 0%);
     transition:
       translate var(--motion-indicator) var(--easing-standard),
       inline-size var(--motion-indicator) var(--easing-standard);
   }
 
-  /* Lugar del icono: de línea o 3D. */
-  .tabArt {
-    display: grid;
-    place-items: center;
-    inline-size: var(--size-11);
-    block-size: var(--size-11);
-    border: var(--border-width-thick) dashed var(--color-placeholder-line);
-    border-radius: 1rem;
+  /* El pico del globo: asoma debajo de la elegida, hacia su contenido, y se desliza con ella. */
+  .tabs::before {
+    position: absolute;
+    inset-block-end: -0.375rem;
+    inset-inline-start: -0.625rem;
+    z-index: var(--layer-behind);
+    inline-size: min(1.25rem, var(--tab-size, 0%));
+    block-size: 1.25rem;
+    border-end-end-radius: 0.25rem;
+    background-color: var(--color-hill-soft);
+    content: "";
+    pointer-events: none;
+    rotate: 45deg;
+    translate: calc(var(--tab-x, 0%) + var(--tab-size, 0%) / 2);
+    transition: translate var(--motion-indicator) var(--easing-standard);
   }
 
-  .tab[aria-selected="true"] .tabArt {
-    border-color: var(--color-text-primary);
-    background-color: var(--color-surface-card);
-  }
 
   @media (hover: hover) {
     .tab:hover::before {

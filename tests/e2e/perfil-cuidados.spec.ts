@@ -58,6 +58,14 @@ test("una toma atrasada avisa en el perfil, y al marcarla sigue lo demás", asyn
   await expect(page.getByText("Giardia")).toHaveCount(0);
   await sinViolaciones(page);
 
+  // En el teléfono la foto va de orilla a orilla, también en pantallas bajas (con las barras del navegador).
+  for (const [width, height] of [[360, 560], [411, 711], [430, 932], [690, 600]] as const) {
+    await page.setViewportSize({ width, height });
+    const foto = page.getByRole("heading", { level: 1, name: "Thor" }).locator("xpath=../..");
+    await expect.poll(async () => (await foto.boundingBox())!).toMatchObject({ x: 0, width });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+
   await page.setViewportSize(TELEFONO);
   await expect(sigue(page)).toBeInViewport();
   await sigue(page).getByRole("button", { name: "Marcar como dada" }).click();
@@ -82,4 +90,25 @@ test("sin nada pendiente, dice que está al día y ofrece agregar", async ({ pag
   await vacuna(thor, "Múltiple", dentroDe(360), -5, ["distemper"]);
   await page.reload();
   await expect(page.getByRole("main")).not.toContainText("Moquillo");
+});
+
+test("al cambiar de pestaña, el menú queda encima de lo que entra y sale", async ({ page }) => {
+  const { thor } = await preparar(page, "perfil-menu");
+  // Se anota la capa del menú en cuanto el navegador arma el cambio.
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (...args) => {
+      const transition = start(...args);
+      void transition.ready.then(() => {
+        document.documentElement.dataset.menuLayer = getComputedStyle(document.documentElement, "::view-transition-group(menu)").zIndex;
+      });
+      return transition;
+    };
+  });
+  await page.setViewportSize(TELEFONO);
+  await page.goto(`/mis-mascotas/${thor}`);
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => delete document.documentElement.dataset.menuLayer);
+  await page.getByRole("tab", { name: "Salud" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-menu-layer", /^[1-9]\d*$/);
 });

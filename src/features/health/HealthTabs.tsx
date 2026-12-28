@@ -20,15 +20,15 @@ const FILTERS: readonly { value: HistoryFilter; icon?: IconName }[] = [
 export type View = "summary" | "health" | "photos" | "documents";
 
 const ALL_VIEWS: readonly View[] = ["summary", "health", "photos", "documents"];
-/** El lugar de su icono: hoy de línea; cabe igual una imagen 3D. */
+/** De línea, sin versión 3D (28 dic 2026). */
 const ICONS: Record<View, IconName> = { summary: "mosaic", health: "heart", photos: "images", documents: "fileText" };
 const SLUG: Record<View, string | null> = { summary: null, health: "salud", photos: "fotos", documents: "documentos" };
 
 /**
  * Resumen / Salud / Fotos / Documentos dentro del perfil: cambian el contenido
  * ahí mismo, sin ir a otra página. Son tarjetas chicas con icono y nombre
- * (maqueta limpia, 28 dic 2026); el tono suave de la elegida se desliza de una
- * a otra. Para quien usa teclado son pestañas ARIA con flechas; la vista se
+ * (maqueta limpia, 28 dic 2026); el tono suave de la elegida, con su pico, se
+ * desliza de una a otra. Para quien usa teclado son pestañas ARIA con flechas; la vista se
  * guarda en la dirección (?vista=salud|fotos|documentos) para que «volver»
  * regrese a ella.
  */
@@ -132,9 +132,7 @@ export function HealthTabs({
       onClick={() => choose(value)}
       onKeyDown={onKeyDown}
     >
-      <span className={styles.tabArt} aria-hidden="true">
-        <Icon name={ICONS[value]} />
-      </span>
+      <Icon name={ICONS[value]} />
       {label}
     </button>
   );
