@@ -19,7 +19,6 @@ export function DocumentCard({
   return (
     <EntryRow
       onClick={onOpen}
-      compact
       fresh={fresh}
       lead={
         <span className={styles.sheetIcon} aria-hidden="true">

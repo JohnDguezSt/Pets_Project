@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 import { Alert, appear, Loading, Skeleton } from "@/design-system/patterns";
@@ -9,10 +10,11 @@ import {
   toIsoDate,
 } from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
+import { SHOW_HOUSE_AD } from "@/features/ads/campaigns";
+import { loadReminders } from "@/features/agenda/load";
 import { AddedNotice } from "@/features/animals/AddedNotice";
 import { visitQuestions } from "@/features/care/visit-questions";
 import { ConditionsRow } from "@/features/conditions/ConditionsRow";
-import { conditionsSummary } from "@/features/conditions/format";
 import { factsOf } from "@/features/celebrations/model";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { livedText } from "@/features/farewell/lived";
@@ -35,6 +37,13 @@ import { DocumentsTab } from "@/features/documents/DocumentsTab";
 import { linkOptions } from "@/features/documents/links";
 import { documentView, documentViews, placeholderTitles } from "@/features/documents/views";
 import { formatAge } from "@/features/animals/format-age";
+import { PetReminders } from "@/features/home/AfterList";
+import { NextEmpty, NextLoading } from "@/features/home/NextEmpty";
+import { nextUp } from "@/features/home/next-up";
+import { NextUp } from "@/features/home/NextUp";
+import { loadRecentCare } from "@/features/home/recent";
+import { SideAd } from "@/features/home/SideAd";
+import { RegisterButton } from "@/features/register/RegisterActions";
 import { AppShell } from "@/features/shell/AppShell";
 import { StickyColumn } from "@/features/shell/StickyColumn";
 import { carePet } from "@/features/care/care-pet";
@@ -43,7 +52,6 @@ import { HabitualVet } from "@/features/vets/HabitualVet";
 import { vaccineAid } from "@/features/health/vaccine-aid";
 import { VetNames } from "@/features/vets/VetField";
 import { vetPets } from "@/features/vets/vet-view";
-import { VisitCards } from "@/features/visits/VisitCards";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
 import { getMyAnimal, getMyPartyId, getMyTimeZone, listMyAnimals } from "@/server/animals";
@@ -57,21 +65,34 @@ import { type HealthRecord, listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
 import { listMyVeterinarians } from "@/server/veterinarians";
 import styles from "./page.module.css";
-import { PetPanel, PetPanelLoading } from "./PetPanel";
+import { PetFacts } from "./PetFacts";
+import { PetHero, PetHeroLoading } from "./PetHero";
 
 const t = getMessages().animalProfile;
+const home = getMessages().home.next;
 const health = getMessages().health;
 const saved = health.saved;
 const documentTexts = getMessages().documents;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
 
-/** Perfil básico de un animal (M-03). */
+/** Lo que viene, en el Resumen; con más, el resto está en la Agenda. */
+const ROWS = 5;
+
+/** El perfil de una mascota (maqueta limpia, 28 dic 2026). */
 export default function AnimalProfilePage(
   props: PageProps<"/mis-mascotas/[id]">,
 ) {
   return (
-    <AppShell current="pets" tabBar>
+    <AppShell
+      current="pets"
+      tabBar
+      sideNote={
+        <Suspense>
+          <ProfileSideAd params={props.params} />
+        </Suspense>
+      }
+    >
       <Suspense fallback={<ProfileLoading />}>
         <Profile {...props} />
       </Suspense>
@@ -79,15 +100,27 @@ export default function AnimalProfilePage(
   );
 }
 
+/** El anuncio, debajo del menú si cabe; nunca con quien ya no está. */
+async function ProfileSideAd({ params }: Pick<PageProps<"/mis-mascotas/[id]">, "params">) {
+  const { id } = await params;
+  await requireUser(`/mis-mascotas/${id}`);
+  return (await getMyAnimal(id))?.status === "active" ? <SideAd slot="petProfile" /> : null;
+}
+
 /** El perfil mientras llegan los datos. */
 function ProfileLoading() {
   return (
     <Loading label={getMessages().ui.loadingProfile} className={styles.profile}>
-      <PetPanelLoading />
-      <div className={styles.foldLoading}>
-        <Skeleton onCard className={styles.rowLoading} />
-        <Skeleton onCard className={styles.rowLoading} />
+      <PetHeroLoading />
+      <div className={styles.content}>
+        <NextLoading />
+        <div className={styles.tabs}>
+          <Skeleton className={styles.tabsLoading} />
+          <Skeleton className={styles.rowLoading} />
+          <Skeleton className={styles.rowLoading} />
+        </div>
       </div>
+      {SHOW_HOUSE_AD ? <Skeleton className={`${styles.ad} ${styles.rowLoading}`} /> : null}
     </Loading>
   );
 }
@@ -108,7 +141,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -123,6 +156,7 @@ async function Profile({
     listMyAppointments(),
     getMyTimeZone(user.id).then((zone) => getCareState(id, zone)),
     listConditions(id),
+    loadReminders(user.id),
   ]);
   if (!animal) notFound();
   const pets = vetPets(animals);
@@ -153,15 +187,21 @@ async function Profile({
     ? treatments.map((item) => (item.status === "active" ? { ...item, status: "finished" as const } : item))
     : treatments;
   const finished = shownTreatments.filter((item) => item.status !== "active");
-  const conditionsLine = conditionsSummary(conditions, animal.alerts);
   const conditionsRow = <ConditionsRow animal={animal} conditions={conditions} />;
   const active = treatments.filter((item) => item.status === "active").length;
   const documented = new Set(documents.flatMap((item) => item.recordId ?? []));
-  const summary = summarize(records, todayIso);
+  const summary = summarize(records);
   const { lastWeight } = summary;
   const age = animal.birthDatePrecision
     ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today), { short: true })
     : null;
+
+  // Los mismos avisos de Inicio y la Agenda, solo los suyos: también lo atrasado.
+  const own = { ...reminders, reminders: reminders.reminders.filter((item) => item.animalId === animal.id) };
+  const { next, after } = nextUp(own.reminders);
+  const [last] =
+    gone || next ? [] : await loadRecentCare({ timeZone, today: todayIso, animals: [animal], limit: 1, animalId: animal.id });
+  const registerAnimals = [{ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }];
 
   /** Lo que conviene preguntar a su veterinario. */
   const careRow = (always?: boolean) =>
@@ -182,7 +222,6 @@ async function Profile({
     <HealthTabs
       initial={initialView(query.vista)}
       arrival={`${String(query.vista)}:${String(query.foto)}:${String(query.documento)}`}
-      action={animal.canEdit ? <RegisterMenu animalId={animal.id} compact /> : undefined}
       care={
         gone ? null : active > 0 ? (
           <>
@@ -245,7 +284,6 @@ async function Profile({
           <p className={styles.note}>{health.history.emptyReadOnly}</p>
         )
       }
-      ad={gone ? null : <AdSlot slot="petProfile" today={todayIso} slim />}
     />
   );
 
@@ -267,14 +305,13 @@ async function Profile({
     {gone ? (
       <div className={styles.archived}>
         <span>{getMessages().farewell.past.profileNotice(animal.name, themOf(animal))}</span>
-        {animal.isTutor ? <RestoreButton animalId={animal.id} name={animal.name} size="sm" /> : null}
+        {animal.isTutor ? <RestoreButton variant="neutral" animalId={animal.id} name={animal.name} size="sm" /> : null}
       </div>
     ) : null}
     <div className={`${styles.profile} ${appear}`}>
       <StickyColumn className={styles.side}>
-        <PetPanel
+        <PetHero
           animal={animal}
-          conditions={conditionsLine}
           age={age}
           back={
             gone
@@ -282,36 +319,68 @@ async function Profile({
               : { href: "/mis-mascotas", label: t.back }
           }
         />
+        <PetFacts animal={animal} />
       </StickyColumn>
-      <section aria-labelledby="health-title">
-        <h2 id="health-title" className="visuallyHidden">
-          {health.sections}
-        </h2>
-        {tabs(
-          <>
-            <VisitCards visits={visits} vets={vets} today={todayIso} />
-            <ActiveCare treatments={treatments} today={todayIso} />
+      <div className={styles.content}>
+        {gone ? null : (
+          <div className={styles.next}>
+            <NextUp own item={next} data={own}>
+              {last ? (
+                <NextEmpty title={home.allDone} icon="check" action={animal.canEdit ? <RegisterButton look="neutral" animals={registerAnimals} /> : null}>
+                  {home.last} <b>{last.title}</b>
+                  {last.sentence}
+                </NextEmpty>
+              ) : (
+                <NextEmpty
+                  title={home.firstCare}
+                  icon="heart"
+                  action={animal.canEdit ? <RegisterButton look="next" animals={registerAnimals} /> : null}
+                >
+                  {animal.canEdit ? home.firstCareText : health.summary.emptyReadOnly}
+                </NextEmpty>
+              )}
+            </NextUp>
+          </div>
+        )}
+        <section aria-labelledby="health-title" className={styles.tabs}>
+          <h2 id="health-title" className="visuallyHidden">
+            {health.sections}
+          </h2>
+          {tabs(
             <HealthSummaryCards
               animalId={animal.id}
               summary={summary}
-              today={todayIso}
               canEdit={animal.canEdit}
-              hideEmpty={active + visits.length > 0}
-              vet={
+              hideEmpty={next !== null}
+              next={
+                <>
+                  <PetReminders items={after.slice(0, ROWS)} data={own} />
+                  {after.length > ROWS ? (
+                    <Link href="/agenda" className={styles.more}>
+                      {getMessages().home.after.seeAll(after.length + 1)}
+                    </Link>
+                  ) : null}
+                  {careRow()}
+                  {animal.canEdit ? conditionsRow : null}
+                </>
+              }
+              aside={
                 animal.canEdit ? (
                   <>
-                    {careRow()}
                     <HabitualVet animalId={animal.id} vets={vets} pets={pets} />
+                    <FarewellOptions animal={animal} />
                   </>
                 ) : null
               }
-            />
-            {/* Lo que ya tiene anotado está siempre a la vista, en su panel. */}
-            {animal.canEdit && !conditionsLine ? conditionsRow : null}
-            {animal.canEdit ? <FarewellOptions animal={animal} /> : null}
-          </>,
-        )}
-      </section>
+            />,
+          )}
+        </section>
+      </div>
+      {gone ? null : (
+        <div className={styles.ad}>
+          <AdSlot slot="petProfile" today={todayIso} quiet />
+        </div>
+      )}
     </div>
     </>
   );

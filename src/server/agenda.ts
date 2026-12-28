@@ -92,10 +92,10 @@ export type GivenDose = {
   givenAt: string;
 };
 
-/** Las últimas tomas dadas a los animales activos de la persona, la más reciente arriba. */
-export async function listMyLatestDoses(limit: number): Promise<GivenDose[]> {
+/** Las últimas tomas dadas a los animales activos de la persona (o a uno), la más reciente arriba. */
+export async function listMyLatestDoses(limit: number, animalId?: string): Promise<GivenDose[]> {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("treatment_doses")
     .select(
       "id, treatment_id, animal_id, given_at, treatment:treatments!inner(medication, dose_amount, dose_unit, dose_unit_other, status), animal:animals!inner(status)",
@@ -103,9 +103,9 @@ export async function listMyLatestDoses(limit: number): Promise<GivenDose[]> {
     .eq("status", "given")
     .not("given_at", "is", null)
     .eq("animal.status", "active")
-    .neq("treatment.status", "voided")
-    .order("given_at", { ascending: false })
-    .limit(limit);
+    .neq("treatment.status", "voided");
+  if (animalId) query = query.eq("animal_id", animalId);
+  const { data, error } = await query.order("given_at", { ascending: false }).limit(limit);
   if (error) throw new Error(`No se pudieron leer las últimas tomas: ${error.code}`);
   return data.map((row) => ({
     id: row.id,

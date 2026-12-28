@@ -100,12 +100,12 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
   expect(await sinSesion.text()).not.toContain("BEGIN:VCALENDAR");
   await anonimo.dispose();
 
-  // Perfil: Salud con el avance y Resumen con la tarjeta del activo.
+  // Perfil: Salud con el avance y Resumen con su próxima toma.
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
   await expect(page.getByRole("heading", { name: "Activo ahora" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Amoxicilina 250 mg.*0 de 14 tomas/ })).toBeVisible();
   await page.getByRole("tab", { name: "Resumen" }).click();
-  await expect(page.getByRole("link", { name: /Amoxicilina 250 mg/ }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText("Amoxicilina 250 mg");
 
   // Mismo medicamento: avisa antes de crear otro.
   await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);

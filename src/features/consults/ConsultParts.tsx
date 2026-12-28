@@ -115,7 +115,6 @@ export function ConsultLinks({
             <li key={`${link.href} ${link.title}`}>
               <EntryRow
                 href={link.href}
-                compact
                 lead={
                   <span className={styles.rowIcon} aria-hidden="true">
                     <Icon name={link.icon} />

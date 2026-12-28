@@ -118,21 +118,4 @@
   .chevron {
     color: var(--color-text-secondary);
   }
-
-  /* Junto a las pestañas del perfil. */
-  .compact.compact {
-    min-block-size: 2.875rem;
-    padding-inline: 1.125rem;
-  }
-
-  @media (width < 85rem) {
-    .compact.compact {
-      inline-size: 2.875rem;
-      padding: 0;
-    }
-
-    .compact > span {
-      display: none;
-    }
-  }
 }

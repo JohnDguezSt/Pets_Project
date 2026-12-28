@@ -164,7 +164,7 @@
     inline-size: 0.5rem;
     block-size: 0.5rem;
     border-radius: var(--radius-pill);
-    background-color: var(--color-panel-soft);
+    background-color: var(--color-indicator);
     transition:
       inline-size var(--motion-indicator) var(--easing-standard),
       background-color var(--motion-indicator) var(--easing-standard);
@@ -337,8 +337,8 @@
     align-items: center;
     padding: var(--space-0-5) var(--space-2-5);
     border-radius: 0.8125rem;
-    background-color: var(--color-highlight-soft);
-    color: var(--color-highlight-text);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
   }
@@ -464,8 +464,9 @@
     justify-items: start;
     padding: var(--space-4);
     border-radius: 2.5rem;
-    background-color: var(--color-highlight-soft);
-    color: var(--color-highlight-text);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    color: var(--color-text-primary);
     font-weight: var(--font-weight-semibold);
   }
 

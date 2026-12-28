@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
+import { getMessages } from "@/i18n";
 import styles from "./EntryRow.module.css";
 
 /** Círculo punteado: el lugar de la imagen 3D; mientras llega, su icono. */
 export function ArtDot({ icon, large = false }: { icon: IconName; large?: boolean }) {
   return (
-    <span className={styles.art} data-large={large || undefined} aria-hidden="true">
+    <span className={`${styles.art} grain`} data-large={large || undefined} aria-hidden="true">
       <Icon name={icon} />
     </span>
   );
@@ -21,7 +22,6 @@ export function EntryRow({
   onClick,
   lead,
   tone,
-  compact = false,
   kicker,
   title,
   text = false,
@@ -33,10 +33,8 @@ export function EntryRow({
   href?: string;
   onClick?: () => void;
   lead: ReactNode;
-  /** `highlight`: lo próximo, en el color de acento. `add`: lo que falta, punteado. */
+  /** `highlight`: lo próximo, en el tono suave. `add`: lo que falta, con «Agregar». */
   tone?: "highlight" | "add";
-  /** En listas largas. */
-  compact?: boolean;
   kicker?: string;
   title: string;
   /** El título lo escribió la persona y puede ser largo: se corta a 3 líneas. */
@@ -60,13 +58,16 @@ export function EntryRow({
         </span>
         {tag ? <span className={styles.tag}>{tag}</span> : null}
       </span>
-      <Icon name={tone === "add" ? "plus" : "chevronRight"} className={styles.chevron} />
+      {tone === "add" ? (
+        <span className={styles.tag}>{getMessages().health.summary.add.label}</span>
+      ) : tag ? null : (
+        <Icon name="chevronRight" className={styles.chevron} />
+      )}
     </>
   );
   const look = {
     className: styles.row,
     "data-tone": tone,
-    "data-compact": compact || undefined,
     "data-voided": voided || undefined,
     "data-fresh": fresh || undefined,
   };

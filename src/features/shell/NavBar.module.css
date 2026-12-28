@@ -112,9 +112,23 @@
     container-type: inline-size;
   }
 
-  .bar[data-look="bottom"] .skin {
+  .bar[data-look="bottom"] .skin,
+  .bar[data-look="bottom"] .frame::before {
     --center: calc(var(--edge) + var(--nav-at) * (100cqi - 2 * var(--edge)) / (var(--nav-count) - 1));
+  }
 
+  /* Detrás de la muesca, el fondo de la página: sin esto se asoma el texto que pasa por debajo. */
+  .bar[data-look="bottom"]:not([data-none]) .frame::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--center) - var(--notch) / 2);
+    inline-size: var(--notch);
+    block-size: var(--notch-depth);
+    background-color: var(--color-surface-page);
+    content: "";
+  }
+
+  .bar[data-look="bottom"] .skin {
     border-start-start-radius: min(var(--corner), var(--center) - var(--notch) / 2) var(--corner);
     border-start-end-radius: min(var(--corner), 100cqi - var(--center) - var(--notch) / 2) var(--corner);
     border-end-start-radius: var(--corner);

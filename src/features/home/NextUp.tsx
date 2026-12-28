@@ -1,10 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { Icon } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { type Reminder, reminderMeta, type RemindersData } from "@/features/agenda/reminders";
-import { markableFrom, useReminderMenu, vaccineHref } from "@/features/agenda/useReminderMenu";
+import { markableFrom, reminderIcons, useReminderMenu, vaccineHref } from "@/features/agenda/useReminderMenu";
 import { formatDayMonth, formatDayShort, formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import styles from "./NextUp.module.css";
@@ -42,18 +43,19 @@ function detail(item: Reminder, today: string): string {
  * mascotas, con el único acento de la pantalla en su botón. Al tocar los datos
  * salen todas sus opciones (posponer, omitir, archivar…). Sin nada pendiente va
  * `children`, aquí mismo para que «Deshacer» siga a la vista al marcar lo último.
+ * `own`: en el perfil ya se sabe de quién es; en vez de su foto va el icono del cuidado.
  */
-export function NextUp({ item, data, children }: { item: Reminder | null; data: RemindersData; children: ReactNode }) {
+export function NextUp({ item, data, own, children }: { item: Reminder | null; data: RemindersData; own?: boolean; children: ReactNode }) {
   const menu = useReminderMenu(data);
   return (
     <>
-      {item ? <NextCard key={item.key} item={item} data={data} menu={menu} /> : children}
+      {item ? <NextCard key={item.key} item={item} data={data} menu={menu} own={own} /> : children}
       {menu.element}
     </>
   );
 }
 
-function NextCard({ item, data, menu }: { item: Reminder; data: RemindersData; menu: ReturnType<typeof useReminderMenu> }) {
+function NextCard({ item, data, menu, own = false }: { item: Reminder; data: RemindersData; menu: ReturnType<typeof useReminderMenu>; own?: boolean }) {
   const t = getMessages().home.next;
   const pet = data.animals.find((animal) => animal.id === item.animalId);
   const { big, size, status, due } = describe(item, data.today);
@@ -85,7 +87,7 @@ function NextCard({ item, data, menu }: { item: Reminder; data: RemindersData; m
       <div className={styles.head}>
         <h2 className={styles.kicker}>
           {t.title}
-          {pet ? t.for(pet.name) : null}
+          {pet && !own ? t.for(pet.name) : null}
         </h2>
         {status ? (
           <span className={styles.status} data-due={due || undefined}>
@@ -109,7 +111,13 @@ function NextCard({ item, data, menu }: { item: Reminder; data: RemindersData; m
             {more ? ` · ${more}` : null}
           </span>
         </span>
-        {pet ? <PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={styles.face} /> : null}
+        {own ? (
+          <span className={`${styles.icon} grain`} aria-hidden="true">
+            <Icon name={reminderIcons[item.kind]} />
+          </span>
+        ) : pet ? (
+          <PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={styles.face} />
+        ) : null}
       </button>
       {waits ? <p className={styles.hint}>{markableFrom(item)}</p> : null}
       {item.kind === "vaccine" && item.suggested ? <p className={styles.hint}>{getMessages().agenda.menu.suggestedDate}</p> : null}

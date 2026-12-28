@@ -3,22 +3,23 @@
     display: flex;
     align-items: center;
     padding-inline-end: var(--space-2-5);
-    border-radius: 2.375rem;
+    border-radius: var(--radius-soft);
     background-color: var(--row-bg, var(--color-surface-card));
+    background-image: var(--gradient-surface);
   }
 
   .link {
     display: flex;
     flex: 1;
-    gap: var(--space-3-5);
+    gap: var(--space-3);
     align-items: center;
     min-inline-size: 0;
-    padding: var(--space-3-5) var(--space-3) var(--space-3-5) var(--space-3-5);
-    border-radius: 2.375rem;
+    padding: var(--space-3);
+    border-radius: var(--radius-soft);
     color: var(--color-text-secondary);
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-140);
     text-decoration: none;
   }
 
@@ -28,31 +29,32 @@
     overflow-wrap: anywhere;
   }
 
+  /* Se lee primero, pero se ve debajo del nombre. */
   .kicker {
-    font-size: var(--font-size-14);
+    order: -1;
   }
 
   .name {
+    order: -2;
     color: var(--color-text-primary);
-    font-family: var(--font-display);
-    font-size: var(--font-size-19);
+    font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
+    line-height: var(--line-height-125);
   }
 
   .call {
     display: grid;
     flex: none;
     place-items: center;
-    inline-size: 3.25rem;
-    block-size: 3.25rem;
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
     border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
     transition: background-color var(--motion-indicator);
   }
 
   .call:hover {
-    background-color: var(--color-action-primary-bg-hover);
+    background-color: var(--color-hill-soft);
   }
 }

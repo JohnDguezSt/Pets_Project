@@ -50,9 +50,8 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
 
   // Sin registros: el Resumen no inventa datos; invita a registrar lo que falta (sección 17).
   await page.goto(`/mis-mascotas/${id}`);
-  await expect(page.getByRole("link", { name: /Agrega su próxima vacuna/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/vacuna`);
-  await expect(page.getByRole("link", { name: /Anota su peso/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/peso`);
-  await expect(page.getByRole("link", { name: /Escribe una nota/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/nota`);
+  await expect(page.getByRole("link", { name: /Sus vacunas.*Agregar/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/vacuna`);
+  await expect(page.getByRole("link", { name: /Su peso.*Agregar/ })).toHaveAttribute("href", `/mis-mascotas/${id}/registrar/peso`);
   await expect(page.getByRole("tablist", { name: "Secciones del perfil" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
@@ -66,12 +65,12 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   await registrar(supabase, id, "weight", "2026-12-02", { details: { value: 24.5, unit: "kg", method: "scale" } });
   await registrar(supabase, id, "note", "2026-11-15", { note: "Le cortaron las uñas y se portó muy bien." });
 
-  // Resumen: próxima vacuna indicada, última vacuna, último peso y última nota.
+  // Resumen: lo que sigue, última vacuna, último peso y última nota.
   await page.reload();
   const resumen = page.getByRole("tabpanel", { name: "Resumen" });
-  await expect(resumen.getByRole("link", { name: /Próxima vacuna.*Rabia.*12 de marzo de 2027/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText("Rabia");
   await expect(resumen.getByRole("link", { name: /Última vacuna.*Parvovirus/ })).toBeVisible();
-  await expect(resumen.getByRole("link", { name: /Último peso.*24\.5 kg.*ver gráfica/ })).toBeVisible();
+  await expect(resumen.getByRole("link", { name: /Último peso.*24\.5 kg.*Ver gráfica/ })).toBeVisible();
   await expect(resumen.getByRole("link", { name: /Última nota.*uñas/ })).toBeVisible();
   await sinViolaciones(page);
 
@@ -241,6 +240,6 @@ test("Inicio: lo que sigue y lo de después, con las vacunas indicadas, de todas
   await expect(cuidados).toHaveAccessibleName(/Rabia.*Max · 12 mar 2099/);
   await sinViolaciones(page);
   await cuidados.click();
-  await page.getByRole("dialog", { name: "Rabia" }).getByRole("link", { name: "Ver su expediente" }).click();
+  await page.getByRole("dialog", { name: "Rabia" }).getByRole("link", { name: "Ver el registro" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Rabia$/ })).toBeVisible();
 });

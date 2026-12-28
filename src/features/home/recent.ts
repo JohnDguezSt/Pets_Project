@@ -28,10 +28,12 @@ export async function loadRecentCare(input: {
   today: string;
   animals: readonly { id: string; name: string }[];
   limit: number;
+  /** Solo lo de una mascota (su perfil). */
+  animalId?: string;
 }): Promise<RecentCare[]> {
-  const { today, timeZone, limit } = input;
+  const { today, timeZone, limit, animalId } = input;
   const t = getMessages().home;
-  const [doses, records] = await Promise.all([listMyLatestDoses(limit), listMyLatestCare(limit)]);
+  const [doses, records] = await Promise.all([listMyLatestDoses(limit, animalId), listMyLatestCare(limit, animalId)]);
   const petName = (id: string) => input.animals.find((animal) => animal.id === id)?.name ?? "";
   const relative = (date: string) => {
     const ago = daysBetween(date, today);

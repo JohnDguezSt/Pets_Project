@@ -49,6 +49,7 @@ export function DocumentsTab({
         <h3 className={styles.headTitle}>{t.title}</h3>
         {canEdit ? (
           <AddDocument
+            variant="neutral"
             animalId={animalId}
             label={t.add}
             icon="plus"
@@ -70,7 +71,7 @@ export function DocumentsTab({
           </Link>
         ) : null}
         {report ? (
-          <Link href={`/mis-mascotas/${animalId}/ficha`} className={styles.tile} data-tone="report">
+          <Link href={`/mis-mascotas/${animalId}/ficha`} className={styles.tile}>
             <ArtDot icon="stethoscope" large />
             <span>
               <b className={styles.tileTitle}>{t.reportTitle}</b>

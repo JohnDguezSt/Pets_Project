@@ -10,7 +10,6 @@ import { ArtDot, EntryRow } from "./EntryRow";
 import {
   formatDayInMonth,
   formatRecordDate,
-  formatUntil,
   formatWeight,
   historyGroup,
   nextDueText,
@@ -40,7 +39,6 @@ export function KindDot({
   return (
     <span
       className={styles.dot}
-      data-kind={kind}
       data-voided={voided || undefined}
       data-size={size}
       aria-hidden="true"
@@ -50,128 +48,107 @@ export function KindDot({
   );
 }
 
-/** Cuadro blanco con lo último de cada cosa. */
-function LatestCard({ href, kind, label, value, meta, text }: {
-  href: string;
-  kind: HealthRecord["kind"];
-  label: string;
-  value: string;
-  meta: string;
-  text?: boolean;
-}) {
+/** Últimos pesos que caben en la línea chica. */
+const SPARK_POINTS = 10;
+
+/** El último peso y, con dos o más, cómo ha cambiado. Lleva a su página. */
+function WeightCard({ animalId, weights }: { animalId: string; weights: readonly HealthRecord[] }) {
+  const t = getMessages().health.summary;
+  const [last] = weights;
+  if (!last?.weight) return null;
+  const points = weights
+    .slice(0, SPARK_POINTS)
+    .reverse()
+    .map((record) => ({ at: Date.parse(record.occurredOn), value: record.weight!.grams }));
+  const values = points.map((point) => point.value);
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const [from, to] = [points[0]!.at, points.at(-1)!.at];
+  const place = points.map(({ at, value }, index) => ({
+    x: 6 + (to === from ? index / Math.max(points.length - 1, 1) : (at - from) / (to - from)) * 312,
+    y: high === low ? 32 : 52 - ((value - low) / (high - low)) * 40,
+  }));
+  const end = place.at(-1)!;
   return (
-    <li>
-      <Link href={href} className={styles.latest}>
-        <span className={styles.latestIcon} aria-hidden="true">
-          <Icon name={kindIcons[kind]} />
-        </span>
-        <span className={styles.latestLabel}>{label}</span>
-        <span className={styles.latestValue} data-clip={text || undefined}>
-          {value}
-        </span>
-        <span className={styles.latestLabel}>{meta}</span>
-      </Link>
-    </li>
+    <Link href={`/mis-mascotas/${animalId}/peso`} className={styles.weight}>
+      <span className={styles.weightLabel}>
+        {t.lastWeight} · {formatRecordDate(last.occurredOn, last.precision, "short")}
+      </span>
+      <span className={styles.weightRow}>
+        <span className={styles.weightValue}>{formatWeight(last.weight)}</span>
+        <span className={styles.weightLink}>{weights.length >= 3 ? t.seeChart : t.seeWeights}</span>
+      </span>
+      {place.length > 1 ? (
+        <svg viewBox="0 0 328 64" className={styles.spark} aria-hidden="true">
+          <polyline points={place.map(({ x, y }) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")} />
+          <circle cx={end.x} cy={end.y} r="6" />
+        </svg>
+      ) : null}
+    </Link>
   );
 }
 
 /**
- * Resumen de salud del perfil: la próxima vacuna y lo último de cada cosa.
- * Quien puede editar ve además, punteado, lo que falta, con un enlace a
- * registrarlo. Quien solo consulta, sin registros, ve un aviso.
+ * El Resumen del perfil: lo que viene (`next`), lo último que se registró y, a
+ * un lado si cabe, su peso y su veterinario. Quien puede editar ve además lo que
+ * falta, con un enlace a registrarlo. Quien solo consulta, sin registros, ve un aviso.
  */
 export function HealthSummaryCards({
   animalId,
   summary,
-  today,
   canEdit,
   hideEmpty = false,
-  vet,
+  next,
+  aside,
 }: {
   animalId: string;
   summary: HealthSummary;
-  today: string;
   canEdit: boolean;
-  /** Sin registros pero con otra tarjeta arriba (p. ej. tratamientos): no decir «Aún no hay registros». */
+  /** Sin registros pero con algo por venir: no decir «Aún no hay registros». */
   hideEmpty?: boolean;
-  /** Su veterinario habitual, después de lo próximo. */
-  vet?: ReactNode;
+  next?: ReactNode;
+  /** Después de su peso. */
+  aside?: ReactNode;
 }) {
-  const t = getMessages().health;
-  const add = t.summary.add;
-  const { nextVaccine, lastVaccine, lastWeight, lastNote } = summary;
-  const due = nextVaccine?.vaccine?.nextDueOn;
+  const t = getMessages().health.summary;
+  const { lastVaccine, lastWeight, lastNote, weights } = summary;
   const register = (slug: string) => `/mis-mascotas/${animalId}/registrar/${slug}`;
 
-  if (!canEdit && !nextVaccine && !lastVaccine && !lastWeight && !lastNote) {
-    return hideEmpty ? null : <p className={styles.note}>{t.summary.emptyReadOnly}</p>;
-  }
+  if (!canEdit && !hideEmpty && !lastVaccine && !lastWeight && !lastNote) return <p className={styles.note}>{t.emptyReadOnly}</p>;
 
-  const shortDate = (record: HealthRecord) =>
-    formatRecordDate(record.occurredOn, record.precision, "short");
+  const shortDate = (record: HealthRecord) => formatRecordDate(record.occurredOn, record.precision, "short");
 
   return (
-    <>
-      {nextVaccine?.vaccine && due ? (
-        <EntryRow
-          href={recordHref(nextVaccine)}
-          lead={<ArtDot icon="syringe" />}
-          tone="highlight"
-          kicker={nextVaccine.vaccine.nextDueSuggested ? t.summary.nextVaccineSuggested : t.summary.nextVaccine}
-          title={nextVaccine.vaccine.name}
-          tag={formatUntil(due, today).replace(/^./, (letter) => letter.toLocaleUpperCase("es-MX"))}
-        >
-          {formatRecordDate(due, "day")}
-        </EntryRow>
-      ) : canEdit ? (
-        <EntryRow href={register("vacuna")} lead={<ArtDot icon="syringe" />} tone="add" title={add.nextVaccine.title}>
-          {add.nextVaccine.text}
-        </EntryRow>
-      ) : null}
-      {vet}
-      {lastVaccine || lastWeight || lastNote ? (
-        <ul role="list" className={`${styles.latestList} enterList`}>
-          {lastVaccine?.vaccine ? (
-            <LatestCard
-              href={recordHref(lastVaccine)}
-              kind="vaccine"
-              label={t.summary.lastVaccine}
-              value={lastVaccine.vaccine.name}
-              meta={shortDate(lastVaccine)}
-            />
-          ) : null}
-          {lastWeight?.weight ? (
-            <LatestCard
-              href={`/mis-mascotas/${animalId}/peso`}
-              kind="weight"
-              label={t.summary.lastWeight}
-              value={formatWeight(lastWeight.weight)}
-              meta={summary.weights.length >= 3 ? `${shortDate(lastWeight)} · ${t.summary.seeChart}` : shortDate(lastWeight)}
-            />
-          ) : null}
-          {lastNote?.note ? (
-            <LatestCard
-              href={recordHref(lastNote)}
-              kind="note"
-              text
-              label={t.summary.lastNote}
-              value={lastNote.note}
-              meta={shortDate(lastNote)}
-            />
-          ) : null}
-        </ul>
-      ) : null}
-      {canEdit && !lastWeight ? (
-        <EntryRow href={register("peso")} lead={<ArtDot icon="weight" />} tone="add" title={add.weight.title}>
-          {add.weight.text}
-        </EntryRow>
-      ) : null}
-      {canEdit && !lastNote ? (
-        <EntryRow href={register("nota")} lead={<ArtDot icon="stickyNote" />} tone="add" title={add.note.title}>
-          {add.note.text}
-        </EntryRow>
-      ) : null}
-    </>
+    <div className={styles.summary}>
+      <div className={styles.summaryColumn}>
+        {next}
+        {lastVaccine?.vaccine ? (
+          <EntryRow
+            href={recordHref(lastVaccine)}
+            lead={<ArtDot icon="syringe" />}
+            kicker={t.lastVaccine}
+            title={lastVaccine.vaccine.name}
+            tag={shortDate(lastVaccine)}
+          />
+        ) : canEdit ? (
+          <EntryRow href={register("vacuna")} lead={<ArtDot icon="syringe" />} tone="add" title={t.add.vaccine.title}>
+            {t.add.vaccine.text}
+          </EntryRow>
+        ) : null}
+        {lastNote?.note ? (
+          <EntryRow href={recordHref(lastNote)} lead={<ArtDot icon="stickyNote" />} kicker={t.lastNote} title={lastNote.note} text tag={shortDate(lastNote)} />
+        ) : null}
+      </div>
+      <div className={styles.summaryColumn}>
+        {lastWeight ? (
+          <WeightCard animalId={animalId} weights={weights} />
+        ) : canEdit ? (
+          <EntryRow href={register("peso")} lead={<ArtDot icon="weight" />} tone="add" title={t.add.weight.title}>
+            {t.add.weight.text}
+          </EntryRow>
+        ) : null}
+        {aside}
+      </div>
+    </div>
   );
 }
 
@@ -267,7 +244,6 @@ export function HistoryList({
     return (
       <EntryRow
         href={recordHref(record)}
-        compact
         lead={<KindDot kind={record.kind} voided={voided} size="sm" />}
         kicker={t.detail.kinds[record.kind]}
         title={title}
@@ -301,7 +277,6 @@ export function HistoryList({
                 ) : (
                   <EntryRow
                     href={treatmentHref(treatment)}
-                    compact
                     lead={<TreatmentDot size="sm" />}
                     kicker={t.detail.kinds.treatment}
                     title={treatment.medication}

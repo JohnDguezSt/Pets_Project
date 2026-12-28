@@ -35,8 +35,8 @@
   }
 
   .chip[aria-pressed="true"] {
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
   }
 
   @media (width >= 43.75rem) {

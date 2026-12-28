@@ -70,6 +70,13 @@
       rgb(20 20 24 / 0%) 62%
     );
 
+    /* Portada del perfil: solo la parte baja de la foto, para no taparle la cara */
+    --gradient-photo-hero: linear-gradient(to top, rgb(20 20 24 / 82%) 0% 35%, rgb(20 20 24 / 0%));
+    --mask-photo-hero: linear-gradient(to top, #000 50%, transparent);
+    --blur-photo: 8px;
+    --color-on-photo-name: var(--color-ink-0);
+    --radius-photo-hero: 2.5rem;
+
     /* Luz suave en los contenedores: va sobre su color, que aún cambia al pasar el cursor */
     --gradient-surface: linear-gradient(
       165deg,

@@ -96,6 +96,34 @@
     animation: motion-fade-out var(--motion-screen-out) var(--easing-exit) both;
   }
 
+  /*
+   * El menú flotante va en su propia capa (features/shell/NavBar): si no, lo que
+   * entra o sale se dibuja encima de él mientras dura el cambio. No se funde
+   * consigo mismo: solo se ve el actual, con su muesca en movimiento. Con una
+   * ventana abierta no se separa, para quedar detrás de ella.
+   */
+  :root:not(:has(dialog[open], :popover-open)) nav[data-look="bottom"] {
+    view-transition-name: menu;
+  }
+
+  ::view-transition-group(menu) {
+    z-index: var(--layer-sticky);
+  }
+
+  ::view-transition-group(.toastIn),
+  ::view-transition-group(.toastOut) {
+    z-index: var(--layer-toast);
+  }
+
+  ::view-transition-group(menu),
+  ::view-transition-new(menu) {
+    animation: none;
+  }
+
+  ::view-transition-old(menu):not(:only-child) {
+    display: none;
+  }
+
   /* Botones: al tocar se hunden un poco (97 %) y vuelven · 100 ms. */
   :where(button) {
     transition: scale var(--motion-press) var(--easing-standard);

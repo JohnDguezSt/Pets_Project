@@ -76,7 +76,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
   const questions = animal.canEdit ? (await visitQuestions(animal, timeZone)).questions : [];
   const aid = vaccineAid(animal, records);
   const placeholders = placeholderTitles(today);
-  const { lastWeight } = summarize(records, today);
+  const { lastWeight } = summarize(records);
   const notice = {
     vacuna: health.saved.vaccine,
     documento: documentTexts.saved,
@@ -152,7 +152,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
             <ul role="list" className={styles.rows}>
               {vaccines.map((record) => (
                 <li key={record.id}>
-                  <EntryRow href={recordHref(record)} compact lead={<ArtDot icon="syringe" />} title={record.vaccine?.name ?? health.kinds.vaccine.label}>
+                  <EntryRow href={recordHref(record)} lead={<ArtDot icon="syringe" />} title={record.vaccine?.name ?? health.kinds.vaccine.label}>
                     <span>{formatRecordDate(record.occurredOn, record.precision, "short")}</span>
                   </EntryRow>
                 </li>

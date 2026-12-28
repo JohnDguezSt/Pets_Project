@@ -257,12 +257,12 @@ export function VisitBring({
     <Block title={t.bring} id="visit-bring">
       <ul role="list" className={styles.rows}>
         <li>
-          <EntryRow href={`/mis-mascotas/${animalId}/ficha?cita=${visitId}`} compact lead={lead("filePdf")} title={t.report}>
+          <EntryRow href={`/mis-mascotas/${animalId}/ficha?cita=${visitId}`} lead={lead("filePdf")} title={t.report}>
             {t.reportText}
           </EntryRow>
         </li>
         <li>
-          <EntryRow href={`/mis-mascotas/${animalId}/cartilla`} compact lead={lead("bookOpen")} title={t.card}>
+          <EntryRow href={`/mis-mascotas/${animalId}/cartilla`} lead={lead("bookOpen")} title={t.card}>
             {cardSheets > 0 ? t.cardSheets(cardSheets) : t.cardEmpty}
           </EntryRow>
         </li>
