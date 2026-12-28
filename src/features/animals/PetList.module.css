@@ -9,15 +9,14 @@
   }
 
   .row {
-    position: relative;
     display: flex;
-    gap: var(--space-3);
+    gap: var(--space-3-5);
     align-items: center;
     block-size: 100%;
-    min-block-size: 7rem;
-    padding: var(--space-2-5) var(--space-3-5);
-    border-radius: 3.5rem;
+    padding: var(--space-2-5) var(--space-4) var(--space-2-5) var(--space-2-5);
+    border-radius: var(--radius-tile);
     background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
     color: var(--color-text-primary);
     text-decoration: none;
     transition: background-color var(--motion-indicator);
@@ -27,71 +26,36 @@
     --initial-size: var(--font-size-38);
 
     flex: none;
-    inline-size: 5.75rem;
-    block-size: 5.75rem;
+    inline-size: 5.25rem;
+    block-size: 5.25rem;
     overflow: hidden;
-    border-radius: 1.75rem;
+    border-radius: 1.25rem;
   }
 
   .text {
     display: grid;
     flex: 1;
-    gap: var(--space-1);
     min-inline-size: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-140);
+    overflow-wrap: anywhere;
   }
 
   .name {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 1.375rem;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-20);
     font-weight: var(--font-weight-bold);
-    line-height: 1.15;
-    overflow-wrap: break-word;
+    line-height: var(--line-height-125);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
 
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-0-5) var(--space-3);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
-    overflow-wrap: anywhere;
-  }
-
-  .fact {
-    display: inline-flex;
-    gap: 0.3125rem;
-    align-items: center;
-  }
-
-  .fact svg {
-    --icon-size: 1.0625rem;
-
-    color: var(--color-action-primary-bg);
-  }
-
-  /* En celular asoma sobre el borde, para no apretar los datos. */
   .notice {
-    position: absolute;
-    inset-block-start: -0.5625rem;
-    inset-inline-end: 1.625rem;
-  }
-
-  .go {
-    --icon-size: 1.1875rem;
-
-    display: grid;
     flex: none;
-    place-items: center;
-    inline-size: var(--size-11);
-    block-size: var(--size-11);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
   }
 
   .skeletonPhoto {
@@ -105,18 +69,13 @@
 
   @media (hover: hover) {
     a.row:hover {
-      background-color: var(--color-tint);
+      background-color: var(--color-hill-soft);
     }
   }
 
-  @media (width >= 43.75rem) {
-    .row {
-      gap: var(--space-4);
-      padding-inline-end: 1.125rem;
-    }
-
-    .notice {
-      position: static;
+  @media (width >= 64rem) {
+    .list {
+      gap: var(--space-3-5);
     }
   }
 }

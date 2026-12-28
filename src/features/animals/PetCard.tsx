@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Icon } from "@/design-system/icons";
 import type { AnimalListItem } from "@/server/animals";
 import type { PetNotices } from "./pet-notices";
 import { PetNotice } from "./PetNotice";
@@ -8,7 +7,8 @@ import styles from "./PetCard.module.css";
 
 /**
  * Mascota en el mosaico: su foto cuadrada y completa, sin formas que la corten,
- * con solo el nombre y la edad encima (lo pidió el responsable) y la flecha. Toda la tarjeta es un enlace al perfil. El tamaño lo da quien la
+ * con solo el nombre y la edad encima (lo pidió el responsable) y, si algo le toca,
+ * un aviso. Toda la tarjeta es un enlace al perfil. El tamaño lo da quien la
  * contiene.
  */
 export function PetCard({
@@ -43,9 +43,6 @@ export function PetCard({
         {age}
       </div>
       <PetNotice notice={notice} className={styles.notice} />
-      <span className={styles.go} aria-hidden="true">
-        <Icon name="arrowRight" />
-      </span>
     </Link>
   );
 }

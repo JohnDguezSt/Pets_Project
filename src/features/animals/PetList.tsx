@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { Icon } from "@/design-system/icons";
 import { Skeleton } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
-import { AddPet, MemoriesCard } from "./PetFillers";
+import { MemoriesCard } from "./PetFillers";
 import { PetKind } from "./PetKind";
 import type { PetsShown } from "./PetMosaic";
 import { PetNotice } from "./PetNotice";
@@ -26,41 +25,21 @@ export function PetList({ animals, ages, notices, past, searching = false }: Pet
                 <h2 className={styles.name} title={animal.name}>
                   {animal.name}
                 </h2>
-                <span className={styles.facts}>
-                  <span className={styles.fact}>
-                    <PetKind animal={animal} />
-                  </span>
-                  {age ? (
-                    <span className={styles.fact}>
-                      <Icon name="cake" />
-                      {age}
-                    </span>
-                  ) : null}
-                  {animal.sex && animal.sex !== "unknown" ? (
-                    <span className={styles.fact}>
-                      <Icon name="venusAndMars" />
-                      {t.animalProfile.sexValues[animal.sex]}
-                    </span>
-                  ) : null}
+                <span>
+                  <PetKind animal={animal} />
+                  {animal.sex && animal.sex !== "unknown" ? ` · ${t.animalProfile.sexValues[animal.sex]}` : null}
                 </span>
+                {age ? <span>{age}</span> : null}
               </span>
               <PetNotice notice={notices[animal.id]} className={styles.notice} />
-              <span className={styles.go} aria-hidden="true">
-                <Icon name="arrowRight" />
-              </span>
             </Link>
           </li>
         );
       })}
       {searching ? null : (
-        <>
-          <li>
-            <AddPet />
-          </li>
-          <li>
-            <MemoriesCard count={past} />
-          </li>
-        </>
+        <li>
+          <MemoriesCard count={past} />
+        </li>
       )}
     </ul>
   );

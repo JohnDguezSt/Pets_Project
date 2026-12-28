@@ -59,11 +59,11 @@ export function PetMosaic({ animals, ages, notices, past, searching = false }: P
         ))}
         {searching ? null : (
           <>
-            <li className={styles.filler} data-filler="add" data-even={animals.length % 2 === 0 || undefined}>
-              <AddPet />
-            </li>
-            <li className={styles.filler} data-filler="memories">
+            <li className={styles.filler} data-filler="memories" data-odd={animals.length % 2 === 1 || undefined}>
               <MemoriesCard count={past} />
+            </li>
+            <li className={styles.filler} data-filler="add">
+              <AddPet />
             </li>
           </>
         )}

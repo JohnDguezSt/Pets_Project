@@ -1,27 +1,25 @@
-import Link from "next/link";
 import { Icon } from "@/design-system/icons";
-import { Carved, CarvedBlob } from "@/design-system/patterns";
+import { ButtonLink } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
+import { PetsScene } from "./PetsScene";
 import styles from "./FirstPetPanel.module.css";
 
-/** «Tu primera mascota» en Mis mascotas, con el lugar de la ilustración 3D; mientras llega, dos iconos. */
+/** Mis mascotas sin ninguna: el paisaje apoyado en la invitación a registrar la primera. */
 export function FirstPetPanel() {
-  const t = getMessages();
-  const { title, text } = t.home.firstPet;
+  const t = getMessages().myPets;
   return (
-    <Carved className={styles.panel} aria-label={title}>
-      <CarvedBlob className={styles.art}>
-        <Icon name="dog" className={styles.artBig} />
-        <Icon name="cat" className={styles.artSmall} />
-      </CarvedBlob>
-      <div className={styles.inner}>
-        <h2 className={styles.title}>{title}</h2>
-        <p className={styles.text}>{text}</p>
-        <Link href="/mis-mascotas/nueva" className={styles.solid}>
+    <section className={styles.panel} aria-labelledby="first-pet">
+      <PetsScene of="first" />
+      <div className={styles.card}>
+        <h2 id="first-pet" className={styles.title}>
+          {t.first.title}
+        </h2>
+        <p>{t.first.text}</p>
+        <ButtonLink href="/mis-mascotas/nueva" variant="next" block className={styles.button}>
           <Icon name="plus" />
-          {t.myPets.add}
-        </Link>
+          {t.add}
+        </ButtonLink>
       </div>
-    </Carved>
+    </section>
   );
 }

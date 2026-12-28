@@ -5,82 +5,60 @@
     gap: var(--space-3-5);
     align-items: center;
     block-size: 100%;
-    min-block-size: 5.75rem;
-    padding: var(--space-3) var(--space-6);
-    border-radius: 2.875rem;
+    min-block-size: 4.75rem;
+    padding: var(--space-3-5) 1.125rem var(--space-3-5) var(--space-3-5);
+    border-radius: var(--radius-tile);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
     color: var(--color-text-primary);
     text-decoration: none;
     transition: background-color var(--motion-indicator);
   }
 
   .add {
+    gap: var(--space-2);
     justify-content: center;
-    border: var(--border-width-thick) dashed var(--color-action-primary-bg);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
     text-align: center;
-  }
-
-  .addIcon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: 2.625rem;
-    block-size: 2.625rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
-  }
-
-  .memories {
-    background-color: var(--color-tint);
   }
 
   .heart {
     display: grid;
     flex: none;
     place-items: center;
-    inline-size: 3.25rem;
-    block-size: 3.25rem;
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-action-primary-bg);
+    background-color: var(--color-hill-soft);
   }
 
   .memoriesText {
     display: grid;
-    gap: 0.1875rem;
     color: var(--color-text-secondary);
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
+    line-height: var(--line-height-140);
   }
 
   .memoriesTitle {
     color: var(--color-text-primary);
-    font-family: var(--font-display);
-    font-size: var(--font-size-20);
+    font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
   }
 
   .chevron {
     flex: none;
     margin-inline-start: auto;
-    color: var(--color-text-secondary);
   }
 
   @media (hover: hover) {
-    .add:hover {
-      background-color: var(--color-tint);
-    }
-
+    .add:hover,
     .memories:hover {
-      background-color: var(--color-tint-cool);
+      background-color: var(--color-hill-soft);
     }
   }
 
-  /* Tan alta como una foto: el contenido va en columna y las esquinas son como las de las fotos. */
+  /* Tan alta como una foto: el contenido va en columna. */
   @container filler (height > 8rem) {
     .add,
     .memories {
@@ -88,21 +66,11 @@
       gap: var(--space-2);
       justify-content: center;
       padding: var(--space-3);
-      border-radius: 2.125rem;
       text-align: center;
     }
 
     .chevron {
       display: none;
-    }
-  }
-
-  @media (width >= 43.75rem) {
-    @container filler (height > 8rem) {
-      .add,
-      .memories {
-        border-radius: 2.625rem;
-      }
     }
   }
 }

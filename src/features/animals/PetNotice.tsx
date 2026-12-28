@@ -7,7 +7,7 @@ export function PetNotice({ notice, className }: { notice: PetNotices[string]; c
   if (!notice) return null;
   const t = getMessages().myPets;
   return (
-    <span className={className ? `${styles.notice} ${className}` : styles.notice}>
+    <span className={className ? `${styles.notice} ${className}` : styles.notice} data-late={notice === "late" || undefined}>
       <span className="visuallyHidden">{t.noticeLabel} </span>
       {t.notices[notice]}
     </span>

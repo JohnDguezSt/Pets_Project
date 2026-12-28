@@ -89,7 +89,9 @@ test("sin nada pendiente, dice que está al día y ofrece agregar", async ({ pag
   await expect(sigue(page)).toContainText("Moquillo");
   await vacuna(thor, "Múltiple", dentroDe(360), -5, ["distemper"]);
   await page.reload();
-  await expect(page.getByRole("main")).not.toContainText("Moquillo");
+  // Solo «Lo que sigue»: su Historial, en la pestaña que aún no se ve, sí la conserva.
+  await expect(sigue(page)).toContainText("Múltiple");
+  await expect(sigue(page)).not.toContainText("Moquillo");
 });
 
 test("al cambiar de pestaña, el menú queda encima de lo que entra y sale", async ({ page }) => {

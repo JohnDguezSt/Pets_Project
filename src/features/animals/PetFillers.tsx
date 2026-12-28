@@ -3,13 +3,11 @@ import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
 import styles from "./PetFillers.module.css";
 
-/** «Registrar mascota» como hueco punteado. Su lugar y su tamaño los da quien la usa. */
+/** «Registrar mascota» para cerrar un hueco del mosaico. Su lugar y su tamaño los da quien la usa. */
 export function AddPet() {
   return (
     <Link href="/mis-mascotas/nueva" className={styles.add}>
-      <span className={styles.addIcon}>
-        <Icon name="plus" />
-      </span>
+      <Icon name="plus" />
       {getMessages().myPets.add}
     </Link>
   );
