@@ -403,7 +403,7 @@ export const esMX = {
           },
           vaccines: {
             name: "Vacunas",
-            columns: ["Mascota", "Vacuna", "Fecha", "Próxima fecha", "Origen de la próxima fecha", "Clínica o veterinario", "Nota", "Estado"],
+            columns: ["Mascota", "Vacuna", "Qué incluye", "Fecha", "Próxima fecha", "Origen de la próxima fecha", "Clínica o veterinario", "Nota", "Estado"],
           },
           vets: {
             name: "Veterinarios",
@@ -1085,6 +1085,11 @@ export const esMX = {
     month: "Mes",
     year: "Año",
     noMonth: "No lo sé",
+    parts: {
+      legend: "¿Qué incluye?",
+      hint: "Viene en la etiqueta pegada en su cartilla. Marca todas las que traiga y ya no te las sugerimos aparte.",
+      unknown: "No sé",
+    },
     nextDue: "Próxima fecha",
     nextDueHint: "La que anotó tu veterinario.",
     /** Próxima fecha sugerida según la vacuna: nunca se guarda sin aceptarla. */
@@ -1244,6 +1249,7 @@ export const esMX = {
       correct: "Corregir",
       void: "Anular",
       applied: "Aplicada",
+      includes: "Incluye",
       next: "Próxima",
       clinic: "Clínica",
       noteTitle: (date: string) => `Nota del ${date}`,
@@ -1486,6 +1492,8 @@ export const esMX = {
         columns: ["Vacuna", "Aplicada", "Próxima fecha", "Clínica o veterinario", "Respaldo"],
         none: "Sin vacunas registradas.",
       },
+      /** «Múltiple (moquillo, parvovirus y leptospirosis)». */
+      vaccineWith: (name: string, parts: string) => `${name} (${parts.toLocaleLowerCase("es-MX")})`,
       notes: { title: "Notas recientes", columns: ["Fecha", "Nota"], none: "Sin notas registradas." },
       chosenNotes: "Notas",
       visit: "Motivo de la consulta",
@@ -1929,6 +1937,7 @@ export const esMX = {
     vaccines: { title: "Vacunas", text: "No las tienes anotadas. Puede que ya se las hayan puesto." },
     checks: { title: "Revisiones y estudios", text: "Lo que suele sugerirse para su edad o su raza" },
     source: (name: string) => `${name} (se abre en otra pestaña)`,
+    maybeIn: { text: (name: string, date: string) => `¿Ya venía en «${name}», ${date}?`, action: "Marcar qué incluye" },
     already: { vaccine: "Ya la tiene", check: "Ya se hizo" },
     ask: "Preguntar",
     marked: "En sus preguntas",
@@ -1970,6 +1979,7 @@ export const esMX = {
     settled: {
       title: "Ya resueltas",
       last: (date: string) => `, la última: ${date}`,
+      within: (name: string, date: string) => `, venía en «${name}»: ${date}`,
       done: { vaccine: ", ya la tiene", check: ", ya se hizo", condition: ", ya se hizo" },
       declined: ", dijiste que no",
       undo: "Deshacer",

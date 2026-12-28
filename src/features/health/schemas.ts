@@ -3,6 +3,7 @@ import {
   parseCivilDate,
   toIsoDate,
 } from "@/domain/animals/age";
+import { type VaccinePart, vaccineParts } from "@/domain/vaccines/schedule";
 import { getMessages } from "@/i18n";
 import type { HealthField, HealthFormValues, HealthKind } from "./form-state";
 
@@ -19,7 +20,7 @@ export type HealthInput = {
   occurredOn: string;
   precision: Precision;
   note: string | null;
-  details: Record<string, string | number | boolean | null>;
+  details: Record<string, string | number | boolean | string[] | null>;
 };
 
 export type HealthParse =
@@ -132,6 +133,8 @@ export function parseHealthForm(
     details.next_due_on = next;
     details.next_due_suggested = next !== null && values.nextSuggested === true;
     details.administered_by = by.value;
+    // Sin marcar nada, no se sabe.
+    details.components = values.parts?.length ? [...values.parts] : null;
   }
 
   if (kind === "weight") {
@@ -175,6 +178,7 @@ export function readHealthForm(formData: FormData): HealthFormValues {
     nextDue: get("next_due"),
     nextSuggested: formData.get("next_suggested") === "on",
     administeredBy: get("administered_by"),
+    parts: (Object.keys(vaccineParts) as VaccinePart[]).filter((part) => formData.getAll("components").includes(part)),
     note: get("note"),
     value: get("value"),
     unit: get("unit"),

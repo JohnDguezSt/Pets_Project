@@ -15,8 +15,8 @@ export const carePet = (
   notSterilized: animal.sterilized === "no",
   birthDate: animal.birthDate,
   birthPrecision: animal.birthDatePrecision,
-  applied: records.flatMap(({ vaccine, status, occurredOn: on, precision }) =>
-    vaccine && status === "active" ? [{ name: vaccine.name, on, precision }] : [],
+  applied: records.flatMap(({ id, vaccine, status, occurredOn: on, precision }) =>
+    vaccine && status === "active" ? [{ id, name: vaccine.name, on, precision, parts: vaccine.parts }] : [],
   ),
   conditions,
 });

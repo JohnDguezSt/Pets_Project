@@ -34,6 +34,7 @@ async function Care({ params }: PageProps<"/mis-mascotas/[id]/preguntar">) {
   const [animal, timeZone] = await Promise.all([getMyAnimal(id), getMyTimeZone(user.id)]);
   if (!animal?.canEdit) notFound();
   const [records, treatments, state, conditions] = await Promise.all([listHealthRecords(id), listTreatments(id), getCareState(id, timeZone), listConditions(id)]);
+  if (!state) throw new Error("No se pudieron leer las sugerencias");
   const pet = carePet(animal, records, conditions);
   if (!hasCare(pet)) notFound();
   return (

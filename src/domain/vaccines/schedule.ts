@@ -12,6 +12,26 @@
  */
 export type VaccineSource = { name: string; url: string };
 
+/**
+ * Lo que puede traer una vacuna combinada. Las claves se guardan: no se renombran.
+ * `as`: la vacuna suelta a la que equivale. `yearly`: hace que la combinada vaya cada año.
+ */
+export const vaccineParts = {
+  distemper: { label: "Moquillo", as: "Moquillo" },
+  parvovirus: { label: "Parvovirus", as: "Parvovirus" },
+  hepatitis: { label: "Hepatitis (adenovirus)" },
+  parainfluenza: { label: "Parainfluenza" },
+  lepto: { label: "Leptospirosis", as: "Leptospirosis", yearly: true },
+  coronavirus: { label: "Coronavirus" },
+  rhinotracheitis: { label: "Rinotraqueítis" },
+  calicivirus: { label: "Calicivirus" },
+  panleukopenia: { label: "Panleucopenia" },
+  leukemia: { label: "Leucemia felina", as: "Leucemia felina", yearly: true },
+  chlamydia: { label: "Clamidia", yearly: true },
+  rabies: { label: "Rabia", as: "Rabia", yearly: true },
+} as const satisfies Record<string, { label: string; as?: string; yearly?: boolean }>;
+export type VaccinePart = keyof typeof vaccineParts;
+
 export type VaccineRule = {
   /** Nombres para completar el campo. */
   names: readonly string[];
@@ -23,6 +43,8 @@ export type VaccineRule = {
   options?: readonly number[];
   /** De qué depende elegir otra. */
   note?: string;
+  /** Es una combinada: lo que puede incluir, en el orden en que se pregunta. */
+  parts?: readonly VaccinePart[];
   /** Días hasta la segunda dosis; sin él, basta una para empezar. */
   secondDoseDays?: number;
   /** Las crías repiten la dosis hasta esta edad, en semanas. */
@@ -62,7 +84,8 @@ export const vaccineSchedule: Readonly<Record<string, readonly VaccineRule[]>> =
     RABIES,
     {
       names: ["Múltiple"],
-      match: /mult|quintuple|sextuple|octuple|puppy|dhpp|da2pp/,
+      match: /mult|triple|cuadruple|quintuple|sextuple|septuple|octuple|puppy|dhpp|dhlpp|da2pp|dapp/,
+      parts: ["distemper", "parvovirus", "hepatitis", "parainfluenza", "lepto", "coronavirus", "rabies"],
       every: 1,
       options: [1, 3],
       note: "Si no incluye leptospira, puede ser cada 3 años.",
@@ -87,7 +110,8 @@ export const vaccineSchedule: Readonly<Record<string, readonly VaccineRule[]>> =
     RABIES,
     {
       names: ["Triple felina"],
-      match: /triple|panleuco|rinotraq|calici/,
+      match: /mult|triple|cuadruple|quintuple|panleuco|rinotraq|calici/,
+      parts: ["rhinotracheitis", "calicivirus", "panleukopenia", "leukemia", "chlamydia", "rabies"],
       every: 3,
       options: [1, 3],
       note: "Si sale de casa o va a pensión, puede ser cada año.",

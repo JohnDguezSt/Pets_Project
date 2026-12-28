@@ -64,6 +64,12 @@
     line-height: var(--line-height-110);
   }
 
+  .chevron {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--color-text-secondary);
+  }
+
   @media (hover: hover) {
     .add:hover {
       background-color: var(--color-tint);
@@ -84,6 +90,10 @@
       padding: var(--space-3);
       border-radius: 2.125rem;
       text-align: center;
+    }
+
+    .chevron {
+      display: none;
     }
   }
 

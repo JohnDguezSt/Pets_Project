@@ -2,7 +2,9 @@
 
 import { type ReactNode, useActionState, useId, useRef, useState } from "react";
 import { Block, FormField } from "@/design-system/patterns";
-import { Button, ButtonLink, Combobox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
+import { Button, ButtonLink, CheckGroup, Combobox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
+import { vaccineParts } from "@/domain/vaccines/schedule";
+import { findVaccineRule } from "@/domain/vaccines/suggest";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { SheetFoot } from "@/features/documents/Sheet";
 import { FormMessage } from "@/features/forms/FormMessage";
@@ -128,6 +130,9 @@ function Fields({ kind, today, aid, recordId, values, errors, previousWeight, wi
   const id = (name: string) => `${uid}${name}`;
   const [vaccine, setVaccine] = useState(values.vaccineName ?? "");
   const [applied, setApplied] = useState(() => appliedDate(values));
+  const [parts, setParts] = useState(values.parts ?? []);
+  /** Lo que puede traer, si es una combinada. */
+  const choices = kind === "vaccine" && aid ? findVaccineRule(aid.pet.species, vaccine)?.parts : undefined;
 
   const note = (
     <div className={styles.full}>
@@ -208,6 +213,20 @@ function Fields({ kind, today, aid, recordId, values, errors, previousWeight, wi
           />
         )}
       </FormField>
+      {choices ? (
+        <div className={`${styles.full} enter`}>
+          <CheckGroup
+            id={id("components")}
+            name="components"
+            legend={t.parts.legend}
+            hint={t.parts.hint}
+            none={t.parts.unknown}
+            options={choices.map((value) => ({ value, label: vaccineParts[value].label }))}
+            value={parts}
+            onValueChange={setParts}
+          />
+        </div>
+      ) : null}
       <FormField id={id("administered_by")} label={<OptionalLabel>{t.administeredBy}</OptionalLabel>} error={errors.administeredBy}>
         {(control) => (
           <VetField {...control} name="administered_by" placeholder={t.administeredByExample} defaultValue={values.administeredBy} />
@@ -223,6 +242,7 @@ function Fields({ kind, today, aid, recordId, values, errors, previousWeight, wi
         pet={aid?.pet}
         vaccine={vaccine}
         applied={applied}
+        parts={choices ? parts : undefined}
         recordId={recordId}
       />
       {note}

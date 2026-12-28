@@ -176,7 +176,7 @@ export function RegisterFab({ animals: all }: { animals: readonly RegisterAnimal
       <Sheet
         open={open}
         title={action ? pickTitle(animals) : getMessages().health.registerTitle}
-        icon="plus"
+        icon="zap"
         lead={action ? <SheetBack label={t.back} onClick={() => show(null)} /> : undefined}
         onClose={close}
       >

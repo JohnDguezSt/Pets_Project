@@ -30,7 +30,7 @@ export function vaccineAid(
       birthDate: animal.birthDate,
       birthPrecision: animal.birthDatePrecision,
       applied: records.flatMap(({ id, vaccine, occurredOn, status }) =>
-        vaccine && status === "active" ? [{ id, name: vaccine.name, on: occurredOn }] : [],
+        vaccine && status === "active" ? [{ id, name: vaccine.name, on: occurredOn, parts: vaccine.parts }] : [],
       ),
     },
   };

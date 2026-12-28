@@ -305,7 +305,7 @@
     --size-round-button: var(--size-12);
     --size-check: 1.75rem; /* casillas y opciones redondas */
     --size-popover-list: var(--size-75); /* alto máximo de una lista abierta */
-    --size-calendar: var(--size-80);
+    --size-calendar: 21.5rem;
     --size-calendar-day: var(--size-10);
     --size-scrollbar: var(--space-2-5);
     --size-avatar-lg: var(--size-24);

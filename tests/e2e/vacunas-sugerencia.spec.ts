@@ -178,3 +178,53 @@ test("en celular, la etiqueta de la próxima vacuna no aprieta el nombre", async
     expect(derecha.x).toBeGreaterThan(texto.x + texto.width);
   }).toPass();
 });
+
+test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de sugerirse aparte", async ({ page }) => {
+  const id = await mascota(page, "vacuna-incluye", "Perro");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
+  const incluye = page.getByRole("group", { name: "¿Qué incluye?" });
+  const parte = (name: string) => incluye.getByRole("checkbox", { name });
+  await nombre(page).fill("Rabia");
+  await expect(incluye).toHaveCount(0);
+  await nombre(page).fill("Múltiple");
+  await nombre(page).press("Tab");
+  await expect(parte("No sé")).toBeChecked();
+  await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
+  await page.getByRole("button", { name: "No, es refuerzo" }).click();
+  await expect(page.getByText(texto(enAnios(1)))).toBeVisible();
+  await sinViolaciones(page);
+  await usar(page).click();
+  await page.getByRole("button", { name: "Guardar vacuna" }).click();
+  await expect(page).toHaveURL(/aviso=vacuna$/);
+
+  // Sin saberlo, se sigue sugiriendo, con el enlace para marcarlo.
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  const lepto = page.getByRole("group", { name: "Leptospirosis", exact: true });
+  await expect(lepto.getByText("¿Ya venía en «Múltiple»")).toBeVisible();
+  await sinViolaciones(page);
+  await lepto.getByRole("link", { name: "Marcar qué incluye: Múltiple" }).click();
+
+  // Sin lo que va cada año se puede espaciar: ofrece la nueva fecha y conserva la aceptada.
+  await parte("Moquillo").check({ force: true });
+  await expect(parte("No sé")).not.toBeChecked();
+  await expect(page.locator('input[name="next_due"]')).toHaveValue(enAnios(1));
+  await parte("Leptospirosis").check({ force: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await sinViolaciones(page);
+  await page.getByRole("button", { name: "Guardar corrección" }).click();
+  await expect(page.getByText("Moquillo y leptospirosis")).toBeVisible();
+  await expect(page.getByText(`${texto(enAnios(1))} (sugerida)`).first()).toBeVisible();
+
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  await expect(page.getByText("Leptospirosis, venía en «Múltiple»")).toBeVisible();
+  await expect(lepto).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Rabia", exact: true }).getByRole("link", { name: /Marcar/ })).toHaveCount(0);
+
+  // «No sé» quita lo marcado.
+  await page.goBack();
+  await page.getByRole("link", { name: "Corregir" }).click();
+  await expect(parte("Leptospirosis")).toBeChecked();
+  await parte("No sé").check({ force: true });
+  await expect(parte("Leptospirosis")).not.toBeChecked();
+});

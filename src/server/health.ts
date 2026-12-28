@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import type { DatePrecision } from "@/domain/animals/age";
+import { type VaccinePart, vaccineParts } from "@/domain/vaccines/schedule";
 import type { Database } from "./database.types";
 import { createSupabaseServerClient } from "./supabase";
 
@@ -15,6 +16,8 @@ export type VaccineDetails = {
   /** La próxima fecha es la que sugirió la app, no una que indicó el veterinario. */
   nextDueSuggested: boolean;
   administeredBy: string | null;
+  /** Qué incluye, si es combinada y se sabe. */
+  parts: VaccinePart[] | null;
 };
 export type WeightDetails = {
   value: number;
@@ -69,7 +72,7 @@ export type HealthRecordVersion = {
 };
 
 const columns =
-  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, visit_id, visit:health_record_visits(reason, detail, attended_by, instructions, questions, answers), vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by), weight:health_record_weights(value, unit, grams, method)";
+  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, visit_id, visit:health_record_visits(reason, detail, attended_by, instructions, questions, answers), vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by, components), weight:health_record_weights(value, unit, grams, method)";
 
 type Row = {
   id: string;
@@ -99,6 +102,7 @@ type Row = {
     next_due_on: string | null;
     next_due_suggested: boolean;
     administered_by: string | null;
+    components: string[] | null;
   } | null;
   weight: {
     value: number;
@@ -115,6 +119,12 @@ const toVisit = (row: NonNullable<Row["visit"]>): VisitDetails => ({
   instructions: row.instructions,
   questions: row.questions.map((question, index) => ({ question, answer: row.answers[index] ?? "" })),
 });
+
+/** Solo las que la app conoce. */
+const toParts = (keys: readonly string[] | null | undefined): VaccinePart[] | null => {
+  const parts = (Object.keys(vaccineParts) as VaccinePart[]).filter((part) => keys?.includes(part));
+  return parts.length > 0 ? parts : null;
+};
 
 function toRecord(row: Row): HealthRecord {
   return {
@@ -137,6 +147,7 @@ function toRecord(row: Row): HealthRecord {
           nextDueOn: row.vaccine.next_due_on,
           nextDueSuggested: row.vaccine.next_due_suggested,
           administeredBy: row.vaccine.administered_by,
+          parts: toParts(row.vaccine.components),
         }
       : null,
     weight: row.weight
@@ -223,6 +234,7 @@ const snapshot = z.object({
       // Las versiones guardadas antes de las sugerencias no lo traen.
       next_due_suggested: z.boolean().optional(),
       administered_by: z.string().nullable().optional(),
+      components: z.array(z.string()).nullable().optional(),
       value: z.coerce.number().optional(),
       unit: z.enum(["kg", "g", "lb"]).optional(),
       method: z.enum(["scale", "vet", "estimate"]).optional(),
@@ -256,6 +268,7 @@ function toVersion(
             nextDueOn: details.next_due_on ?? null,
             nextDueSuggested: details.next_due_suggested ?? false,
             administeredBy: details.administered_by ?? null,
+            parts: toParts(details.components),
           }
         : null,
     weight:

@@ -56,7 +56,7 @@ async function Conditions({ params }: PageProps<"/mis-mascotas/[id]/antecedentes
           vet: vets.find((vet) => vet.animalIds.includes(animal.id))?.name ?? null,
         }}
         conditions={conditions}
-        toAsk={suggestCare(carePet(animal, records, conditions), care, toIsoDate(todayIn(timeZone))).ask.length}
+        toAsk={care ? suggestCare(carePet(animal, records, conditions), care, toIsoDate(todayIn(timeZone))).ask.length : 0}
         alerts={animal.alerts}
         declaredOn={animal.noConditionsOn && formatRecordDate(animal.noConditionsOn, "day", "short")}
       />

@@ -64,7 +64,7 @@ export function RegisterMenu({
       <Sheet
         open={open}
         title={animalId ? t.registerTitle : t.choosePet}
-        icon="plus"
+        icon="zap"
         lead={!single && picked ? <SheetBack label={t.choosePetBack} onClick={() => setPicked(undefined)} /> : undefined}
         onClose={close}
       >
