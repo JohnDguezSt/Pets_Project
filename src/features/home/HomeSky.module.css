@@ -288,8 +288,11 @@
       --cloud: 7rem;
     }
 
+    /* Vuelan entre el saludo y la tarjeta, sin pasar detrás del texto. */
     .birds {
-      inset-block-start: 14%;
+      --start: 0.36;
+
+      inset-block-start: 20%;
     }
 
     .sunrise {
