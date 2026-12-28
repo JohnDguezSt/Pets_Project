@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Block, type BlockTone, Carved, CarvedBlob, Skeleton } from "@/design-system/patterns";
+import { Block, type BlockTone, Skeleton } from "@/design-system/patterns";
 import { signOut } from "@/features/auth/actions";
 import { FormButton } from "@/features/forms/FormShell";
 import { FormLoading } from "@/features/forms/FormLoading";
@@ -11,6 +11,7 @@ import { StickyColumn } from "@/features/shell/StickyColumn";
 import { getMessages } from "@/i18n";
 import { getMyAccount } from "@/server/account";
 import { getCurrentUser } from "@/server/auth";
+import { AccountMenu } from "./AccountMenu";
 import styles from "./Account.module.css";
 
 const sections = [
@@ -24,12 +25,26 @@ const sections = [
 export type AccountSection = (typeof sections)[number]["key"];
 
 /**
- * Pantallas de Cuenta (maqueta aprobada el 26 dic 2026). En computadora, el
- * panel con quién eres, las secciones y «Cerrar sesión» a la izquierda; en
- * tableta, arriba. En celular, `/cuenta` es solo el panel y cada sección es
- * una pantalla con su banda y «Volver».
+ * Pantallas de Cuenta. En computadora, sus secciones y «Cerrar sesión» a la
+ * izquierda; en tableta, tarjetas arriba y «Cerrar sesión» al final (maqueta
+ * limpia, 28 dic 2026). En celular, `/cuenta` es el panel con quién eres y cada
+ * sección es una pantalla con «Volver» junto a su título. `backdrop` va detrás
+ * del contenido (la colina de Colores).
  */
-export function AccountScreen({ section, menu = false, children }: { section: AccountSection; menu?: boolean; children: ReactNode }) {
+export function AccountScreen({
+  section,
+  menu = false,
+  plain = false,
+  backdrop,
+  children,
+}: {
+  section: AccountSection;
+  menu?: boolean;
+  /** Sin la aclaración debajo del título. */
+  plain?: boolean;
+  backdrop?: ReactNode;
+  children: ReactNode;
+}) {
   const t = getMessages().account;
   const { title, hint } = t.sections[section];
   const SectionTitle = menu ? "h2" : "h1";
@@ -37,40 +52,59 @@ export function AccountScreen({ section, menu = false, children }: { section: Ac
     <AppShell current="account" tabBar>
       {menu ? <h1 className="visuallyHidden">{t.title}</h1> : null}
       <div className={styles.layout}>
+        {backdrop}
         <StickyColumn className={menu ? styles.side : `${styles.side} ${styles.notOnPhone}`}>
           <div className={styles.panel}>
             <Suspense fallback={<WhoLoading />}>
               <Who />
             </Suspense>
-            <AccountMenu current={section} menu={menu} />
-            <form action={signOut} className={styles.signOut}>
-              <FormButton look="outline" type="submit">
-                <Icon name="logOut" />
-                {t.signOut}
-              </FormButton>
-            </form>
+            <p className={styles.sideTitle} aria-hidden="true">
+              {t.title}
+            </p>
+            <AccountMenu
+              label={t.menuLabel}
+              entries={sections.map((entry) => ({ ...entry, ...t.sections[entry.key] }))}
+              current={section}
+              page={!menu}
+            />
+            <SignOut look="button" className={styles.signOut} />
+            <SignOut look="text" className={styles.signOutSide} />
           </div>
         </StickyColumn>
         <div className={menu ? `${styles.content} ${styles.notOnPhone}` : styles.content}>
-          {menu ? null : (
-            <Carved className={styles.band}>
-              <CarvedBlob className={styles.art}>
-                <Icon name={sections.find(({ key }) => key === section)!.icon} />
-              </CarvedBlob>
+          <div className={styles.head}>
+            {menu ? null : (
               <Link href="/cuenta" className={styles.back} aria-label={t.back}>
                 <Icon name="arrowLeft" />
               </Link>
-              <h1 className={styles.bandTitle}>{title}</h1>
-            </Carved>
-          )}
-          <div className={styles.head}>
+            )}
             <SectionTitle className={styles.title}>{title}</SectionTitle>
-            <p className={styles.headHint}>{hint}</p>
+            {plain ? null : <p className={styles.headHint}>{hint}</p>}
           </div>
           <Suspense fallback={<FormLoading />}>{children}</Suspense>
+          <SignOut look="text" className={styles.signOutLast} />
         </div>
       </div>
     </AppShell>
+  );
+}
+
+/** Una por tamaño, y solo una a la vista: en el panel (celular), bajo las secciones (computadora) o al final (tableta). */
+function SignOut({ look, className }: { look: "button" | "text"; className: string | undefined }) {
+  const label = getMessages().account.signOut;
+  return (
+    <form action={signOut} className={className}>
+      {look === "text" ? (
+        <button type="submit" className={styles.textButton}>
+          {label}
+        </button>
+      ) : (
+        <FormButton look="outline" type="submit">
+          <Icon name="logOut" />
+          {label}
+        </FormButton>
+      )}
+    </form>
   );
 }
 
@@ -98,31 +132,6 @@ function WhoLoading() {
         <Skeleton shape="line" width="80%" />
       </div>
     </div>
-  );
-}
-
-function AccountMenu({ current, menu }: { current: AccountSection; menu: boolean }) {
-  const t = getMessages().account;
-  return (
-    <nav aria-label={t.menuLabel}>
-      <ul role="list" className={styles.menu}>
-        {sections.map(({ key, href, icon }) => (
-          <li key={key}>
-            {/* En /cuenta (el menú en celular) computadora y tableta muestran Perfil: se marca, pero no es «esta página». */}
-            <Link href={href} className={styles.menuItem} aria-current={key === current ? (menu ? "true" : "page") : undefined}>
-              <span className={styles.menuIcon} aria-hidden="true">
-                <Icon name={icon} />
-              </span>
-              <span className={styles.menuText}>
-                <b>{t.sections[key].title}</b>
-                {t.sections[key].hint}
-              </span>
-              <Icon name="chevronRight" className={styles.chevron} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 

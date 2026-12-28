@@ -1,0 +1,59 @@
+@layer components {
+  .wave {
+    position: absolute;
+    inset: 0;
+    display: none;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .back {
+    stop-color: var(--color-wave-back);
+    transition: stop-color var(--motion-indicator);
+  }
+
+  .backLow {
+    stop-color: var(--color-wave-back-low);
+    transition: stop-color var(--motion-indicator);
+  }
+
+  .front {
+    stop-color: var(--color-wave);
+    transition: stop-color var(--motion-indicator);
+  }
+
+  .frontLow {
+    stop-color: var(--color-wave-low);
+    transition: stop-color var(--motion-indicator);
+  }
+
+  /* Máscara del grano: solo cuenta su luz. */
+  .fadeStart {
+    stop-color: var(--color-ink-0);
+    stop-opacity: 0;
+  }
+
+  .fadeEnd {
+    stop-color: var(--color-ink-0);
+    stop-opacity: 0.32;
+  }
+
+  @media (width < 43.75rem) {
+    .wave[data-size="phone"] {
+      display: block;
+    }
+  }
+
+  @media (43.75rem <= width < 64rem) {
+    .wave[data-size="tablet"] {
+      display: block;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .wave[data-size="desktop"] {
+      display: block;
+    }
+  }
+}
