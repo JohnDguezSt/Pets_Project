@@ -4,7 +4,7 @@
  * noticia ni tarjeta compuesta, y sin opción de pago para quitarlos.
  *
  * Reglas:
- * - Lugares: uno en Inicio (al final en celular, a la derecha en computadora),
+ * - Lugares: uno en Inicio (al final en celular; en computadora, debajo del menú si cabe y si no a la derecha),
  *   al final del perfil y «Mis mascotas» sin mascotas. Nunca en formularios
  *   (entrar, registrar, editar, foto) ni en «¡Listo!».
  * - Cada campaña entrega una imagen fija (sin animación) de 12:5, mínimo

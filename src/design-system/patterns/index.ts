@@ -5,6 +5,6 @@ export { EmptyState } from "./EmptyState/EmptyState";
 export { appear, Loading, Skeleton } from "./Skeleton/Skeleton";
 export { NoticeMotion, ScreenMotion, SkeletonMotion, SwapMotion } from "./Motion/Motion";
 export { ToastArea, useToast } from "./Toast/Toast";
-export { Carved, CarvedBlob, useNotch } from "./Carved/Carved";
+export { Carved, CarvedBlob } from "./Carved/Carved";
 export { Chips } from "./Chips/Chips";
 export { Block, Facts, type BlockTone } from "./Block/Block";

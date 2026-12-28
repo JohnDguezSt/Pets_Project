@@ -1,44 +1,70 @@
 @layer components {
-  .card {
-    overflow: hidden;
-    border-radius: var(--radius-block);
-    background-color: var(--color-tint);
-    container-type: inline-size;
-  }
-
-  .inner,
   .step {
     display: grid;
     gap: var(--space-3);
+    container-type: inline-size;
   }
 
-  .inner {
-    padding: 1.125rem var(--space-3-5) var(--space-3);
+  /* ---------- Inicio: seis tarjetas chicas ---------- */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2-5);
+    padding: 0;
+    margin: 0;
+    list-style: none;
   }
 
-  .head {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    padding-inline: var(--space-1-5);
+  @media (width >= 90rem) {
+    .tiles {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
 
-  .headIcon {
-    --icon-size: 1.75rem;
-
-    color: var(--color-brand-primary);
-  }
-
-  .title {
-    font-size: var(--font-size-21);
+  .tile {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--space-3) 0;
+    border: 0;
+    border-radius: var(--radius-soft);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
+    line-height: var(--line-height-130);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
   }
 
-  .subtitle {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
+  .tileArt {
+    display: grid;
+    place-items: center;
+    inline-size: 3.75rem;
+    block-size: 3.75rem;
+    border: var(--border-width-thick) dashed var(--color-placeholder-line);
+    border-radius: var(--radius-panel);
+    background-image: linear-gradient(to bottom, transparent, var(--color-hill-soft));
+  }
+
+  .tileSkeleton {
+    block-size: 6.625rem;
+    border-radius: var(--radius-soft);
+  }
+
+  @media (hover: hover) {
+    .tile:hover {
+      background-color: var(--color-hill-soft);
+    }
   }
 
   .visit {
@@ -63,11 +89,6 @@
       translate var(--motion-indicator);
   }
 
-  .visitSkeleton {
-    block-size: 3.625rem;
-    border-radius: 2rem;
-  }
-
   @media (hover: hover) {
     .visit:hover {
       translate: 0 -0.125rem;
@@ -84,14 +105,10 @@
     list-style: none;
   }
 
-  .action,
-  .skeleton {
+  .action {
     inline-size: 100%;
     min-block-size: 5.75rem;
     border-radius: 2.5rem;
-  }
-
-  .action {
     display: flex;
     flex-direction: column;
     gap: var(--space-1-5);
@@ -156,29 +173,52 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  /* Botón «+» del menú flotante: su lugar está en el recorte de la barra (AppShell). */
+  /* ---------- «Registrar» en los menús ---------- */
   .fab {
-    --icon-size: 1.625rem;
-
-    position: absolute;
-    inset-block-start: var(--space-0-5);
-    inset-inline-end: 0;
     display: grid;
     place-items: center;
-    inline-size: 3.75rem;
-    block-size: 3.75rem;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    margin: var(--space-0-5);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-menu-bg);
     cursor: pointer;
     transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  .side {
+    position: absolute;
+    inset-block-end: var(--space-3-5);
+    inset-inline: var(--space-3-5);
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    block-size: var(--size-12);
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem;
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-menu-bg);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
   }
 
   @media (hover: hover) {
     button.fab:hover {
       scale: 1.05;
+    }
+
+    button.side:hover {
+      background-color: var(--color-hill-soft);
     }
   }
 }

@@ -1,0 +1,398 @@
+@layer components {
+  /* Alturas de la maqueta limpia: la onda se mide desde arriba de la pantalla. */
+  .sky {
+    --wave-height: 20.625rem;
+    --air-height: 16.5rem; /* termina detrás de la onda */
+
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--layer-behind);
+    block-size: var(--wave-height);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .air {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--air-height);
+    background-color: var(--color-sky);
+    background-image: linear-gradient(to bottom, var(--color-sky) 15%, var(--color-sky-low));
+  }
+
+  .wave {
+    position: absolute;
+    inset: 0;
+    display: none;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .wave[data-size="phone"] {
+    display: block;
+  }
+
+  .back {
+    stop-color: var(--color-wave-back);
+  }
+
+  .backLow {
+    stop-color: var(--color-wave-back-low);
+  }
+
+  .front {
+    stop-color: var(--color-wave);
+  }
+
+  .frontLow {
+    stop-color: var(--color-wave-low);
+  }
+
+  /* Máscara del grano: solo cuenta su luz. */
+  .fadeStart {
+    stop-color: var(--color-ink-0);
+    stop-opacity: 0;
+  }
+
+  .fadeEnd {
+    stop-color: var(--color-ink-0);
+    stop-opacity: 0.32;
+  }
+
+  /* ---------- La escena de cada momento ---------- */
+  .light {
+    --disc: 3.5rem;
+    --light-x: 6%;
+    --light-y: 47%;
+
+    position: absolute;
+    inset-block-start: var(--light-y);
+    inset-inline-start: var(--light-x);
+    inline-size: var(--disc);
+    block-size: var(--disc);
+    animation: appear var(--motion-scene-in) var(--easing-standard);
+  }
+
+  /* El resplandor, tres veces más ancho que el disco */
+  .light::before {
+    position: absolute;
+    inset: -110%;
+    border-radius: var(--radius-pill);
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-sun) 75%, transparent) 25%, transparent);
+    content: "";
+  }
+
+  .disc {
+    display: block;
+    block-size: 100%;
+    border-radius: var(--radius-pill);
+    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-sun) 70%);
+  }
+
+  .light > .disc::after {
+    opacity: 0.16;
+  }
+
+  /* Mañana: el sol sale detrás de la colina */
+  .sunrise {
+    display: var(--display-morning);
+  }
+
+  /* Tarde: el sol, grande, va bajando del otro lado */
+  .sunset {
+    --disc: 4.25rem;
+    --light-x: 80%;
+    --light-y: 47%;
+
+    display: var(--display-afternoon);
+  }
+
+  /* Noche: luna creciente */
+  .moon {
+    --disc: 2.75rem;
+    --light-x: 10%;
+    --light-y: 40%;
+
+    display: var(--display-night);
+  }
+
+  .moon::before {
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-moon) 22%, transparent) 20%, transparent);
+  }
+
+  .moon > .disc {
+    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-moon));
+    mask-image: radial-gradient(circle at 72% 32%, transparent 44%, currentcolor 46%);
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    display: var(--display-night);
+    max-inline-size: none;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--color-moon);
+    stroke: var(--color-moon);
+    stroke-width: 0.7;
+  }
+
+  .twinkle {
+    opacity: 0.75;
+    animation: twinkle var(--motion-star) ease-in-out infinite alternate;
+  }
+
+  .twinkle + .twinkle {
+    animation-duration: calc(1.4 * var(--motion-star));
+    animation-direction: alternate-reverse;
+  }
+
+  /* ---------- Nubes: cruzan de orilla a orilla, cada una a su paso ---------- */
+  .cloud,
+  .birds {
+    --pace: 1;
+    --start: 0.1; /* qué parte del camino lleva al abrir */
+    --crossing: calc(var(--pace) * var(--motion-cloud));
+
+    position: absolute;
+    inset-inline-start: 0;
+    max-inline-size: none;
+    animation: cross var(--crossing) linear calc(-1 * var(--start) * var(--crossing)) infinite;
+  }
+
+  .cloud {
+    --cloud: 8.5rem;
+
+    inset-block-start: 24%;
+    inline-size: var(--cloud);
+    opacity: 0.5;
+  }
+
+  .cloud[data-lane="2"] {
+    --pace: 1.35;
+    --start: 0.55;
+    --cloud: 6rem;
+
+    inset-block-start: 6%;
+    opacity: 0.38;
+  }
+
+  .cloud[data-lane="3"] {
+    --pace: 1.15;
+    --start: 0.8;
+    --cloud: 7rem;
+
+    inset-block-start: 44%;
+  }
+
+  .cloud[data-lane="4"] {
+    --pace: 1.6;
+    --start: 0.32;
+    --cloud: 5rem;
+
+    inset-block-start: 58%;
+    opacity: 0.34;
+  }
+
+  .birds {
+    --pace: 0.8;
+    --start: 0.16;
+
+    inset-block-start: 30%;
+    display: var(--display-afternoon);
+    inline-size: 3.25rem;
+    fill: none;
+    stroke: var(--color-sky-text);
+    stroke-linecap: round;
+    stroke-width: 2.5;
+    opacity: 0.45;
+  }
+
+  .cloudTop {
+    stop-color: var(--color-sky-cloud);
+  }
+
+  .cloudEnd {
+    stop-color: var(--color-sky-cloud);
+    stop-opacity: 0;
+  }
+
+  @keyframes cross {
+    from {
+      translate: -100%;
+    }
+
+    to {
+      translate: 100vw;
+    }
+  }
+
+  @keyframes twinkle {
+    from {
+      opacity: 0.25;
+    }
+
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-rise);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud,
+    .birds {
+      translate: calc(var(--start) * 100vw);
+      animation: none;
+    }
+
+    .twinkle {
+      animation: none;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .sky {
+      --wave-height: 28.75rem;
+      --air-height: 22.5rem;
+    }
+
+    .wave[data-size="phone"] {
+      display: none;
+    }
+
+    .wave[data-size="tablet"] {
+      display: block;
+    }
+
+    .cloud {
+      --cloud: 12rem;
+      --crossing: calc(var(--pace) * 1.4 * var(--motion-cloud));
+    }
+
+    .cloud[data-lane="2"] {
+      --cloud: 8.5rem;
+    }
+
+    .cloud[data-lane="3"] {
+      --cloud: 10rem;
+    }
+
+    .cloud[data-lane="4"] {
+      --cloud: 7rem;
+    }
+
+    /* Vuelan entre el saludo y la tarjeta, sin pasar detrás del texto. */
+    .birds {
+      --start: 0.36;
+
+      inset-block-start: 20%;
+    }
+
+    .sunrise {
+      --light-x: 49%;
+      --light-y: 50%;
+    }
+
+    .sunset {
+      --disc: 5.5rem;
+      --light-x: 47%;
+      --light-y: 28%;
+    }
+
+    .moon {
+      --disc: 3.5rem;
+      --light-x: 50%;
+      --light-y: 22%;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky {
+      --wave-height: 32.5rem;
+      --air-height: 24rem;
+    }
+
+    .wave[data-size="tablet"] {
+      display: none;
+    }
+
+    .wave[data-size="desktop"] {
+      display: block;
+    }
+
+    .cloud,
+    .birds {
+      --crossing: calc(var(--pace) * var(--motion-cloud-wide));
+    }
+
+    .cloud {
+      --cloud: 14rem;
+      --start: 0.42;
+
+      inset-block-start: 14%;
+    }
+
+    .cloud[data-lane="2"] {
+      --cloud: 10rem;
+      --start: 0.72;
+    }
+
+    .cloud[data-lane="3"] {
+      --cloud: 12rem;
+      --start: 0.22;
+
+      inset-block-start: 26%;
+    }
+
+    .cloud[data-lane="4"] {
+      --cloud: 8rem;
+      --start: 0.9;
+
+      inset-block-start: 34%;
+    }
+
+    .birds {
+      --start: 0.4;
+
+      inline-size: 4.5rem;
+      inset-block-start: 24%;
+    }
+
+    .light {
+      --disc: 6rem;
+      --light-x: 62%;
+    }
+
+    .sunrise {
+      --light-y: 48%;
+    }
+
+    .sunset {
+      --disc: 7rem;
+      --light-y: 24%;
+    }
+
+    .moon {
+      --disc: 4.5rem;
+      --light-x: 63%;
+      --light-y: 17%;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .light {
+      --light-x: 53%;
+    }
+
+    .moon {
+      --light-x: 54%;
+    }
+  }
+}

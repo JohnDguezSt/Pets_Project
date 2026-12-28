@@ -1,0 +1,33 @@
+/*
+ * Grano en las sombras (pedido del responsable, 28 dic 2026): parte del estilo de
+ * TODAS las ilustraciones e iconos 3D, para que se sientan ilustrados y no
+ * digitales planos.
+ *
+ * Uso: class="grain" en el contenedor de la ilustración. La luz viene de arriba a
+ * la izquierda y el grano se junta abajo a la derecha. Si la imagen tiene fondo
+ * transparente, --grain-shape: url(la misma imagen) hace que siga su silueta.
+ */
+@layer components {
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .grain::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: var(--color-grain);
+    opacity: var(--opacity-grain);
+    pointer-events: none;
+    content: "";
+    mask-image: var(--texture-grain), var(--grain-shade, var(--gradient-grain)), var(--grain-shape, linear-gradient(currentcolor, currentcolor));
+    mask-position: center;
+    mask-size:
+      var(--texture-grain-size),
+      100% 100%,
+      contain;
+    mask-repeat: repeat, no-repeat, no-repeat;
+    mask-composite: intersect;
+  }
+}

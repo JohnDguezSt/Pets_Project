@@ -1,0 +1,119 @@
+@layer components {
+  .panel {
+    --carve-fill: var(--color-panel-bg);
+    --carve-radius: 2.5rem;
+    --carve-gap: 0.5625rem;
+    --carve-soft: 1.375rem;
+    --art-width: clamp(7.75rem, 39vw, 11.875rem);
+    --art-depth: 5.75rem;
+    --art-rise: 4rem;
+    --focus-ring-color: var(--color-panel-text);
+
+    color: var(--color-panel-text);
+  }
+
+  .art {
+    inset-block-start: calc(-1 * var(--art-rise));
+    inset-inline-end: 0;
+    inline-size: var(--art-width);
+    block-size: calc(var(--art-rise) + var(--art-depth) - var(--carve-gap));
+  }
+
+  .artBig {
+    --icon-size: 4.5rem;
+
+    margin-inline-end: 1.75rem;
+  }
+
+  .artSmall {
+    --icon-size: 2.75rem;
+
+    position: absolute;
+    inset-block-end: 22%;
+    inset-inline-end: 20%;
+  }
+
+  .inner {
+    display: grid;
+    gap: var(--space-3-5);
+    justify-items: start;
+    padding: var(--space-5);
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    min-block-size: calc(var(--art-depth) - 1.5rem);
+    padding-inline-end: calc(var(--art-width) + var(--carve-gap) - 0.5rem);
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+  }
+
+  .text {
+    max-inline-size: 52ch;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .solid {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.875rem;
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-panel-text);
+    color: var(--color-panel-inverse-text);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  @media (width >= 43.75rem) {
+    .panel {
+      --carve-radius: 3.125rem;
+      --carve-gap: 0.75rem;
+      --carve-soft: 1.625rem;
+      --art-width: 15rem;
+      --art-depth: 6.25rem;
+      --art-rise: 5rem;
+    }
+
+    .artBig {
+      --icon-size: 6rem;
+    }
+
+    .artSmall {
+      --icon-size: 3.75rem;
+    }
+
+    .inner {
+      padding: var(--space-5) 1.75rem 1.75rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .panel {
+      --art-width: clamp(13.75rem, 13.75rem + (100vw - 64rem) * 0.36, 25rem);
+      --art-depth: 7rem;
+      --art-rise: 7.625rem;
+    }
+
+    .artBig {
+      --icon-size: 7.5rem;
+    }
+
+    .artSmall {
+      --icon-size: 4.75rem;
+    }
+
+    .inner {
+      padding: 1.375rem 2.25rem var(--space-8);
+    }
+
+    .title {
+      font-size: var(--font-size-30);
+    }
+  }
+}

@@ -453,10 +453,6 @@
     line-height: var(--line-height-120);
   }
 
-  .group[data-tone="late"] .groupTitle {
-    color: var(--color-status-danger-text);
-  }
-
   .count {
     padding: 0 var(--space-2-5);
     border-radius: var(--radius-pill);

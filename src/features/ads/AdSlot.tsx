@@ -12,7 +12,8 @@ export function AdSlot({
   slot,
   today,
   slim = false,
-  block = false,
+  quiet = false,
+  narrow = false,
   className,
 }: {
   slot: Slot;
@@ -20,8 +21,10 @@ export function AdSlot({
   today: string;
   /** Franja baja (al final del perfil). */
   slim?: boolean;
-  /** Bloque grande y redondeado, con el alto que le toque (Inicio). */
-  block?: boolean;
+  /** Un renglón neutro, sin color ni imagen: el acento es solo de «lo que sigue» (Inicio). */
+  quiet?: boolean;
+  /** Como `quiet`, en una tarjeta angosta: debajo del menú en computadora. */
+  narrow?: boolean;
   className?: string;
 }) {
   const campaign = bannerFor(slot, today);
@@ -30,13 +33,28 @@ export function AdSlot({
 
   const t = getMessages().ads;
   const href = `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(t.house.subject)}`;
+  if (quiet || narrow)
+    return (
+      <a href={href} className={className ? `${styles.quiet} ${className}` : styles.quiet} data-narrow={narrow || undefined}>
+        {narrow ? (
+          <span className={`${styles.quietArt} grain`} aria-hidden="true">
+            <Icon name="dog" />
+            <Icon name="cat" />
+          </span>
+        ) : null}
+        <span className={styles.quietText}>
+          {t.label}
+          <span className={styles.quietTitle}>{t.house.title}</span>
+        </span>
+        <span className={styles.quietCta}>{t.house.short}</span>
+      </a>
+    );
   return (
     <a
       href={href}
       className={className ? `${styles.house} ${className}` : styles.house}
       data-tone={houseTone[slot]}
       data-slim={slim || undefined}
-      data-block={block || undefined}
     >
       <span className={styles.tag}>{t.label}</span>
       <span className={styles.art} aria-hidden="true">

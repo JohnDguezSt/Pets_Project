@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { ButtonLink } from "@/design-system/primitives";
+import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { Sheet, SheetBack } from "@/features/documents/Sheet";
 import type { RegisterAnimal } from "@/features/health/RegisterMenu";
@@ -12,6 +12,7 @@ import { openHere } from "@/features/health/RegisterWindow";
 import { registerOptions } from "@/features/health/register-options";
 import sheetStyles from "@/features/health/RegisterMenu.module.css";
 import { getMessages } from "@/i18n";
+import rows from "@/features/home/Rows.module.css";
 import styles from "./Register.module.css";
 
 type Action = {
@@ -26,6 +27,8 @@ const actions: readonly Action[] = [...registerOptions, { path: "ficha", kind: "
 /** Agendar no es registrar algo que ya pasó: va aparte, en un botón ancho. */
 const visitAction = actions.find((action) => action.kind === "visit")!;
 const gridActions = actions.filter((action) => action !== visitAction);
+/** En Inicio, seis tarjetas iguales; la ficha PDF está en «Registrar» y en el perfil. */
+const tileActions = actions.filter((action) => action.kind !== "report");
 
 /** Lugar de la imagen 3D de cada acción; mientras llega, su icono. */
 function Art({ action }: { action: Action }) {
@@ -36,44 +39,38 @@ function Art({ action }: { action: Action }) {
   );
 }
 
-/**
- * Las acciones de registro. Con una sola mascota cada una abre directo su
- * pantalla; con varias (o ninguna) avisa con `onPick` para seguir en la hoja.
- */
-function ActionGrid({ animals, onPick }: { animals: readonly RegisterAnimal[]; onPick: (action: Action) => void }) {
-  const t = getMessages().home.quickActions;
+type PickProps = { animals: readonly RegisterAnimal[]; onPick: (action: Action) => void };
+
+/** Una acción: con una sola mascota abre directo su pantalla; con varias (o ninguna) avisa con `onPick` para seguir en la hoja. */
+function ActionButton({ action, animals, onPick, className, children }: PickProps & { action: Action; className?: string; children: ReactNode }) {
   const only = animals.length === 1 ? animals[0] : undefined;
-  const button = (action: Action, className: string | undefined, content: ReactNode) =>
-    only ? (
-      <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={className} onClick={(event) => openHere(event, only.id, action.path)}>
-        {content}
-      </Link>
-    ) : (
-      <button type="button" className={className} aria-haspopup="dialog" onClick={() => onPick(action)}>
-        {content}
-      </button>
-    );
+  return only ? (
+    <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={className} onClick={(event) => openHere(event, only.id, action.path)}>
+      {children}
+    </Link>
+  ) : (
+    <button type="button" className={className} aria-haspopup="dialog" onClick={() => onPick(action)}>
+      {children}
+    </button>
+  );
+}
+
+/** Todas las acciones, dentro de la hoja «¿Qué quieres registrar?». */
+function ActionGrid(props: PickProps) {
+  const t = getMessages().home.quickActions;
   return (
     <>
-      {button(
-        visitAction,
-        styles.visit,
-        <>
-          <Icon name={visitAction.icon} />
-          {t.labels.visit}
-        </>,
-      )}
+      <ActionButton {...props} action={visitAction} className={styles.visit}>
+        <Icon name={visitAction.icon} />
+        {t.labels.visit}
+      </ActionButton>
       <ul role="list" className={`${styles.actions} enterList`}>
         {gridActions.map((action) => (
           <li key={action.kind}>
-            {button(
-              action,
-              styles.action,
-              <>
-                <Art action={action} />
-                {t.labels[action.kind]}
-              </>,
-            )}
+            <ActionButton {...props} action={action} className={styles.action}>
+              <Art action={action} />
+              {t.labels[action.kind]}
+            </ActionButton>
           </li>
         ))}
       </ul>
@@ -117,33 +114,96 @@ function PickPet({ action, animals, onClose }: { action: Action; animals: readon
 const pickTitle = (animals: readonly RegisterAnimal[]) =>
   animals.length > 0 ? getMessages().health.choosePet : getMessages().home.quickActions.noPetsTitle;
 
-/** Las acciones a la vista (Inicio): se toca una y, si hace falta, se elige la mascota. */
-export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }) {
+/** La hoja «¿Para qué mascota?» y cómo abrirla para una acción. */
+function usePetPicker(animals: readonly RegisterAnimal[]) {
   const [open, setOpen] = useState(false);
   // Se conserva al cerrar: la hoja sigue mostrando lo mismo mientras sale.
   const [action, setAction] = useState<Action>(actions[0]!);
   const close = () => setOpen(false);
-  return (
-    <>
-      <ActionGrid
-        animals={animals}
-        onPick={(next) => {
-          setAction(next);
-          setOpen(true);
-        }}
-      />
+  return {
+    onPick: (next: Action) => {
+      setAction(next);
+      setOpen(true);
+    },
+    sheet: (
       <Sheet open={open} title={pickTitle(animals)} icon={action.icon} onClose={close}>
         <PickPet action={action} animals={animals} onClose={close} />
       </Sheet>
+    ),
+  };
+}
+
+/** «Registro rápido» de Inicio: tarjetas chicas con el lugar de su icono 3D y su etiqueta. */
+export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }) {
+  const t = getMessages().home.quickActions;
+  const { onPick, sheet } = usePetPicker(animals);
+  return (
+    <>
+      <ul role="list" className={`${styles.tiles} enterList`}>
+        {tileActions.map((action) => (
+          <li key={action.kind}>
+            <ActionButton action={action} animals={animals} onPick={onPick} className={styles.tile}>
+              <span className={`${styles.tileArt} grain`} aria-hidden="true">
+                <Icon name={action.icon} />
+              </span>
+              {action.kind === "visit" ? t.visitShort : t.labels[action.kind]}
+            </ActionButton>
+          </li>
+        ))}
+      </ul>
+      {sheet}
     </>
   );
 }
 
+/** Por dónde empezar cuando aún no hay cuidados: cada renglón abre su registro. */
+export function StarterRows({ animals }: { animals: readonly RegisterAnimal[] }) {
+  const t = getMessages().home.starter;
+  const { onPick, sheet } = usePetPicker(animals);
+  const row = (icon: IconName, item: { title: string; text: string }) => (
+    <>
+      <span className={`${rows.art} grain`} aria-hidden="true">
+        <Icon name={icon} />
+      </span>
+      <span className={rows.text}>
+        <span className={rows.name}>{item.title}</span>
+        {item.text}
+      </span>
+      <span className={rows.when}>{t.add}</span>
+    </>
+  );
+  return (
+    <>
+      <ul role="list" className={`${rows.list} enterList`}>
+        {(["vaccine", "weight"] as const).map((kind) => {
+          const action = actions.find((item) => item.kind === kind)!;
+          return (
+            <li key={kind}>
+              <ActionButton action={action} animals={animals} onPick={onPick} className={rows.row}>
+                {row(action.icon, t[kind])}
+              </ActionButton>
+            </li>
+          );
+        })}
+        <li>
+          <Link href="/veterinarios" className={rows.row}>
+            {row("stethoscope", t.vet)}
+          </Link>
+        </li>
+      </ul>
+      {sheet}
+    </>
+  );
+}
+
+/** Cómo se ve el botón que abre las acciones: en cada menú y en «lo que sigue». */
+type RegisterLook = "bottom" | "side" | "next" | "neutral";
+
 /**
- * Botón redondo «+» del menú flotante (celular y tableta): abre una hoja con
- * las mismas acciones. Encaja en el recorte de la barra.
+ * Botón que abre una hoja con todas las acciones: el «+» del menú flotante,
+ * «Registrar» en el de computadora y el de «lo que sigue» cuando no hay nada.
  */
-export function RegisterFab({ animals: all }: { animals: readonly RegisterAnimal[] }) {
+export function RegisterButton({ animals: all, look }: { animals: readonly RegisterAnimal[]; look: RegisterLook }) {
   const path = usePathname();
   // En el perfil de una mascota ya se sabe para quién es.
   const here = all.filter((animal) => path.startsWith(`/mis-mascotas/${animal.id}`));
@@ -158,21 +218,27 @@ export function RegisterFab({ animals: all }: { animals: readonly RegisterAnimal
     // El botón tocado desaparece: el foco pasa a lo nuevo.
     requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("a, button")?.focus());
   };
+  const start = () => {
+    setAction(null);
+    setOpen(true);
+  };
   return (
     <>
-      <button
-        type="button"
-        data-cut="pill"
-        className={styles.fab}
-        aria-label={t.title}
-        aria-haspopup="dialog"
-        onClick={() => {
-          setAction(null);
-          setOpen(true);
-        }}
-      >
-        <Icon name="plus" />
-      </button>
+      {look === "bottom" ? (
+        <button type="button" className={styles.fab} aria-label={t.title} aria-haspopup="dialog" onClick={start}>
+          <Icon name="plus" />
+        </button>
+      ) : look === "side" ? (
+        <button type="button" className={styles.side} aria-label={t.sideLabel} aria-haspopup="dialog" onClick={start}>
+          <Icon name="plus" />
+          {getMessages().health.register}
+        </button>
+      ) : (
+        <Button block variant={look} aria-haspopup="dialog" onClick={start}>
+          <Icon name="plus" />
+          {look === "next" ? getMessages().home.next.register : getMessages().home.next.add}
+        </Button>
+      )}
       <Sheet
         open={open}
         title={action ? pickTitle(animals) : getMessages().health.registerTitle}

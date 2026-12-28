@@ -144,8 +144,7 @@
   }
 
   .chip[data-tone="late"] {
-    border: var(--border-width-control) solid var(--color-status-danger-border);
-    background-color: var(--color-status-danger-bg);
-    color: var(--color-status-danger-text);
+    background-color: var(--color-next-bg);
+    color: var(--color-next-text);
   }
 }

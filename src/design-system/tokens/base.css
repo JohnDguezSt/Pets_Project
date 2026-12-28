@@ -10,25 +10,19 @@
  */
 @layer tokens {
   :root {
-    /* Neutros: marfil cálido y tinta azul noche, todos sólidos */
+    /* Neutros casi sin color (dirección del 28 dic 2026), todos sólidos */
     --color-ink-0: #fff;
-    --color-ink-50: #f7f5f0; /* marfil: fondo de página */
-    --color-ink-100: #efebe3;
-    --color-ink-150: #ebe6dc; /* esqueletos de carga sobre marfil */
-    --color-ink-200: #e4dfd5;
-    --color-ink-300: #c9c5bb;
-    --color-ink-400: #8a8478;
-    --color-ink-500: #66625a;
-    --color-ink-600: #4a4a5e;
-    --color-ink-disabled-bg: #e4dfd5;
-    --color-ink-disabled: #66625a;
-
-    /* Crema: fondo de página, manchas, renglones y líneas (diseño de bloques) */
-    --color-cream-50: #fbf5ec;
-    --color-cream-75: #f8f3ea;
-    --color-cream-100: #f6ebda;
-    --color-cream-300: #e9dfd0;
-    --color-cream-500: #b9a98e;
+    --color-ink-50: #f5f5f3; /* fondo de página */
+    --color-ink-100: #efefec;
+    --color-ink-150: #e9e9e6; /* esqueletos de carga sobre el fondo */
+    --color-ink-200: #dededa;
+    --color-ink-300: #c6c6c2;
+    --color-ink-400: #83838a;
+    --color-ink-500: #5e5e66;
+    --color-ink-600: #54545c;
+    --color-ink-900: #1a1a1e;
+    --color-ink-disabled-bg: #dededa;
+    --color-ink-disabled: #5e5e66;
 
     /* Tinta: barra lateral, acceso y pantalla de éxito */
     --color-night-900: #17172b;
@@ -117,12 +111,12 @@
     --space-16: 4rem;
 
     /*
-     * Tipografía [PROVISIONAL] (R24-2): Quicksand para el texto y Bricolage
-     * Grotesque para títulos y cifras. next/font las aloja en el proyecto y
-     * define --font-quicksand y --font-bricolage en <html> (app/fonts.ts).
+     * Tipografía [PROVISIONAL] (R24-2): Quicksand para el texto y DM Sans en
+     * negrita para títulos y datos grandes. next/font las aloja en el proyecto y
+     * define --font-quicksand y --font-dm-sans en <html> (app/fonts.ts).
      */
     --font-family-sans: var(--font-quicksand), system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
-    --font-family-display: var(--font-bricolage), system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
+    --font-family-display: var(--font-dm-sans), system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
     --font-size-13: 0.8125rem;
     --font-size-14: 0.875rem;
     --font-size-16: 1rem;
@@ -151,7 +145,7 @@
     --font-weight-medium: 500;
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
-    --font-weight-extrabold: 800;
+    --font-weight-extrabold: 700; /* DM Sans solo se usa en negrita */
     --line-height-100: 1;
     --line-height-110: 1.1;
     --line-height-120: 1.2;
@@ -196,6 +190,8 @@
     --duration-1900: 1900ms;
     --duration-2600: 2600ms;
     --duration-4600: 4600ms;
+    --duration-90000: 90000ms;
+    --duration-180000: 180000ms;
     --easing-out: cubic-bezier(0.2, 0, 0, 1);
     --easing-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
     --easing-in: cubic-bezier(0.4, 0, 1, 1);

@@ -218,7 +218,7 @@ export function Celebrations({
           {shown.map((entry) => (
             <li key={entry.key} className={styles.reminder}>
               <h2 className={styles.reminderTitle}>{entry.cardTitle}</h2>
-              <Button aria-label={t.celebrateName(entry.name)} onClick={() => begin([entry])}>
+              <Button variant="neutral" aria-label={t.celebrateName(entry.name)} onClick={() => begin([entry])}>
                 <Icon name="cake" />
                 {t.celebrate}
               </Button>

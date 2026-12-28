@@ -12,7 +12,7 @@
     color-scheme: light;
 
     /* Superficies */
-    --color-surface-page: var(--color-cream-50);
+    --color-surface-page: var(--color-ink-50);
     --color-surface-card: var(--color-ink-0);
     --color-surface-raised: var(--color-ink-0);
     --color-surface-sunken: var(--color-ink-100);
@@ -29,7 +29,7 @@
      * Diseño de bloques (maqueta aprobada el 25 dic 2026): colores de la
      * combinación elegida (themes.css) y los neutros cálidos que los rodean.
      */
-    --color-menu-bg: var(--theme-menu);
+    --color-menu-bg: var(--color-ink-900);
     --color-menu-raised: var(--theme-menu-raised);
     --color-menu-text: var(--color-ink-0);
     --color-menu-text-soft: var(--color-night-300);
@@ -46,11 +46,51 @@
     --color-highlight: var(--theme-accent);
     --color-highlight-text: var(--theme-on-accent);
     --color-highlight-soft: var(--theme-accent-soft);
-    --color-page-spot: var(--color-cream-100); /* manchas del fondo */
-    --color-row: var(--color-cream-75); /* renglones sobre tarjeta blanca */
-    --color-row-dashed: var(--color-cream-500);
-    --color-block-line: var(--color-cream-300);
-    --color-late-group: var(--color-red-150);
+    --color-row: var(--color-ink-50); /* renglones sobre tarjeta blanca */
+    --color-row-dashed: var(--color-ink-400);
+    --color-block-line: var(--color-ink-150);
+    --color-late-group: var(--theme-accent-soft);
+
+    /*
+     * Maqueta limpia (28 dic 2026): fondo neutro, una colina y UN acento. El
+     * acento es solo de «lo que sigue», su botón y lo que ya es hora; el rojo
+     * queda para errores y eliminar.
+     */
+    --color-hill: var(--theme-hill);
+    --color-hill-soft: var(--theme-hill-soft);
+    --color-next-bg: var(--theme-next);
+    --color-next-bg-hover: var(--theme-next-hover);
+    --color-next-text: var(--theme-on-next);
+    --color-placeholder-line: var(--color-ink-400); /* contorno del lugar de una ilustración 3D */
+    --color-nav-text: var(--color-ink-300);
+    --gradient-photo-label: linear-gradient(
+      to top,
+      rgb(20 20 24 / 76%) 0% 24%,
+      rgb(20 20 24 / 54%) 38%,
+      rgb(20 20 24 / 0%) 62%
+    );
+
+    /* Luz suave en los contenedores: va sobre su color, que aún cambia al pasar el cursor */
+    --gradient-surface: linear-gradient(
+      165deg,
+      transparent 40%,
+      color-mix(in srgb, var(--color-hill-soft) 38%, transparent) 100%
+    );
+
+    /*
+     * Textura de las ilustraciones (28 dic 2026): sus sombras llevan grano, como
+     * papel. Se aplica con la clase .grain (texture.css), igual en todas.
+     */
+    --texture-grain: url("/texturas/grano.png");
+    --texture-grain-size: 6rem;
+    --color-sun: var(--theme-sun);
+    --color-moon: color-mix(in srgb, var(--theme-sun) 45%, var(--color-ink-0));
+    --color-grain: color-mix(in srgb, var(--color-hill) 55%, var(--theme-menu));
+    --opacity-grain: 0.42;
+    --gradient-grain: radial-gradient(130% 120% at 32% 12%, transparent 42%, #000 100%);
+    --radius-soft: 1.5rem; /* contenedor de un elemento */
+    --radius-tile: 1.75rem; /* foto en cuadrícula */
+    --radius-next: 2rem; /* «lo que sigue» */
 
     /* Nombre sobre la foto: degradado de tinta (pedido del responsable, 25 dic 2026) */
     --gradient-photo-name: linear-gradient(
@@ -69,7 +109,7 @@
     --radius-photo: 1.875rem;
 
     /* Texto */
-    --color-text-primary: var(--color-night-900);
+    --color-text-primary: var(--color-ink-900);
     --color-text-secondary: var(--color-ink-600);
     --color-text-muted: var(--color-ink-500);
     --color-text-link: var(--theme-action);
@@ -236,9 +276,8 @@
 
     /*
      * Tipografía por rol (doc. 20 §7). Quicksand es de trazo fino: mínimo 500
-     * en el texto. Sus cifras no son tabulares e I/l se parecen, así que los
-     * títulos y TODOS los números (dosis, fechas, microchip) van en Bricolage
-     * con cifras tabulares (--font-data).
+     * en el texto. DM Sans en negrita, para títulos y datos grandes. Lo que
+     * usa --font-data (pantallas aún sin rediseñar) va en DM Sans, de cifras tabulares.
      */
     --font-body: var(--font-family-sans);
     --font-display: var(--font-family-display);
@@ -351,6 +390,10 @@
     --motion-flame: var(--duration-1900); /* llama de las velas del altar */
     --motion-halo: var(--duration-2600); /* resplandor de cada vela */
     --motion-room: var(--duration-4600); /* luz de las velas en la pared */
+    --motion-cloud: var(--duration-90000); /* una nube cruza el cielo en un celular */
+    --motion-cloud-wide: var(--duration-180000); /* …y en una computadora, a la misma calma */
+    --motion-star: var(--duration-4600);
+    --motion-scene-in: var(--duration-1200); /* sol o luna que aparece */
     --motion-card-in: var(--duration-250);
     --motion-card-out: var(--duration-160);
     --motion-stagger: var(--duration-40);
@@ -396,6 +439,57 @@
     --aspect-hero: 1 / 1;
     --aspect-hero-wide: 4 / 5;
     --aspect-avatar: 1 / 1;
+  }
+
+  /*
+   * El cielo de Inicio (28 dic 2026) cambia con la hora: mañana claro, tarde
+   * normal y noche profunda, siempre con la colina y la tinta de la combinación.
+   * Cada momento tiene su escena (--display-*): sol que sale, sol bajo con aves, y
+   * luna con estrellas; el sol es un tono suave de la combinación, no el acento.
+   * `data-sky` va en <html> (features/home/sky.ts). El texto encima pasa 4.5:1 en
+   * las ocho combinaciones.
+   */
+  :root,
+  [data-sky="afternoon"] {
+    --display-morning: none;
+    --display-afternoon: block;
+    --display-night: none;
+    --color-sky: color-mix(in srgb, var(--theme-hill) 88%, var(--color-ink-0));
+    --color-sky-low: color-mix(in srgb, var(--theme-hill) 30%, var(--color-ink-0));
+    --color-sky-cloud: color-mix(in srgb, var(--theme-hill) 18%, var(--color-ink-0));
+    --color-sky-text: var(--color-ink-900);
+    --color-wave-back: color-mix(in srgb, var(--theme-hill) 62%, var(--color-ink-0));
+    --color-wave-back-low: color-mix(in srgb, var(--theme-hill) 78%, var(--color-ink-0));
+    --color-wave: var(--theme-hill);
+    --color-wave-low: color-mix(in srgb, var(--theme-hill) 86%, var(--theme-menu));
+  }
+
+  [data-sky="morning"] {
+    --display-morning: block;
+    --display-afternoon: none;
+    --display-night: none;
+    --color-sky: color-mix(in srgb, var(--theme-hill) 46%, var(--color-ink-0));
+    --color-sky-low: color-mix(in srgb, var(--theme-hill) 10%, var(--color-ink-0));
+    --color-sky-cloud: var(--color-ink-0);
+    --color-sky-text: var(--color-ink-900);
+    --color-wave-back: color-mix(in srgb, var(--theme-hill) 42%, var(--color-ink-0));
+    --color-wave-back-low: color-mix(in srgb, var(--theme-hill) 60%, var(--color-ink-0));
+    --color-wave: color-mix(in srgb, var(--theme-hill) 84%, var(--color-ink-0));
+    --color-wave-low: var(--theme-hill);
+  }
+
+  [data-sky="night"] {
+    --display-morning: none;
+    --display-afternoon: none;
+    --display-night: block;
+    --color-sky: color-mix(in srgb, var(--theme-action) 28%, var(--theme-menu));
+    --color-sky-low: color-mix(in srgb, var(--theme-hill) 42%, var(--theme-action));
+    --color-sky-cloud: color-mix(in srgb, var(--theme-action) 72%, var(--theme-menu));
+    --color-sky-text: var(--color-ink-0);
+    --color-wave-back: color-mix(in srgb, var(--theme-hill) 14%, var(--theme-action));
+    --color-wave-back-low: color-mix(in srgb, var(--theme-action) 74%, var(--theme-menu));
+    --color-wave: color-mix(in srgb, var(--theme-action) 72%, var(--theme-menu));
+    --color-wave-low: color-mix(in srgb, var(--theme-action) 34%, var(--theme-menu));
   }
 
   /*

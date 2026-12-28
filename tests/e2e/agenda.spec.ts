@@ -220,14 +220,15 @@ test("las opciones de un aviso: leer, posponer, archivar, restaurar, eliminar y 
   const pastilla = await tratamiento(supabase, max, { medication: "Pastilla", schedule: "times_per_day", times: ["00:00"] });
   await vacuna(supabase, max, "Rabia", dentroDe(4));
 
-  // Inicio: sin botón de marcar; al tocar el cuidado salen sus opciones junto a él.
+  // Inicio: lo más urgente arriba, con su botón; en lo demás, al tocar el cuidado salen sus opciones junto a él.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  const cuidados = page.getByRole("region", { name: "Próximos cuidados" });
+  const cuidados = page.getByRole("region", { name: "Después" });
   const rabia = cuidados.getByRole("button", { name: /^Rabia/ });
-  await expect(cuidados.getByRole("button", { name: /^Pastilla/ })).toContainText("Ya es hora");
-  await expect(rabia).toContainText("En 4 días");
-  await expect(rabia).toContainText("sin leer");
+  const sigue = page.getByRole("region", { name: "Lo que sigue" });
+  await expect(sigue).toContainText("Ya es hora");
+  await expect(sigue.getByRole("button", { name: /Pastilla/ })).toBeVisible();
+  await expect(rabia).toContainText("4 días");
   await rabia.click();
   await expect(page.getByRole("dialog", { name: "Rabia" })).toBeVisible();
   await sinViolaciones(page);
@@ -239,7 +240,10 @@ test("las opciones de un aviso: leer, posponer, archivar, restaurar, eliminar y 
   await rabia.click();
   await opcion(page, "Marcar como leído").click();
   await expect(page.getByText("Marcado como leído")).toBeVisible();
-  await expect(rabia).not.toContainText("sin leer");
+  await rabia.click();
+  await expect(opcion(page, "Posponer")).toBeVisible();
+  await expect(opcion(page, "Marcar como leído")).toHaveCount(0);
+  await page.keyboard.press("Escape");
 
   // Pospuesto: cambia el aviso, no la fecha de la vacuna.
   await rabia.click();
@@ -248,13 +252,22 @@ test("las opciones de un aviso: leer, posponer, archivar, restaurar, eliminar y 
   await opcion(page, "3 días").click();
   await expect(rabia).toContainText("Pospuesto:");
   await page.getByRole("button", { name: "Deshacer" }).click();
-  await expect(rabia).toContainText("En 4 días");
+  await expect(rabia).toContainText("4 días");
+
+  // Marcar lo que sigue: pasa a la toma de mañana y «Deshacer» sigue a la vista.
+  await sigue.getByRole("button", { name: "Marcar como dada" }).click();
+  await expect(sigue).toContainText("Mañana");
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await expect(sigue).toContainText("Ya es hora");
 
   // Archivado: sale de Inicio y se restaura en la Agenda.
   await rabia.click();
   await opcion(page, "Archivar").click();
   await expect(rabia).toHaveCount(0);
-  await cuidados.getByRole("link", { name: "Ver agenda" }).click();
+  // Era el último de la lista: el aviso para deshacer no se va con ella.
+  await expect(cuidados).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Deshacer" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Agenda" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/agenda$/);
   await estado(page, "Archivados").click();
   await page.getByRole("button", { name: "Más opciones: Rabia" }).click();

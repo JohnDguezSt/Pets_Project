@@ -1,0 +1,124 @@
+@layer components {
+  /* Cada elemento en su contenedor, separado por aire: nunca líneas (regla del responsable, 28 dic 2026). */
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2-5);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .list > li {
+    transition:
+      opacity var(--motion-card-out) var(--easing-exit),
+      scale var(--motion-card-out) var(--easing-exit);
+  }
+
+  .list > [data-leaving] {
+    opacity: 0;
+    scale: var(--motion-scale-from);
+  }
+
+  .row {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: 4.5rem;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-soft);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .row[aria-expanded="true"] {
+    background-color: var(--color-hill-soft);
+  }
+
+  @media (hover: hover) {
+    .row:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  /* Lugar del icono 3D; mientras llega, su icono */
+  .art {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
+    border: var(--border-width-thick) dashed var(--color-text-secondary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+  }
+
+  .text {
+    flex: 1;
+    min-inline-size: 5.5rem;
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-140);
+    overflow-wrap: anywhere;
+  }
+
+  .row:is(:hover, [aria-expanded="true"]) .text {
+    color: var(--color-text-primary);
+  }
+
+  .name {
+    display: block;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+  }
+
+  .when {
+    flex: 0 1 auto;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    text-align: end;
+    text-wrap: balance;
+  }
+
+  /* Ya es hora: el punto de acento, siempre con sus palabras */
+  .when[data-due]::before {
+    display: inline-block;
+    inline-size: var(--space-3);
+    block-size: var(--space-3);
+    border-radius: var(--radius-pill);
+    margin-inline-end: var(--space-1-5);
+    background-color: var(--color-next-bg);
+    content: "";
+  }
+
+  /* Ventanas y avisos: fuera del flujo, para no abrir un hueco en la columna. */
+  .overlays {
+    position: absolute;
+  }
+
+  .skeleton {
+    block-size: 4.5rem;
+    border-radius: var(--radius-soft);
+  }
+
+  /* Celular: los primeros tres; el resto, en la Agenda. */
+  @media (width < 43.75rem) {
+    .list[data-phone="3"] > :nth-child(n + 4) {
+      display: none;
+    }
+  }
+}

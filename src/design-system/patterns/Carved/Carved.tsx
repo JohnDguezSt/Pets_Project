@@ -1,11 +1,9 @@
 "use client";
 
-import { type ComponentProps, type ReactNode, type RefObject, useCallback, useLayoutEffect, useRef } from "react";
+import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
 import { blob, type BlobShape, grow, type Point, roundedRect, subtract, toPath } from "./shape";
 import styles from "./Carved.module.css";
 
-/** Cuánto tarda en abrirse o cerrarse la muesca de una pieza que aparece o se va. */
-const NOTCH_MS = 260;
 /** Cuánto tarda la pestaña activa en deslizarse, con la curva del bloque. */
 const TAB_MS = 280;
 /** Radio de la curva hacia afuera que une la pestaña activa con el bloque. */
@@ -70,8 +68,7 @@ function carve(host: HTMLElement) {
   if (bar && drawn) outline = cutTabs(outline, bar, drawn, width, soft);
   for (const piece of host.querySelectorAll<HTMLElement>(":scope > [data-cut]")) {
     const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = piece;
-    const open = Number(piece.dataset.notch ?? 1);
-    if (!w || !h || !open) continue;
+    if (!w || !h) continue;
     let cut: Point[];
     if (piece.dataset.cut === "blob") {
       const shape = blob(w, h, Number(piece.dataset.shape ?? 0) as BlobShape);
@@ -85,7 +82,7 @@ function carve(host: HTMLElement) {
         outline = subtract(outline, roundedRect({ x: x + w / 2, y: -200, width: w / 2 + 400, height: 200 + h / 2 }, 2));
       }
     } else {
-      const size = (Math.min(w, h) / 2 + reach) * open * 2;
+      const size = (Math.min(w, h) / 2 + reach) * 2;
       const straight = Math.max(0, w - h);
       cut = roundedRect(
         { x: x + w / 2 - (straight + size) / 2, y: y + h / 2 - size / 2, width: straight + size, height: size },
@@ -200,36 +197,5 @@ export function CarvedBlob({
         {children}
       </div>
     </div>
-  );
-}
-
-/**
- * Abre o cierra con animación la muesca de una pieza (por ejemplo, una flecha
- * que ya no hace falta). La pieza se oculta con `data-closed`.
- */
-export function useNotch(piece: RefObject<HTMLElement | null>) {
-  const frame = useRef(0);
-  return useCallback(
-    (open: boolean) => {
-      const element = piece.current;
-      const host = element?.parentElement;
-      if (!element || !host || ("closed" in element.dataset) === !open) return;
-      if (open) delete element.dataset.closed;
-      else element.dataset.closed = "";
-      cancelAnimationFrame(frame.current);
-      const from = Number(element.dataset.notch ?? (open ? 0 : 1));
-      const to = open ? 1 : 0;
-      const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : NOTCH_MS;
-      let start: number | undefined;
-      frame.current = requestAnimationFrame(function step(now) {
-        start ??= now;
-        const progress = Math.min(1, (now - start) / duration);
-        element.dataset.notch = String(from + (to - from) * (1 - (1 - progress) ** 3));
-        if (!element.isConnected) return;
-        carve(host);
-        if (progress < 1) frame.current = requestAnimationFrame(step);
-      });
-    },
-    [piece],
   );
 }

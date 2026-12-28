@@ -54,6 +54,27 @@
     --button-border: var(--color-border-strong);
   }
 
+  /* El acento: solo el botón de «lo que sigue» */
+  .button[data-variant="next"] {
+    --button-bg: var(--color-next-bg);
+    --button-bg-hover: var(--color-next-bg-hover);
+    --button-text: var(--color-next-text);
+  }
+
+  /* Neutro con borde oscuro: se nota que se toca, sin usar el acento */
+  .button[data-variant="neutral"] {
+    --button-bg: var(--color-surface-card);
+    --button-bg-hover: var(--color-action-secondary-bg-hover);
+    --button-text: var(--color-text-primary);
+    --button-border: var(--color-text-primary);
+  }
+
+  /* Los dos miden lo mismo que en la maqueta de Inicio */
+  .button:is([data-variant="next"], [data-variant="neutral"]) {
+    min-block-size: var(--size-control-lg);
+    font-size: var(--text-body-size);
+  }
+
   /* Fantasma: parece un enlace («Omitir por ahora», «Salir») */
   .button[data-variant="ghost"] {
     --button-bg: transparent;
