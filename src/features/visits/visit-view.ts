@@ -5,6 +5,8 @@ import type { Veterinarian } from "@/server/veterinarians";
 export const VISIT_REASONS = ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"] as const satisfies readonly VisitReason[];
 /** Los mismos límites que la base. */
 export const MAX_QUESTIONS = 20;
+/** Notas que se pueden llevar en la ficha. */
+export const MAX_NOTES = 20;
 export const MAX_LINE = 200;
 /** Hasta cuándo se puede agendar; la base admite unos días más. */
 export const MAX_DAYS_AHEAD = 1095;

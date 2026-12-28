@@ -9,7 +9,8 @@ import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import type { Json } from "@/server/database.types";
 import { createSupabaseServerClient } from "@/server/supabase";
-import { boosterHref } from "@/features/visits/visit-view";
+import { consultHref } from "@/features/consults/consult-view";
+import { boosterHref, visitHref } from "@/features/visits/visit-view";
 import { rememberVeterinarian } from "@/server/veterinarians";
 import {
   type HealthFormState,
@@ -52,6 +53,16 @@ export async function recordVaccineHere(
   return save(animalId, "vaccine", prev, formData, `/mis-mascotas/${encodeURIComponent(animalId)}/cartilla?aviso=vacuna`);
 }
 
+/** La nota que se anota desde una cita: se queda ahí, para elegir si va en la ficha. */
+export async function recordNoteForVisit(
+  animalId: string,
+  appointmentId: string,
+  prev: HealthFormState,
+  formData: FormData,
+): Promise<HealthFormState> {
+  return save(animalId, "note", prev, formData, `${visitHref({ animalId: encodeURIComponent(animalId), id: encodeURIComponent(appointmentId) })}?aviso=nota`);
+}
+
 async function save(
   animalId: string,
   kind: HealthKind,
@@ -77,7 +88,7 @@ async function save(
 
   const { input } = parsed;
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("record_health", {
+  const { data: id, error } = await supabase.rpc("record_health", {
     p_animal_id: animalId,
     p_kind: kind,
     p_occurred_on: input.occurredOn,
@@ -88,7 +99,11 @@ async function save(
   if (error) return { ...base, ...writeError(error.code, t.errors.notAllowed) };
 
   await rememberVeterinarian(input.details.administered_by);
+  // Salió de una consulta: queda unida a ella. Si ya no se puede, el registro igual se guardó.
+  const visit = z.uuid().safeParse(formData.get("visit_id"));
+  const linked = visit.success && !(await supabase.rpc("link_to_visit", { p_visit_id: visit.data, p_record_id: id })).error;
   revalidatePath("/mis-mascotas", "layout");
+  if (linked) redirect(`${consultHref({ animalId: encodeURIComponent(animalId), id: visit.data })}?aviso=${slugByKind[kind]}`);
   redirect(wantsVisit(formData) && values.vaccineName ? boosterHref(encodeURIComponent(animalId), values.vaccineName.trim()) : next);
 }
 
@@ -188,7 +203,7 @@ export type VoidFormState = {
 };
 
 const voidInput = z.object({
-  reason: z.enum(["wrong_animal", "mistake", "other"], {
+  reason: z.enum(["wrong_animal", "mistake", "repeated", "other"], {
     error: () => t.voidDialog.reasonRequired,
   }),
   note: z
@@ -247,8 +262,10 @@ async function voidRecord(
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.rpc("void_health", {
     p_record_id: recordId,
-    p_reason: parsed.data.reason,
-    p_note: parsed.data.note,
+    // «Está repetida» no es un motivo de la base: va como otro, con su nota.
+    ...(parsed.data.reason === "repeated"
+      ? { p_reason: "other" as const, p_note: getMessages().consults.repeated }
+      : { p_reason: parsed.data.reason, p_note: parsed.data.note }),
   });
   if (error)
     return {

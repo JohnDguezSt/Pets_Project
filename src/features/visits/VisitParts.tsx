@@ -3,20 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
+import { Switch } from "@/design-system/primitives";
 import { Block, ToastArea, useToast } from "@/design-system/patterns";
 import { detailHead } from "@/features/animals/DetailPage";
 import { DocumentCard } from "@/features/documents/DocumentCard";
 import { DocumentViewer } from "@/features/documents/DocumentViewer";
+import { Sheet } from "@/features/documents/Sheet";
 import type { DocumentView } from "@/features/documents/views";
 import { FormButton, FormLink } from "@/features/forms/FormShell";
+import { recordNoteForVisit } from "@/features/health/actions";
 import { EntryRow } from "@/features/health/EntryRow";
+import { HealthForm } from "@/features/health/HealthForm";
+import { kindIcons } from "@/features/health/kind-icons";
 import { useVetWindow } from "@/features/vets/useVetWindow";
 import { vetAction, VetCalls } from "@/features/vets/VetCalls";
 import { vetIcon, type VetPet } from "@/features/vets/vet-view";
 import { getMessages } from "@/i18n";
 import type { Appointment } from "@/server/appointments";
 import type { Veterinarian } from "@/server/veterinarians";
-import { saveQuestions } from "./actions";
+import { saveNotes, saveQuestions } from "./actions";
 import { QuestionList } from "./QuestionList";
 import { useVisitWindow } from "./useVisitWindow";
 import { visitHref } from "./visit-view";
@@ -29,7 +34,7 @@ export function VisitActions({ visit, petName, today, vets }: VisitProps) {
   const t = getMessages().visits.page;
   const router = useRouter();
   const { toast, notify } = useToast();
-  const { change, cancel, element } = useVisitWindow({ today, vets, notify, onCancelled: () => router.push("/agenda?aviso=cita") });
+  const { change, cancel, tell, element } = useVisitWindow({ today, vets, notify, onCancelled: () => router.push("/agenda?aviso=cita") });
   const past = visit.date < today;
   return (
     <>
@@ -40,10 +45,9 @@ export function VisitActions({ visit, petName, today, vets }: VisitProps) {
         </FormLink>
       )}
       {visit.date <= today ? (
-        // La consulta llega en el paso 4 del hito 6.
-        <FormButton look={past ? "solid" : "outline"} disabled>
+        <FormButton look={past ? "solid" : "outline"} aria-haspopup="dialog" onClick={() => tell(visit, petName)}>
           <Icon name="check" />
-          {past ? t.howWasIt : t.went} ({getMessages().nav.soon})
+          {past ? t.howWasIt : t.went}
         </FormButton>
       ) : null}
       <div className={styles.actions}>
@@ -110,6 +114,68 @@ export function VisitQuestions({ visit }: { visit: Appointment }) {
   );
 }
 
+export type VisitNote = { id: string; date: string; text: string };
+
+/** «Lo que has anotado»: qué notas van en la ficha. Cada cambio se guarda solo. */
+export function VisitNotes({ visit, petName, today, notes }: { visit: Appointment; petName: string; today: string; notes: readonly VisitNote[] }) {
+  const t = getMessages().visits;
+  const [chosen, setChosen] = useState<readonly string[]>(visit.noteIds);
+  /** Lo más reciente, aunque aún no se haya pintado. */
+  const latest = useRef(chosen);
+  const [, run] = useTransition();
+  const { toast, notify } = useToast();
+  const [writing, setWriting] = useState(false);
+  /** Al guardar una nota llega otra a la lista: la ventana se cierra y vuelve a empezar vacía. */
+  const [known, setKnown] = useState(notes.length);
+  if (known !== notes.length) {
+    setKnown(notes.length);
+    setWriting(false);
+  }
+  const show = (next: readonly string[]) => {
+    latest.current = next;
+    setChosen(next);
+  };
+  const toggle = (id: string, include: boolean) => {
+    const before = latest.current;
+    // Las que ya no están (se anularon) no se vuelven a mandar.
+    const next = notes.map((note) => note.id).filter((item) => (item === id ? include : before.includes(item)));
+    show(next);
+    run(async () => {
+      const result = await saveNotes(visit.id, next).catch(() => ({ ok: false as const, message: t.errors.unexpected }));
+      if (result.ok) return;
+      show(before);
+      notify(result.message);
+    });
+  };
+  return (
+    <Block tone="cool">
+      <div className={detailHead}>
+        <h2>{t.notes.title}</h2>
+        {notes.length > 0 ? <p>{t.notes.hint}</p> : null}
+      </div>
+      {notes.length > 0 ? (
+        <ul role="list" className={styles.notes}>
+          {notes.map((note) => (
+            <li key={note.id}>
+              <Switch label={note.text} hint={note.date} checked={chosen.includes(note.id)} onCheckedChange={(checked) => toggle(note.id, checked)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={styles.muted}>{t.notes.empty}</p>
+      )}
+      <button type="button" className={vetAction} aria-haspopup="dialog" onClick={() => setWriting(true)}>
+        <Icon name="plus" />
+        {notes.length > 0 ? t.notes.more : t.notes.add}
+      </button>
+      <Sheet open={writing} wide kicker={getMessages().health.titles.note} title={petName} icon={kindIcons.note} onClose={() => setWriting(false)}>
+        <HealthForm key={known} kind="note" action={recordNoteForVisit.bind(null, visit.animalId, visit.id)} today={today} cancel={() => setWriting(false)} />
+      </Sheet>
+      <ToastArea toast={toast} />
+    </Block>
+  );
+}
+
 /** Con quién es y dónde está, con su teléfono y el mapa a un toque. */
 export function VisitPlace({ visit, petName, today, vets, vet, pets }: VisitProps & { vet: Veterinarian | null; pets: readonly VetPet[] }) {
   const t = getMessages().visits.page;
@@ -165,12 +231,14 @@ export function VisitPlace({ visit, petName, today, vets, vet, pets }: VisitProp
 /** Lo que conviene tener a la mano en la consulta. */
 export function VisitBring({
   animalId,
+  visitId,
   petName,
   cardSheets,
   prescription,
   canEdit,
 }: {
   animalId: string;
+  visitId: string;
   petName: string;
   /** Hojas de su cartilla. */
   cardSheets: number;
@@ -189,7 +257,7 @@ export function VisitBring({
     <Block title={t.bring} id="visit-bring">
       <ul role="list" className={styles.rows}>
         <li>
-          <EntryRow href={`/mis-mascotas/${animalId}/ficha`} compact lead={lead("filePdf")} title={t.report}>
+          <EntryRow href={`/mis-mascotas/${animalId}/ficha?cita=${visitId}`} compact lead={lead("filePdf")} title={t.report}>
             {t.reportText}
           </EntryRow>
         </li>

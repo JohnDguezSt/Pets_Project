@@ -32,6 +32,8 @@ export type Treatment = {
   status: Enums["treatment_status"];
   finishedAt: string | null;
   createdAt: string;
+  /** La consulta en la que se indicó, si la hay. */
+  visitId: string | null;
   /** Conteo de tomas (sin extras). */
   given: number;
   skipped: number;
@@ -52,7 +54,7 @@ export type TreatmentDose = {
 };
 
 const columns =
-  "id, animal_id, medication, instructions, prescribed_by, dose_amount, dose_unit, dose_unit_other, route, schedule, interval_hours, times, weekdays, day_step, starts_at_local, ends_before_local, duration_days, time_zone, dose_count, status, finished_at, created_at";
+  "id, animal_id, medication, instructions, prescribed_by, dose_amount, dose_unit, dose_unit_other, route, schedule, interval_hours, times, weekdays, day_step, starts_at_local, ends_before_local, duration_days, time_zone, dose_count, status, finished_at, created_at, visit_id";
 
 type Row = Database["public"]["Tables"]["treatments"]["Row"];
 type Count = { given: number; skipped: number; cancelled: number; lastAt: string | null };
@@ -93,6 +95,7 @@ function toTreatment(row: Pick<Row, keyof Row>, counts: Counts): Treatment {
     status: row.status,
     finishedAt: row.finished_at,
     createdAt: row.created_at,
+    visitId: row.visit_id,
     ...count,
   };
 }

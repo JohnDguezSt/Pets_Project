@@ -251,20 +251,23 @@ function Fields({ kind, today, aid, recordId, values, errors, previousWeight, wi
 }
 
 /** Cuánto pesó, con la unidad al lado. */
-function WeightField({
+export function WeightField({
   id,
+  label,
   previous,
   values,
   error,
 }: {
   id: string;
+  /** Con otra etiqueta, el peso es opcional. */
+  label?: ReactNode;
   previous?: string;
   values: HealthFormValues;
   error?: string;
 }) {
   const t = getMessages().health;
   return (
-    <FormField id={id} label={t.weightValue} hint={previous} error={error} required>
+    <FormField id={id} label={label ?? t.weightValue} hint={previous} error={error} required={!label}>
       {(control) => (
         <div className={styles.weight}>
           <Input

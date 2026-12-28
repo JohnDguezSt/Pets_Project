@@ -39,7 +39,7 @@ export async function readMyData() {
       db
         .from("health_records")
         .select(
-          "id, animal_id, kind, occurred_on, occurred_precision, note, status, vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by, components), weight:health_record_weights(value, unit, method)",
+          "id, animal_id, kind, occurred_on, occurred_precision, note, status, vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by, components), weight:health_record_weights(value, unit, method), visit:health_record_visits(reason, detail, attended_by, instructions, questions, answers)",
         )
         .order("occurred_on", { ascending: false })
         .order("id")

@@ -8,7 +8,8 @@ import { getMessages } from "@/i18n";
 import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
-import { MAX_DAYS_AHEAD, MAX_LINE, MAX_QUESTIONS, VISIT_REASONS } from "./visit-view";
+import { line } from "./fields";
+import { MAX_DAYS_AHEAD, MAX_LINE, MAX_NOTES, MAX_QUESTIONS, VISIT_REASONS } from "./visit-view";
 
 const t = getMessages().visits.errors;
 
@@ -17,12 +18,6 @@ export type VisitProblem = { ok: false; message: string; fieldErrors?: Partial<R
 export type VisitResult = { ok: true } | VisitProblem;
 
 const fail = (message: string, fieldErrors?: VisitProblem["fieldErrors"]): VisitProblem => ({ ok: false, message, fieldErrors });
-
-const line = (max: number) =>
-  z
-    .string()
-    .transform((value) => value.replace(/\s+/g, " ").trim())
-    .pipe(z.string().max(max, t.tooLong(max)).regex(/^\P{Cc}*$/u, t.invalidText));
 
 const questionsInput = z
   .array(line(MAX_LINE))
@@ -78,10 +73,11 @@ export async function scheduleAppointment(animalId: string, formData: FormData):
   if (!z.uuid().safeParse(animalId).success) return fail(t.notAllowed);
   const parsed = read(formData, toIsoDate(todayIn(await getMyTimeZone(user.id))));
   if (!("data" in parsed)) return parsed;
+  const fromVisit = z.uuid().safeParse(formData.get("from_visit"));
   const supabase = await createSupabaseServerClient();
   const { data: id, error } = await supabase.rpc("schedule_appointment", {
     p_animal_id: animalId,
-    p_input: { ...params(parsed.data), questions: parsed.data.questions ?? [] },
+    p_input: { ...params(parsed.data), questions: parsed.data.questions ?? [], from_visit_id: fromVisit.data ?? null },
   });
   if (error) return problemOf(error.code, t.notAllowed);
   refresh();
@@ -103,6 +99,14 @@ export async function saveQuestions(appointmentId: string, questions: string[]):
   const parsed = questionsInput.safeParse(questions);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? t.unexpected);
   return update(appointmentId, { questions: parsed.data });
+}
+
+/** Guarda qué notas van en la ficha. La base rechaza las que no son de esa mascota o se anularon. */
+export async function saveNotes(appointmentId: string, noteIds: string[]): Promise<VisitResult> {
+  if (!(await getCurrentUser())) return fail(t.session);
+  const parsed = z.array(z.uuid()).max(MAX_NOTES).safeParse(noteIds);
+  if (!parsed.success) return fail(t.unexpected);
+  return update(appointmentId, { note_ids: parsed.data });
 }
 
 async function update(appointmentId: string, changes: Record<string, string | string[] | null>): Promise<VisitResult> {

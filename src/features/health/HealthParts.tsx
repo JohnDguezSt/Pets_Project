@@ -15,12 +15,13 @@ import {
   historyGroup,
   nextDueText,
 } from "./format";
+import { consultHref, reasonText } from "@/features/consults/consult-view";
 import styles from "./Health.module.css";
 import { kindIcons } from "./kind-icons";
 import type { HealthSummary } from "./summary";
 
-export const recordHref = (record: Pick<HealthRecord, "id" | "animalId">) =>
-  `/mis-mascotas/${record.animalId}/registros/${record.id}` as const;
+export const recordHref = (record: Pick<HealthRecord, "id" | "animalId" | "kind">) =>
+  record.kind === "visit" ? consultHref(record) : (`/mis-mascotas/${record.animalId}/registros/${record.id}` as const);
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   return <h3 className={styles.sectionTitle}>{children}</h3>;
@@ -214,6 +215,12 @@ export function describe(record: HealthRecord): {
         title: record.note ?? "",
         meta: [when, voided].filter(Boolean).join(" · "),
         text: true,
+      };
+    case "visit":
+      return {
+        title: record.visit ? (record.visit.detail ?? reasonText(record.visit.reason)) : t.detail.kinds.visit,
+        meta: [when, voided ?? record.visit?.attendedBy].filter(Boolean).join(" · "),
+        text: false,
       };
   }
 }

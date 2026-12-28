@@ -55,7 +55,7 @@ export function copyData(
     const { date, time } = localParts(instant, zone);
     return `${date} ${time}`;
   };
-  const records = (kind: "vaccine" | "weight" | "note") => data.records.filter((record) => record.kind === kind);
+  const records = (kind: "vaccine" | "weight" | "note" | "visit") => data.records.filter((record) => record.kind === kind);
   const medications = new Map(data.treatments.map((item) => [item.id, item]));
   const sheet = (key: keyof typeof t.sheets, rows: Cell[][]): SheetData => ({ ...t.sheets[key], rows });
 
@@ -159,6 +159,19 @@ export function copyData(
           visit.veterinarian_name,
           visit.questions.join("\n") || null,
           visitTexts.status[visit.status],
+        ]),
+      ),
+      sheet(
+        "consults",
+        records("visit").map(({ visit, ...record }) => [
+          nameOf(record.animal_id),
+          dateOf(record.occurred_on, record.occurred_precision),
+          visit && visitTexts.reasons[visit.reason],
+          visit?.detail ?? null,
+          visit?.attended_by ?? null,
+          visit?.instructions ?? null,
+          visit?.questions.map((question, index) => [question, visit.answers[index]].filter(Boolean).join("\n")).join("\n\n") || null,
+          t.recordStatus[record.status],
         ]),
       ),
       sheet(

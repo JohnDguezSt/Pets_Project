@@ -7,6 +7,7 @@ import { DocumentForm } from "@/features/documents/DocumentForm";
 import { Sheet } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
 import { correctHealthHere, voidHealthHere } from "./actions";
+import { isHealthKind } from "./form-state";
 import { HealthForm } from "./HealthForm";
 import { kindIcons } from "./kind-icons";
 import { RecordDetail } from "./RecordDetail";
@@ -95,7 +96,7 @@ export function RecordWindow({
       <Sheet open={open} wide {...(record ? heading(record) : { title: "" })} onClose={() => setOpen(false)}>
         {record ? (
           <div ref={panel} key={`${record.id}${mode.name}`} tabIndex={-1} className={`${styles.panel} enter`}>
-            {mode.name === "correct" ? (
+            {mode.name === "correct" && isHealthKind(record.kind) ? (
               <HealthForm
                 kind={record.kind}
                 action={correctHealthHere.bind(null, record.id, record.kind)}

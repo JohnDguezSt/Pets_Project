@@ -3,6 +3,7 @@ import { listParts } from "@/domain/vaccines/suggest";
 import { getMessages } from "@/i18n";
 import type { HealthRecord, HealthRecordVersion } from "@/server/health";
 import { formatRecordDate, nextDueText, recordTitle } from "./format";
+import { reasonText } from "@/features/consults/consult-view";
 import { type HealthFormValues, valuesFromRecord } from "./form-state";
 
 /** Un registro listo para su ventana: textos ya resueltos en el servidor. */
@@ -66,9 +67,11 @@ export function recordRows({
   precision,
   vaccine,
   weight,
+  visit,
   note,
-}: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight">) {
+}: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight" | "visit">) {
   const t = getMessages().health;
+  const { visits: tv, consults: tc } = getMessages();
   const next = vaccine ? nextDueText(vaccine) : null;
   return [
     { label: kind === "vaccine" ? t.detail.applied : t.detail.date, value: formatRecordDate(occurredOn, precision, "short") },
@@ -76,6 +79,14 @@ export function recordRows({
     next ? { label: t.detail.next, value: next } : null,
     vaccine ? { label: t.detail.clinic, value: vaccine.administeredBy ?? t.detail.notRecorded } : null,
     weight ? { label: t.detail.method, value: t.methods[weight.method] } : null,
+    ...(visit
+      ? [
+          { label: tv.form.reason, value: [reasonText(visit.reason), visit.detail].filter(Boolean).join(". ") },
+          { label: tc.attendedBy, value: visit.attendedBy ?? t.detail.notRecorded },
+          { label: tc.instructions, value: visit.instructions ?? tc.noInstructions },
+          ...visit.questions.map(({ question, answer }) => ({ label: question, value: answer || tc.noAnswer })),
+        ]
+      : []),
     note && kind !== "note" ? { label: t.detail.note, value: note } : null,
   ].filter((row) => row !== null);
 }

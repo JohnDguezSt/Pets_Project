@@ -36,6 +36,8 @@ export type ConditionPet = {
   them: Them;
   /** Su veterinario habitual, para no escribirlo. */
   vet: string | null;
+  /** La consulta desde la que se anota: queda unida a ella. */
+  visitId?: string;
 };
 
 type Values = {
@@ -149,7 +151,7 @@ export function useConditionWindow(pet: ConditionPet): {
             setOpen("voiding");
           }}
           onSave={(data, changesChecks) =>
-            send(() => saveCondition(pet.id, target.id, target.alert, data), changesChecks ? t.form.savedChecks : t.form.saved)
+            send(() => saveCondition(pet.id, target.id, target.alert, pet.visitId ?? null, data), changesChecks ? t.form.savedChecks : t.form.saved)
           }
         />
       </Sheet>

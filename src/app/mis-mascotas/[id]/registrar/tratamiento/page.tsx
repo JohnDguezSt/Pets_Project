@@ -11,6 +11,7 @@ import { TreatmentWizard } from "@/features/treatments/TreatmentWizard";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { activeConsult } from "@/server/health";
 import { getTreatment, listTreatments, type Treatment } from "@/server/treatments";
 
 
@@ -53,7 +54,7 @@ function prefill(treatment: Treatment, today: string): TreatmentFormValues {
 
 async function Register({ params, searchParams }: PageProps<"/mis-mascotas/[id]/registrar/tratamiento">) {
   const { id } = await params;
-  const { desde } = await searchParams;
+  const { desde, consulta } = await searchParams;
   const user = await requireUser(`/mis-mascotas/${id}/registrar/tratamiento`);
   const [animal, timeZone, treatments] = await Promise.all([getMyAnimal(id), getMyTimeZone(user.id), listTreatments(id)]);
   if (!animal || !animal.canEdit) notFound();
@@ -61,18 +62,19 @@ async function Register({ params, searchParams }: PageProps<"/mis-mascotas/[id]/
 
   const from = typeof desde === "string" ? await getTreatment(animal.id, desde) : null;
   const replaces = from?.treatment.status === "active" ? from.treatment : null;
+  const consult = await activeConsult(animal.id, consulta);
   const active = treatments
     .filter((item) => item.status === "active" && item.id !== replaces?.id)
     .map((item) => ({ id: item.id, medication: item.medication }));
 
   return (
     <TreatmentWizard
-      key={replaces?.id ?? "new"}
-      action={createTreatment.bind(null, animal.id, replaces?.id ?? null)}
+      key={replaces?.id ?? consult?.id ?? "new"}
+      action={createTreatment.bind(null, animal.id, replaces?.id ?? null, consult?.id ?? null)}
       animal={{ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }}
       today={today}
       active={active}
-      initialValues={replaces ? prefill(replaces, today) : undefined}
+      initialValues={replaces ? prefill(replaces, today) : consult ? { prescribedBy: consult.visit?.attendedBy ?? undefined } : undefined}
       replacesName={replaces?.medication}
     />
   );

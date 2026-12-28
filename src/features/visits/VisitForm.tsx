@@ -4,8 +4,11 @@ import { useRouter } from "next/navigation";
 import { type SubmitEvent, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Block, FormField } from "@/design-system/patterns";
 import { Button, ButtonLink, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
+import type { ConsultSource } from "@/features/consults/actions";
+import { consultHref } from "@/features/consults/consult-view";
+import { ConsultForm } from "@/features/consults/ConsultForm";
 import { OptionalLabel } from "@/features/animals/KindFields";
-import { SheetFoot } from "@/features/documents/Sheet";
+import { Sheet, SheetFoot } from "@/features/documents/Sheet";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { formatTime } from "@/features/treatments/format";
@@ -35,7 +38,12 @@ type VisitFormProps = {
   | {
       /** Agendar una nueva: con sus preguntas y su veterinario habitual. */
       animalId: string;
-      initial?: { reason?: VisitReason; detail?: string };
+      initial?: {
+        reason?: VisitReason;
+        detail?: string;
+        /** La consulta de la que sale, y quién los atendió. */
+        consult?: { id: string; vet: string | null };
+      };
       visit?: undefined;
       onSaved?: () => void;
     }
@@ -91,22 +99,37 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
     : {
         reason: props.initial?.reason ?? "checkup",
         detail: props.initial?.detail ?? "",
-        vet: vets.find((vet) => vet.animalIds.includes(props.animalId))?.name ?? "",
+        vet: props.initial?.consult?.vet ?? vets.find((vet) => vet.animalIds.includes(props.animalId))?.name ?? "",
       };
+
+  /** Al agendar se acepta un día que ya pasó: entonces no es una cita, es una consulta. */
+  const [day, setDay] = useState(visit?.date ?? "");
+  const past = !visit && day !== "" && day < today;
+  const [direct, setDirect] = useState<{ source: ConsultSource; vet: string } | null>(null);
+  const [telling, setTelling] = useState(false);
+  const go = (href: string) => {
+    onSaved?.();
+    markSaved();
+    setLeaving(true);
+    router.push(href);
+  };
 
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    if (past) {
+      const text = (name: string) => String(data.get(name) ?? "");
+      setDirect({ source: { animalId: props.animalId, day, reason: text("reason"), detail: text("detail") }, vet: text("vet") });
+      setTelling(true);
+      return;
+    }
     run(async () => {
       const result: { ok: true; id?: string } | VisitProblem = await (visit ? changeAppointment(visit.id, visit.date, data) : scheduleAppointment(props.animalId, data)).catch(
         (): VisitProblem => ({ ok: false, message: t.errors.unexpected }),
       );
       if (!result.ok) return setProblem({ ...result, status: "error" });
-      onSaved?.();
-      if (visit || !result.id) return;
-      markSaved();
-      setLeaving(true);
-      router.push(`${visitHref({ animalId: props.animalId, id: result.id })}?aviso=agendada`);
+      if (visit || !result.id) return onSaved?.();
+      go(`${visitHref({ animalId: props.animalId, id: result.id })}?aviso=agendada`);
     });
   };
 
@@ -123,9 +146,9 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
           options={VISIT_REASONS.map((value) => ({ value, label: t.reasons[value] }))}
         />
       </div>
-      <FormField id={`${id}day`} label={t.form.day} error={errors.day} required>
+      <FormField id={`${id}day`} label={t.form.day} hint={past ? t.form.pastDay : undefined} error={past ? undefined : errors.day} required>
         {(control) => (
-          <DatePicker {...control} name="day" min={today} max={addDays(today, MAX_DAYS_AHEAD)} today={today} defaultValue={visit?.date} />
+          <DatePicker {...control} name="day" min={visit ? today : "1900-01-01"} max={addDays(today, MAX_DAYS_AHEAD)} today={today} defaultValue={visit?.date} onValueChange={setDay} />
         )}
       </FormField>
       <FormField id={`${id}time`} label={<OptionalLabel>{t.form.time}</OptionalLabel>}>
@@ -158,8 +181,8 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
           <Input {...control} name="detail" autoComplete="off" maxLength={MAX_LINE} placeholder={t.form.detailPlaceholder} defaultValue={first.detail} />
         )}
       </FormField>
-      {visit ? null : (
-        <div className={styles.full}>
+      {visit || past ? null : (
+        <div className={`${styles.full} enter`}>
           <QuestionList
             name="question"
             label={<OptionalLabel>{t.questions.title}</OptionalLabel>}
@@ -172,8 +195,9 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
     </div>
   );
 
-  return (
+  const form = (
     <form ref={formRef} id={id} noValidate className={styles.form} onSubmit={submit}>
+      {!visit && props.initial?.consult ? <input type="hidden" name="from_visit" value={props.initial.consult.id} /> : null}
       {problem.status === "error" ? <FormMessage state={problem} /> : null}
       {look === "block" ? <Block tone="tint">{fields}</Block> : fields}
       <SheetFoot hidden={hidden}>
@@ -187,9 +211,29 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
           </Button>
         )}
         <Button type="submit" form={id} loading={pending} loadingLabel={visit ? t.changeWindow.submitting : t.form.submitting}>
-          {visit ? t.changeWindow.submit : t.form.submit}
+          {visit ? t.changeWindow.submit : past ? t.form.goOn : t.form.submit}
         </Button>
       </SheetFoot>
     </form>
+  );
+  if (visit) return form;
+  return (
+    <>
+      {form}
+      <Sheet open={telling} wide title={getMessages().consults.form.title} icon="stethoscope" onClose={() => setTelling(false)}>
+        {direct ? (
+          <ConsultForm
+            target={direct.source}
+            values={{ vet: direct.vet, questions: [] }}
+            vets={vets}
+            cancel={() => setTelling(false)}
+            onSaved={(consultId) => {
+              setTelling(false);
+              go(`${consultHref({ animalId: props.animalId, id: consultId })}?aviso=guardada`);
+            }}
+          />
+        ) : null}
+      </Sheet>
+    </>
   );
 }

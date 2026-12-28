@@ -1,5 +1,6 @@
 import type { IconName } from "@/design-system/icons";
 import type { SelectItem } from "@/design-system/primitives";
+import { reasonText } from "@/features/consults/consult-view";
 import { formatRecordDate, formatWeight } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import type { AnimalDocument } from "@/server/documents";
@@ -12,7 +13,7 @@ export type DocumentLinkView = { text: string; icon: IconName };
 type Linkable = { records: readonly HealthRecord[]; treatments: readonly Treatment[] };
 
 const NOTE_LENGTH = 40;
-const icons = { vaccine: "syringe", weight: "weight", note: "stickyNote" } as const satisfies Record<HealthRecord["kind"], IconName>;
+const icons = { vaccine: "syringe", weight: "weight", note: "stickyNote", visit: "stethoscope" } as const satisfies Record<HealthRecord["kind"], IconName>;
 
 /** Valor del campo «¿De qué registro es?»; también es el parámetro de la dirección. */
 export const recordLink = (id: string) => `registro:${id}`;
@@ -26,6 +27,7 @@ export function linkValue(item: Pick<AnimalDocument, "recordId" | "treatmentId">
 function recordName(record: HealthRecord): string {
   if (record.vaccine) return record.vaccine.name;
   if (record.weight) return formatWeight(record.weight);
+  if (record.visit) return record.visit.detail ?? reasonText(record.visit.reason);
   const note = (record.note ?? "").replace(/\s+/g, " ");
   return note.length > NOTE_LENGTH ? `${note.slice(0, NOTE_LENGTH).trimEnd()}…` : note;
 }
@@ -59,6 +61,7 @@ export function linkOptions({ records, treatments }: Linkable, current: string):
           label: `${item.medication} · ${formatRecordDate(item.startsAtLocal.slice(0, 10), "day", "short")}`,
         })),
     },
+    { label: t.linkGroups.visit, options: recordsOf("visit") },
     { label: t.linkGroups.vaccine, options: recordsOf("vaccine") },
     { label: t.linkGroups.note, options: recordsOf("note") },
     { label: t.linkGroups.weight, options: recordsOf("weight") },

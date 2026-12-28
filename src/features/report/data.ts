@@ -5,12 +5,15 @@ import { formatAge } from "@/features/animals/format-age";
 import { initialOf } from "@/features/animals/species-icon";
 import { type ConditionGroup, conditionGroups } from "@/features/conditions/format";
 import { formatRecordDate, formatWeight, nextDueText } from "@/features/health/format";
+import { reasonText } from "@/features/consults/consult-view";
 import { formatRange, formatSchedule, lastCivilDay } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { AnimalDetail } from "@/server/animals";
+import type { Appointment } from "@/server/appointments";
 import type { Condition } from "@/server/conditions";
 import type { HealthRecord } from "@/server/health";
 import type { Treatment } from "@/server/treatments";
+import type { Veterinarian } from "@/server/veterinarians";
 
 /** Todo lo que puede llevar la ficha, ya en texto. Lo que falta es null: el PDF dice «Sin registrar». */
 export type ReportData = {
@@ -36,6 +39,12 @@ export type ReportData = {
   treatments: string[][];
   vaccines: string[][];
   notes: string[][];
+  /** Las notas son las que eligió en la cita, no las más recientes. */
+  notesChosen: boolean;
+  /** Su próxima cita: a qué va y qué quiere preguntar. */
+  visit: { reason: string; questions: string[] } | null;
+  /** «Dra. Ruiz, Clínica Patitas, 667 000 0000». */
+  vet: string | null;
 };
 
 const NOTES = 5;
@@ -47,6 +56,8 @@ export function reportData({
   records,
   treatments,
   documented,
+  visit,
+  vet,
   today,
 }: {
   animal: AnimalDetail;
@@ -56,6 +67,9 @@ export function reportData({
   treatments: readonly Treatment[];
   /** Registros con algún documento adjunto. */
   documented: ReadonlySet<string>;
+  visit: Appointment | null;
+  /** Su veterinario habitual. */
+  vet: Veterinarian | null;
   today: CivilDate;
 }): ReportData {
   const t = getMessages().report.pdf;
@@ -63,6 +77,8 @@ export function reportData({
   const todayIso = toIsoDate(today);
   // Lo anulado nunca sale en la ficha.
   const valid = records.filter((record) => record.status !== "voided");
+  const notes = valid.filter((record) => record.kind === "note" && record.note);
+  const chosen = notes.filter((record) => visit?.noteIds.includes(record.id));
   const date = (record: HealthRecord) => formatRecordDate(record.occurredOn, record.precision, "short");
   const sterilized = { yes: t.sterilized(animal.sex), no: t.notSterilized, unknown: null }[animal.sterilized ?? "unknown"];
   const sex = animal.sex && animal.sex !== "unknown" ? t.sex[animal.sex] : null;
@@ -103,9 +119,12 @@ export function reportData({
           ]
         : [],
     ),
-    notes: valid
-      .filter((record) => record.kind === "note" && record.note)
-      .slice(0, NOTES)
-      .map((record) => [date(record), oneLine(record.note ?? "")]),
+    notes: (chosen.length > 0 ? chosen : notes.slice(0, NOTES)).map((record) => [date(record), oneLine(record.note ?? "")]),
+    notesChosen: chosen.length > 0,
+    visit: visit && {
+      reason: [reasonText(visit.reason), visit.detail && oneLine(visit.detail)].filter(Boolean).join(". "),
+      questions: visit.questions.map(oneLine),
+    },
+    vet: vet && [vet.name, vet.clinic, vet.phone].filter(Boolean).join(", "),
   };
 }

@@ -215,7 +215,7 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   // La que pasó: su página dice lo que falta, y «No fuimos» la quita.
   await pasaron.getByRole("link", { name: "Ver la cita: Revisión general" }).click();
   await expect(page.getByText(/Cita con el veterinario, fue (ayer|hace 2 días)/)).toBeVisible();
-  await expect(page.getByRole("button", { name: /Contar cómo les fue/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Contar cómo les fue" })).toBeEnabled();
   await expect(page.getByRole("heading", { name: "Para llevar" })).toHaveCount(0);
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("pasada-celular.png"), fullPage: true });

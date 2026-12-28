@@ -413,6 +413,10 @@ export const esMX = {
             name: "Citas",
             columns: ["Mascota", "Día", "Hora", "Motivo", "Detalle", "Con quién", "Preguntas", "Estado"],
           },
+          consults: {
+            name: "Consultas",
+            columns: ["Mascota", "Fecha", "Motivo", "Detalle", "Quién los atendió", "Lo que indicó", "Preguntas y respuestas", "Estado"],
+          },
           treatments: {
             name: "Tratamientos",
             columns: ["Mascota", "Medicamento", "Dosis", "Horario", "Vía", "Empieza", "Termina", "Indicó", "Indicación", "Estado"],
@@ -438,7 +442,7 @@ export const esMX = {
       profile: "Tu perfil y tu acceso a la app",
       pets: (n: number, past: number) =>
         `${n === 1 ? "1 mascota" : `${n} mascotas`}${past === 0 ? "" : n === 1 ? ", que está en Recuerdos" : ", también las de Recuerdos"}`,
-      records: "Vacunas, tratamientos, antecedentes, peso, notas y tus veterinarios",
+      records: "Vacunas, consultas, tratamientos, antecedentes, peso, notas y tus veterinarios",
       files: (photos: number, documents: number) =>
         [
           photos > 0 ? (photos === 1 ? "1 foto" : `${photos} fotos`) : null,
@@ -1212,7 +1216,7 @@ export const esMX = {
     },
     history: {
       filterLabel: "Filtrar por tipo",
-      filters: { todo: "Todo", vacunas: "Vacunas", peso: "Peso", notas: "Notas", tratamientos: "Tratamientos" },
+      filters: { todo: "Todo", consultas: "Consultas", vacunas: "Vacunas", peso: "Peso", notas: "Notas", tratamientos: "Tratamientos" },
       corrected: "Corregido",
       voided: "Anulado",
       withDocument: "Con documento",
@@ -1224,7 +1228,7 @@ export const esMX = {
       emptyFiltered: "No hay registros de este tipo.",
     },
     detail: {
-      kinds: { vaccine: "Vacuna", weight: "Peso", note: "Nota", treatment: "Tratamiento" },
+      kinds: { vaccine: "Vacuna", weight: "Peso", note: "Nota", visit: "Consulta", treatment: "Tratamiento" },
       backToHistory: "Volver al historial",
       backToRecord: "Volver al registro",
       method: "Cómo se pesó",
@@ -1252,7 +1256,7 @@ export const esMX = {
     },
     voidReasons: { mistake: "Lo registré por error", wrong_animal: "Era de otra mascota", other: "Otro motivo" },
     voidDialog: {
-      title: { vaccine: "¿Anular esta vacuna?", weight: "¿Anular este peso?", note: "¿Anular esta nota?" },
+      title: { vaccine: "¿Anular esta vacuna?", weight: "¿Anular este peso?", note: "¿Anular esta nota?", visit: "¿Anular esta consulta?" },
       points: ["Deja de contar en su historial y en los avisos", "No se borra: queda tachado, con la fecha en que lo anulaste"],
       why: "¿Qué pasó?",
       note: "Cuéntanos el motivo",
@@ -1373,7 +1377,7 @@ export const esMX = {
       link: "¿De qué registro es?",
       linkChoose: "Elegir",
       linkNone: "Ninguno",
-      linkGroups: { treatment: "Tratamientos", vaccine: "Vacunas", note: "Notas", weight: "Peso" },
+      linkGroups: { treatment: "Tratamientos", visit: "Consultas", vaccine: "Vacunas", note: "Notas", weight: "Peso" },
       optional: "Opcional",
       save: "Guardar documento",
       saveCard: "Agregar a la cartilla",
@@ -1442,6 +1446,9 @@ export const esMX = {
       weight: "Peso",
       notes: "Notas recientes",
       notesHint: "Revisa que no tengan algo personal",
+      notesChosen: "Las que elegiste en su cita",
+      visit: "Motivo y preguntas de la cita",
+      vet: "Su veterinario habitual",
       owner: "Mi nombre",
       ownerHint: "Nunca tu correo, teléfono ni domicilio",
     },
@@ -1488,6 +1495,9 @@ export const esMX = {
       /** «Múltiple (moquillo, parvovirus y leptospirosis)». */
       vaccineWith: (name: string, parts: string) => `${name} (${parts.toLocaleLowerCase("es-MX")})`,
       notes: { title: "Notas recientes", columns: ["Fecha", "Nota"], none: "Sin notas registradas." },
+      chosenNotes: "Notas",
+      visit: "Motivo de la consulta",
+      vet: "Veterinario habitual",
       withDocument: "Con documento",
       withoutDocument: "Sin documento",
       disclaimer:
@@ -1706,6 +1716,61 @@ export const esMX = {
       unexpected: "No pudimos guardar el cambio. Inténtalo de nuevo.",
     },
   },
+  consults: {
+    title: "Consulta",
+    attendedBy: "Los atendió",
+    notOfficial: "No es un documento de la clínica.",
+    instructions: "Lo que te indicó",
+    noInstructions: "No anotaste indicaciones.",
+    addInstructions: "Agregarlas",
+    questions: "Tus preguntas",
+    noQuestions: "No llevabas preguntas esta vez.",
+    noAnswer: "Sin respuesta",
+    from: "De esta consulta",
+    fromEmpty: "Lo que registres desde aquí queda unido a esta consulta.",
+    links: {
+      weight: "Peso de ese día",
+      treatment: (day: string, active: boolean) => `Tratamiento, ${active ? "termina" : "terminó"} el ${day}`,
+      condition: "Se la encontraron en esta consulta",
+      suspected: "La sospechas, sin confirmar",
+    },
+    next: {
+      title: "¿Qué sigue?",
+      text: "Agrega solo lo que salió de la consulta",
+      treatment: "Tratamiento",
+      vaccine: "Vacuna aplicada",
+      document: "Receta o estudio",
+      appointment: "Próxima cita",
+      condition: "Afección que le encontraron",
+    },
+    form: {
+      title: "¿Cómo les fue?",
+      of: (pet: string) => `Consulta de ${pet}`,
+      instructions: "¿Qué te indicó?",
+      instructionsPlaceholder: "Escríbelo como te lo dijo, para no olvidarlo",
+      vet: "¿Quién los atendió?",
+      weight: "¿Cuánto pesó?",
+      weightHint: "Se suma a su gráfica de peso.",
+      answerPlaceholder: "¿Qué te respondió?",
+      note: "Nada es obligatorio. En seguida podrás agregar tratamiento, vacuna, receta o la próxima cita.",
+      later: "Ahora no",
+      submit: "Guardar consulta",
+    },
+    see: "Ver la consulta",
+    saved: "Consulta guardada en su historial",
+    treatmentSaved: "Tratamiento activado. Sus tomas están en la Agenda",
+    correctTitle: "Corregir consulta",
+    corrected: "Consulta corregida",
+    voidedTitle: "Consulta anulada",
+    /** Al corregir o anular: qué pasa. */
+    voidPoints: ["No se borra: queda tachada, con la fecha en que la anulaste", "Su tratamiento, peso y documentos se quedan como están"],
+    repeated: "Está repetida",
+    errors: {
+      future: "Ese día todavía no llega. Podrás contarlo después de ir.",
+      gone: "No encontramos esta consulta.",
+      notAllowed: "No puedes guardar una consulta de esta mascota.",
+    },
+  },
   visits: {
     /** ¿A qué va? */
     reasons: {
@@ -1743,6 +1808,9 @@ export const esMX = {
       detail: "Detalle",
       detailPlaceholder: "Ej. Revisar cómo va el oído",
       note: "Anota aquí la cita que ya acordaste. La app te la recuerda, pero no la reserva en la clínica.",
+      /** El día ya pasó: se registra como consulta. */
+      pastDay: "Esa fecha ya pasó. Al seguir te preguntamos cómo les fue.",
+      goOn: "Seguir",
       submit: "Agendar cita",
       submitting: "Agendando…",
       /** Lo que se escribe solo al agendar desde una vacuna. */
@@ -1792,11 +1860,18 @@ export const esMX = {
       noVet: "Todavía no dices con quién.",
       bring: "Para llevar",
       report: "Ficha para el veterinario",
-      reportText: "Un PDF con sus vacunas, tratamientos y peso",
+      reportText: "Ya incluye el motivo y tus preguntas",
       card: "Cartilla",
       cardSheets: (n: number) => (n === 1 ? "1 hoja" : `${n} hojas`),
       cardEmpty: "Aún no guardas sus hojas",
       timeZone: (zone: string) => `La hora es la de ${zone}.`,
+    },
+    notes: {
+      title: "Lo que has anotado",
+      hint: "Elige qué notas van en la ficha",
+      empty: "¿Notaste algo raro estos días? Anótalo y llévalo en su ficha.",
+      add: "Anotar algo",
+      more: "Anotar algo más",
     },
     changeWindow: { title: "Cambiar cita", submit: "Guardar cambios", submitting: "Guardando…", done: "Cita actualizada" },
     cancelWindow: {
