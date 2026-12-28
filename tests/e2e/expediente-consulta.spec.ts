@@ -200,16 +200,16 @@ test("otra cuenta no ve el peso ni el detalle, aunque tenga el enlace", async ({
   await contextoB.close();
 });
 
-test("Inicio: próximos cuidados con las vacunas indicadas, de todas las mascotas", async ({ page }) => {
+test("Inicio: lo que sigue y lo de después, con las vacunas indicadas, de todas las mascotas", async ({ page }) => {
   const correo = correoDePrueba("consulta-inicio");
   await crearCuentaConfirmada(page, correo);
   const max = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
   const luna = await registrarMascota(page, { nombre: "Luna", especie: "Gato" });
 
   await page.goto("/");
-  const tarjeta = page.getByRole("region", { name: "Próximos cuidados" });
-  await expect(tarjeta.getByText("Nada pendiente por ahora")).toBeVisible();
-  await tarjeta.getByRole("button", { name: "Registrar" }).click();
+  const tarjeta = page.getByRole("region", { name: "Lo que sigue" });
+  await expect(tarjeta.getByRole("heading", { name: "Su primer cuidado" })).toBeVisible();
+  await tarjeta.getByRole("button", { name: "Registrar cuidado" }).click();
   // En escritorio la ventana queda al centro de la pantalla (en móvil sube desde abajo).
   const hoja = page.getByRole("dialog", { name: /¿Para qué mascota\?|¿Qué quieres registrar\?/ });
   await expect(hoja).toBeVisible();
@@ -234,12 +234,13 @@ test("Inicio: próximos cuidados con las vacunas indicadas, de todas las mascota
   expect((await supabase.rpc("void_health", { p_record_id: anulada, p_reason: "mistake" })).error).toBeNull();
 
   await page.reload();
-  const cuidados = tarjeta.getByRole("listitem").getByRole("button");
-  await expect(cuidados).toHaveCount(2);
-  await expect(cuidados.nth(0)).toHaveAccessibleName(/Triple felina.*Luna · 8 ene 2098.*En \d+ años/);
-  await expect(cuidados.nth(1)).toHaveAccessibleName(/Rabia.*Max · 12 mar 2099/);
+  await expect(tarjeta.getByRole("heading", { name: "Lo que sigue · Luna" })).toBeVisible();
+  await expect(tarjeta.getByRole("button", { name: /En \d+ años.*Triple felina/ })).toBeVisible();
+  const cuidados = page.getByRole("region", { name: "Después" }).getByRole("listitem").getByRole("button");
+  await expect(cuidados).toHaveCount(1);
+  await expect(cuidados).toHaveAccessibleName(/Rabia.*Max · 12 mar 2099/);
   await sinViolaciones(page);
-  await cuidados.nth(1).click();
+  await cuidados.click();
   await page.getByRole("dialog", { name: "Rabia" }).getByRole("link", { name: "Ver su expediente" }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Rabia$/ })).toBeVisible();
 });

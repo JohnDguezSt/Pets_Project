@@ -1,34 +1,14 @@
 @layer components {
-  .box {
-    display: flex;
-    flex: none;
-    gap: var(--space-inline-md);
-    align-items: center;
-    margin-block-start: auto;
-    padding-inline: var(--space-1);
-    line-height: var(--line-height-120);
-  }
-
   .accountLink {
     display: block;
     border-radius: var(--radius-pill);
     text-decoration: none;
   }
 
-  .boxText {
-    display: grid;
-    min-inline-size: 0;
-  }
-
   .name {
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
     overflow-wrap: anywhere;
-  }
-
-  .email {
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-medium);
   }
 
   .avatar {
@@ -88,10 +68,12 @@
     display: none;
   }
 
-  .box .avatar,
   .accountLink .avatar {
     inline-size: var(--size-11);
     block-size: var(--size-11);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-16);
   }
 
   .summary .avatar {
@@ -118,13 +100,6 @@
     font-size: var(--text-caption-size);
     font-weight: var(--font-weight-semibold);
     overflow-wrap: anywhere;
-  }
-
-  /* Esqueletos de carga */
-  .skeletonLines {
-    display: grid;
-    flex: 1;
-    gap: var(--space-2);
   }
 
   .skeletonMenu {

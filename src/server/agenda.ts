@@ -79,3 +79,42 @@ export async function listMyTutorAnimalIds(): Promise<Set<string>> {
   if (error) throw new Error(`No se pudieron leer los vínculos: ${error.code}`);
   return new Set(data.map((row) => row.animal_id));
 }
+
+/** Una toma ya dada, con lo necesario para contarla en «Hecho hace poco». */
+export type GivenDose = {
+  id: string;
+  treatmentId: string;
+  animalId: string;
+  medication: string;
+  doseAmount: number;
+  doseUnit: Enums["dose_unit"];
+  doseUnitOther: string | null;
+  givenAt: string;
+};
+
+/** Las últimas tomas dadas a los animales activos de la persona, la más reciente arriba. */
+export async function listMyLatestDoses(limit: number): Promise<GivenDose[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("treatment_doses")
+    .select(
+      "id, treatment_id, animal_id, given_at, treatment:treatments!inner(medication, dose_amount, dose_unit, dose_unit_other, status), animal:animals!inner(status)",
+    )
+    .eq("status", "given")
+    .not("given_at", "is", null)
+    .eq("animal.status", "active")
+    .neq("treatment.status", "voided")
+    .order("given_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`No se pudieron leer las últimas tomas: ${error.code}`);
+  return data.map((row) => ({
+    id: row.id,
+    treatmentId: row.treatment_id,
+    animalId: row.animal_id,
+    medication: row.treatment.medication,
+    doseAmount: Number(row.treatment.dose_amount),
+    doseUnit: row.treatment.dose_unit,
+    doseUnitOther: row.treatment.dose_unit_other,
+    givenAt: row.given_at!,
+  }));
+}

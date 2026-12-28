@@ -24,11 +24,11 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
   const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
   await page.setViewportSize(TELEFONO);
 
-  // Salud vacía y «Registrar» ofrece Tratamiento (ya no «Pronto»).
+  // Salud vacía y «Registro rápido» ofrece Tratamiento (ya no «Pronto»).
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
   await expect(page.getByRole("tab", { name: "Salud" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("link", { name: /Agrega un tratamiento/ })).toBeVisible();
-  await page.getByRole("button", { name: "Registrar" }).click();
+  await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("link", { name: /Tratamiento/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "¿Qué va a tomar?" })).toBeVisible();
 

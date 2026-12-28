@@ -210,11 +210,11 @@ export default function CatalogPage() {
           {(theme) => <AdBanner campaign={{ ...sampleBanner, id: `ejemplo-${theme}` }} />}
         </Specimen>
 
-        {/* Solo sobre marfil: la publicidad nunca va en zonas de tinta. */}
+        {/* Solo sobre el fondo claro: la publicidad nunca va en zonas de tinta. */}
         <Stack gap="sm" as="section" aria-label="AdSlot sin campaña">
           <h2>AdSlot sin campaña («Anúnciate aquí»)</h2>
           <Grid min="lg" gap="md">
-            <AdSlot slot="home" today="2026-12-16" block />
+            <AdSlot slot="home" today="2026-12-16" quiet />
             <AdSlot slot="petProfile" today="2026-12-16" />
           </Grid>
         </Stack>

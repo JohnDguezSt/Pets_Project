@@ -312,3 +312,19 @@ export async function activeConsult(animalId: string, consultId: unknown): Promi
   const record = (await listHealthRecords(animalId)).find((item) => item.id === consultId);
   return record?.visit && record.status === "active" ? record : null;
 }
+
+/** Las últimas vacunas, pesos y consultas de los animales activos de la persona, lo más reciente arriba. */
+export async function listMyLatestCare(limit: number): Promise<HealthRecord[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("health_records")
+    .select(`${columns}, animal:animals!inner(status)` as const)
+    .in("kind", ["vaccine", "weight", "visit"])
+    .eq("status", "active")
+    .eq("animal.status", "active")
+    .order("occurred_on", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`No se pudieron leer los últimos cuidados: ${error.code}`);
+  return (data as unknown as Row[]).map(toRecord);
+}

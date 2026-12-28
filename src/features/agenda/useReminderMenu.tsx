@@ -392,6 +392,8 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     mark,
     reopen,
     petName,
+    /** Contar cómo les fue en una cita que ya pasó. */
+    tell: (visit: VisitReminder) => visitWindow.tell(visit.visit, petName(visit.animalId)),
     /** El recordatorio cuya ventanita está abierta. */
     openKey: open ? item?.key : undefined,
     isLeaving: (key: string) => leaving.includes(key),

@@ -31,22 +31,6 @@ export function Avatar({
   );
 }
 
-/** Quién tiene la sesión, al pie de la barra lateral (escritorio). Lee la sesión: va en <Suspense>. */
-export async function AccountBox() {
-  const user = await getCurrentUser();
-  if (!user) return null;
-  const account = await getMyAccount(user.id);
-  return (
-    <div className={styles.box}>
-      <Avatar name={account?.display_name} email={user.email} photoPath={account?.photo_path} />
-      <div className={styles.boxText}>
-        <span className={styles.name}>{account?.display_name || user.email}</span>
-        <span className={styles.email}>{getMessages().nav.accountMenu}</span>
-      </div>
-    </div>
-  );
-}
-
 /** Avatar que lleva a «Cuenta» en celular y tableta, donde no cabe en el menú. */
 export async function AccountLink() {
   const user = await getCurrentUser();
@@ -92,19 +76,6 @@ export async function AccountMenu() {
         </Link>
       </div>
     </details>
-  );
-}
-
-/** La cuenta de la barra lateral mientras se verifica la sesión (maqueta, sección 12). */
-export function AccountBoxSkeleton() {
-  return (
-    <div className={styles.box} aria-hidden="true">
-      <Skeleton shape="circle" className={styles.avatar} />
-      <span className={styles.skeletonLines}>
-        <Skeleton shape="line" width="85%" />
-        <Skeleton shape="line" width="40%" />
-      </span>
-    </div>
   );
 }
 

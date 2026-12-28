@@ -68,26 +68,55 @@ export const esMX = {
     /** Inicio con sesión. */
     greeting: "Hola",
     greetingName: (name: string) => `Hola, ${name}`,
-    subtitle: "Cuida, registra y acompaña su bienestar, día a día.",
     pets: "Tus mascotas",
-    registered: (count: number) => (count === 1 ? "1 registrada" : `${count} registradas`),
     firstPet: {
       title: "Tu primera mascota",
       text: "Solo necesitas su nombre y qué animal es. Lo demás lo completas cuando quieras.",
     },
-    add: "Agregar",
-    /** Celular: junto al botón «Agregar» cuando ya se ven todas. */
-    missing: "¿Falta alguien?",
-    previous: "Anteriores",
-    next: "Siguientes",
-    seeAll: "Ver todas",
+    seeAll: (n: number) => `Ver las ${n}`,
     addPet: "Agregar mascota",
     carousel: "Fotos de tus mascotas",
-    /** Módulos que aún no existen: se muestran marcados, sin datos de ejemplo. */
-    future: "Futuro",
+    /** «Lo que sigue»: lo primero que le toca a alguna mascota. Nunca desaparece. */
+    next: {
+      title: "Lo que sigue",
+      for: (pet: string) => ` · ${pet}`,
+      give: "Marcar como dada",
+      vaccine: "Registrar como aplicada",
+      visit: "Contar cómo les fue",
+      options: "Ver opciones",
+      allDone: "Todo al día",
+      last: "Último:",
+      lastAt: (day: string, time: string | null) => (time ? `, ${day} a las ${time}` : `, ${day}`),
+      add: "Agregar cuidado",
+      firstCare: "Su primer cuidado",
+      firstCareText: "Registra una vacuna, un tratamiento o una cita.",
+      register: "Registrar cuidado",
+    },
+    /** Lo que viene después de «lo que sigue» o, si no hay más, lo que ya se hizo. */
+    after: {
+      title: "Después",
+      listLabel: "Lista de próximos cuidados",
+      seeAll: (n: number) => `Ver los ${n}`,
+      seeAgenda: "Ver agenda",
+      inDays: (days: number) =>
+        days < 60 ? `${days} días` : days < 700 ? `${Math.round(days / 30.4)} meses` : `${Math.round(days / 365)} años`,
+      doneTitle: "Hecho hace poco",
+      today: "Hoy",
+      yesterday: "Ayer",
+    },
+    starter: {
+      title: "Para empezar",
+      add: "Agregar",
+      vaccine: { title: "Sus vacunas", text: "Las que ya tiene" },
+      weight: { title: "Su peso", text: "Para ver cómo cambia" },
+      vet: { title: "Su veterinario", text: "Para llamar rápido" },
+    },
     quickActions: {
       title: "Registro rápido",
-      subtitle: "Agrega información en segundos.",
+      /** Tarjeta de Inicio, donde «Agendar cita» no cabe. */
+      visitShort: "Cita",
+      /** El botón «Registrar» del menú de computadora. */
+      sideLabel: "Registrar un cuidado",
       /** Volver de «¿Para quién?» a las acciones. */
       back: "Elegir otra acción",
       labels: {
@@ -112,23 +141,6 @@ export const esMX = {
       noPetsTitle: "Primero, tu mascota",
       noPetsText: (action: string) => `Regístrala con su nombre y especie. Después podrás usar «${action}» desde aquí.`,
     },
-    nextCare: {
-      title: "Próximos cuidados",
-      listLabel: "Lista de próximos cuidados",
-      reminders: "recordatorios",
-      emptyTitle: "Nada pendiente por ahora",
-      empty: "Agrega una cita, una vacuna o un tratamiento y su próxima fecha aparecerá aquí.",
-      noPetsTitle: "Aquí verás lo que toca cada día",
-      noPetsText: "Registra a tu mascota y después agrega sus vacunas y tratamientos.",
-      addPet: "Registrar mascota",
-      seeAgenda: "Ver agenda",
-      agenda: "Agenda",
-      /** Celular: lleva a la Agenda, donde están todos. */
-      seeCount: (n: number) => `Ver los ${n} recordatorios`,
-      weight: "Control de peso",
-      weightText: "Recordatorio para pesarla",
-    },
-    tips: { title: "Consejos para ti", text: "Ideas de cuidado para tus mascotas." },
   },
   nav: {
     label: "Principal",
@@ -142,6 +154,7 @@ export const esMX = {
       title: "Comunidad llega pronto",
       text: "Aquí podrás reportar mascotas extraviadas o encontradas, y ayudar a quienes están cerca de ti.",
     },
+    register: "Registrar",
     notices: "Avisos",
     account: "Cuenta",
     soon: "Pronto",
@@ -157,6 +170,8 @@ export const esMX = {
       kicker: "¿Tienes un negocio para mascotas?",
       title: "Anúnciate aquí",
       cta: "Quiero anunciarme",
+      /** En Inicio, donde el anuncio es un renglón neutro. */
+      short: "Escríbenos",
       subject: "Quiero anunciarme en TuPet",
     },
   },

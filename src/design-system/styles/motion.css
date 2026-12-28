@@ -190,3 +190,20 @@
     animation-delay: calc(5 * var(--motion-stagger));
   }
 }
+
+/*
+ * Menú (maqueta limpia, 28 dic 2026): --nav-at es el lugar de la sección activa
+ * (0, 1, 2…) y --nav-lift, cuánto ha subido su círculo. Registradas como número
+ * para poder animarlas al cambiar de pantalla (features/shell/NavBar).
+ */
+@property --nav-at {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --nav-lift {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}

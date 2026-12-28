@@ -1,0 +1,461 @@
+@layer components {
+  /* Medidas de la maqueta limpia (28 dic 2026): celular de 360, tableta de 820 y computadora de 1440. */
+  .home {
+    --slots: 2;
+    --pet-gap: var(--space-3);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .header {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--size-11);
+  }
+
+  .greeting {
+    min-inline-size: 0;
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .greetingSkeleton {
+    inline-size: min(14rem, 60vw);
+    block-size: 0.9em;
+  }
+
+  /* ---------- La colina, la ilustración y «lo que sigue» ---------- */
+  .stage {
+    --bleed: var(--space-4); /* margen de la pantalla: la colina llega a la orilla */
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3-5);
+    justify-items: center;
+    margin-block-start: -1.375rem;
+  }
+
+  .hill {
+    position: absolute;
+    inset-block-start: -4.75rem;
+    inset-inline-start: calc(-1 * var(--bleed));
+    z-index: var(--layer-behind);
+    display: none;
+    inline-size: calc(100% + 2 * var(--bleed));
+    max-inline-size: none;
+    block-size: 20.625rem;
+    fill: var(--color-hill);
+    pointer-events: none;
+  }
+
+  .hill[data-size="phone"] {
+    display: block;
+  }
+
+  .hill > [data-tone="soft"] {
+    fill: var(--color-hill-soft);
+  }
+
+  .illustration {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    inline-size: 13.25rem;
+    block-size: 8.5rem;
+    padding-block-end: var(--space-5);
+    border: var(--border-width-thick) dashed var(--color-placeholder-line);
+    border-radius: 50% 50% 0.875rem 0.875rem / 72% 64% 0.875rem 0.875rem;
+    background-color: var(--color-surface-card);
+  }
+
+  .dog {
+    --icon-size: 4rem;
+  }
+
+  .cat {
+    --icon-size: 2.5rem;
+  }
+
+  .stageCard {
+    inline-size: 100%;
+  }
+
+  /* ---------- Partes ---------- */
+  .sectionHead {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: var(--space-3);
+  }
+
+  .sectionTitle {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    letter-spacing: -0.01em;
+  }
+
+  /* El enlace es chico; la zona que se toca, no. */
+  .sectionLink {
+    position: relative;
+    flex: none;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-14);
+    text-underline-offset: 0.25em;
+  }
+
+  .sectionLink::after {
+    position: absolute;
+    inset: -0.75rem -0.5rem;
+    content: "";
+  }
+
+  .notices {
+    display: grid;
+    gap: var(--space-2-5);
+  }
+
+  .columns {
+    display: contents;
+  }
+
+  .left,
+  .right {
+    display: contents;
+  }
+
+  /* Celular: mascotas, lo de después, registro rápido y, al final, el anuncio. */
+  .after {
+    order: 1;
+  }
+
+  .quick {
+    order: 2;
+  }
+
+  .ad {
+    order: 3;
+  }
+
+  .adSkeleton {
+    block-size: 4.5rem;
+    border-radius: var(--radius-soft);
+  }
+
+  /* Sin cuidados, en celular basta con la tarjeta de arriba. */
+  @media (width < 43.75rem) {
+    .wideOnly {
+      display: none;
+    }
+  }
+
+  /* ---------- Fotos ---------- */
+  .pets {
+    display: flex;
+    gap: var(--pet-gap);
+    padding: 0;
+    margin: 0;
+    overflow-x: auto;
+    border-radius: var(--radius-tile);
+    list-style: none;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pets[data-loading] {
+    overflow: hidden;
+  }
+
+  .slot {
+    flex: none;
+    inline-size: calc((100% - (var(--slots) - 1) * var(--pet-gap)) / var(--slots));
+    aspect-ratio: 1;
+    scroll-snap-align: start;
+  }
+
+  .pets:is([data-count="2"], [data-count="3"]) > .hole {
+    display: none;
+  }
+
+  .pet {
+    position: relative;
+    display: block;
+    block-size: 100%;
+    overflow: hidden;
+    border-radius: var(--radius-tile);
+    color: var(--color-glass-text);
+    text-decoration: none;
+
+    /* Por dentro: la fila que se desliza recortaría el aro de foco */
+    --focus-ring-offset: -0.375rem;
+    --focus-ring-color: var(--color-glass-text);
+  }
+
+  .photo {
+    --initial-size: 3.5rem;
+
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transition: scale var(--motion-card-in) var(--easing-standard);
+  }
+
+  /* La inicial queda en la parte clara, por encima del degradado. */
+  span.photo {
+    padding-block-end: 26%;
+  }
+
+  .pet::after {
+    position: absolute;
+    inset: 0;
+    background-image: var(--gradient-photo-label);
+    content: "";
+  }
+
+  .caption {
+    position: absolute;
+    inset: auto var(--space-3) var(--space-3) var(--space-3-5);
+    z-index: var(--layer-sticky);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-140);
+  }
+
+  .petName {
+    display: block;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .petTag {
+    position: absolute;
+    inset-block-start: var(--space-2-5);
+    inset-inline-start: var(--space-2-5);
+    z-index: var(--layer-sticky);
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding: var(--space-0-5) var(--space-2-5) var(--space-0-5) var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-on-photo-bg);
+    color: var(--color-on-photo-text);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+  }
+
+  .add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    block-size: 100%;
+    padding: var(--space-2);
+    border-radius: var(--radius-tile);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--motion-indicator);
+
+    --focus-ring-offset: -0.375rem;
+  }
+
+  .petSkeleton {
+    border-radius: var(--radius-tile);
+  }
+
+  @media (hover: hover) {
+    .pet:hover .photo {
+      scale: 1.04;
+    }
+
+    .add:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  /* ---------- Tableta ---------- */
+  @media (width >= 43.75rem) {
+    .home {
+      --slots: 3;
+      --pet-gap: var(--space-4);
+
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 2.25rem var(--space-12);
+      align-items: start;
+    }
+
+    .header,
+    .stage,
+    .notices,
+    .petsSection,
+    .ad {
+      grid-column: 1 / -1;
+    }
+
+    /* La ilustración a la derecha; «lo que sigue», a la izquierda. */
+    .stage {
+      --bleed: 1.75rem;
+
+      display: flex;
+      flex-direction: row-reverse;
+      gap: var(--space-8);
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-block: -0.75rem 4.25rem;
+    }
+
+    .hill {
+      inset-block: auto -8.6875rem;
+      block-size: 28.75rem;
+    }
+
+    .hill[data-size="phone"] {
+      display: none;
+    }
+
+    .hill[data-size="tablet"] {
+      display: block;
+    }
+
+    .stageCard {
+      flex: 0 0 min(23.25rem, 52%);
+      inline-size: auto;
+    }
+
+    .illustration {
+      flex: 0 1 20.625rem;
+      inline-size: auto;
+      min-inline-size: 0;
+      block-size: 14.375rem;
+    }
+
+    .dog {
+      --icon-size: 6.5rem;
+    }
+
+    .cat {
+      --icon-size: 4rem;
+    }
+
+    .pets[data-count="2"] > .hole {
+      display: block;
+    }
+
+    .ad {
+      margin-block-start: -0.75rem;
+    }
+  }
+
+  /* ---------- Computadora: dos columnas ---------- */
+  @media (width >= 64rem) {
+    .home {
+      display: flex;
+      gap: var(--space-8);
+      align-items: stretch;
+      padding: var(--space-2) var(--space-6) var(--space-1) var(--space-1);
+    }
+
+    .greeting {
+      font-size: 2.75rem;
+    }
+
+    .stage {
+      --bleed: 2.25rem;
+
+      gap: var(--space-12);
+      margin-block: -0.25rem 3.5rem;
+    }
+
+    .hill {
+      inset-block-end: -8.625rem;
+      inline-size: calc(100% + 5.75rem);
+      block-size: 32.5rem;
+    }
+
+    .hill[data-size="tablet"] {
+      display: none;
+    }
+
+    .hill[data-size="desktop"] {
+      display: block;
+    }
+
+    .stageCard {
+      flex-basis: min(27.5rem, 55%);
+    }
+
+    .illustration {
+      flex-basis: 30rem;
+      block-size: 16.875rem;
+    }
+
+    .dog {
+      --icon-size: 8rem;
+    }
+
+    .cat {
+      --icon-size: 5rem;
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-8);
+      align-items: start;
+    }
+
+    .left {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.25rem;
+    }
+
+    .right {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2-5);
+    }
+
+    .ad {
+      margin-block-start: 0;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .home {
+      --slots: 4;
+    }
+
+    .columns {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+
+    .pets[data-count="3"] > .hole {
+      display: block;
+    }
+  }
+}

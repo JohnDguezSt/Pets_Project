@@ -5,6 +5,7 @@ import { appear } from "@/design-system/patterns";
 import { ageFrom, parseCivilDate, todayIn } from "@/domain/animals/age";
 import { loadReminders } from "@/features/agenda/load";
 import { formatAge } from "@/features/animals/format-age";
+import { FirstPetPanel } from "@/features/animals/FirstPetPanel";
 import { petNotices } from "@/features/animals/pet-notices";
 import { MemoriesCard } from "@/features/animals/PetFillers";
 import { PetsBoard, PetsBoardLoading } from "@/features/animals/PetsBoard";
@@ -12,7 +13,6 @@ import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/anima
 import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
-import { PetsPanel } from "@/features/home/PetsPanel";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { type AnimalSummary, countMyPastAnimals, getMyTimeZone, listMyAnimals } from "@/server/animals";
@@ -63,7 +63,7 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
           <h1 className={styles.emptyTitle}>{t.title}</h1>
           <p>{t.emptyIntro}</p>
         </header>
-        <PetsPanel pets={[]} />
+        <FirstPetPanel />
         <div className={styles.emptyMemories}>
           <MemoriesCard count={past} />
         </div>

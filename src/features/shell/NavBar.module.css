@@ -1,0 +1,221 @@
+@layer components {
+  /*
+   * --center: el centro de la muesca, medido desde el inicio de la barra. La
+   * muesca se quita de la barra con una máscara, así que no se mide nada con
+   * JavaScript y la forma ya viene bien desde el servidor.
+   */
+  .bar {
+    --notch: 5.5rem; /* ancho de la muesca */
+    --notch-depth: calc(3rem * (0.35 + 0.65 * var(--nav-lift)));
+    --corner: 1.375rem;
+
+    position: relative;
+    color: var(--color-nav-text);
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer-behind);
+  }
+
+  .skin {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-menu-bg);
+    mask-composite: exclude;
+    mask-repeat: no-repeat;
+  }
+
+  .list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .item {
+    position: absolute;
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--motion-indicator);
+  }
+
+  .link[aria-current="page"],
+  .link:not(.text):hover {
+    color: var(--color-menu-text);
+  }
+
+  .text {
+    cursor: default;
+  }
+
+  .resting {
+    display: grid;
+    flex: none;
+  }
+
+  .link[aria-current="page"] .resting {
+    opacity: 0;
+  }
+
+  /* El círculo que sube con el icono de la sección activa, en el tono de la colina */
+  .raised {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-menu-bg);
+    color: var(--color-hill);
+    pointer-events: none;
+    scale: var(--nav-lift);
+  }
+
+  .raised > span {
+    display: grid;
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+
+  .raised > [data-on] {
+    opacity: 1;
+  }
+
+  /* ---------- Celular y tableta: flotante, solo iconos ---------- */
+  .bar[data-look="bottom"] {
+    --edge: 3.625rem; /* del borde al centro del primer icono */
+    --focus-ring-color: var(--color-hill);
+
+    position: fixed;
+    inset-inline: var(--space-4);
+    inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+    z-index: var(--layer-sticky);
+    block-size: 4rem;
+    isolation: isolate;
+  }
+
+  .bar[data-look="bottom"] .frame {
+    container-type: inline-size;
+  }
+
+  .bar[data-look="bottom"] .skin {
+    --center: calc(var(--edge) + var(--nav-at) * (100cqi - 2 * var(--edge)) / (var(--nav-count) - 1));
+
+    border-start-start-radius: min(var(--corner), var(--center) - var(--notch) / 2) var(--corner);
+    border-start-end-radius: min(var(--corner), 100cqi - var(--center) - var(--notch) / 2) var(--corner);
+    border-end-start-radius: var(--corner);
+    border-end-end-radius: var(--corner);
+    mask-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 88 48' preserveAspectRatio='none'%3E%3Cpath d='M0 0C17 0 14 48 44 48S71 0 88 0Z'/%3E%3C/svg%3E"),
+      linear-gradient(var(--color-menu-bg), var(--color-menu-bg));
+    mask-position:
+      calc(var(--center) - var(--notch) / 2) 0,
+      0 0;
+    mask-size:
+      var(--notch) var(--notch-depth),
+      auto;
+  }
+
+  .bar[data-none] .skin.skin {
+    border-radius: var(--corner);
+    mask-image: none;
+  }
+
+  .bar[data-look="bottom"] .item {
+    inset-block-start: var(--space-2);
+    inset-inline-start: calc(var(--edge) + var(--slot) * (100% - 2 * var(--edge)) / (var(--nav-count) - 1));
+    translate: -50%;
+  }
+
+  .bar[data-look="bottom"] .link {
+    position: relative;
+    justify-content: center;
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
+  }
+
+  .bar[data-look="bottom"] .raised {
+    inset-block-start: calc(-1 * var(--space-1));
+    inset-inline-start: calc(var(--edge) + var(--nav-at) * (100% - 2 * var(--edge)) / (var(--nav-count) - 1));
+    translate: -50% calc(40% * (1 - var(--nav-lift)));
+  }
+
+  @media (width < 21.875rem) {
+    .bar[data-look="bottom"] {
+      inset-inline: var(--space-2);
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .bar[data-look="bottom"] {
+      inset-inline: 24%;
+      inset-block-end: calc(var(--space-6) + env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .bar[data-look="bottom"] {
+      display: none;
+    }
+  }
+
+  /* ---------- Computadora: vertical, con textos y «Registrar» ---------- */
+  .bar[data-look="side"] {
+    --edge: 3.625rem;
+    --step: 3.25rem;
+    --center: calc(var(--edge) + var(--nav-at) * var(--step));
+
+    block-size: 27.5rem;
+    isolation: isolate;
+  }
+
+  .bar[data-look="side"] .skin {
+    border-radius: var(--corner);
+    border-start-start-radius: var(--corner) min(var(--corner), var(--center) - var(--notch) / 2);
+    mask-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 88' preserveAspectRatio='none'%3E%3Cpath d='M0 0C0 17 48 14 48 44S0 71 0 88Z'/%3E%3C/svg%3E"),
+      linear-gradient(var(--color-menu-bg), var(--color-menu-bg));
+    mask-position:
+      0 calc(var(--center) - var(--notch) / 2),
+      0 0;
+    mask-size:
+      var(--notch-depth) var(--notch),
+      auto;
+  }
+
+  .bar[data-look="side"] .item {
+    inset-block-start: calc(var(--edge) + var(--slot) * var(--step) - var(--size-12) / 2);
+    inset-inline: var(--space-4) var(--space-1-5);
+  }
+
+  .bar[data-look="side"] .link {
+    gap: var(--space-3-5);
+    inline-size: 100%;
+    block-size: var(--size-12);
+    text-align: start;
+  }
+
+  .bar[data-look="side"] .link[aria-current="page"] {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .bar[data-look="side"] .raised {
+    inset-block-start: calc(var(--center) - 1.375rem);
+    inset-inline-start: calc(-1 * var(--space-1));
+    translate: calc(40% * (1 - var(--nav-lift))) 0;
+  }
+}

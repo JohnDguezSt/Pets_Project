@@ -365,7 +365,7 @@ test.describe("recorridos", () => {
     await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
 
     await page.goto("/");
-    await expect(page.getByRole("region", { name: /mascota/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Tu primera mascota" })).toBeVisible();
     await expect(visible(page, /Nala/)).toHaveCount(0);
     await page.goto("/cuenta/avisos");
     const recordar = page.getByRole("switch", { name: "Recordar a quienes ya no están" });

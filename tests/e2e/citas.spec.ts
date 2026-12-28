@@ -137,7 +137,7 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
   await expect(page.getByRole("link", { name: /Próxima cita.*Cita de seguimiento.*Hospital Muestra.*Mañana/ })).toBeVisible();
   await page.screenshot({ path: info.outputPath("perfil.png"), fullPage: true });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: /Cita de seguimiento.*Mañana/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Mañana.*Cita de seguimiento/ })).toBeVisible();
   await page.screenshot({ path: info.outputPath("inicio.png"), fullPage: true });
 
   // Cancelarla desde su página lleva a la Agenda, donde ya no está.
@@ -248,9 +248,9 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await page.waitForTimeout(800);
   await page.screenshot({ path: info.outputPath("cita-celular.png"), fullPage: true });
 
-  // Desde Inicio, el botón ancho pregunta para quién.
+  // Desde Inicio, «Cita» pregunta para quién.
   await page.goto("/");
-  await page.getByRole("region", { name: "Registro rápido" }).getByRole("button", { name: "Agendar cita" }).click();
+  await page.getByRole("region", { name: "Registro rápido" }).getByRole("button", { name: "Cita" }).click();
   await page.screenshot({ path: info.outputPath("inicio-celular.png"), fullPage: true });
   await page.getByRole("dialog", { name: "¿Para qué mascota?" }).getByRole("link", { name: "Thor" }).click();
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${thor}/registrar/cita$`));

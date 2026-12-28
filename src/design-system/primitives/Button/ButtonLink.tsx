@@ -4,7 +4,7 @@ import styles from "./Button.module.css";
 
 type ButtonLinkProps = {
   /** dangerOutline: lleva a una pantalla donde se confirma algo irreversible. */
-  variant?: "primary" | "secondary" | "ghost" | "dangerOutline";
+  variant?: "primary" | "secondary" | "ghost" | "dangerOutline" | "next" | "neutral";
   size?: "sm" | "md";
   /** Ocupa todo el ancho; con "mobile", solo en móvil y tableta (en escritorio, su ancho natural). */
   block?: boolean | "mobile";

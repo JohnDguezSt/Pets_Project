@@ -19,12 +19,12 @@ test("Inicio: las acciones rápidas llevan a cada formulario de la mascota elegi
   // Con una sola, cada acción abre directo su pantalla.
   const max = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
   const rutas = {
+    Cita: "registrar/cita",
     Vacuna: "registrar/vacuna",
     Tratamiento: "registrar/tratamiento",
     Peso: "registrar/peso",
     Nota: "registrar/nota",
     Documento: "documentos/nuevo",
-    "Ficha PDF": "ficha",
   };
   for (const [nombre, ruta] of Object.entries(rutas)) {
     await page.goto("/");

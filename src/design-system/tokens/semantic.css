@@ -12,7 +12,7 @@
     color-scheme: light;
 
     /* Superficies */
-    --color-surface-page: var(--color-cream-50);
+    --color-surface-page: var(--color-ink-50);
     --color-surface-card: var(--color-ink-0);
     --color-surface-raised: var(--color-ink-0);
     --color-surface-sunken: var(--color-ink-100);
@@ -29,7 +29,7 @@
      * Diseño de bloques (maqueta aprobada el 25 dic 2026): colores de la
      * combinación elegida (themes.css) y los neutros cálidos que los rodean.
      */
-    --color-menu-bg: var(--theme-menu);
+    --color-menu-bg: var(--color-ink-900);
     --color-menu-raised: var(--theme-menu-raised);
     --color-menu-text: var(--color-ink-0);
     --color-menu-text-soft: var(--color-night-300);
@@ -46,11 +46,32 @@
     --color-highlight: var(--theme-accent);
     --color-highlight-text: var(--theme-on-accent);
     --color-highlight-soft: var(--theme-accent-soft);
-    --color-page-spot: var(--color-cream-100); /* manchas del fondo */
-    --color-row: var(--color-cream-75); /* renglones sobre tarjeta blanca */
-    --color-row-dashed: var(--color-cream-500);
-    --color-block-line: var(--color-cream-300);
-    --color-late-group: var(--color-red-150);
+    --color-row: var(--color-ink-50); /* renglones sobre tarjeta blanca */
+    --color-row-dashed: var(--color-ink-400);
+    --color-block-line: var(--color-ink-150);
+    --color-late-group: var(--theme-accent-soft);
+
+    /*
+     * Maqueta limpia (28 dic 2026): fondo neutro, una colina y UN acento. El
+     * acento es solo de «lo que sigue», su botón y lo que ya es hora; el rojo
+     * queda para errores y eliminar.
+     */
+    --color-hill: var(--theme-hill);
+    --color-hill-soft: var(--theme-hill-soft);
+    --color-next-bg: var(--theme-next);
+    --color-next-bg-hover: var(--theme-next-hover);
+    --color-next-text: var(--theme-on-next);
+    --color-placeholder-line: var(--color-ink-400); /* contorno del lugar de una ilustración 3D */
+    --color-nav-text: var(--color-ink-300);
+    --gradient-photo-label: linear-gradient(
+      to top,
+      rgb(20 20 24 / 76%) 0% 24%,
+      rgb(20 20 24 / 54%) 38%,
+      rgb(20 20 24 / 0%) 62%
+    );
+    --radius-soft: 1.5rem; /* contenedor de un elemento */
+    --radius-tile: 1.75rem; /* foto en cuadrícula */
+    --radius-next: 2rem; /* «lo que sigue» */
 
     /* Nombre sobre la foto: degradado de tinta (pedido del responsable, 25 dic 2026) */
     --gradient-photo-name: linear-gradient(
@@ -69,7 +90,7 @@
     --radius-photo: 1.875rem;
 
     /* Texto */
-    --color-text-primary: var(--color-night-900);
+    --color-text-primary: var(--color-ink-900);
     --color-text-secondary: var(--color-ink-600);
     --color-text-muted: var(--color-ink-500);
     --color-text-link: var(--theme-action);
@@ -236,9 +257,8 @@
 
     /*
      * Tipografía por rol (doc. 20 §7). Quicksand es de trazo fino: mínimo 500
-     * en el texto. Sus cifras no son tabulares e I/l se parecen, así que los
-     * títulos y TODOS los números (dosis, fechas, microchip) van en Bricolage
-     * con cifras tabulares (--font-data).
+     * en el texto. DM Sans en negrita, para títulos y datos grandes. Lo que
+     * usa --font-data (pantallas aún sin rediseñar) va en DM Sans, de cifras tabulares.
      */
     --font-body: var(--font-family-sans);
     --font-display: var(--font-family-display);

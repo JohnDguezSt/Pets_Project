@@ -129,73 +129,42 @@
     text-decoration: underline;
   }
 
-  /* Inicio: bloque suave con una gran forma de color a la derecha, y su imagen encima. */
-  .house[data-block] {
+  /* Inicio: un renglón neutro en su contenedor */
+  .quiet {
     display: flex;
+    gap: var(--space-3);
     align-items: center;
-    min-block-size: 11rem;
-    aspect-ratio: auto;
-    border-radius: var(--radius-block);
-    background-color: var(--color-highlight-soft);
+    padding: var(--space-3-5) var(--space-4) var(--space-3-5) 1.125rem;
+    border-radius: var(--radius-soft);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    text-decoration: none;
   }
 
-  .house[data-block] .blob {
-    inset-block: 0 -3.75rem;
-    inset-inline-end: -3.75rem;
-    inline-size: 60%;
-    block-size: auto;
-    border-radius: 62% 0 0 38% / 48% 0 0 52%;
-    background-color: var(--color-highlight);
+  .quietText {
+    flex: 1;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-140);
   }
 
-  .house[data-block] .circleLg {
-    inset-block: auto 18%;
-    inset-inline-end: 12%;
-    inline-size: 5rem;
-    block-size: 5rem;
-  }
-
-  .house[data-block] .circleSm {
-    inset-block: auto 10%;
-    inset-inline-end: 5%;
-    inline-size: 2.875rem;
-    block-size: 2.875rem;
-  }
-
-  .house[data-block] .tag {
-    inset-block-start: var(--space-4);
-    inset-inline-end: var(--space-6);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .house[data-block] .text {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2-5);
-    max-inline-size: 53%;
-    block-size: auto;
-    padding: 1.375rem 0 1.375rem var(--space-6);
-  }
-
-  .house[data-block] .title {
-    order: -1;
-    font-size: var(--font-size-24);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
-  }
-
-  .house[data-block] .kicker {
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
-  }
-
-  .house[data-block] .cta {
-    gap: var(--space-2);
-    min-block-size: 2.875rem;
-    padding: 0 1.125rem;
+  .quietTitle {
+    display: block;
+    color: var(--color-text-primary);
     font-size: var(--font-size-16);
-    white-space: nowrap;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .quietCta {
+    font-size: var(--font-size-14);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (hover: hover) {
+    .quiet:hover {
+      background-color: var(--color-action-secondary-bg-hover);
+    }
   }
 
   /* Al final del perfil: una franja baja, con el mismo aspecto que la de Inicio. */
