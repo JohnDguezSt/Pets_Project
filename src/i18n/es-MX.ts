@@ -664,12 +664,18 @@ export const esMX = {
     title: "Mis mascotas",
     signedInAs: "Entraste como",
     add: "Registrar mascota",
-    addShort: "Agregar",
-    /** Lo que completa «Agregar» para quien usa lector de pantalla. */
-    addShortRest: "mascota",
+    /** Junto a «Ver agenda», en pantallas anchas. */
+    cares: (late: number, today: number) => {
+      if (late > 0) return `${late} ${late === 1 ? "atrasado" : "atrasados"}${today > 0 ? ` y ${today} para hoy` : ""}`;
+      return today > 0 ? `${today} para hoy` : "Nada para hoy";
+    },
+    seeAgenda: "Ver agenda",
+    first: {
+      title: "Registra a tu primera mascota",
+      text: "Empieza con su nombre y su especie. La foto puede ir después.",
+    },
     count: (n: number) => (n === 1 ? "1 registrada" : `${n} registradas`),
     counting: "Cargando…",
-    emptyIntro: "Aquí vivirá la información de cada una.",
     search: "Buscar por nombre",
     noMatch: "Ninguna mascota se llama así.",
     noticeLabel: "Tiene un cuidado:",

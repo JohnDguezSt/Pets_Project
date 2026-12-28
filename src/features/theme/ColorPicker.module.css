@@ -24,7 +24,7 @@
     border-radius: 50% 50% 0.875rem 0.875rem / 72% 64% 0.875rem 0.875rem;
     background-color: var(--color-surface-card);
     background-image: linear-gradient(to bottom, var(--color-surface-card), var(--color-hill-soft));
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .preview {
@@ -38,7 +38,7 @@
     margin-block-start: 1.125rem;
     background-color: var(--color-surface-card);
     background-image: var(--gradient-surface);
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) var(--motion-stagger) both;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) var(--motion-stagger) backwards;
   }
 
   .previewText {

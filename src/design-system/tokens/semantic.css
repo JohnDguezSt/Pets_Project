@@ -69,6 +69,7 @@
       rgb(20 20 24 / 54%) 38%,
       rgb(20 20 24 / 0%) 62%
     );
+    --gradient-photo-label-big: linear-gradient(to top, rgb(20 20 24 / 72%) 0% 12%, rgb(20 20 24 / 0%) 40%);
 
     /* Portada del perfil: solo la parte baja de la foto, para no taparle la cara */
     --gradient-photo-hero: linear-gradient(to top, rgb(20 20 24 / 82%) 0% 35%, rgb(20 20 24 / 0%));
@@ -98,17 +99,6 @@
     --radius-soft: 1.5rem; /* contenedor de un elemento */
     --radius-tile: 1.75rem; /* foto en cuadrícula */
     --radius-next: 2rem; /* «lo que sigue» */
-
-    /* Nombre sobre la foto: degradado de tinta (pedido del responsable, 25 dic 2026) */
-    --gradient-photo-name: linear-gradient(
-      to top,
-      rgb(23 23 43 / 94%) 0%,
-      rgb(23 23 43 / 85%) 16%,
-      rgb(23 23 43 / 65%) 32%,
-      rgb(23 23 43 / 35%) 48%,
-      rgb(23 23 43 / 12%) 62%,
-      rgb(23 23 43 / 0%) 76%
-    );
 
     /* Radios de los bloques y de las fotos en arco */
     --radius-block: 2.75rem;

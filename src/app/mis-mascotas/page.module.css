@@ -1,45 +1,20 @@
 @layer components {
-  /* Sin mascotas: la ilustración del panel sube junto al título, como en Inicio. */
+  /* Sin mascotas: el título de siempre y, debajo, la invitación. */
   .emptyHead {
-    display: grid;
-    gap: var(--space-1-5);
-    align-content: start;
-    min-block-size: 7rem;
-    padding-inline-end: calc(clamp(7.75rem, 39vw, 11.875rem) + 0.5625rem);
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .emptyTitle {
-    color: var(--color-text-primary);
-    font-size: var(--font-size-30);
-    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-32);
     line-height: var(--line-height-110);
+    letter-spacing: -0.03em;
   }
 
-  /* Sin estirarse a lo alto de la pantalla. */
   .emptyMemories {
-    align-self: start;
+    align-self: center;
+    inline-size: 100%;
+    max-inline-size: 32rem;
   }
 
   @media (width >= 43.75rem) {
     .emptyHead {
-      padding-inline-end: 16rem;
-      font-size: var(--font-size-18);
-    }
-
-    .emptyTitle {
-      font-size: var(--font-size-42);
-    }
-  }
-
-  @media (width >= 64rem) {
-    .emptyHead {
-      padding-inline-end: 26rem;
-    }
-
-    .emptyTitle {
-      font-size: var(--font-size-46);
+      font-size: 2.75rem;
     }
   }
 }

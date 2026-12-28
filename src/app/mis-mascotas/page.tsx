@@ -6,7 +6,7 @@ import { ageFrom, parseCivilDate, todayIn } from "@/domain/animals/age";
 import { loadReminders } from "@/features/agenda/load";
 import { formatAge } from "@/features/animals/format-age";
 import { FirstPetPanel } from "@/features/animals/FirstPetPanel";
-import { petNotices } from "@/features/animals/pet-notices";
+import { countCares, petNotices } from "@/features/animals/pet-notices";
 import { MemoriesCard } from "@/features/animals/PetFillers";
 import { PetsBoard, PetsBoardLoading } from "@/features/animals/PetsBoard";
 import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/animals/pets-view";
@@ -60,13 +60,14 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
     return (
       <>
         <header className={`${styles.emptyHead} ${appear}`}>
-          <h1 className={styles.emptyTitle}>{t.title}</h1>
-          <p>{t.emptyIntro}</p>
+          <h1>{t.title}</h1>
         </header>
         <FirstPetPanel />
-        <div className={styles.emptyMemories}>
-          <MemoriesCard count={past} />
-        </div>
+        {past > 0 ? (
+          <div className={styles.emptyMemories}>
+            <MemoriesCard count={past} />
+          </div>
+        ) : null}
       </>
     );
 
@@ -85,6 +86,7 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
         animals={animals}
         ages={Object.fromEntries(animals.map((animal) => [animal.id, ageOf(animal)]))}
         notices={petNotices(reminders.reminders)}
+        cares={countCares(reminders.reminders)}
         past={past}
       />
       <ArrivalToast message={back ? getMessages().farewell.past.restored(back.name) : null} />

@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { type ReactNode, startTransition, useState } from "react";
 import { Icon } from "@/design-system/icons";
-import { Carved, CarvedBlob, Loading, SwapMotion } from "@/design-system/patterns";
+import { Loading, SwapMotion } from "@/design-system/patterns";
+import { ButtonLink } from "@/design-system/primitives";
 import { getMessages } from "@/i18n";
 import { PetList, PetListSkeleton } from "./PetList";
 import { PetMosaic, PetMosaicSkeleton, type PetsShown } from "./PetMosaic";
 import { type PetsView, rememberPetsView } from "./pets-view";
+import { PetsScene } from "./PetsScene";
 import styles from "./PetsBoard.module.css";
 
 const VIEWS = [
@@ -24,61 +26,75 @@ const plain = (text: string) =>
     .replace(/\p{Diacritic}/gu, "")
     .toLocaleLowerCase("es-MX");
 
-/** Lo que comparten la página y su carga: la banda de color y la vista elegida. */
+/** Lo que comparten la página y su carga: el encabezado con su paisaje, la barra y la vista elegida. */
 function Board({
   initial,
   subtitle,
   search,
+  cares,
   children,
 }: {
   initial: PetsView;
   subtitle: string;
   search?: ReactNode;
+  /** Cuidados atrasados y de hoy, de todas. */
+  cares?: { late: number; today: number };
   children: (view: PetsView) => ReactNode;
 }) {
   const t = getMessages().myPets;
   const [view, setView] = useState(initial);
+  // La píldora cambia ya; el contenido, en la transición.
+  const [chosen, setChosen] = useState(initial);
   const choose = (next: PetsView) => {
+    setChosen(next);
     startTransition(() => setView(next));
     rememberPetsView(next);
   };
   return (
     <>
-      <Carved className={styles.band} aria-label={t.title}>
-        {/* Lugar de la ilustración 3D (varias especies); mientras llega, dos iconos. */}
-        <CarvedBlob className={styles.art}>
-          <Icon name="dog" className={styles.artBig} />
-          <Icon name="cat" className={styles.artSmall} />
-        </CarvedBlob>
-        <div className={styles.inner}>
-          <div className={styles.head}>
+      <header>
+        <div className={styles.head}>
+          <div className={styles.heading}>
             <h1 className={styles.title}>{t.title}</h1>
             <p>{subtitle}</p>
           </div>
-          <div className={styles.tools}>
-            <div role="group" aria-label={t.viewLabel} className={styles.switch}>
-              {VIEWS.map(({ value, icon }) => (
-                <button key={value} type="button" className={styles.option} aria-pressed={view === value} onClick={() => choose(value)}>
-                  <Icon name={icon} />
-                  {t.views[value]}
-                </button>
-              ))}
-            </div>
-            {search}
-            <Link href="/mis-mascotas/nueva" className={styles.add}>
-              <Icon name="plus" />
-              {t.add}
-            </Link>
-          </div>
+          <PetsScene />
         </div>
-        <Link href="/mis-mascotas/nueva" data-cut="pill" className={styles.corner}>
-          <Icon name="plus" />
-          <span>
-            {t.addShort}
-            <span className="visuallyHidden"> {t.addShortRest}</span>
-          </span>
-        </Link>
-      </Carved>
+        <div className={styles.bar}>
+          <div role="group" aria-label={t.viewLabel} className={styles.switch} data-view={chosen}>
+            {VIEWS.map(({ value, icon }) => (
+              <button key={value} type="button" className={styles.option} aria-pressed={chosen === value} onClick={() => choose(value)}>
+                <Icon name={icon} />
+                {t.views[value]}
+              </button>
+            ))}
+          </div>
+          {search}
+          <Link href="/mis-mascotas/nueva" className={styles.plus} aria-label={t.add}>
+            <Icon name="plus" />
+          </Link>
+          {/* En el mosaico, «Registrar mascota» llena un hueco; en la lista va aquí. */}
+          <SwapMotion key={view}>
+            <div className={styles.side} data-view={view}>
+              {view === "list" ? (
+                <ButtonLink href="/mis-mascotas/nueva" variant="neutral" size="sm">
+                  <Icon name="plus" />
+                  {t.add}
+                </ButtonLink>
+              ) : cares ? (
+                <>
+                  <span className={styles.cares} data-late={cares.late > 0 || undefined}>
+                    {t.cares(cares.late, cares.today)}
+                  </span>
+                  <Link href="/agenda" className={styles.agenda}>
+                    {t.seeAgenda}
+                  </Link>
+                </>
+              ) : null}
+            </div>
+          </SwapMotion>
+        </div>
+      </header>
       <SwapMotion key={view}>
         <div>{children(view)}</div>
       </SwapMotion>
@@ -86,8 +102,12 @@ function Board({
   );
 }
 
-/** Mis mascotas (maqueta aprobada el 25 dic 2026): mosaico o lista, en el mismo lugar; la elección se recuerda en este dispositivo. */
-export function PetsBoard({ initial, ...pets }: { initial: PetsView } & Omit<PetsShown, "searching">) {
+/** Mis mascotas (maqueta aprobada el 28 dic 2026): mosaico o lista, en el mismo lugar; la elección se recuerda en este dispositivo. */
+export function PetsBoard({
+  initial,
+  cares,
+  ...pets
+}: { initial: PetsView; cares: { late: number; today: number } } & Omit<PetsShown, "searching">) {
   const t = getMessages().myPets;
   const [query, setQuery] = useState("");
   const words = plain(query.trim());
@@ -97,6 +117,7 @@ export function PetsBoard({ initial, ...pets }: { initial: PetsView } & Omit<Pet
     <Board
       initial={initial}
       subtitle={t.count(pets.animals.length)}
+      cares={cares}
       search={
         pets.animals.length >= SEARCH_FROM ? (
           <div className={styles.search}>

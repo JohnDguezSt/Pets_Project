@@ -185,17 +185,19 @@
 @layer utilities {
   /* Algo que aparece solo (aviso, bloque nuevo): sube y aparece. */
   .enter {
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   /* En las pantallas de despedida y recuerdo: solo un fundido. */
   .enterCalm {
-    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) both;
+    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) backwards;
   }
 
-  /* Tarjetas y listas: cada hijo entra en cascada (40 ms entre uno y otro, máx. 6). */
+  /* Tarjetas y listas: cada hijo entra en cascada (40 ms entre uno y otro, máx. 6).
+   * Con «backwards», no «both»: al terminar sueltan su capa. Con «both», Chromium
+   * a veces dejaba un elemento sin pintar. */
   .enterList > * {
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .enterList > :nth-child(2) {

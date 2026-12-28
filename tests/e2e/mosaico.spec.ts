@@ -10,8 +10,8 @@ function huecos(count: number, columns: number): number {
   const big = bigTiles(count);
   const pieces = [
     ...Array.from({ length: count }, (_, i) => (i < big ? [2, 2] : [1, 1])),
-    [add.span, 1],
     [memories.span, 1],
+    [add.span, 1],
   ] as [number, number][];
   const rows: boolean[][] = [];
   const row = (r: number) => (rows[r] ??= Array.from({ length: columns }, () => false));
@@ -60,6 +60,8 @@ test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
   expect(Math.abs(a!.width - b!.width)).toBeLessThan(1);
   expect(a!.width).toBeGreaterThan(400);
   expect(b!.y + b!.height).toBeLessThanOrEqual(900);
+  await expect(page.getByText("Nada para hoy")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver agenda" })).toHaveAttribute("href", "/agenda");
 
   // Móvil: también en dos columnas, y caben sobre la barra inferior.
   await page.setViewportSize({ width: 390, height: 844 });
@@ -68,7 +70,7 @@ test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
   expect(b!.x).toBeGreaterThan(a!.x + a!.width);
   const barra = (await page.getByRole("navigation").filter({ visible: true }).boundingBox())!;
   expect(b!.y + b!.height).toBeLessThanOrEqual(barra.y);
-  await expect(page.getByRole("link", { name: "Agregar mascota" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Registrar mascota" })).toBeVisible();
   await sinViolaciones(page);
 
   // Lista: foto y datos; en pantalla ancha, dos columnas.
