@@ -41,6 +41,8 @@ type VisitFormProps = {
       initial?: {
         reason?: VisitReason;
         detail?: string;
+        /** Lo que marcó para preguntar; se puede quitar o cambiar. */
+        questions?: readonly string[];
         /** La consulta de la que sale, y quién los atendió. */
         consult?: { id: string; vet: string | null };
       };
@@ -91,7 +93,17 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
   const [leaving, setLeaving] = useState(false);
   const pending = saving || leaving;
   const [problem, setProblem] = useState<(VisitProblem & { status: "error" }) | { status: "idle"; fieldErrors?: undefined }>({ status: "idle" });
-  const [questions, setQuestions] = useState<readonly string[]>([]);
+  const offered = visit ? undefined : props.initial?.questions;
+  const [questions, setQuestions] = useState<readonly string[]>(offered ?? []);
+  /** Next conserva esta pantalla: si marcó otras mientras tanto, cambian esas y se queda lo que escribió. */
+  const [known, setKnown] = useState(offered);
+  if (!pending && offered && offered.join("\n") !== known?.join("\n")) {
+    setKnown(offered);
+    setQuestions((list) => [
+      ...list.filter((question) => offered.includes(question) || !known?.includes(question)),
+      ...offered.filter((question) => !known?.includes(question) && !list.includes(question)),
+    ]);
+  }
   useFocusResult(formRef, problem);
 
   const first = visit

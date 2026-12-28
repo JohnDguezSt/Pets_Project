@@ -46,6 +46,8 @@ type Item = {
   /** Se guarda con la respuesta: no se renombra. */
   key: string;
   name: string;
+  /** Como se le pregunta al veterinario: así viaja a la cita. */
+  question: string;
   when?: (facts: CareFacts) => boolean;
   why: (facts: CareFacts) => string;
   source: CareSource;
@@ -70,6 +72,7 @@ export type ConditionItem = {
   kind: "condition";
   key: string;
   name: string;
+  question: string;
   icon: CheckItem["icon"] | "syringe" | "circleHelp";
   /** El antecedente del que sale, para decir «Por epilepsia». */
   because?: string;
@@ -144,6 +147,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_rabies",
       name: "Rabia",
+      question: "¿Le toca la vacuna contra la rabia?",
       rule: "Rabia",
       fromDays: 30,
       why: () => "Para todos los perros. La norma mexicana la pide cada año.",
@@ -153,6 +157,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_multiple",
       name: "Múltiple",
+      question: "¿Le toca la vacuna múltiple?",
       rule: "Múltiple",
       also: /moquillo|parvo|distemper/,
       fromDays: 42,
@@ -164,6 +169,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_lepto",
       name: "Leptospirosis",
+      question: "¿Le toca la vacuna contra la leptospirosis?",
       rule: "Leptospirosis",
       fromDays: 84,
       why: ({ has, combined }) =>
@@ -174,6 +180,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_bordetella",
       name: "Bordetella (tos de las perreras)",
+      question: "¿Le toca la vacuna contra la bordetella?",
       rule: "Bordetella (tos de las perreras)",
       fromDays: 56,
       when: ({ has }) => has("boarding") || has("playmates"),
@@ -184,6 +191,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "exam",
       name: "Revisión cada 6 meses",
+      question: "¿Cada cuánto conviene su revisión ahora que es mayor?",
       icon: "stethoscope",
       again: 6,
       when: seniorDog,
@@ -197,6 +205,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "blood_urine",
       name: "Estudios de sangre y orina",
+      question: "¿Le hacemos estudios de sangre y orina?",
       icon: "microscope",
       again: 12,
       when: seniorDog,
@@ -207,6 +216,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "blood_pressure",
       name: "Presión arterial",
+      question: "¿Le medimos la presión?",
       icon: "heart",
       again: 12,
       when: seniorDog,
@@ -217,6 +227,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "heartworm",
       name: "Prueba de gusano del corazón",
+      question: "¿Le toca la prueba de gusano del corazón?",
       icon: "shieldCheck",
       again: 12,
       when: ({ years }) => between(years, 1),
@@ -227,6 +238,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "heart_study",
       name: "Estudio del corazón",
+      question: "¿Le hacemos el estudio del corazón que se sugiere para dóberman?",
       icon: "heart",
       again: 12,
       when: ({ years, breed }) => between(years, 3) && /doberman/.test(breed),
@@ -237,6 +249,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "heart_listen",
       name: "Escuchar su corazón",
+      question: "¿Cómo se escucha su corazón?",
       icon: "heart",
       again: 12,
       when: ({ years, breed }) => between(years, 1) && /cavalier|salchicha|poodle (toy|miniatura)/.test(breed),
@@ -247,6 +260,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "breathing",
       name: "Prueba de respiración",
+      question: "¿Respira bien para su raza?",
       icon: "stethoscope",
       again: 24,
       when: ({ years, breed }) => between(years, 1) && /bulldog (ingles|frances)|\bpug\b/.test(breed),
@@ -257,6 +271,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "joint_xray",
       name: "Radiografías de articulaciones",
+      question: "¿Conviene tomarle radiografías de las articulaciones?",
       icon: "image",
       when: ({ years, size }) => between(years, 1, 4) && size === "large",
       why: () => "En perros grandes y jóvenes, algunos veterinarios las sugieren para ver cómo van sus articulaciones.",
@@ -266,6 +281,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "gastropexy",
       name: "Prevenir la torsión del estómago",
+      question: "¿Conviene prevenir la torsión del estómago con una cirugía?",
       icon: "firstAid",
       when: ({ years, breed, notSterilized }) => notSterilized && !between(years, 8) && DEEP_CHEST.test(breed),
       why: () => "En razas de pecho profundo se puede prevenir con una cirugía, a veces al esterilizar.",
@@ -280,6 +296,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_rabies",
       name: "Rabia",
+      question: "¿Le toca la vacuna contra la rabia?",
       rule: "Rabia",
       fromDays: 30,
       why: () => "Para todos los gatos. La norma mexicana la pide cada año.",
@@ -289,6 +306,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_triple",
       name: "Triple felina",
+      question: "¿Le toca la vacuna triple felina?",
       rule: "Triple felina",
       fromDays: 42,
       why: () => "Para todos los gatos, aunque no salgan.",
@@ -298,6 +316,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_leukemia",
       name: "Leucemia felina",
+      question: "¿Le toca la vacuna contra la leucemia felina?",
       rule: "Leucemia felina",
       fromDays: 56,
       when: ({ days, has }) => (days !== null && days < 365) || has("outdoors") || has("outdoor_mates"),
@@ -309,6 +328,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "exam",
       name: "Revisión cada 6 meses",
+      question: "¿Cada cuánto conviene su revisión ahora que es mayor?",
       icon: "stethoscope",
       again: 6,
       when: ({ years }) => between(years, 11),
@@ -319,6 +339,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "cat_panel",
       name: "Sangre, orina, presión y tiroides",
+      question: "¿Le hacemos estudios de sangre, orina, presión y tiroides?",
       icon: "microscope",
       again: 12,
       when: ({ years }) => between(years, 7),
@@ -330,6 +351,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "heart_ultrasound",
       name: "Ultrasonido del corazón",
+      question: "¿Conviene un ultrasonido del corazón por su raza?",
       icon: "heart",
       again: 12,
       when: ({ years, breed }) => between(years, 1) && /maine coon|ragdoll/.test(breed),
@@ -340,6 +362,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "kidney_gene",
       name: "Prueba genética de riñón",
+      question: "¿Conviene la prueba genética de riñón?",
       icon: "microscope",
       when: ({ breed }) => /persa/.test(breed),
       why: () => "En persas y sus cruzas hay una prueba para la enfermedad de riñones con quistes.",
@@ -351,6 +374,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_distemper",
       name: "Moquillo",
+      question: "¿Le toca la vacuna contra el moquillo?",
       rule: "Moquillo",
       fromDays: 56,
       why: () => "Para todos los hurones. De joven lleva varias dosis y después una cada año.",
@@ -360,6 +384,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "vaccine",
       key: "vaccine_rabies",
       name: "Rabia",
+      question: "¿Le toca la vacuna contra la rabia?",
       rule: "Rabia",
       fromDays: 84,
       why: () => "Para todos los hurones, cada año.",
@@ -368,10 +393,10 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
   ],
   // En potros depende de las vacunas de la madre: su veterinario define cuándo empezar.
   caballo: [
-    { key: "vaccine_rabies", name: "Rabia", rule: "Rabia" },
-    { key: "vaccine_tetanus", name: "Tétanos", rule: "Tétanos" },
-    { key: "vaccine_encephalitis", name: "Encefalitis equina y virus del Nilo", rule: "Encefalitis equina" },
-    { key: "vaccine_influenza", name: "Influenza equina", rule: "Influenza equina", events: true },
+    { key: "vaccine_rabies", name: "Rabia", question: "¿Le toca la vacuna contra la rabia?", rule: "Rabia" },
+    { key: "vaccine_tetanus", name: "Tétanos", question: "¿Le toca la vacuna contra el tétanos?", rule: "Tétanos" },
+    { key: "vaccine_encephalitis", name: "Encefalitis equina y virus del Nilo", question: "¿Le toca la vacuna contra la encefalitis y el virus del Nilo?", rule: "Encefalitis equina" },
+    { key: "vaccine_influenza", name: "Influenza equina", question: "¿Le toca la vacuna contra la influenza?", rule: "Influenza equina", events: true },
   ].map(
     ({ events, ...item }): VaccineItem => ({
       ...item,
@@ -387,6 +412,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "exam",
       name: "Revisión anual, con dientes",
+      question: "¿Cómo están sus dientes y su salud en general?",
       icon: "stethoscope",
       again: 12,
       why: () => "Se sugiere cada año, y dos veces al año cuando ya es mayor.",
@@ -396,6 +422,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       kind: "check",
       key: "spay",
       name: "Esterilización",
+      question: "¿Cuándo conviene esterilizarla?",
       icon: "firstAid",
       when: ({ female, notSterilized }) => female && notSterilized,
       why: () => "En conejas previene el cáncer de útero.",

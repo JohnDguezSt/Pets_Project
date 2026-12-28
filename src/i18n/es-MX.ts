@@ -1933,6 +1933,21 @@ export const esMX = {
         : count === 1
           ? "1 guardada para su próxima visita."
           : `${count} guardadas para su próxima visita.`,
+    visit: {
+      schedule: "Agendar cita",
+      marked: "La cita ya lleva las que marcaste.",
+      all: "Si no marcas ninguna, la cita las lleva todas.",
+      see: "Ver su cita",
+      add: "Agregar a su cita",
+      adding: "Agregando…",
+      added: "Agregadas a su cita",
+      state: (date: string, kept: number, missing: number) =>
+        kept === 0
+          ? `Tiene cita el ${date}. Marca «Preguntar» y agrégalas ahí.`
+          : missing > 0
+            ? `Tiene cita el ${date}. ${missing === 1 ? "Falta agregar 1 pregunta" : `Faltan agregar ${missing} preguntas`}.`
+            : `Lo que marcaste ya va en su cita del ${date}.`,
+    },
     row: {
       kicker: "Para preguntar a su veterinario",
       /** «1 vacuna y 4 revisiones». */
