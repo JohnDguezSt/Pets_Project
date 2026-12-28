@@ -25,6 +25,8 @@ type AppShellProps = {
   calm?: boolean;
   /** Fondo propio de la pantalla, de orilla a orilla y detrás de todo (el cielo de Inicio). */
   backdrop?: ReactNode;
+  /** Debajo del menú en computadora, solo si la ventana es alta y cabe completo. */
+  sideNote?: ReactNode;
   children: ReactNode;
 };
 
@@ -34,7 +36,7 @@ type AppShellProps = {
  * tableta. Comunidad está siempre a la vista con su etiqueta «Pronto» y, al
  * tocarla, explica qué habrá; los avisos aún no existen y no llevan a nada.
  */
-export function AppShell({ current, tabBar = false, form = false, bleed = false, calm = false, backdrop, children }: AppShellProps) {
+export function AppShell({ current, tabBar = false, form = false, bleed = false, calm = false, backdrop, sideNote, children }: AppShellProps) {
   const t = getMessages().nav;
   const home = { key: "home", href: "/", icon: "house", label: t.home } as const;
   const pets = { key: "pets", href: "/mis-mascotas", icon: "pawPrint", label: t.myPets } as const;
@@ -49,49 +51,52 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
       </Suspense>
       {backdrop}
 
-      <nav className={styles.side} aria-label={t.label}>
-        <Link href="/" className={styles.logo} aria-label={getMessages().app.brand}>
-          <Icon name="pawPrintFill" />
-        </Link>
-        <NavBar
-          look="side"
-          current={current}
-          entries={[
-            home,
-            pets,
-            {
-              key: "community",
-              icon: "users",
-              label: t.community,
-              content: (
-                <CommunityButton className={navLink}>
-                  <Icon name="users" />
-                  {t.community}
-                  {soon}
-                </CommunityButton>
-              ),
-            },
-            agenda,
-            {
-              key: "notices",
-              icon: "bell",
-              label: t.notices,
-              content: (
-                <span className={navText}>
-                  <Icon name="bell" />
-                  {t.notices}
-                  {soon}
-                </span>
-              ),
-            },
-            account,
-          ]}
-        >
-          <Suspense fallback={<RegisterPlaceholder look="side" />}>
-            <AccountRegister look="side" />
-          </Suspense>
-        </NavBar>
-      </nav>
+      <div className={styles.side}>
+        <nav className={styles.sideMenu} aria-label={t.label}>
+          <Link href="/" className={styles.logo} aria-label={getMessages().app.brand}>
+            <Icon name="pawPrintFill" />
+          </Link>
+          <NavBar
+            look="side"
+            current={current}
+            entries={[
+              home,
+              pets,
+              {
+                key: "community",
+                icon: "users",
+                label: t.community,
+                content: (
+                  <CommunityButton className={navLink}>
+                    <Icon name="users" />
+                    {t.community}
+                    {soon}
+                  </CommunityButton>
+                ),
+              },
+              agenda,
+              {
+                key: "notices",
+                icon: "bell",
+                label: t.notices,
+                content: (
+                  <span className={navText}>
+                    <Icon name="bell" />
+                    {t.notices}
+                    {soon}
+                  </span>
+                ),
+              },
+              account,
+            ]}
+          >
+            <Suspense fallback={<RegisterPlaceholder look="side" />}>
+              <AccountRegister look="side" />
+            </Suspense>
+          </NavBar>
+        </nav>
+        {sideNote ? <div className={styles.sideNote}>{sideNote}</div> : null}
+      </div>
 
       <ScreenMotion calm={calm}>
         <main className={styles.main} data-tab-bar={tabBar || form || undefined} data-bleed={bleed || undefined}>

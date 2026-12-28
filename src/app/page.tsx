@@ -23,6 +23,7 @@ import { NextUp } from "@/features/home/NextUp";
 import { PetsRow, PetsRowLoading } from "@/features/home/PetsRow";
 import { loadRecentCare } from "@/features/home/recent";
 import { RecentList, RowsLoading } from "@/features/home/RecentList";
+import { SideAd } from "@/features/home/SideAd";
 import { SkyClock } from "@/features/home/SkyClock";
 import { QuickCard, QuickCardLoading } from "@/features/register/QuickCard";
 import { RegisterButton, StarterRows } from "@/features/register/RegisterActions";
@@ -46,6 +47,11 @@ export default function HomePage() {
           <HomeSky />
           <SkyClock />
         </>
+      }
+      sideNote={
+        <Suspense fallback={SHOW_HOUSE_AD ? <Skeleton className={styles.adSkeleton} /> : null}>
+          <SideAd />
+        </Suspense>
       }
     >
       <Suspense fallback={<DashboardLoading />}>

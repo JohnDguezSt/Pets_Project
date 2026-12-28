@@ -302,6 +302,11 @@
       grid-column: 1 / -1;
     }
 
+    /* Un nombre largo termina antes de la luna (HomeSky): blanco sobre blanco no se leería. */
+    .greeting {
+      max-inline-size: calc(50vw - 3rem);
+    }
+
     /* La ilustración a la derecha; «lo que sigue», a la izquierda. */
     .stage {
       display: flex;
@@ -351,6 +356,7 @@
     }
 
     .greeting {
+      max-inline-size: calc(63vw - 18.5rem);
       font-size: 2.75rem;
     }
 
@@ -400,7 +406,18 @@
     }
   }
 
+  /* Cabe debajo del menú (AppShell .sideNote): no se repite aquí. */
+  @media (width >= 64rem) and (height >= 46rem) {
+    .ad {
+      display: none;
+    }
+  }
+
   @media (width >= 80rem) {
+    .greeting {
+      max-inline-size: calc(54vw - 18.5rem);
+    }
+
     .home {
       --slots: 4;
     }

@@ -60,30 +60,153 @@
     stop-opacity: 0.32;
   }
 
-  /* ---------- Nubes: casi imperceptibles ---------- */
-  .cloud {
+  /* ---------- La escena de cada momento ---------- */
+  .light {
+    --disc: 3.5rem;
+    --light-x: 6%;
+    --light-y: 47%;
+
     position: absolute;
-    inset-block-start: 22%;
-    inset-inline-start: 4%;
-    inline-size: 8.5rem;
-    max-inline-size: none;
-    opacity: 0.42;
-    animation: drift var(--motion-cloud) ease-in-out infinite alternate;
+    inset-block-start: var(--light-y);
+    inset-inline-start: var(--light-x);
+    inline-size: var(--disc);
+    block-size: var(--disc);
+    animation: appear var(--motion-scene-in) var(--easing-standard);
   }
 
-  .cloud:nth-child(2) {
-    inset-block-start: 8%;
-    inset-inline-start: 58%;
-    inline-size: 6.5rem;
-    animation-duration: calc(1.3 * var(--motion-cloud));
+  /* El resplandor, tres veces más ancho que el disco */
+  .light::before {
+    position: absolute;
+    inset: -110%;
+    border-radius: var(--radius-pill);
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-sun) 75%, transparent) 25%, transparent);
+    content: "";
+  }
+
+  .disc {
+    display: block;
+    block-size: 100%;
+    border-radius: var(--radius-pill);
+    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-sun) 70%);
+  }
+
+  .light > .disc::after {
+    opacity: 0.16;
+  }
+
+  /* Mañana: el sol sale detrás de la colina */
+  .sunrise {
+    display: var(--display-morning);
+  }
+
+  /* Tarde: el sol, grande, va bajando del otro lado */
+  .sunset {
+    --disc: 4.25rem;
+    --light-x: 80%;
+    --light-y: 47%;
+
+    display: var(--display-afternoon);
+  }
+
+  /* Noche: luna creciente */
+  .moon {
+    --disc: 2.75rem;
+    --light-x: 10%;
+    --light-y: 40%;
+
+    display: var(--display-night);
+  }
+
+  .moon::before {
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-moon) 22%, transparent) 20%, transparent);
+  }
+
+  .moon > .disc {
+    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-moon));
+    mask-image: radial-gradient(circle at 72% 32%, transparent 44%, currentcolor 46%);
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    display: var(--display-night);
+    max-inline-size: none;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--color-moon);
+    stroke: var(--color-moon);
+    stroke-width: 0.7;
+  }
+
+  .twinkle {
+    opacity: 0.75;
+    animation: twinkle var(--motion-star) ease-in-out infinite alternate;
+  }
+
+  .twinkle + .twinkle {
+    animation-duration: calc(1.4 * var(--motion-star));
     animation-direction: alternate-reverse;
   }
 
-  .cloud:nth-child(3) {
-    inset-block-start: 40%;
-    inset-inline-start: 76%;
-    inline-size: 7.5rem;
-    animation-duration: calc(1.6 * var(--motion-cloud));
+  /* ---------- Nubes: cruzan de orilla a orilla, cada una a su paso ---------- */
+  .cloud,
+  .birds {
+    --pace: 1;
+    --start: 0.1; /* qué parte del camino lleva al abrir */
+    --crossing: calc(var(--pace) * var(--motion-cloud));
+
+    position: absolute;
+    inset-inline-start: 0;
+    max-inline-size: none;
+    animation: cross var(--crossing) linear calc(-1 * var(--start) * var(--crossing)) infinite;
+  }
+
+  .cloud {
+    --cloud: 8.5rem;
+
+    inset-block-start: 24%;
+    inline-size: var(--cloud);
+    opacity: 0.5;
+  }
+
+  .cloud[data-lane="2"] {
+    --pace: 1.35;
+    --start: 0.55;
+    --cloud: 6rem;
+
+    inset-block-start: 6%;
+    opacity: 0.38;
+  }
+
+  .cloud[data-lane="3"] {
+    --pace: 1.15;
+    --start: 0.8;
+    --cloud: 7rem;
+
+    inset-block-start: 44%;
+  }
+
+  .cloud[data-lane="4"] {
+    --pace: 1.6;
+    --start: 0.32;
+    --cloud: 5rem;
+
+    inset-block-start: 58%;
+    opacity: 0.34;
+  }
+
+  .birds {
+    --pace: 0.8;
+    --start: 0.16;
+
+    inset-block-start: 30%;
+    display: var(--display-afternoon);
+    inline-size: 3.25rem;
+    fill: none;
+    stroke: var(--color-sky-text);
+    stroke-linecap: round;
+    stroke-width: 2.5;
+    opacity: 0.45;
   }
 
   .cloudTop {
@@ -95,18 +218,41 @@
     stop-opacity: 0;
   }
 
-  @keyframes drift {
+  @keyframes cross {
     from {
-      translate: -2.5rem;
+      translate: -100%;
     }
 
     to {
-      translate: 2.5rem;
+      translate: 100vw;
+    }
+  }
+
+  @keyframes twinkle {
+    from {
+      opacity: 0.25;
+    }
+
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      translate: 0 var(--motion-rise);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cloud {
+    .cloud,
+    .birds {
+      translate: calc(var(--start) * 100vw);
+      animation: none;
+    }
+
+    .twinkle {
       animation: none;
     }
   }
@@ -126,15 +272,41 @@
     }
 
     .cloud {
-      inline-size: 12rem;
+      --cloud: 12rem;
+      --crossing: calc(var(--pace) * 1.4 * var(--motion-cloud));
     }
 
-    .cloud:nth-child(2) {
-      inline-size: 9rem;
+    .cloud[data-lane="2"] {
+      --cloud: 8.5rem;
     }
 
-    .cloud:nth-child(3) {
-      inline-size: 10.5rem;
+    .cloud[data-lane="3"] {
+      --cloud: 10rem;
+    }
+
+    .cloud[data-lane="4"] {
+      --cloud: 7rem;
+    }
+
+    .birds {
+      inset-block-start: 14%;
+    }
+
+    .sunrise {
+      --light-x: 49%;
+      --light-y: 50%;
+    }
+
+    .sunset {
+      --disc: 5.5rem;
+      --light-x: 47%;
+      --light-y: 28%;
+    }
+
+    .moon {
+      --disc: 3.5rem;
+      --light-x: 50%;
+      --light-y: 22%;
     }
   }
 
@@ -152,22 +324,72 @@
       display: block;
     }
 
+    .cloud,
+    .birds {
+      --crossing: calc(var(--pace) * var(--motion-cloud-wide));
+    }
+
     .cloud {
-      inset-block-start: 12%;
-      inset-inline-start: 44%;
-      inline-size: 14rem;
+      --cloud: 14rem;
+      --start: 0.42;
+
+      inset-block-start: 14%;
     }
 
-    .cloud:nth-child(2) {
-      inset-block-start: 6%;
-      inset-inline-start: 82%;
-      inline-size: 11rem;
+    .cloud[data-lane="2"] {
+      --cloud: 10rem;
+      --start: 0.72;
     }
 
-    .cloud:nth-child(3) {
-      inset-block-start: 30%;
-      inset-inline-start: 24%;
-      inline-size: 12rem;
+    .cloud[data-lane="3"] {
+      --cloud: 12rem;
+      --start: 0.22;
+
+      inset-block-start: 26%;
+    }
+
+    .cloud[data-lane="4"] {
+      --cloud: 8rem;
+      --start: 0.9;
+
+      inset-block-start: 34%;
+    }
+
+    .birds {
+      --start: 0.4;
+
+      inline-size: 4.5rem;
+      inset-block-start: 24%;
+    }
+
+    .light {
+      --disc: 6rem;
+      --light-x: 62%;
+    }
+
+    .sunrise {
+      --light-y: 48%;
+    }
+
+    .sunset {
+      --disc: 7rem;
+      --light-y: 24%;
+    }
+
+    .moon {
+      --disc: 4.5rem;
+      --light-x: 63%;
+      --light-y: 17%;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .light {
+      --light-x: 53%;
+    }
+
+    .moon {
+      --light-x: 54%;
     }
   }
 }

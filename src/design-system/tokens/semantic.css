@@ -83,6 +83,8 @@
      */
     --texture-grain: url("/texturas/grano.png");
     --texture-grain-size: 6rem;
+    --color-sun: var(--theme-sun);
+    --color-moon: color-mix(in srgb, var(--theme-sun) 45%, var(--color-ink-0));
     --color-grain: color-mix(in srgb, var(--color-hill) 55%, var(--theme-menu));
     --opacity-grain: 0.42;
     --gradient-grain: radial-gradient(130% 120% at 32% 12%, transparent 42%, #000 100%);
@@ -388,7 +390,10 @@
     --motion-flame: var(--duration-1900); /* llama de las velas del altar */
     --motion-halo: var(--duration-2600); /* resplandor de cada vela */
     --motion-room: var(--duration-4600); /* luz de las velas en la pared */
-    --motion-cloud: var(--duration-90000); /* nubes de Inicio: casi imperceptibles */
+    --motion-cloud: var(--duration-90000); /* una nube cruza el cielo en un celular */
+    --motion-cloud-wide: var(--duration-180000); /* …y en una computadora, a la misma calma */
+    --motion-star: var(--duration-4600);
+    --motion-scene-in: var(--duration-1200); /* sol o luna que aparece */
     --motion-card-in: var(--duration-250);
     --motion-card-out: var(--duration-160);
     --motion-stagger: var(--duration-40);
@@ -439,11 +444,16 @@
   /*
    * El cielo de Inicio (28 dic 2026) cambia con la hora: mañana claro, tarde
    * normal y noche profunda, siempre con la colina y la tinta de la combinación.
+   * Cada momento tiene su escena (--display-*): sol que sale, sol bajo con aves, y
+   * luna con estrellas; el sol es un tono suave de la combinación, no el acento.
    * `data-sky` va en <html> (features/home/sky.ts). El texto encima pasa 4.5:1 en
    * las ocho combinaciones.
    */
   :root,
   [data-sky="afternoon"] {
+    --display-morning: none;
+    --display-afternoon: block;
+    --display-night: none;
     --color-sky: color-mix(in srgb, var(--theme-hill) 88%, var(--color-ink-0));
     --color-sky-low: color-mix(in srgb, var(--theme-hill) 30%, var(--color-ink-0));
     --color-sky-cloud: color-mix(in srgb, var(--theme-hill) 18%, var(--color-ink-0));
@@ -455,6 +465,9 @@
   }
 
   [data-sky="morning"] {
+    --display-morning: block;
+    --display-afternoon: none;
+    --display-night: none;
     --color-sky: color-mix(in srgb, var(--theme-hill) 46%, var(--color-ink-0));
     --color-sky-low: color-mix(in srgb, var(--theme-hill) 10%, var(--color-ink-0));
     --color-sky-cloud: var(--color-ink-0);
@@ -466,6 +479,9 @@
   }
 
   [data-sky="night"] {
+    --display-morning: none;
+    --display-afternoon: none;
+    --display-night: block;
     --color-sky: color-mix(in srgb, var(--theme-action) 28%, var(--theme-menu));
     --color-sky-low: color-mix(in srgb, var(--theme-hill) 42%, var(--theme-action));
     --color-sky-cloud: color-mix(in srgb, var(--theme-action) 72%, var(--theme-menu));

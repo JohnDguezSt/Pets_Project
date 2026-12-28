@@ -142,6 +142,32 @@
     text-decoration: none;
   }
 
+  .quiet[data-narrow] {
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: stretch;
+  }
+
+  /* El lugar de su ilustración, solo si la ventana es alta */
+  .quietArt {
+    --icon-size: 2.25rem;
+
+    display: none;
+    gap: var(--space-1);
+    align-items: flex-end;
+    justify-content: center;
+    padding-block: var(--space-5) var(--space-3);
+    border: var(--border-width-thick) dashed var(--color-placeholder-line);
+    border-radius: var(--radius-4);
+    background-image: linear-gradient(to bottom, transparent, var(--color-hill-soft));
+  }
+
+  @media (height >= 52rem) {
+    .quietArt {
+      display: flex;
+    }
+  }
+
   .quietText {
     flex: 1;
     color: var(--color-text-secondary);

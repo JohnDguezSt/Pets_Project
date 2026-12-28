@@ -13,6 +13,7 @@ export function AdSlot({
   today,
   slim = false,
   quiet = false,
+  narrow = false,
   className,
 }: {
   slot: Slot;
@@ -22,6 +23,8 @@ export function AdSlot({
   slim?: boolean;
   /** Un renglón neutro, sin color ni imagen: el acento es solo de «lo que sigue» (Inicio). */
   quiet?: boolean;
+  /** Como `quiet`, en una tarjeta angosta: debajo del menú en computadora. */
+  narrow?: boolean;
   className?: string;
 }) {
   const campaign = bannerFor(slot, today);
@@ -30,9 +33,15 @@ export function AdSlot({
 
   const t = getMessages().ads;
   const href = `mailto:${ADS_CONTACT_EMAIL}?subject=${encodeURIComponent(t.house.subject)}`;
-  if (quiet)
+  if (quiet || narrow)
     return (
-      <a href={href} className={className ? `${styles.quiet} ${className}` : styles.quiet}>
+      <a href={href} className={className ? `${styles.quiet} ${className}` : styles.quiet} data-narrow={narrow || undefined}>
+        {narrow ? (
+          <span className={`${styles.quietArt} grain`} aria-hidden="true">
+            <Icon name="dog" />
+            <Icon name="cat" />
+          </span>
+        ) : null}
         <span className={styles.quietText}>
           {t.label}
           <span className={styles.quietTitle}>{t.house.title}</span>

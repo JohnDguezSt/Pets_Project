@@ -32,6 +32,7 @@
     --theme-on-accent: #17172b;
     --theme-hill: #81acae;
     --theme-hill-soft: #bbd1d0;
+    --theme-sun: #ffe1b5;
     --theme-next: #ffad32;
     --theme-next-hover: #e0982c;
     --theme-on-next: #1a1a1e;
@@ -55,6 +56,7 @@
     --theme-on-accent: #17172b;
     --theme-hill: #a89adc;
     --theme-hill-soft: #cec8e7;
+    --theme-sun: #ffe9be;
     --theme-next: #ffc24a;
     --theme-next-hover: #e0ab41;
     --theme-on-next: #1a1a1e;
@@ -78,6 +80,7 @@
     --theme-on-accent: #17172b;
     --theme-hill: #8aaace;
     --theme-hill-soft: #c0d0e0;
+    --theme-sun: #fdebbc;
     --theme-next: #f9c846;
     --theme-next-hover: #dbb03e;
     --theme-on-next: #1a1a1e;
@@ -101,6 +104,7 @@
     --theme-on-accent: #17172b;
     --theme-hill: #92b09e;
     --theme-hill-soft: #c4d2c9;
+    --theme-sun: #fadfc4;
     --theme-next: #f2a65a;
     --theme-next-hover: #d5924f;
     --theme-on-next: #1a1a1e;
@@ -124,6 +128,7 @@
     --theme-on-accent: #17172b;
     --theme-hill: #fdc2af;
     --theme-hill-soft: #fad8cd;
+    --theme-sun: #ffb399;
     --theme-next: #9c2f4b;
     --theme-next-hover: #892942;
     --theme-on-next: #fff;
@@ -147,6 +152,7 @@
     --theme-on-accent: #fff;
     --theme-hill: #f1d2a8;
     --theme-hill-soft: #f3e1c9;
+    --theme-sun: #f4c887;
     --theme-next: #2b7a70;
     --theme-next-hover: #266b63;
     --theme-on-next: #fff;
@@ -170,6 +176,7 @@
     --theme-on-accent: #fff;
     --theme-hill: #f6c4cf;
     --theme-hill-soft: #f5dadf;
+    --theme-sun: #f8afc0;
     --theme-next: #6b4cc0;
     --theme-next-hover: #5e43a9;
     --theme-on-next: #fff;
@@ -193,6 +200,7 @@
     --theme-on-accent: #17172b;
     --theme-hill: #cae9dd;
     --theme-hill-soft: #ddeee7;
+    --theme-sun: #ffd7ca;
     --theme-next: #ff8f6b;
     --theme-next-hover: #e07e5e;
     --theme-on-next: #1a1a1e;

@@ -32,17 +32,55 @@ const waves = [
 
 const cloud = "M20 70C4 70 0 52 14 46C10 26 36 16 50 28C60 4 104 2 112 28C130 14 156 24 154 44C176 42 190 56 178 70Z";
 
+const cloudCount = 4;
+
+/** Estrellas en dos grupos, que titilan a destiempo: [x, y, radio] en un cielo de 1440 × 400. */
+const stars = [
+  [
+    [936, 294, 2], [935, 268, 1.2], [388, 270, 2], [1299, 103, 1], [924, 163, 1.2], [195, 283, 1], [1229, 210, 2], [1349, 88, 1],
+    [1092, 40, 1], [83, 105, 1.2], [1238, 23, 2], [678, 233, 1.2], [1073, 127, 1.5], [1033, 10, 1], [946, 150, 2], [1138, 50, 1.5],
+    [655, 125, 1.5], [70, 43, 1], [830, 63, 1.5], [801, 42, 1], [1412, 8, 1.2], [439, 34, 2], [778, 211, 2], [159, 297, 1.2],
+    [1392, 146, 1.5], [188, 167, 1.5], [41, 217, 1], [285, 134, 1], [32, 38, 2], [1007, 98, 1.2], [926, 268, 1.2], [278, 222, 2],
+    [248, 210, 2], [445, 8, 1.5], [1223, 163, 1], [441, 103, 2], [1242, 59, 1], [309, 117, 2], [538, 12, 1.5], [616, 205, 1],
+  ],
+  [
+    [162, 54, 1.2], [1203, 132, 1], [1241, 196, 1.5], [1284, 240, 1.2], [1212, 255, 1.2], [800, 101, 1.2], [646, 124, 1.2], [398, 89, 1.2],
+    [1416, 206, 2], [1246, 48, 2], [107, 61, 1], [89, 270, 1.5], [498, 208, 1.5], [871, 259, 1.5], [1075, 97, 1], [268, 124, 2],
+    [1155, 45, 1.5], [444, 112, 1], [151, 145, 2], [922, 135, 1], [105, 98, 1.5], [765, 279, 1.2], [198, 193, 1.2], [932, 177, 1.2],
+    [1218, 25, 1], [982, 191, 1.5], [78, 18, 1], [997, 42, 1.5], [663, 77, 1], [164, 239, 1.5], [101, 74, 1.5], [730, 51, 2],
+  ],
+] as const;
+
 /**
  * El cielo y la colina de Inicio (28 dic 2026): el color de la onda llega hasta
- * arriba, con nubes muy lentas y el tono de la hora. `at` fija la hora en el catálogo.
+ * arriba, con el tono y la escena de la hora (sol que sale, sol bajo con aves, luna
+ * con estrellas) y nubes que cruzan muy despacio de orilla a orilla. `at` fija la hora en el catálogo.
  */
 export function HomeSky({ at }: { at?: Sky }) {
   const id = useId();
   return (
     <div className={styles.sky} data-sky={at} aria-hidden="true">
       <div className={styles.air} data-sky-top="">
-        {[1, 2, 3].map((n) => (
-          <svg key={n} viewBox="0 0 190 72" className={styles.cloud} focusable="false">
+        <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice" className={styles.stars} focusable="false">
+          {stars.map((group, index) => (
+            <g key={index} className={styles.twinkle}>
+              {group.map(([x, y, r]) => (
+                <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />
+              ))}
+            </g>
+          ))}
+        </svg>
+        <span className={`${styles.light} ${styles.sunrise}`}>
+          <span className={`${styles.disc} grain`} />
+        </span>
+        <span className={`${styles.light} ${styles.sunset}`}>
+          <span className={`${styles.disc} grain`} />
+        </span>
+        <span className={`${styles.light} ${styles.moon}`}>
+          <span className={`${styles.disc} grain`} />
+        </span>
+        {Array.from({ length: cloudCount }, (_, n) => (
+          <svg key={n} viewBox="0 0 190 72" data-lane={n + 1} className={styles.cloud} focusable="false">
             <linearGradient id={`${id}cloud${n}`} x1="0" y1="0" x2="0" y2="1">
               <stop className={styles.cloudTop} />
               <stop offset="1" className={styles.cloudEnd} />
@@ -50,6 +88,9 @@ export function HomeSky({ at }: { at?: Sky }) {
             <path d={cloud} fill={`url(#${id}cloud${n})`} />
           </svg>
         ))}
+        <svg viewBox="0 0 84 40" className={styles.birds} focusable="false">
+          <path d="M4 20q8-9 14 0q6-9 14 0M36 8q6-7 11 0q5-7 11 0M56 30q5-6 9 0q4-6 9 0" />
+        </svg>
       </div>
       {waves.map(({ size, width, height, back, front }) => {
         const key = `${id}${size}`;
