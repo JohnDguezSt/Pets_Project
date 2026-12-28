@@ -10,6 +10,7 @@ import {
 } from "@/domain/animals/age";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { AddedNotice } from "@/features/animals/AddedNotice";
+import { visitQuestions } from "@/features/care/visit-questions";
 import { ConditionsRow } from "@/features/conditions/ConditionsRow";
 import { conditionsSummary } from "@/features/conditions/format";
 import { factsOf } from "@/features/celebrations/model";
@@ -315,6 +316,7 @@ async function Profile({
     </>
   );
 
+  const questions = animal.canEdit ? (await visitQuestions(animal, timeZone)).questions : [];
   const aid = vaccineAid(animal, records);
   const placeholders = placeholderTitles(todayIso);
 
@@ -383,6 +385,7 @@ async function Profile({
                 placeholders: placeholders,
               }}
               vets={vets}
+              questions={questions}
               saved={records.length + visits.length}
             >
               {profile}

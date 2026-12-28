@@ -156,3 +156,64 @@ test("lo ajeno no se abre, y las especies sin lista no la ofrecen", async ({ pag
   await expect(ajena.getByText("Vacunas y revisiones de Copo")).toHaveCount(0);
   await otra.close();
 });
+
+test("lo marcado va a la cita: al agendar y a una que ya existe", async ({ page }, info) => {
+  test.slow();
+  await crearCuentaConfirmada(page, correoDePrueba("preguntar-cita"));
+  const id = await registrarMascota(page, { nombre: "Canela", especie: "Perro" });
+  const rabia = "¿Le toca la vacuna contra la rabia?";
+  const lepto = "¿Le toca la vacuna contra la leptospirosis?";
+  const multiple = "¿Le toca la vacuna múltiple?";
+  const quitar = (question: string) => page.getByRole("button", { name: `Quitar pregunta: ${question}` });
+
+  // Sin marcar nada, la cita empieza con todas.
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  await expect(page.getByText("Si no marcas ninguna, la cita las lleva todas.")).toBeVisible();
+  await page.getByRole("link", { name: "Agendar cita" }).click();
+  await expect(page.getByRole("radio", { name: "Vacunas" })).toBeChecked();
+  for (const question of [rabia, multiple, lepto]) await expect(quitar(question)).toBeVisible();
+
+  // Al volver y marcar dos, y tocar el botón enseguida, llegan solo esas.
+  await page.goBack();
+  await tarjeta(page, "Rabia").getByRole("button", { name: "Preguntar" }).click();
+  await tarjeta(page, "Leptospirosis").getByRole("button", { name: "Preguntar" }).click();
+  await page.getByRole("link", { name: "Agendar cita" }).click();
+  await expect(quitar(rabia)).toBeVisible();
+  await expect(quitar(lepto)).toBeVisible();
+  await expect(quitar(multiple)).toHaveCount(0);
+  await sinViolaciones(page);
+  await page.screenshot({ path: info.outputPath("agendar.png"), fullPage: true });
+
+  // La ventana del perfil también las trae; ahí se quita una y se agenda.
+  await page.goto(`/mis-mascotas/${id}`);
+  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  const ventana = page.getByRole("dialog", { name: "Canela" });
+  await ventana.getByRole("button", { name: "Cita", exact: true }).click();
+  await ventana.getByRole("button", { name: `Quitar pregunta: ${lepto}` }).click();
+  await elegirFecha(page, "¿Qué día?", new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10));
+  await ventana.getByRole("button", { name: "Agendar cita" }).click();
+  await expect(page).toHaveURL(/\/citas\/[0-9a-f-]{36}/);
+  await expect(quitar(rabia)).toBeVisible();
+  await expect(quitar(lepto)).toHaveCount(0);
+
+  // Con cita, la que falta se agrega desde la lista.
+  await page.goto(`/mis-mascotas/${id}/preguntar`);
+  await expect(page.getByText("Falta agregar 1 pregunta.")).toBeVisible();
+  await sinViolaciones(page);
+  await page.screenshot({ path: info.outputPath("falta.png"), fullPage: true });
+  await page.getByRole("button", { name: "Agregar a su cita" }).click();
+  await expect(aviso(page, "Agregadas a su cita")).toBeVisible();
+  await expect(page.getByText(/^Lo que marcaste ya va en su cita del/)).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await sinViolaciones(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.screenshot({ path: info.outputPath("celular.png"), fullPage: true });
+  await page.getByRole("link", { name: "Ver su cita" }).click();
+  await expect(quitar(rabia)).toHaveCount(1);
+  await expect(quitar(lepto)).toBeVisible();
+
+  // Otra cita no repite lo que ya lleva la próxima.
+  await page.goto(`/mis-mascotas/${id}/registrar/cita`);
+  await expect(page.getByRole("button", { name: "Agendar cita" })).toBeVisible();
+  await expect(quitar(rabia)).toHaveCount(0);
+});

@@ -119,3 +119,17 @@ export function suggestCare(pet: CarePet, state: CareState, today: string): Care
   }
   return lists;
 }
+
+/**
+ * Lo que se lleva a la cita, como pregunta: lo que se marcó «Preguntar» o, con
+ * `all` y sin nada marcado, la lista completa.
+ */
+export function careQuestions(pet: CarePet, state: CareState, today: string, all = false): { questions: string[]; vaccinesOnly: boolean } {
+  const { ask } = suggestCare(pet, state, today);
+  const marked = ask.filter(({ saved }) => saved);
+  const carried = all && marked.length === 0 ? ask : marked;
+  return {
+    questions: carried.map(({ item }) => item.question),
+    vaccinesOnly: carried.length > 0 && carried.every(({ item }) => item.kind === "vaccine"),
+  };
+}

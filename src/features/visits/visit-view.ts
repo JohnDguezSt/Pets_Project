@@ -13,6 +13,17 @@ export const MAX_DAYS_AHEAD = 1095;
 
 export const visitHref = (visit: Pick<Appointment, "id" | "animalId">) => `/mis-mascotas/${visit.animalId}/citas/${visit.id}` as const;
 
+/** Su próxima cita: la primera pendiente que no ha pasado. */
+export const upcomingVisit = (visits: readonly Appointment[], animalId: string, today: string) =>
+  visits.find((visit) => visit.animalId === animalId && visit.date >= today) ?? null;
+
+/** Las que faltan en esa lista, con los límites de la base. */
+export const newQuestions = (questions: readonly string[], already: readonly string[] = []) =>
+  [...new Set(questions.map((question) => question.slice(0, MAX_LINE)))].filter((question) => !already.includes(question)).slice(0, MAX_QUESTIONS);
+
+/** Para agendar con lo que hay para preguntar, aunque no se haya marcado nada. */
+export const askHref = (animalId: string) => `/mis-mascotas/${animalId}/registrar/cita?preguntas=todas` as const;
+
 /** Para agendar con el motivo ya puesto. */
 export const boosterHref = (animalId: string, vaccine: string) =>
   `/mis-mascotas/${animalId}/registrar/cita?motivo=vacunas&detalle=${encodeURIComponent(getMessages().visits.form.boosterOf(vaccine))}` as const;

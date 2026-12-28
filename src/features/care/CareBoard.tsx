@@ -1,18 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, startTransition, useOptimistic, useRef, useState, ViewTransition } from "react";
+import { useRouter } from "next/navigation";
+import { type ReactNode, startTransition, useOptimistic, useRef, useState, useTransition, ViewTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Block, type BlockTone, ToastArea, useToast } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { type CareItem, lifestyle, type Trait } from "@/domain/care/catalog";
 import { inSentence } from "@/domain/care/conditions";
-import { asksSize, type CareAnswer, type CareLists, type CarePet, type CareState, hasCareCatalog, suggestCare } from "@/domain/care/suggest";
+import { asksSize, type CareAnswer, type CareLists, type CarePet, type CareState, careQuestions, hasCareCatalog, suggestCare } from "@/domain/care/suggest";
 import { BigNumber, DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@/features/animals/DetailPage";
 import { conditionsHref } from "@/features/conditions/ConditionsRow";
 import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { FormButton, FormLink } from "@/features/forms/FormShell";
 import { formatRecordDate } from "@/features/health/format";
+import { saveQuestions } from "@/features/visits/actions";
+import { askHref, newQuestions, visitHref } from "@/features/visits/visit-view";
 import { getMessages } from "@/i18n";
+import type { Appointment } from "@/server/appointments";
 import { answerCare, saveCareProfile } from "./actions";
 import styles from "./CareBoard.module.css";
 
@@ -27,6 +32,19 @@ function Row({ children }: { children: ReactNode }) {
   );
 }
 
+/** Opciones que se prenden y se apagan. */
+function Chips({ label, options }: { label: string; options: readonly { key: string; label: string; on: boolean; onClick: () => void }[] }) {
+  return (
+    <div role="group" aria-label={label} className={styles.chips}>
+      {options.map((option) => (
+        <button key={option.key} type="button" className={styles.pick} aria-pressed={option.on} onClick={option.onClick}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Vacunas y revisiones para preguntar al veterinario (maqueta aprobada el 26 dic
  * 2026). Todo es sugerencia: nunca dice que algo falta. Las listas se calculan
@@ -37,6 +55,7 @@ export function CareBoard({
   pet,
   state: saved,
   treatments,
+  visit,
   today,
 }: {
   animal: { id: string; name: string; photoUrl: string | null; female: boolean; sterilized: boolean };
@@ -44,6 +63,8 @@ export function CareBoard({
   state: CareState;
   /** Medicamentos que toma ahora. */
   treatments: readonly string[];
+  /** Su próxima cita, si tiene. */
+  visit: Appointment | null;
   today: string;
 }) {
   const t = getMessages().care;
@@ -51,6 +72,10 @@ export function CareBoard({
   const { toast, notify } = useToast();
   const [target, setTarget] = useState<CareItem | null>(null);
   const [asking, setAsking] = useState(false);
+  const router = useRouter();
+  /** Lo último que se está guardando: la cita lee lo marcado ya guardado. */
+  const saving = useRef<Promise<unknown> | null>(null);
+  const [adding, add] = useTransition();
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const lists = suggestCare(pet, state, today);
@@ -65,7 +90,10 @@ export function CareBoard({
   const send = (next: CareState, action: () => Promise<string | null>, done?: string) =>
     startTransition(async () => {
       setState(next);
-      const problem = await action().catch(() => t.failed);
+      const saved = action().catch(() => t.failed);
+      saving.current = saved;
+      const problem = await saved;
+      if (saving.current === saved) saving.current = null;
       if (problem ?? done) notify(problem ?? done);
     });
   const answer = (item: CareItem, value: CareAnswer | null, done: string) => {
@@ -88,6 +116,15 @@ export function CareBoard({
     const others = state.traits.filter((trait) => trait !== "none" && !habits?.some((habit) => habit.trait === trait));
     live(has("none") ? others : [...others, "none"]);
   };
+
+  /** Lo marcado que su próxima cita todavía no lleva. */
+  const missing = visit ? newQuestions(careQuestions(pet, state, today).questions, visit.questions) : [];
+  const addToVisit = () =>
+    add(async () => {
+      if (!visit) return;
+      const result = await saveQuestions(visit.id, [...visit.questions, ...missing]).catch(() => ({ ok: false as const, message: t.failed }));
+      notify(result.ok ? t.visit.added : result.message);
+    });
 
   const already = (item: CareItem) => {
     // Lo que se hace una sola vez no necesita saber cuándo.
@@ -176,16 +213,6 @@ export function CareBoard({
       </Block>
     ) : null;
 
-  const chips = (label: string, options: readonly { key: string; label: string; on: boolean; onClick: () => void }[]) => (
-    <div role="group" aria-label={label} className={styles.chips}>
-      {options.map((option) => (
-        <button key={option.key} type="button" className={styles.pick} aria-pressed={option.on} onClick={option.onClick}>
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-
   const window = target && target.kind !== "vaccine" && target.again ? t.window.check(target.again) : null;
 
   return (
@@ -216,6 +243,43 @@ export function CareBoard({
                 <Icon name="circleHelp" />
                 <span>{t.kept(kept)}</span>
               </p>
+            ) : null}
+            {visit ? (
+              <>
+                {missing.length > 0 ? (
+                  <ViewTransition enter="rowIn" exit="rowOut" default="none">
+                    <FormButton look="solid" busy={adding} pendingLabel={t.visit.adding} onClick={addToVisit}>
+                      <Icon name="plus" />
+                      {t.visit.add}
+                    </FormButton>
+                  </ViewTransition>
+                ) : null}
+                {missing.length > 0 || lists.ask.length > 0 ? (
+                  <FormLink look={missing.length > 0 ? "outline" : "solid"} href={visitHref(visit)}>
+                    <Icon name="calendar" />
+                    {t.visit.see}
+                  </FormLink>
+                ) : null}
+                {lists.ask.length > 0 ? (
+                  <p className={detailNote}>{t.visit.state(formatRecordDate(visit.date, "day", "short"), kept, missing.length)}</p>
+                ) : null}
+              </>
+            ) : lists.ask.length > 0 ? (
+              <>
+                <FormLink
+                  look="solid"
+                  href={askHref(animal.id)}
+                  onClick={(event) => {
+                    if (!saving.current || event.metaKey || event.ctrlKey || event.shiftKey) return;
+                    event.preventDefault();
+                    void saving.current.then(() => router.push(askHref(animal.id)));
+                  }}
+                >
+                  <Icon name="calendarPlus" />
+                  {t.visit.schedule}
+                </FormLink>
+                <p className={detailNote}>{kept > 0 ? t.visit.marked : t.visit.all}</p>
+              </>
             ) : null}
           </>
         }
@@ -303,25 +367,28 @@ export function CareBoard({
               <h2>{t.lifestyle.title(animal.name)}</h2>
               <p>{t.lifestyle.text}</p>
             </div>
-            {chips(t.lifestyle.title(animal.name), [
-              ...habits.map(({ trait, label }) => ({ key: trait, label, on: has(trait), onClick: () => toggle(trait) })),
-              { key: "none", label: t.lifestyle.none, on: has("none"), onClick: none },
-              ...(maybePregnant
-                ? [{ key: "pregnant", label: t.lifestyle.pregnant, on: has("pregnant"), onClick: () => toggle("pregnant") }]
-                : []),
-            ])}
+            <Chips
+              label={t.lifestyle.title(animal.name)}
+              options={[
+                ...habits.map(({ trait, label }) => ({ key: trait, label, on: has(trait), onClick: () => toggle(trait) })),
+                { key: "none", label: t.lifestyle.none, on: has("none"), onClick: none },
+                ...(maybePregnant
+                  ? [{ key: "pregnant", label: t.lifestyle.pregnant, on: has("pregnant"), onClick: () => toggle("pregnant") }]
+                  : []),
+              ]}
+            />
             {asksSize(pet) ? (
               <>
                 <h3 className={styles.subtitle}>{t.lifestyle.size}</h3>
-                {chips(
-                  t.lifestyle.size,
-                  SIZES.map((size) => ({
+                <Chips
+                  label={t.lifestyle.size}
+                  options={SIZES.map((size) => ({
                     key: size,
                     label: t.lifestyle.sizes[size],
                     on: state.size === size,
                     onClick: () => live([...state.traits], state.size === size ? null : size),
-                  })),
-                )}
+                  }))}
+                />
               </>
             ) : null}
             {pet.conditions.length > 0 ? null : (

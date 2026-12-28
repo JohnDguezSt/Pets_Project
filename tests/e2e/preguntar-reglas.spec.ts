@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { careCatalog, sizeOfBreed } from "../../src/domain/care/catalog";
-import { asksSize, type CareAnswer, type CarePet, type CareState, knowsLifestyle, suggestCare } from "../../src/domain/care/suggest";
+import { asksSize, careQuestions, type CareAnswer, type CarePet, type CareState, knowsLifestyle, suggestCare } from "../../src/domain/care/suggest";
 import type { VaccinePart } from "../../src/domain/vaccines/schedule";
 import { findVaccineRule } from "../../src/domain/vaccines/suggest";
 
@@ -149,4 +149,16 @@ test("la múltiple dice qué incluye: lo que traía queda resuelto, y si no se s
 
   const gatita = { ...con(["leukemia"], "gato", "Triple felina"), birthDate: "2026-06-01" };
   expect(ver(gatita).settled).toContain("vaccine_leukemia recorded");
+});
+
+test("a la cita van las marcadas; sin marcar, todas", () => {
+  const canela: CarePet = { ...thor, applied: [], birthDate: null, birthPrecision: null, breed: null };
+  const marcada = { ...nada, ...dijo("vaccine_rabies", "ask") };
+  expect(careQuestions(canela, marcada, HOY)).toEqual({ questions: ["¿Le toca la vacuna contra la rabia?"], vaccinesOnly: true });
+  expect(careQuestions(canela, marcada, HOY, true).questions).toHaveLength(1);
+  expect(careQuestions(canela, nada, HOY).questions).toEqual([]);
+  expect(careQuestions(canela, nada, HOY, true).questions).toHaveLength(3);
+  expect(careQuestions(thor, nada, HOY, true).vaccinesOnly).toBe(false);
+  // Cada una se lee como pregunta y cabe en la cita.
+  for (const items of Object.values(careCatalog)) for (const { question } of items) expect(question).toMatch(/^¿[^?]{5,190}\?$/);
 });
