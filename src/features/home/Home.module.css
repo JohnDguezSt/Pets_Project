@@ -9,7 +9,10 @@
     gap: var(--space-8);
   }
 
+  /* Va sobre el cielo: su texto cambia con la hora. */
   .header {
+    --focus-ring-color: var(--color-sky-text);
+
     display: flex;
     gap: var(--space-3);
     align-items: center;
@@ -19,10 +22,15 @@
 
   .greeting {
     min-inline-size: 0;
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-sky-text);
     font-size: var(--font-size-32);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-110);
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .greetingSkeleton {
@@ -30,37 +38,14 @@
     block-size: 0.9em;
   }
 
-  /* ---------- La colina, la ilustración y «lo que sigue» ---------- */
+  /* ---------- La ilustración y «lo que sigue» ---------- */
   .stage {
-    --bleed: var(--space-4); /* margen de la pantalla: la colina llega a la orilla */
-
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3-5);
     justify-items: center;
     margin-block-start: -1.375rem;
-  }
-
-  .hill {
-    position: absolute;
-    inset-block-start: -4.75rem;
-    inset-inline-start: calc(-1 * var(--bleed));
-    z-index: var(--layer-behind);
-    display: none;
-    inline-size: calc(100% + 2 * var(--bleed));
-    max-inline-size: none;
-    block-size: 20.625rem;
-    fill: var(--color-hill);
-    pointer-events: none;
-  }
-
-  .hill[data-size="phone"] {
-    display: block;
-  }
-
-  .hill > [data-tone="soft"] {
-    fill: var(--color-hill-soft);
   }
 
   .illustration {
@@ -73,6 +58,7 @@
     border: var(--border-width-thick) dashed var(--color-placeholder-line);
     border-radius: 50% 50% 0.875rem 0.875rem / 72% 64% 0.875rem 0.875rem;
     background-color: var(--color-surface-card);
+    background-image: linear-gradient(to bottom, var(--color-surface-card), var(--color-hill-soft));
   }
 
   .dog {
@@ -270,6 +256,7 @@
     padding: var(--space-2);
     border-radius: var(--radius-tile);
     background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
     color: var(--color-text-primary);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
@@ -317,27 +304,12 @@
 
     /* La ilustración a la derecha; «lo que sigue», a la izquierda. */
     .stage {
-      --bleed: 1.75rem;
-
       display: flex;
       flex-direction: row-reverse;
       gap: var(--space-8);
       align-items: flex-end;
       justify-content: space-between;
       margin-block: -0.75rem 4.25rem;
-    }
-
-    .hill {
-      inset-block: auto -8.6875rem;
-      block-size: 28.75rem;
-    }
-
-    .hill[data-size="phone"] {
-      display: none;
-    }
-
-    .hill[data-size="tablet"] {
-      display: block;
     }
 
     .stageCard {
@@ -383,24 +355,8 @@
     }
 
     .stage {
-      --bleed: 2.25rem;
-
       gap: var(--space-12);
       margin-block: -0.25rem 3.5rem;
-    }
-
-    .hill {
-      inset-block-end: -8.625rem;
-      inline-size: calc(100% + 5.75rem);
-      block-size: 32.5rem;
-    }
-
-    .hill[data-size="tablet"] {
-      display: none;
-    }
-
-    .hill[data-size="desktop"] {
-      display: block;
     }
 
     .stageCard {

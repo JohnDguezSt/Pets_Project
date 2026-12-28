@@ -83,7 +83,12 @@
     border: var(--border-width-thick) dashed var(--color-placeholder-line);
     border-radius: var(--radius-soft);
     margin-inline-start: var(--space-2);
+    background-color: var(--color-surface-card);
     color: var(--color-text-primary);
+  }
+
+  .shell[data-backdrop] .logo {
+    --focus-ring-color: var(--color-sky-text);
   }
 
   .soon {

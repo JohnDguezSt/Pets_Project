@@ -9,6 +9,8 @@ import { AdBanner } from "@/features/ads/AdBanner";
 import { AdSlot } from "@/features/ads/AdSlot";
 import type { AdCampaign } from "@/features/ads/campaigns";
 import { isCatalogEnabled } from "./enabled";
+import { HomeSky } from "@/features/home/HomeSky";
+import { SKIES } from "@/features/home/sky";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -209,6 +211,18 @@ export default function CatalogPage() {
         <Specimen title="AdBanner (publicidad, solo imagen)">
           {(theme) => <AdBanner campaign={{ ...sampleBanner, id: `ejemplo-${theme}` }} />}
         </Specimen>
+
+        <Stack gap="sm" as="section" aria-label="Cielo de Inicio">
+          <h2>Cielo de Inicio: mañana, tarde y noche, y el grano de las ilustraciones</h2>
+          <Grid min="lg" gap="md">
+            {SKIES.map((sky) => (
+              <div key={sky} className={styles.sky}>
+                <HomeSky at={sky} />
+                <span className={`${styles.grain} grain`} />
+              </div>
+            ))}
+          </Grid>
+        </Stack>
 
         {/* Solo sobre el fondo claro: la publicidad nunca va en zonas de tinta. */}
         <Stack gap="sm" as="section" aria-label="AdSlot sin campaña">

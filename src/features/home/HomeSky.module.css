@@ -1,0 +1,173 @@
+@layer components {
+  /* Alturas de la maqueta limpia: la onda se mide desde arriba de la pantalla. */
+  .sky {
+    --wave-height: 20.625rem;
+    --air-height: 16.5rem; /* termina detrás de la onda */
+
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--layer-behind);
+    block-size: var(--wave-height);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .air {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--air-height);
+    background-color: var(--color-sky);
+    background-image: linear-gradient(to bottom, var(--color-sky) 15%, var(--color-sky-low));
+  }
+
+  .wave {
+    position: absolute;
+    inset: 0;
+    display: none;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+  }
+
+  .wave[data-size="phone"] {
+    display: block;
+  }
+
+  .back {
+    stop-color: var(--color-wave-back);
+  }
+
+  .backLow {
+    stop-color: var(--color-wave-back-low);
+  }
+
+  .front {
+    stop-color: var(--color-wave);
+  }
+
+  .frontLow {
+    stop-color: var(--color-wave-low);
+  }
+
+  /* Máscara del grano: solo cuenta su luz. */
+  .fadeStart {
+    stop-color: var(--color-ink-0);
+    stop-opacity: 0;
+  }
+
+  .fadeEnd {
+    stop-color: var(--color-ink-0);
+    stop-opacity: 0.32;
+  }
+
+  /* ---------- Nubes: casi imperceptibles ---------- */
+  .cloud {
+    position: absolute;
+    inset-block-start: 22%;
+    inset-inline-start: 4%;
+    inline-size: 8.5rem;
+    max-inline-size: none;
+    opacity: 0.42;
+    animation: drift var(--motion-cloud) ease-in-out infinite alternate;
+  }
+
+  .cloud:nth-child(2) {
+    inset-block-start: 8%;
+    inset-inline-start: 58%;
+    inline-size: 6.5rem;
+    animation-duration: calc(1.3 * var(--motion-cloud));
+    animation-direction: alternate-reverse;
+  }
+
+  .cloud:nth-child(3) {
+    inset-block-start: 40%;
+    inset-inline-start: 76%;
+    inline-size: 7.5rem;
+    animation-duration: calc(1.6 * var(--motion-cloud));
+  }
+
+  .cloudTop {
+    stop-color: var(--color-sky-cloud);
+  }
+
+  .cloudEnd {
+    stop-color: var(--color-sky-cloud);
+    stop-opacity: 0;
+  }
+
+  @keyframes drift {
+    from {
+      translate: -2.5rem;
+    }
+
+    to {
+      translate: 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud {
+      animation: none;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .sky {
+      --wave-height: 28.75rem;
+      --air-height: 22.5rem;
+    }
+
+    .wave[data-size="phone"] {
+      display: none;
+    }
+
+    .wave[data-size="tablet"] {
+      display: block;
+    }
+
+    .cloud {
+      inline-size: 12rem;
+    }
+
+    .cloud:nth-child(2) {
+      inline-size: 9rem;
+    }
+
+    .cloud:nth-child(3) {
+      inline-size: 10.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky {
+      --wave-height: 32.5rem;
+      --air-height: 24rem;
+    }
+
+    .wave[data-size="tablet"] {
+      display: none;
+    }
+
+    .wave[data-size="desktop"] {
+      display: block;
+    }
+
+    .cloud {
+      inset-block-start: 12%;
+      inset-inline-start: 44%;
+      inline-size: 14rem;
+    }
+
+    .cloud:nth-child(2) {
+      inset-block-start: 6%;
+      inset-inline-start: 82%;
+      inline-size: 11rem;
+    }
+
+    .cloud:nth-child(3) {
+      inset-block-start: 30%;
+      inset-inline-start: 24%;
+      inline-size: 12rem;
+    }
+  }
+}

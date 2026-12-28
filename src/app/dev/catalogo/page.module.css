@@ -23,4 +23,21 @@
     font-size: var(--text-caption-size);
     font-weight: var(--font-weight-semibold);
   }
+
+  .sky {
+    position: relative;
+    display: grid;
+    place-items: center;
+    block-size: 33rem;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    isolation: isolate;
+  }
+
+  .grain {
+    inline-size: 8rem;
+    block-size: 8rem;
+    border-radius: var(--radius-pill);
+    background-image: linear-gradient(to bottom, var(--color-surface-card), var(--color-hill-soft));
+  }
 }

@@ -32,6 +32,7 @@
     border: 0;
     border-radius: var(--radius-soft);
     background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
     color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--font-size-14);
@@ -52,6 +53,7 @@
     block-size: 3.75rem;
     border: var(--border-width-thick) dashed var(--color-placeholder-line);
     border-radius: var(--radius-panel);
+    background-image: linear-gradient(to bottom, transparent, var(--color-hill-soft));
   }
 
   .tileSkeleton {

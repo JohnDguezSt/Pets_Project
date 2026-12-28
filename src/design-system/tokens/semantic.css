@@ -69,6 +69,23 @@
       rgb(20 20 24 / 54%) 38%,
       rgb(20 20 24 / 0%) 62%
     );
+
+    /* Luz suave en los contenedores: va sobre su color, que aún cambia al pasar el cursor */
+    --gradient-surface: linear-gradient(
+      165deg,
+      transparent 40%,
+      color-mix(in srgb, var(--color-hill-soft) 38%, transparent) 100%
+    );
+
+    /*
+     * Textura de las ilustraciones (28 dic 2026): sus sombras llevan grano, como
+     * papel. Se aplica con la clase .grain (texture.css), igual en todas.
+     */
+    --texture-grain: url("/texturas/grano.png");
+    --texture-grain-size: 6rem;
+    --color-grain: color-mix(in srgb, var(--color-hill) 55%, var(--theme-menu));
+    --opacity-grain: 0.42;
+    --gradient-grain: radial-gradient(130% 120% at 32% 12%, transparent 42%, #000 100%);
     --radius-soft: 1.5rem; /* contenedor de un elemento */
     --radius-tile: 1.75rem; /* foto en cuadrícula */
     --radius-next: 2rem; /* «lo que sigue» */
@@ -371,6 +388,7 @@
     --motion-flame: var(--duration-1900); /* llama de las velas del altar */
     --motion-halo: var(--duration-2600); /* resplandor de cada vela */
     --motion-room: var(--duration-4600); /* luz de las velas en la pared */
+    --motion-cloud: var(--duration-90000); /* nubes de Inicio: casi imperceptibles */
     --motion-card-in: var(--duration-250);
     --motion-card-out: var(--duration-160);
     --motion-stagger: var(--duration-40);
@@ -416,6 +434,46 @@
     --aspect-hero: 1 / 1;
     --aspect-hero-wide: 4 / 5;
     --aspect-avatar: 1 / 1;
+  }
+
+  /*
+   * El cielo de Inicio (28 dic 2026) cambia con la hora: mañana claro, tarde
+   * normal y noche profunda, siempre con la colina y la tinta de la combinación.
+   * `data-sky` va en <html> (features/home/sky.ts). El texto encima pasa 4.5:1 en
+   * las ocho combinaciones.
+   */
+  :root,
+  [data-sky="afternoon"] {
+    --color-sky: color-mix(in srgb, var(--theme-hill) 88%, var(--color-ink-0));
+    --color-sky-low: color-mix(in srgb, var(--theme-hill) 30%, var(--color-ink-0));
+    --color-sky-cloud: color-mix(in srgb, var(--theme-hill) 18%, var(--color-ink-0));
+    --color-sky-text: var(--color-ink-900);
+    --color-wave-back: color-mix(in srgb, var(--theme-hill) 62%, var(--color-ink-0));
+    --color-wave-back-low: color-mix(in srgb, var(--theme-hill) 78%, var(--color-ink-0));
+    --color-wave: var(--theme-hill);
+    --color-wave-low: color-mix(in srgb, var(--theme-hill) 86%, var(--theme-menu));
+  }
+
+  [data-sky="morning"] {
+    --color-sky: color-mix(in srgb, var(--theme-hill) 46%, var(--color-ink-0));
+    --color-sky-low: color-mix(in srgb, var(--theme-hill) 10%, var(--color-ink-0));
+    --color-sky-cloud: var(--color-ink-0);
+    --color-sky-text: var(--color-ink-900);
+    --color-wave-back: color-mix(in srgb, var(--theme-hill) 42%, var(--color-ink-0));
+    --color-wave-back-low: color-mix(in srgb, var(--theme-hill) 60%, var(--color-ink-0));
+    --color-wave: color-mix(in srgb, var(--theme-hill) 84%, var(--color-ink-0));
+    --color-wave-low: var(--theme-hill);
+  }
+
+  [data-sky="night"] {
+    --color-sky: color-mix(in srgb, var(--theme-action) 28%, var(--theme-menu));
+    --color-sky-low: color-mix(in srgb, var(--theme-hill) 42%, var(--theme-action));
+    --color-sky-cloud: color-mix(in srgb, var(--theme-action) 72%, var(--theme-menu));
+    --color-sky-text: var(--color-ink-0);
+    --color-wave-back: color-mix(in srgb, var(--theme-hill) 14%, var(--theme-action));
+    --color-wave-back-low: color-mix(in srgb, var(--theme-action) 74%, var(--theme-menu));
+    --color-wave: color-mix(in srgb, var(--theme-action) 72%, var(--theme-menu));
+    --color-wave-low: color-mix(in srgb, var(--theme-action) 34%, var(--theme-menu));
   }
 
   /*

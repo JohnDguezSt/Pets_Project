@@ -15,6 +15,7 @@ import { AfterList } from "@/features/home/AfterList";
 import styles from "@/features/home/Home.module.css";
 import { HomeHeader } from "@/features/home/HomeHeader";
 import { HomeSection } from "@/features/home/HomeSection";
+import { HomeSky } from "@/features/home/HomeSky";
 import { HomeStage } from "@/features/home/HomeStage";
 import { NextEmpty, NextLoading } from "@/features/home/NextEmpty";
 import { nextUp } from "@/features/home/next-up";
@@ -22,6 +23,7 @@ import { NextUp } from "@/features/home/NextUp";
 import { PetsRow, PetsRowLoading } from "@/features/home/PetsRow";
 import { loadRecentCare } from "@/features/home/recent";
 import { RecentList, RowsLoading } from "@/features/home/RecentList";
+import { SkyClock } from "@/features/home/SkyClock";
 import { QuickCard, QuickCardLoading } from "@/features/register/QuickCard";
 import { RegisterButton, StarterRows } from "@/features/register/RegisterActions";
 import { AppShell } from "@/features/shell/AppShell";
@@ -36,7 +38,16 @@ import { requireUser } from "@/server/auth";
  */
 export default function HomePage() {
   return (
-    <AppShell current="home" tabBar>
+    <AppShell
+      current="home"
+      tabBar
+      backdrop={
+        <>
+          <HomeSky />
+          <SkyClock />
+        </>
+      }
+    >
       <Suspense fallback={<DashboardLoading />}>
         <Dashboard />
       </Suspense>

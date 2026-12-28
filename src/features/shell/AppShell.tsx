@@ -23,6 +23,8 @@ type AppShellProps = {
   bleed?: boolean;
   /** Pantallas de despedida y recuerdo: entran solo con un fundido. */
   calm?: boolean;
+  /** Fondo propio de la pantalla, de orilla a orilla y detrás de todo (el cielo de Inicio). */
+  backdrop?: ReactNode;
   children: ReactNode;
 };
 
@@ -32,7 +34,7 @@ type AppShellProps = {
  * tableta. Comunidad está siempre a la vista con su etiqueta «Pronto» y, al
  * tocarla, explica qué habrá; los avisos aún no existen y no llevan a nada.
  */
-export function AppShell({ current, tabBar = false, form = false, bleed = false, calm = false, children }: AppShellProps) {
+export function AppShell({ current, tabBar = false, form = false, bleed = false, calm = false, backdrop, children }: AppShellProps) {
   const t = getMessages().nav;
   const home = { key: "home", href: "/", icon: "house", label: t.home } as const;
   const pets = { key: "pets", href: "/mis-mascotas", icon: "pawPrint", label: t.myPets } as const;
@@ -41,10 +43,11 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
   const soon = <span className={styles.soon}>{t.soon}</span>;
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-backdrop={backdrop ? true : undefined}>
       <Suspense>
         <AccountColors />
       </Suspense>
+      {backdrop}
 
       <nav className={styles.side} aria-label={t.label}>
         <Link href="/" className={styles.logo} aria-label={getMessages().app.brand}>

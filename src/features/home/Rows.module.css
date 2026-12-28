@@ -30,6 +30,7 @@
     border: 0;
     border-radius: var(--radius-soft);
     background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
     color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--font-size-14);

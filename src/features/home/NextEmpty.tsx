@@ -14,7 +14,7 @@ export function NextEmpty({ title, icon, kicker = true, action, children }: { ti
           {kicker ? <p className={styles.kicker}>{t.title}</p> : null}
           <h2 className={styles.emptyTitle}>{title}</h2>
         </div>
-        <span className={styles.icon} aria-hidden="true">
+        <span className={`${styles.icon} grain`} aria-hidden="true">
           <Icon name={icon} />
         </span>
       </div>

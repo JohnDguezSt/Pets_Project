@@ -17,6 +17,7 @@
     padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
     border-radius: var(--radius-soft);
     background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
   }
 
   .reminderTitle {

@@ -60,7 +60,7 @@ export function AfterList({ items, data, link, className, children }: AfterListP
                       aria-expanded={menu.openKey === item.key}
                       onClick={(event) => menu.openMenu(item, event.currentTarget)}
                     >
-                      <span className={styles.art} aria-hidden="true">
+                      <span className={`${styles.art} grain`} aria-hidden="true">
                         <Icon name={reminderIcons[item.kind]} />
                       </span>
                       <span className={styles.text}>

@@ -11,7 +11,7 @@ export function RecentList({ items }: { items: readonly RecentCare[] }) {
       {items.map((item) => (
         <li key={item.key}>
           <Link href={item.href} className={styles.row}>
-            <span className={styles.art} aria-hidden="true">
+            <span className={`${styles.art} grain`} aria-hidden="true">
               <Icon name={item.icon} />
             </span>
             <span className={styles.text}>

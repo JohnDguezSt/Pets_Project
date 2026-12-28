@@ -143,7 +143,7 @@ export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }
         {tileActions.map((action) => (
           <li key={action.kind}>
             <ActionButton action={action} animals={animals} onPick={onPick} className={styles.tile}>
-              <span className={styles.tileArt} aria-hidden="true">
+              <span className={`${styles.tileArt} grain`} aria-hidden="true">
                 <Icon name={action.icon} />
               </span>
               {action.kind === "visit" ? t.visitShort : t.labels[action.kind]}
@@ -162,7 +162,7 @@ export function StarterRows({ animals }: { animals: readonly RegisterAnimal[] })
   const { onPick, sheet } = usePetPicker(animals);
   const row = (icon: IconName, item: { title: string; text: string }) => (
     <>
-      <span className={rows.art} aria-hidden="true">
+      <span className={`${rows.art} grain`} aria-hidden="true">
         <Icon name={icon} />
       </span>
       <span className={rows.text}>
