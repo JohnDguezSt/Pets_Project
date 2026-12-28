@@ -67,6 +67,7 @@ export function RegisterWindow({
   previousWeight,
   documents,
   vets,
+  questions,
   saved,
   fromCard = false,
   children,
@@ -82,6 +83,8 @@ export function RegisterWindow({
   documents: { hasCard: boolean; links: SelectItem[]; placeholders: Record<DocumentKind, string> };
   /** Los de la persona, para la cita. */
   vets: readonly Veterinarian[];
+  /** Lo que marcó para preguntar, para la cita. */
+  questions: readonly string[];
   /** Cuántos registros tiene: al cambiar, lo que se escribió ya se guardó. */
   saved: number;
   /** Se abre desde la pantalla Cartilla: lo que se guarda para ella regresa ahí. */
@@ -156,7 +159,7 @@ export function RegisterWindow({
         hidden={hidden}
       />
     ) : kind === "visit" ? (
-      <VisitForm look="tabs" animalId={animalId} today={today} vets={vets} cancel={finish} onSaved={finish} hidden={hidden} />
+      <VisitForm look="tabs" animalId={animalId} today={today} vets={vets} initial={{ questions }} cancel={finish} onSaved={finish} hidden={hidden} />
     ) : (
       <HealthForm
         look="tabs"

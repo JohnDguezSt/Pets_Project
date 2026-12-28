@@ -192,16 +192,18 @@ export function FormLink({
   look,
   href,
   download = false,
+  onClick,
   children,
 }: {
   look: "main" | "quiet" | "solid" | "outline";
   href: string;
+  onClick?: ComponentProps<typeof Link>["onClick"];
   /** Baja un archivo en lugar de cambiar de página. */
   download?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Link href={href} {...(download ? { download: true, prefetch: false } : {})} className={styles.button} data-look={look}>
+    <Link href={href} {...(download ? { download: true, prefetch: false } : {})} onClick={onClick} className={styles.button} data-look={look}>
       {children}
     </Link>
   );

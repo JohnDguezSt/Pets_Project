@@ -7,6 +7,7 @@ import { ButtonLink } from "@/design-system/primitives";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { MAX_SHEETS } from "@/domain/documents/documents";
 import { BigNumber, DetailLoading, DetailPage, detailHead, detailNote, detailText, detailTitle } from "@/features/animals/DetailPage";
+import { visitQuestions } from "@/features/care/visit-questions";
 import { AddDocument } from "@/features/documents/AddDocument";
 import styles from "@/features/documents/Card.module.css";
 import { CardDownload, CardSheets } from "@/features/documents/CardParts";
@@ -72,6 +73,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
   const latest = saved?.sheets.map((sheet) => sheet.createdAt).toSorted().at(-1);
   const room = animal.canKeep && (saved?.sheets.length ?? 0) < MAX_SHEETS;
   const vaccines = records.filter((record) => record.kind === "vaccine" && record.status === "active");
+  const questions = animal.canEdit ? (await visitQuestions(animal, timeZone)).questions : [];
   const aid = vaccineAid(animal, records);
   const placeholders = placeholderTitles(today);
   const { lastWeight } = summarize(records, today);
@@ -201,6 +203,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
             }
             documents={{ hasCard: card !== null, links: linkOptions(linkable, ""), placeholders }}
             vets={vets}
+            questions={questions}
             saved={records.length}
             fromCard
           >

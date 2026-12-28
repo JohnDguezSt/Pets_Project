@@ -6,10 +6,12 @@ import { hasCare } from "@/domain/care/suggest";
 import { DetailLoading } from "@/features/animals/DetailPage";
 import { carePet } from "@/features/care/care-pet";
 import { CareBoard } from "@/features/care/CareBoard";
+import { upcomingVisit } from "@/features/visits/visit-view";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { listMyAppointments } from "@/server/appointments";
 import { getCareState } from "@/server/care";
 import { listConditions } from "@/server/conditions";
 import { listHealthRecords } from "@/server/health";
@@ -33,10 +35,11 @@ async function Care({ params }: PageProps<"/mis-mascotas/[id]/preguntar">) {
   const user = await requireUser(`/mis-mascotas/${id}/preguntar`);
   const [animal, timeZone] = await Promise.all([getMyAnimal(id), getMyTimeZone(user.id)]);
   if (!animal?.canEdit) notFound();
-  const [records, treatments, state, conditions] = await Promise.all([listHealthRecords(id), listTreatments(id), getCareState(id, timeZone), listConditions(id)]);
+  const [records, treatments, state, conditions, visits] = await Promise.all([listHealthRecords(id), listTreatments(id), getCareState(id, timeZone), listConditions(id), listMyAppointments()]);
   if (!state) throw new Error("No se pudieron leer las sugerencias");
   const pet = carePet(animal, records, conditions);
   if (!hasCare(pet)) notFound();
+  const today = toIsoDate(todayIn(timeZone));
   return (
     <CareBoard
       animal={{
@@ -49,7 +52,8 @@ async function Care({ params }: PageProps<"/mis-mascotas/[id]/preguntar">) {
       pet={pet}
       state={state}
       treatments={treatments.filter((item) => item.status === "active").map((item) => item.medication)}
-      today={toIsoDate(todayIn(timeZone))}
+      visit={upcomingVisit(visits, animal.id, today)}
+      today={today}
     />
   );
 }
