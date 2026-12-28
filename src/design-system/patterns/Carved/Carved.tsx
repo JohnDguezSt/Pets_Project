@@ -109,11 +109,11 @@ function carve(host: HTMLElement) {
 function followTab(host: HTMLElement) {
   const target = host.querySelector<HTMLElement>(ACTIVE_TAB);
   if (!target) return;
-  const to: Span = [target.offsetLeft, target.offsetLeft + target.offsetWidth];
+  const place = (): Span => [target.offsetLeft, target.offsetLeft + target.offsetWidth];
   const state = tabs.get(host);
   if (!state || state.target === target) {
     if (state?.frame) return;
-    tabs.set(host, { drawn: to, target, frame: 0 });
+    tabs.set(host, { drawn: place(), target, frame: 0 });
     return;
   }
   cancelAnimationFrame(state.frame);
@@ -124,6 +124,8 @@ function followTab(host: HTMLElement) {
     start ??= now;
     const progress = Math.min(1, (now - start) / duration);
     const eased = 1 - (1 - progress) ** 3;
+    // Se mide en cada paso: si la ventana apenas se está abriendo, al principio aún no tiene tamaño.
+    const to = place();
     const drawn: Span = [from[0] + (to[0] - from[0]) * eased, from[1] + (to[1] - from[1]) * eased];
     if (!host.isConnected) return;
     tabs.set(host, { drawn, target, frame: progress < 1 ? requestAnimationFrame(step) : 0 });

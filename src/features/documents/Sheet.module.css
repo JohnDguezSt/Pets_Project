@@ -14,11 +14,12 @@
   }
 
   .content {
+    --sheet-gutter: var(--space-3);
+
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
     max-block-size: inherit;
-    padding: var(--space-3) var(--space-3) 0;
+    padding: var(--sheet-gutter) var(--sheet-gutter) 0;
   }
 
   .page {
@@ -30,36 +31,32 @@
     margin-inline: auto;
   }
 
-  /* ---------- Encabezado con el recorte de «Cerrar» ---------- */
+  /* ---------- Encabezado: solo el título, sin bloque que parezca botón ---------- */
   .head {
-    --carve-fill: var(--color-panel-bg);
-    --carve-radius: 2.625rem;
-    --carve-soft: 0.875rem;
-    --carve-gap: var(--space-2);
-    --focus-ring-color: var(--color-panel-text);
-
+    position: relative;
     display: flex;
     flex: none;
     gap: var(--space-3-5);
     align-items: center;
-    min-block-size: 5.75rem;
-    padding: 1.125rem 5.25rem 1.125rem var(--space-5);
-    color: var(--color-panel-text);
+    min-block-size: 4.25rem;
+    padding: var(--space-2) 4.25rem var(--space-1) var(--space-2-5);
   }
 
-  .head[data-tone="adopted"] {
-    --color-panel-bg: var(--color-adopted-bg);
-    --color-panel-text: var(--color-text-on-ink, var(--color-memory-text));
-  }
-
+  /* Forma orgánica, como la ilustración de las páginas: un círculo parecería otro botón. */
   .icon {
     display: grid;
     flex: none;
     place-items: center;
-    inline-size: var(--size-14);
-    block-size: var(--size-14);
-    border: var(--border-width-thick) dashed currentcolor;
-    border-radius: var(--radius-pill);
+    inline-size: 3.75rem;
+    block-size: 3.375rem;
+    border-radius: 62% 38% 46% 54% / 55% 62% 38% 45%;
+    background-color: var(--color-highlight);
+    color: var(--color-highlight-text);
+  }
+
+  .head[data-tone="adopted"] > .icon {
+    background-color: var(--color-adopted-wall);
+    color: var(--color-adopted-ink-hover);
   }
 
   .face {
@@ -68,13 +65,12 @@
     flex: none;
     inline-size: var(--size-14);
     block-size: var(--size-14);
-    border: 0.1563rem solid var(--color-panel-text);
     border-radius: var(--radius-pill);
   }
 
   .title {
     min-inline-size: 0;
-    font-size: var(--font-size-24);
+    font-size: 1.625rem;
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-110);
     text-wrap: balance;
@@ -84,6 +80,7 @@
   .kicker {
     display: block;
     margin-block-end: var(--space-0-5);
+    color: var(--color-text-secondary);
     font-family: var(--font-family-sans);
     font-size: var(--font-size-15);
     line-height: var(--line-height-130);
@@ -105,8 +102,6 @@
   }
 
   .close {
-    --focus-ring-color: var(--color-text-primary);
-
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 0;
@@ -115,29 +110,41 @@
   .back {
     inline-size: var(--size-11);
     block-size: var(--size-11);
-    background-color: var(--color-panel-text);
-    color: var(--color-panel-inverse-text);
+    border: var(--border-width-thick) solid var(--color-border-strong);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
   }
 
-  /* ---------- Contenido ---------- */
+  /*
+   * ---------- Contenido ----------
+   * Se desplaza de orilla a orilla de la ventana y SIN esquinas redondas: con
+   * ellas se recortaba lo primero que hubiera dentro. Lo que pasa por debajo
+   * del título o de los botones se desvanece en el aire de arriba y de abajo.
+   */
   .body {
+    --edge: var(--space-3);
+
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
     min-block-size: 0;
-    padding-block-end: 1.125rem;
+    padding: var(--edge) var(--sheet-gutter) 1.125rem;
+    margin-inline: calc(-1 * var(--sheet-gutter));
     overflow-y: auto;
-    border-radius: 2.75rem 2.75rem 0 0;
+    mask-image: linear-gradient(to bottom, transparent, var(--color-text-primary) var(--edge) calc(100% - var(--edge)), transparent);
     font-weight: var(--font-weight-semibold);
   }
 
   .page .body {
+    padding: 0;
+    margin: 0;
     overflow: visible;
+    mask-image: none;
   }
 
   .body:has(+ .footPlace > .foot:not([hidden])) {
-    padding-block-end: 0;
+    padding-block-end: var(--edge);
   }
 
   .footPlace {
@@ -217,11 +224,11 @@
     }
 
     .content {
-      padding: var(--space-3-5) var(--space-3-5) 0;
+      --sheet-gutter: var(--space-3-5);
     }
 
     .head {
-      padding: 1.375rem 5.625rem 1.375rem 1.75rem;
+      padding: var(--space-3) 4.75rem var(--space-2) var(--space-4);
     }
 
     .title {

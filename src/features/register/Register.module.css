@@ -151,6 +151,7 @@
   }
 
   .note {
+    padding-inline: var(--space-2-5);
     color: var(--color-text-secondary);
     font-weight: var(--font-weight-semibold);
   }

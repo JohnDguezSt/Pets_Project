@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import styles from "./Popover.module.css";
 
 type PopoverProps = {
@@ -63,7 +63,8 @@ export function Popover({
   const ref = panelRef ?? ownRef;
   const dismissRef = useRef(onDismiss);
   const placedRef = useRef(onPlaced);
-  useEffect(() => {
+  // Antes del efecto que lo coloca: al abrir debe usar lo de este render (la opción elegida).
+  useLayoutEffect(() => {
     dismissRef.current = onDismiss;
     placedRef.current = onPlaced;
   });
