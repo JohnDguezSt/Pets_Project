@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { careCatalog, sizeOfBreed } from "../../src/domain/care/catalog";
 import { asksSize, type CareAnswer, type CarePet, type CareState, knowsLifestyle, suggestCare } from "../../src/domain/care/suggest";
+import type { VaccinePart } from "../../src/domain/vaccines/schedule";
 import { findVaccineRule } from "../../src/domain/vaccines/suggest";
 
 /** Reglas puras de lo que conviene preguntar al veterinario: no necesitan navegador. */
@@ -14,9 +15,10 @@ const thor: CarePet = {
   birthDate: "2017-05-14",
   birthPrecision: "day",
   applied: [
-    { name: "Refuerzo múltiple", on: "2026-06-06", precision: "day" },
-    { name: "Antirrábica", on: "2026-01-10", precision: "day" },
+    { id: "m", name: "Refuerzo múltiple", on: "2026-06-06", precision: "day" },
+    { id: "r", name: "Antirrábica", on: "2026-01-10", precision: "day" },
   ],
+  conditions: [],
 };
 const gata: CarePet = { ...thor, species: "gato", breed: "Mestizo", female: true, birthDate: "2024-10-03", applied: [] };
 const ver = (pet: CarePet, state: Partial<CareState> = {}, today = HOY) => {
@@ -95,7 +97,7 @@ test("cómo vive cambia la lista", () => {
   expect(ver(gata, { traits: ["outdoors"] }).ask).toContain("vaccine_leukemia");
   expect(ver({ ...gata, birthDate: "2026-06-01" }).ask).toContain("vaccine_leukemia");
   expect(knowsLifestyle("gato", [])).toBe(false);
-  expect(knowsLifestyle("gato", ["reaction"])).toBe(false);
+  expect(knowsLifestyle("gato", ["pregnant"])).toBe(false);
   expect(knowsLifestyle("gato", ["none"])).toBe(true);
   expect(knowsLifestyle("conejo", [])).toBe(true);
 });
@@ -127,4 +129,24 @@ test("otras especies: conejos sin vacunas, caballos adultos, y nada para las dem
   expect(ver({ ...gata, species: "conejo", notSterilized: true }).ask).toEqual(["exam", "spay"]);
   expect(ver({ ...gata, species: "caballo" }, { traits: ["events"] }).ask).toHaveLength(4);
   expect(ver({ ...gata, species: "ave" })).toEqual({ ask: [], later: [], settled: [] });
+});
+
+test("la múltiple dice qué incluye: lo que traía queda resuelto, y si no se sabe, se pregunta", () => {
+  const con = (parts: VaccinePart[] | null, species = "perro", name = "Múltiple"): CarePet => ({
+    ...thor,
+    species,
+    applied: [{ id: "m", name, on: "2026-06-06", precision: "day", parts }],
+  });
+  const lepto = (pet: CarePet) => suggestCare(pet, nada, HOY).ask.find(({ item }) => item.key === "vaccine_lepto");
+
+  expect(ver(con(["distemper", "lepto", "rabies"])).settled).toEqual(["vaccine_rabies recorded", "vaccine_multiple recorded", "vaccine_lepto recorded"]);
+  expect(suggestCare(con(["lepto"]), nada, HOY).settled.map(({ within }) => within)).toEqual([false, true]);
+
+  expect(lepto(con(null))).toMatchObject({ maybeIn: { id: "m" }, why: expect.stringContaining("A veces ya viene") });
+  expect(lepto(con(["distemper"]))).toMatchObject({ why: expect.stringContaining("Su última múltiple no la incluye.") });
+  expect(lepto(con(["distemper"]))?.maybeIn).toBeUndefined();
+  expect(lepto({ ...thor, applied: [] })?.maybeIn).toBeUndefined();
+
+  const gatita = { ...con(["leukemia"], "gato", "Triple felina"), birthDate: "2026-06-01" };
+  expect(ver(gatita).settled).toContain("vaccine_leukemia recorded");
 });

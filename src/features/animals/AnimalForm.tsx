@@ -13,7 +13,7 @@ import { useFocusResult } from "@/features/forms/useFocusResult";
 import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
-import { type AnimalField, type AnimalFormState, type AnimalFormValues, ALERTS_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
+import { type AnimalField, type AnimalFormState, type AnimalFormValues, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { formatAge } from "./format-age";
 import { KindFields, kindErrors, OptionalLabel } from "./KindFields";
 import { LiveCard, type LivePet, PhotoField } from "./LiveCard";
@@ -39,12 +39,12 @@ type AnimalFormProps = FieldsProps & {
   mode: "create" | "edit";
   /** Datos guardados, al editar. */
   initialValues?: AnimalFormValues;
-  /** Al editar: título, a dónde vuelve, foto guardada y lo que va al final. */
-  page?: { title: string; back: string; photo?: { url: string; source: string }; foot: ReactNode };
+  /** Al editar: título, a dónde vuelve, foto guardada, el enlace a sus antecedentes y lo que va al final. */
+  page?: { title: string; back: string; photo?: { url: string; source: string }; conditions: ReactNode; foot: ReactNode };
 };
 
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
-const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, alerts: 4, microchip: 4 };
+const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, microchip: 4 };
 
 /** Señas y microchip. */
 const IDENTITY_STEP = 4;
@@ -217,6 +217,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
           today={today}
           wizard={wizard}
           step={step}
+          conditions={page?.conditions}
         />
         {noIdentity ? <input type="hidden" name="skip_identity" value="1" /> : null}
         <FormGroup icon="camera" title={t.page.photo} tone="tint" off={wizard && step !== LAST_STEP} phoneOnly>
@@ -280,6 +281,7 @@ type FieldsState = {
   repeatedMicrochip?: string;
   wizard: boolean;
   step: number;
+  conditions?: ReactNode;
 };
 
 /**
@@ -287,7 +289,7 @@ type FieldsState = {
  * formulario envía todo junto al final y lo escrito no se pierde al ir y
  * volver entre pasos.
  */
-function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step }: FieldsState & FieldsProps) {
+function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step, conditions }: FieldsState & FieldsProps) {
   const t = getMessages().animalForm;
   // Ids únicos por formulario: Next conserva ocultas las páginas visitadas y
   // dos formularios con los mismos ids romperían la asociación de etiquetas.
@@ -439,16 +441,7 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
       {/* Solo al editar, para no alargar el registro. */}
       {wizard ? null : (
         <FormGroup icon="firstAid" title={t.page.more} tone="accent">
-          <CountedField
-            id={id("alerts")}
-            name="alerts"
-            label={t.alerts}
-            placeholder={t.alertsExample}
-            hint={t.alertsHint}
-            max={ALERTS_MAX}
-            defaultValue={values.alerts}
-            error={errors.alerts}
-          />
+          {conditions}
           <div className={styles.arrival}>
             <FormField id={id("arrived_on")} label={<OptionalLabel>{t.arrived}</OptionalLabel>} hint={t.arrivedHint} error={errors.arrived}>
               {(control) => (

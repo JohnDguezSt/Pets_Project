@@ -86,3 +86,21 @@ test("historial: una dosis más reciente manda; el registro que se corrige no cu
 test("refuerzo que ya tocaba: no se propone una fecha vencida", () => {
   expect(sugerir(adulto, { name: "Bordetella", applied: "2025-03-10" })).toMatchObject({ kind: "past", date: "2026-03-10" });
 });
+
+test("múltiple: la frecuencia depende de lo que incluye", () => {
+  const refuerzo = { name: "Múltiple", applied: "2026-12-20", first: false };
+  expect(sugerir(adulto, refuerzo)).toMatchObject({ date: "2027-12-20", every: 1 });
+  expect(sugerir(adulto, { ...refuerzo, parts: [] })).toMatchObject({ date: "2027-12-20", every: 1 });
+  expect(sugerir(adulto, { ...refuerzo, parts: ["distemper", "parvovirus"] })).toMatchObject({ date: "2029-12-20", every: 3 });
+  // Con algo que va cada año, no se puede espaciar.
+  const conLepto = sugerir(adulto, { ...refuerzo, parts: ["distemper", "lepto"], every: 3 });
+  expect(conLepto).toMatchObject({ date: "2027-12-20", every: 1, rule: { note: "Va cada año por lo que incluye: leptospirosis." } });
+  expect(sugerir({ ...adulto, species: "gato" }, { name: "Cuádruple felina", applied: "2026-12-20", first: false, parts: ["rabies"] })).toMatchObject({ every: 1 });
+});
+
+test("una combinada cuenta como aplicación de lo que incluye", () => {
+  const con: VaccinePet = { ...adulto, applied: [{ id: "m", name: "Séxtuple", on: "2026-06-06", parts: ["lepto"] }] };
+  expect(sugerir(con, { name: "Leptospirosis", applied: "2026-05-01" })).toMatchObject({ kind: "superseded", by: "2026-06-06" });
+  expect(sugerir(con, { name: "Leptospirosis", applied: "2026-12-20" })).toMatchObject({ kind: "date", every: 1 });
+  expect(sugerir(con, { name: "Rabia", applied: "2026-05-01" })).toMatchObject({ kind: "date" });
+});

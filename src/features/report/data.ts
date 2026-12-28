@@ -1,11 +1,14 @@
 import { ageFrom, type CivilDate, parseCivilDate, toIsoDate } from "@/domain/animals/age";
 import { formatMicrochip } from "@/domain/animals/microchip";
+import { listParts } from "@/domain/vaccines/suggest";
 import { formatAge } from "@/features/animals/format-age";
 import { initialOf } from "@/features/animals/species-icon";
+import { type ConditionGroup, conditionGroups } from "@/features/conditions/format";
 import { formatRecordDate, formatWeight, nextDueText } from "@/features/health/format";
 import { formatRange, formatSchedule, lastCivilDay } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { AnimalDetail } from "@/server/animals";
+import type { Condition } from "@/server/conditions";
 import type { HealthRecord } from "@/server/health";
 import type { Treatment } from "@/server/treatments";
 
@@ -23,7 +26,10 @@ export type ReportData = {
   age: string | null;
   microchip: string | null;
   marks: string | null;
-  alerts: string | null;
+  /** Alergias, afecciones y lo que ya pasó; siempre dice algo. */
+  conditions: ConditionGroup[];
+  /** Nadie ha dicho si tiene alguna: la ficha dirá «Sin registrar». */
+  conditionsMissing: boolean;
   /** El más reciente primero; como mucho dos. */
   weights: { value: string; date: string }[];
   /** Filas de cada tabla, en el orden de sus columnas. */
@@ -37,12 +43,14 @@ const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export function reportData({
   animal,
+  conditions,
   records,
   treatments,
   documented,
   today,
 }: {
   animal: AnimalDetail;
+  conditions: readonly Condition[];
   /** Del más reciente al más antiguo. */
   records: readonly HealthRecord[];
   treatments: readonly Treatment[];
@@ -71,7 +79,8 @@ export function reportData({
       : null,
     microchip: animal.microchip && formatMicrochip(animal.microchip),
     marks: animal.marks && oneLine(animal.marks),
-    alerts: animal.alerts,
+    conditions: conditionGroups(animal, conditions),
+    conditionsMissing: conditions.length === 0 && !animal.alerts && !animal.noConditionsOn,
     weights: valid.flatMap((record) => (record.weight ? [{ value: formatWeight(record.weight), date: date(record) }] : [])).slice(0, 2),
     treatments: treatments
       .filter((item) => item.status === "active" && lastCivilDay(item) >= todayIso)
@@ -85,7 +94,7 @@ export function reportData({
       record.vaccine
         ? [
             [
-              record.vaccine.name,
+              record.vaccine.parts ? t.vaccineWith(record.vaccine.name, listParts(record.vaccine.parts)) : record.vaccine.name,
               date(record),
               nextDueText(record.vaccine) ?? missing,
               record.vaccine.administeredBy ?? missing,

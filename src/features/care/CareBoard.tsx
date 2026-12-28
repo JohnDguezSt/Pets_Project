@@ -6,8 +6,10 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { Block, type BlockTone, ToastArea, useToast } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { type CareItem, lifestyle, type Trait } from "@/domain/care/catalog";
-import { asksSize, type CareAnswer, type CareLists, type CarePet, type CareState, suggestCare } from "@/domain/care/suggest";
+import { inSentence } from "@/domain/care/conditions";
+import { asksSize, type CareAnswer, type CareLists, type CarePet, type CareState, hasCareCatalog, suggestCare } from "@/domain/care/suggest";
 import { BigNumber, DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@/features/animals/DetailPage";
+import { conditionsHref } from "@/features/conditions/ConditionsRow";
 import { Sheet, SheetFoot } from "@/features/documents/Sheet";
 import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
@@ -54,6 +56,7 @@ export function CareBoard({
   const lists = suggestCare(pet, state, today);
   const has = (trait: Trait) => state.traits.includes(trait);
   const vaccines = lists.ask.filter(({ item }) => item.kind === "vaccine");
+  const own = lists.ask.filter(({ item }) => item.kind === "condition");
   const checks = lists.ask.filter(({ item }) => item.kind === "check");
   const kept = lists.ask.filter((entry) => entry.saved).length;
   const habits = lifestyle[pet.species];
@@ -88,7 +91,7 @@ export function CareBoard({
 
   const already = (item: CareItem) => {
     // Lo que se hace una sola vez no necesita saber cuándo.
-    if (item.kind === "check" && !item.again) return answer(item, "done", t.window.noted);
+    if (item.kind !== "vaccine" && !item.again) return answer(item, "done", t.window.noted);
     setTarget(item);
     setAsking(true);
   };
@@ -97,19 +100,21 @@ export function CareBoard({
     if (target && value && done) answer(target, value, done);
   };
 
+  /** Lo que tiene hoy, confirmado por su veterinario. */
+  const diseases = pet.conditions
+    .filter(({ kind, suspected, resolved }) => kind === "condition" && !suspected && !resolved)
+    .map(({ name }) => inSentence(name));
   const warnings = [
     treatments.length > 0 ? t.before.treatment(treatments) : null,
-    has("reaction") ? t.before.reaction : null,
-    has("ill") ? t.before.ill(animal.female) : null,
+    ...pet.conditions
+      .filter(({ kind }) => kind === "reaction")
+      .map(({ name, note }) => t.before.reaction(/^vacunas?$/i.test(name.trim()) ? null : inSentence(name), note)),
+    diseases.length > 0 ? t.before.conditions(diseases) : null,
     has("pregnant") ? t.before.pregnant : null,
   ].filter((text) => text !== null);
-  const conditions: { trait: Trait; label: string }[] = [
-    { trait: "reaction", label: t.lifestyle.reaction },
-    { trait: "ill", label: t.lifestyle.ill(animal.female) },
-    ...(animal.female && !animal.sterilized ? [{ trait: "pregnant" as const, label: t.lifestyle.pregnant }] : []),
-  ];
+  const maybePregnant = animal.female && !animal.sterilized;
 
-  const list = (entries: CareLists["ask"], tone: BlockTone, id: string, title: string, text: string) =>
+  const list = (entries: CareLists["ask"], tone: BlockTone, id: string, title: string, text: ReactNode) =>
     entries.length > 0 ? (
       <Block tone={tone}>
         <div className={detailHead}>
@@ -117,23 +122,38 @@ export function CareBoard({
           <p>{text}</p>
         </div>
         <ul role="list" aria-labelledby={id} className={styles.cards}>
-          {entries.map(({ item, why, saved: marked }) => (
+          {entries.map(({ item, why, saved: marked, maybeIn }) => (
             <Row key={item.key}>
               <div className={styles.card} role="group" aria-label={item.name}>
                 <div className={styles.line}>
                   <Icon name={item.kind === "vaccine" ? "syringe" : item.icon} />
                   <div>
+                    {item.kind === "condition" ? (
+                      <span className={styles.because}>
+                        {item.toConfirm ? t.conditions.suspected : t.conditions.because(item.because ?? "")}
+                      </span>
+                    ) : null}
                     <h3>{item.name}</h3>
                     <p>
                       {why}{" "}
-                      <a href={item.source.url} target="_blank" rel="noreferrer" aria-label={t.source(item.source.name)}>
-                        {item.source.name}
-                      </a>
+                      {item.source ? (
+                        <a href={item.source.url} target="_blank" rel="noreferrer" aria-label={t.source(item.source.name)}>
+                          {item.source.name}
+                        </a>
+                      ) : null}
                     </p>
+                    {maybeIn ? (
+                      <p>
+                        {t.maybeIn.text(maybeIn.name, formatRecordDate(maybeIn.on, maybeIn.precision, "short"))}{" "}
+                        <Link href={`/mis-mascotas/${animal.id}/registros/${maybeIn.id}/corregir`} aria-label={`${t.maybeIn.action}: ${maybeIn.name}`}>
+                          {t.maybeIn.action}
+                        </Link>
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div className={styles.answers}>
-                  <button type="button" className={styles.pick} aria-haspopup={item.kind === "check" && !item.again ? undefined : "dialog"} onClick={() => already(item)}>
+                  <button type="button" className={styles.pick} aria-haspopup={item.kind !== "vaccine" && !item.again ? undefined : "dialog"} onClick={() => already(item)}>
                     {item.kind === "vaccine" ? t.already.vaccine : t.already.check}
                   </button>
                   <button
@@ -166,7 +186,7 @@ export function CareBoard({
     </div>
   );
 
-  const window = target?.kind === "check" && target.again ? t.window.check(target.again) : null;
+  const window = target && target.kind !== "vaccine" && target.again ? t.window.check(target.again) : null;
 
   return (
     <>
@@ -189,7 +209,7 @@ export function CareBoard({
             )}
             <p className={detailNote}>
               <Icon name="info" />
-              <span>{t.disclaimer}</span>
+              <span>{pet.conditions.length > 0 ? t.disclaimerConditions : t.disclaimer}</span>
             </p>
             {lists.ask.length > 0 ? (
               <p className={detailNote}>
@@ -200,7 +220,16 @@ export function CareBoard({
           </>
         }
       >
-        {warnings.length > 0 ? (
+        {list(
+          own,
+          "accent",
+          "care-conditions",
+          t.conditions.title,
+          <Link href={conditionsHref(animal.id)} className={styles.more}>
+            {t.conditions.link}
+          </Link>,
+        )}
+        {warnings.length > 0 && hasCareCatalog(pet.species) ? (
           <Block tone="accent">
             <div className={styles.line}>
               <Icon name="firstAid" />
@@ -226,7 +255,7 @@ export function CareBoard({
             </div>
           </Block>
         ) : null}
-        {pet.birthDate ? null : (
+        {pet.birthDate || !hasCareCatalog(pet.species) ? null : (
           <Block tone="white">
             <div className={styles.line}>
               <Icon name="cake" />
@@ -277,6 +306,9 @@ export function CareBoard({
             {chips(t.lifestyle.title(animal.name), [
               ...habits.map(({ trait, label }) => ({ key: trait, label, on: has(trait), onClick: () => toggle(trait) })),
               { key: "none", label: t.lifestyle.none, on: has("none"), onClick: none },
+              ...(maybePregnant
+                ? [{ key: "pregnant", label: t.lifestyle.pregnant, on: has("pregnant"), onClick: () => toggle("pregnant") }]
+                : []),
             ])}
             {asksSize(pet) ? (
               <>
@@ -292,10 +324,11 @@ export function CareBoard({
                 )}
               </>
             ) : null}
-            <h3 className={styles.subtitle}>{t.lifestyle.conditions}</h3>
-            {chips(
-              t.lifestyle.conditions,
-              conditions.map(({ trait, label }) => ({ key: trait, label, on: has(trait), onClick: () => toggle(trait) })),
+            {pet.conditions.length > 0 ? null : (
+              <Link href={conditionsHref(animal.id)} className={styles.pick}>
+                <Icon name="firstAid" size="sm" />
+                {getMessages().conditions.profile.ask}
+              </Link>
             )}
           </Block>
         ) : null}
@@ -305,12 +338,12 @@ export function CareBoard({
               {t.settled.title}
             </h2>
             <ul role="list" aria-labelledby="care-settled" className={styles.points}>
-              {lists.settled.map(({ item, how, dose }) => (
+              {lists.settled.map(({ item, how, dose, within }) => (
                 <Row key={item.key}>
                   <Icon name={(how === "declined" ? "ban" : "circleCheck") satisfies IconName} />
                   <span>
                     <b>{item.name}</b>
-                    {dose ? t.settled.last(formatRecordDate(dose.on, dose.precision, "short")) : how === "declined" ? t.settled.declined : t.settled.done[item.kind]}
+                    {dose && within ? t.settled.within(dose.name, formatRecordDate(dose.on, dose.precision, "short")) : dose ? t.settled.last(formatRecordDate(dose.on, dose.precision, "short")) : how === "declined" ? t.settled.declined : t.settled.done[item.kind]}
                   </span>
                   {how === "recorded" ? null : (
                     <button type="button" className={styles.undo} aria-label={t.settled.undoOf(item.name)} onClick={() => answer(item, null, t.settled.undone)}>

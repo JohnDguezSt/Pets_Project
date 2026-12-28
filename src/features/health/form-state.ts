@@ -1,3 +1,5 @@
+import type { VaccinePart } from "@/domain/vaccines/schedule";
+
 /** Tipos de registro de salud que se capturan en este hito. */
 export type HealthKind = "vaccine" | "weight" | "note";
 
@@ -22,6 +24,8 @@ export type HealthFormValues = {
   /** Aceptó la fecha que sugirió la app. */
   nextSuggested?: boolean;
   administeredBy?: string;
+  /** Qué incluye una vacuna combinada; vacío, no se sabe. */
+  parts?: readonly VaccinePart[];
   note?: string;
   value?: string;
   unit?: string;
@@ -59,6 +63,7 @@ type RecordLike = {
     nextDueOn: string | null;
     nextDueSuggested: boolean;
     administeredBy: string | null;
+    parts: readonly VaccinePart[] | null;
   } | null;
   weight: { value: number; unit: string; method: string } | null;
 };
@@ -77,6 +82,7 @@ export function valuesFromRecord(record: RecordLike): HealthFormValues {
     nextDue: record.vaccine?.nextDueOn ?? undefined,
     nextSuggested: record.vaccine?.nextDueSuggested,
     administeredBy: record.vaccine?.administeredBy ?? undefined,
+    parts: record.vaccine?.parts ?? undefined,
     value: record.weight ? String(record.weight.value) : undefined,
     unit: record.weight?.unit,
     method: record.weight?.method,

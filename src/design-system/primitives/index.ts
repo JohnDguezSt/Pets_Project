@@ -1,5 +1,6 @@
 export { Button } from "./Button/Button";
 export { ButtonLink } from "./Button/ButtonLink";
+export { CheckGroup } from "./CheckGroup/CheckGroup";
 export { Checkbox } from "./Checkbox/Checkbox";
 export { Input, inputToggleClass } from "./Input/Input";
 export { Combobox } from "./Combobox/Combobox";
