@@ -12,7 +12,10 @@ test.beforeEach(({}, testInfo) => {
 test.use({ timezoneId: "America/Mazatlan" });
 
 const ventana = (page: Page) => page.getByRole("dialog", { name: "Registrar para Nala" });
-const abrir = (page: Page) => page.getByRole("button", { name: "Registrar", exact: true }).click();
+const abrir = async (page: Page) => {
+  await page.getByRole("button", { name: "Registrar un cuidado" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Vacuna", exact: true }).click();
+};
 
 async function perfil(page: Page, prefijo: string) {
   await crearCuentaConfirmada(page, correoDePrueba(prefijo));
@@ -50,10 +53,10 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
   await expect(ventana(page)).toBeHidden();
   await expect(page.getByRole("status").filter({ hasText: "Vacuna guardada." })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?aviso=vacuna$`));
-  await expect(page.getByRole("link", { name: /Próxima vacuna.*Rabia/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText("Rabia");
 
   // Las invitaciones del Resumen abren la misma ventana.
-  await page.getByRole("link", { name: /Anota su peso/ }).click();
+  await page.getByRole("link", { name: /Su peso.*Agregar/ }).click();
   await ventana(page).getByRole("textbox", { name: "Peso", exact: true }).fill("12.1");
   await ventana(page).getByRole("button", { name: "Guardar peso" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Peso guardado." })).toBeVisible();

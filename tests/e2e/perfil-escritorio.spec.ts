@@ -12,7 +12,7 @@ test.use({ timezoneId: "America/Mazatlan" });
 
 const caja = async (elemento: Locator) => (await elemento.boundingBox())!;
 
-test("perfil: datos a la izquierda, pestañas a la derecha y la publicidad al final de la derecha", async ({ page }) => {
+test("perfil: datos a la izquierda, pestañas a la derecha y un solo anuncio", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("perfil-ancho"));
   const id = await registrarMascota(page, { nombre: "Nala", especie: "Perro" });
 
@@ -21,11 +21,16 @@ test("perfil: datos a la izquierda, pestañas a la derecha y la publicidad al fi
     await page.goto(`/mis-mascotas/${id}`);
     const nombre = await caja(page.getByRole("heading", { level: 1, name: "Nala" }));
     const pestanas = await caja(page.getByRole("tablist", { name: "Secciones del perfil" }));
-    const despedida = await caja(page.getByText("¿Nala ya no está contigo?").filter({ visible: true }));
-    const publicidad = await caja(page.getByText("Publicidad", { exact: true }).filter({ visible: true }));
     expect(nombre.x + nombre.width).toBeLessThanOrEqual(pestanas.x);
-    expect(publicidad.x).toBeGreaterThan(pestanas.x);
-    expect(publicidad.y).toBeGreaterThan(despedida.y);
+    // Cabe debajo del menú; en una ventana baja pasa al final de la derecha. Nunca dos veces.
+    const publicidad = page.getByRole("link", { name: /^Publicidad/ });
+    await expect(publicidad).toHaveCount(1);
+    expect((await caja(publicidad)).x).toBeLessThan(nombre.x);
+    await page.setViewportSize({ width, height: 640 });
+    await expect(publicidad).toHaveCount(1);
+    const despedida = await caja(page.getByText("¿Nala ya no está contigo?").filter({ visible: true }));
+    expect((await caja(publicidad)).x).toBeGreaterThanOrEqual(pestanas.x);
+    expect((await caja(publicidad)).y).toBeGreaterThan(despedida.y);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   await sinViolaciones(page);

@@ -176,7 +176,7 @@ test.describe("recorridos", () => {
     await expect(visible(page, "Luna volvió a Mis mascotas")).toBeVisible();
     await page.goto(`/mis-mascotas/${id}?vista=salud`);
     await expect(visible(page, "Activo ahora")).toBeVisible();
-    await expect(visible(page, "Amoxicilina")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Lo que sigue" }).getByText("Amoxicilina")).toBeVisible();
   });
 
   test("altar: se arma, se encienden las velas, se arregla y se quita", async ({ page }) => {

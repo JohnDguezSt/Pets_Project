@@ -27,14 +27,11 @@ export function RegisterMenu({
   animalId: fixed,
   animals = [],
   block = true,
-  compact = false,
   label = getMessages().health.register,
 }: {
   animalId?: string;
   animals?: readonly RegisterAnimal[];
   block?: boolean | "mobile";
-  /** En escritorio angosto queda solo el icono (perfil). */
-  compact?: boolean;
   label?: string;
 }) {
   const t = getMessages().health;
@@ -50,8 +47,6 @@ export function RegisterMenu({
       <Button
         block={block}
         aria-haspopup="dialog"
-        aria-label={compact ? label : undefined}
-        className={compact ? styles.compact : undefined}
         onClick={() => {
           if (openWindow("vaccine")) return;
           setPicked(undefined);
@@ -59,7 +54,7 @@ export function RegisterMenu({
         }}
       >
         <Icon name="plus" />
-        <span>{label}</span>
+        {label}
       </Button>
       <Sheet
         open={open}

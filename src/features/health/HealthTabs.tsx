@@ -1,8 +1,8 @@
 "use client";
 
-import { Activity, type KeyboardEvent, type ReactNode, startTransition, useId, useRef, useState } from "react";
-import type { IconName } from "@/design-system/icons";
-import { Carved, Chips, SwapMotion } from "@/design-system/patterns";
+import { Activity, type KeyboardEvent, type ReactNode, startTransition, useId, useLayoutEffect, useRef, useState } from "react";
+import { Icon, type IconName } from "@/design-system/icons";
+import { Chips, SwapMotion } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
 import styles from "./Health.module.css";
 
@@ -20,12 +20,15 @@ const FILTERS: readonly { value: HistoryFilter; icon?: IconName }[] = [
 export type View = "summary" | "health" | "photos" | "documents";
 
 const ALL_VIEWS: readonly View[] = ["summary", "health", "photos", "documents"];
+/** El lugar de su icono: hoy de línea; cabe igual una imagen 3D. */
+const ICONS: Record<View, IconName> = { summary: "mosaic", health: "heart", photos: "images", documents: "fileText" };
 const SLUG: Record<View, string | null> = { summary: null, health: "salud", photos: "fotos", documents: "documentos" };
 
 /**
  * Resumen / Salud / Fotos / Documentos dentro del perfil: cambian el contenido
- * ahí mismo, sin ir a otra página. La pestaña elegida queda unida al bloque
- * (`Carved` la dibuja y la desliza). Son pestañas ARIA con flechas; la vista se
+ * ahí mismo, sin ir a otra página. Son tarjetas chicas con icono y nombre
+ * (maqueta limpia, 28 dic 2026); el tono suave de la elegida se desliza de una
+ * a otra. Para quien usa teclado son pestañas ARIA con flechas; la vista se
  * guarda en la dirección (?vista=salud|fotos|documentos) para que «volver»
  * regrese a ella.
  */
@@ -38,8 +41,6 @@ export function HealthTabs({
   emptyHistory,
   photos,
   documents,
-  action,
-  ad,
 }: {
   initial: View;
   /** Cambia cuando se llega de nuevo al perfil (p. ej. tras agregar una foto): entonces manda `initial`. */
@@ -56,10 +57,6 @@ export function HealthTabs({
   photos: ReactNode;
   /** Cartilla, recetas y estudios. */
   documents: ReactNode;
-  /** «Registrar», arriba a la derecha en escritorio; en celular y tableta está en el «+» del menú. */
-  action?: ReactNode;
-  /** Publicidad, al final de cualquier pestaña. */
-  ad?: ReactNode;
 }) {
   const t = getMessages().health;
   const uid = useId();
@@ -74,6 +71,23 @@ export function HealthTabs({
   }
   const [filter, setFilter] = useState<HistoryFilter>("todo");
   const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, health: null, photos: null, documents: null });
+
+  // El fondo de la elegida se coloca sobre ella; al cambiar, se desliza.
+  const list = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = list.current;
+    if (!bar) return;
+    const place = () => {
+      const active = tabs.current[view];
+      if (!active?.offsetWidth) return;
+      bar.style.setProperty("--tab-x", `${active.offsetLeft}px`);
+      bar.style.setProperty("--tab-size", `${active.offsetWidth}px`);
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [view]);
 
   const choose = (next: View, focus = false) => {
     startTransition(() => setView(next));
@@ -118,6 +132,9 @@ export function HealthTabs({
       onClick={() => choose(value)}
       onKeyDown={onKeyDown}
     >
+      <span className={styles.tabArt} aria-hidden="true">
+        <Icon name={ICONS[value]} />
+      </span>
       {label}
     </button>
   );
@@ -133,16 +150,14 @@ export function HealthTabs({
   );
 
   return (
-    <Carved as="div" className={styles.fold}>
-      <div role="tablist" aria-label={t.sections} data-tabs="" className={styles.tabs}>
+    <div className={styles.sections} data-view={view}>
+      <div ref={list} role="tablist" aria-label={t.sections} className={styles.tabs}>
         {summary === null ? null : tab("summary", t.summaryTab)}
         {tab("health", t.healthTab)}
         {tab("photos", getMessages().gallery.tab)}
         {tab("documents", getMessages().documents.tab)}
       </div>
-      {action ? <div className={styles.action}>{action}</div> : null}
 
-      <div className={styles.body}>
         {summary === null ? null : panel("summary", summary)}
         {panel(
           "health",
@@ -169,8 +184,6 @@ export function HealthTabs({
         )}
         {panel("photos", photos)}
         {panel("documents", documents)}
-        {ad}
-      </div>
-    </Carved>
+    </div>
   );
 }

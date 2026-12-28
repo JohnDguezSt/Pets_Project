@@ -60,7 +60,7 @@ test("se acepta la fecha sugerida y se marca así en el perfil, el registro y la
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
 
   await expect(page).toHaveURL(/aviso=vacuna$/);
-  await expect(page.getByRole("link", { name: /Próxima vacuna · fecha sugerida.*Rabia/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText(/Rabia.*Fecha sugerida/);
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
   await expect(page.getByText(`Próxima: ${texto(enAnios(1))} (sugerida)`)).toBeVisible();
 });
@@ -72,12 +72,14 @@ test("la fecha del veterinario manda, y al corregir deja de ser sugerencia", asy
   await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
   await usar(page).click();
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
-  const enlace = page.getByRole("link", { name: /Próxima vacuna · fecha sugerida/ });
+  const sigue = page.getByRole("region", { name: "Lo que sigue" });
+  await sigue.getByRole("button", { name: /Rabia/ }).click();
+  const enlace = page.getByRole("link", { name: "Ver el registro" });
   const registro = (await enlace.getAttribute("href"))!;
   await enlace.click();
 
   // Al abrir la corrección se conserva; al poner otra, queda la de la persona.
-  const ventana = page.getByRole("dialog");
+  const ventana = page.getByRole("dialog", { name: /Rabia/ });
   await ventana.getByRole("button", { name: "Corregir" }).click();
   await expect(ventana.getByText("la suya manda")).toBeVisible();
   const otra = `${Number(ANIO) + 1}-${MES}-15`;
@@ -92,7 +94,8 @@ test("la fecha del veterinario manda, y al corregir deja de ser sugerencia", asy
   await page.goto(registro);
   await expect(page.getByText(/\(sugerida\)/)).toHaveCount(1);
   await page.goto(`/mis-mascotas/${id}`);
-  await expect(page.getByRole("link", { name: /Próxima vacuna · la indicó tu veterinario/ })).toBeVisible();
+  await expect(sigue).toContainText("Rabia");
+  await expect(sigue).not.toContainText("Fecha sugerida");
 });
 
 test("si no se sabe si es la primera, pregunta; la frecuencia se puede cambiar", async ({ page }) => {
@@ -152,31 +155,6 @@ test("en la Agenda avisa que falta confirmarla", async ({ page }) => {
   await page.getByRole("button", { name: /Rabia/ }).first().click();
   await expect(page.getByText("Fecha sugerida. Confírmala con tu veterinario.")).toBeVisible();
   await sinViolaciones(page);
-});
-
-test("en celular, la etiqueta de la próxima vacuna no aprieta el nombre", async ({ page }) => {
-  const id = await mascota(page, "vacuna-celular", "Perro");
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await nombre(page).fill("Múltiple");
-  await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
-  await page.getByRole("button", { name: "No, es refuerzo" }).click();
-  await usar(page).click();
-  await page.getByRole("button", { name: "Guardar vacuna" }).click();
-
-  const tarjeta = page.getByRole("link", { name: /Próxima vacuna · fecha sugerida/ });
-  const titulo = (await tarjeta.getByText("Múltiple", { exact: true }).boundingBox())!;
-  const etiqueta = (await tarjeta.getByText(/^En /).boundingBox())!;
-  expect(titulo.height).toBeLessThan(30);
-  expect(etiqueta.y).toBeGreaterThan(titulo.y + titulo.height);
-
-  // Con espacio, la etiqueta vuelve a la derecha.
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(async () => {
-    const texto = (await tarjeta.getByText("Múltiple", { exact: true }).boundingBox())!;
-    const derecha = (await tarjeta.getByText(/^En /).boundingBox())!;
-    expect(derecha.x).toBeGreaterThan(texto.x + texto.width);
-  }).toPass();
 });
 
 test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de sugerirse aparte", async ({ page }) => {

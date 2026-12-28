@@ -186,7 +186,8 @@ test("lo marcado va a la cita: al agendar y a una que ya existe", async ({ page 
 
   // La ventana del perfil también las trae; ahí se quita una y se agenda.
   await page.goto(`/mis-mascotas/${id}`);
-  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Registrar un cuidado" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Agendar cita" }).click();
   const ventana = page.getByRole("dialog", { name: "Canela" });
   await ventana.getByRole("button", { name: "Cita", exact: true }).click();
   await ventana.getByRole("button", { name: `Quitar pregunta: ${lepto}` }).click();

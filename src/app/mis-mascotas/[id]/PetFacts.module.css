@@ -1,0 +1,98 @@
+@layer components {
+  .details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-content: center;
+    padding: var(--space-5);
+    border-radius: var(--radius-next);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+  }
+
+  .title {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    letter-spacing: -0.01em;
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .fact {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .fact dt {
+    flex: none;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .fact dd {
+    min-inline-size: 0;
+    margin: 0;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-130);
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  /* El renglón es corto: el área para el dedo crece sin separarlo más. */
+  .fact a {
+    display: inline-block;
+    padding-block: var(--space-3);
+    margin-block: calc(-1 * var(--space-3));
+    color: inherit;
+    font-weight: var(--font-weight-bold);
+    text-underline-offset: 0.25em;
+  }
+
+  .marks {
+    white-space: pre-line;
+  }
+
+  .chip {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+  }
+
+  .actions {
+    display: none;
+  }
+
+  @media (width >= 43.75rem) {
+    .title {
+      position: absolute;
+      overflow: hidden;
+      inline-size: 0.0625rem;
+      block-size: 0.0625rem;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /* Computadora: sueltos bajo la foto, con sus botones. */
+  @media (width >= 64rem) {
+    .details {
+      gap: var(--space-5);
+      padding: var(--space-1) var(--space-3) 0;
+      border-radius: 0;
+      background: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2-5);
+    }
+  }
+}

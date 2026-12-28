@@ -41,7 +41,8 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
 
   // La ventana «Registrar» trae la pestaña Cita, con su veterinario habitual ya puesto.
   await page.goto(`/mis-mascotas/${thor}`);
-  await page.getByRole("button", { name: "Registrar", exact: true }).click();
+  await page.getByRole("button", { name: "Registrar un cuidado" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Agendar cita" }).click();
   const ventana = page.getByRole("dialog", { name: "Thor" });
   await ventana.getByRole("button", { name: "Cita", exact: true }).click();
   await expect(ventana.getByRole("combobox", { name: /¿Con quién\?/ })).toHaveValue(vet.name);
@@ -134,7 +135,7 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
 
   // Está en el perfil y en Inicio.
   await page.goto(`/mis-mascotas/${thor}`);
-  await expect(page.getByRole("link", { name: /Próxima cita.*Cita de seguimiento.*Hospital Muestra.*Mañana/ })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText(/Mañana.*Cita de seguimiento/);
   await page.screenshot({ path: info.outputPath("perfil.png"), fullPage: true });
   await page.goto("/");
   await expect(page.getByRole("button", { name: /Mañana.*Cita de seguimiento/ })).toBeVisible();

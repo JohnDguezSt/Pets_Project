@@ -1,44 +1,29 @@
 @layer components {
   .row {
     display: flex;
-    gap: var(--space-3-5);
+    gap: var(--space-3);
     align-items: center;
     inline-size: 100%;
-    padding: var(--space-3-5) 1.125rem var(--space-3-5) var(--space-3-5);
+    min-block-size: 4.5rem;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
     border: 0;
-    border-radius: 2.375rem;
+    border-radius: var(--radius-soft);
     background-color: var(--row-bg, var(--color-surface-card));
+    background-image: var(--gradient-surface);
     color: var(--color-text-secondary);
     font-family: inherit;
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-130);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-140);
     text-align: start;
     text-decoration: none;
     cursor: pointer;
-    transition: translate var(--motion-indicator);
-  }
-
-  .row[data-compact] {
-    gap: 0.8125rem;
-    padding: 0.6875rem var(--space-4) 0.6875rem var(--space-3);
-    border-radius: 2.25rem;
+    transition: background-color var(--motion-indicator);
   }
 
   .row[data-tone="highlight"] {
-    background-color: var(--color-highlight-soft);
-    color: var(--color-highlight-text);
-  }
-
-  .row[data-tone="add"] {
-    outline: var(--border-width-thick) dashed var(--color-action-primary-bg);
-    outline-offset: calc(-1 * var(--border-width-thick));
-    background-color: transparent;
-  }
-
-  .row[data-tone="add"]:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
   }
 
   .row[data-fresh] {
@@ -58,21 +43,22 @@
 
   .text {
     display: grid;
-    flex: 1 1 11rem;
+    flex: 1 1 8rem;
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
+  /* Se lee primero, pero se ve debajo del título: en una lista mandan los nombres. */
   .kicker {
-    font-size: var(--font-size-14);
+    order: -1;
   }
 
   .title {
+    order: -2;
     color: var(--color-text-primary);
-    font-family: var(--font-display);
-    font-size: var(--font-size-19);
+    font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
+    line-height: var(--line-height-125);
   }
 
   .title[data-clip] {
@@ -83,15 +69,6 @@
     line-clamp: 3;
   }
 
-  .row[data-tone="highlight"] .title {
-    color: inherit;
-  }
-
-  .row[data-compact] .title {
-    font-size: var(--font-size-17);
-    line-height: var(--line-height-125);
-  }
-
   .row[data-voided] .title {
     color: var(--color-text-secondary);
     text-decoration: line-through;
@@ -99,11 +76,8 @@
 
   .tag {
     flex: none;
-    padding: var(--space-1) 0.6875rem;
-    border-radius: 0.875rem;
-    background-color: var(--color-surface-card);
     color: var(--color-text-primary);
-    font-size: var(--font-size-14);
+    font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
   }
 
@@ -114,17 +88,15 @@
   }
 
   .art {
-    --icon-size: var(--size-5);
-
     display: grid;
     flex: none;
     place-items: center;
-    inline-size: 2.875rem;
-    block-size: 2.875rem;
-    border: var(--border-width-thick) dashed var(--color-action-primary-bg);
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
+    border: var(--border-width-thick) dashed var(--color-text-secondary);
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-menu-bg);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
   }
 
   .art[data-large] {
@@ -135,13 +107,9 @@
   }
 
   @media (hover: hover) {
-    .row:not([data-compact]):hover {
-      translate: 0 -0.125rem;
-    }
-
-    .row[data-compact]:hover {
-      outline: var(--border-width-thick) solid var(--color-action-primary-bg);
-      outline-offset: calc(-1 * var(--border-width-thick));
+    .row:hover {
+      background-color: var(--color-hill-soft);
+      color: var(--color-text-primary);
     }
   }
 }

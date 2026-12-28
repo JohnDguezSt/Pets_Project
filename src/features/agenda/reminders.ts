@@ -1,4 +1,5 @@
 import { daysBetween } from "@/domain/animals/age";
+import { partsAs } from "@/domain/vaccines/suggest";
 import { formatDateShort, joinList, formatDayMonthShort, formatTime, localParts } from "@/features/treatments/format";
 import { addDays } from "@/features/treatments/schemas";
 import { getMessages } from "@/i18n";
@@ -84,9 +85,9 @@ export type RemindersData = {
 };
 
 
-const vaccineKey = (record: HealthRecord) =>
-  `${record.animalId}:${record
-    .vaccine!.name.normalize("NFD")
+const vaccineKey = (animalId: string, name: string) =>
+  `${animalId}:${name
+    .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .trim()
     .toLocaleLowerCase("es-MX")}`;
@@ -183,9 +184,10 @@ export function buildReminders(input: {
         read: true,
         snoozed: null,
       });
-    const key = vaccineKey(record);
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const replaced = seen.has(vaccineKey(record.animalId, record.vaccine.name));
+    // Una combinada también reemplaza la fecha de las sueltas que incluye.
+    for (const name of [record.vaccine.name, ...partsAs(record.vaccine.parts)]) seen.add(vaccineKey(record.animalId, name));
+    if (replaced) continue;
     const due = record.vaccine.nextDueOn;
     if (!due) continue;
     const saved = input.states.vaccines.get(record.id);

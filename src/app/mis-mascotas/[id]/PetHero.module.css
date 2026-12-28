@@ -1,0 +1,163 @@
+@layer components {
+  .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-photo-hero);
+    aspect-ratio: 0.9;
+    inline-size: 100%;
+    min-block-size: 20rem;
+    max-block-size: max(20rem, 60dvh);
+    background-color: var(--color-hill-soft);
+    isolation: isolate;
+  }
+
+  .photo {
+    --initial-size: 6.875rem;
+
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0;
+  }
+
+  /* Oscurece y difumina solo la parte baja, para leer el nombre sobre cualquier foto. */
+  .veil {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 46%;
+    background-image: var(--gradient-photo-hero);
+    pointer-events: none;
+    backdrop-filter: blur(var(--blur-photo));
+    mask-image: var(--mask-photo-hero);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .veil {
+      backdrop-filter: none;
+    }
+  }
+
+  .data {
+    position: absolute;
+    inset-block-end: 1.375rem;
+    inset-inline: var(--space-6);
+    color: var(--color-on-photo-name);
+    font-weight: var(--font-weight-medium);
+    pointer-events: none;
+  }
+
+  .name {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .about {
+    margin-block-start: var(--space-1);
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Botones sobre la foto ---------- */
+  .back,
+  .actions {
+    position: absolute;
+    inset-block-start: var(--space-4);
+    display: grid;
+    place-items: center;
+    block-size: var(--size-12);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .back {
+    inset-inline-start: var(--space-4);
+    inline-size: var(--size-12);
+  }
+
+  .actions {
+    inset-inline-end: var(--space-4);
+    grid-auto-flow: column;
+    padding-inline: var(--space-1);
+  }
+
+  .actions > :is(a, button) {
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-12);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .back:focus-visible,
+  .actions > :focus-visible {
+    outline-offset: calc(-1 * var(--space-1));
+  }
+
+  /* Celular: de orilla a orilla y desde arriba, si no hay un aviso antes. */
+  @media (width < 43.75rem) {
+    .hero {
+      inline-size: auto;
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      margin-inline: calc(-1 * var(--space-4));
+    }
+
+    :first-child > :first-child > .wrap > .hero {
+      margin-block-start: -1.375rem;
+    }
+  }
+
+  @media (43.75rem <= width < 64rem) {
+    .wrap {
+      grid-template-rows: 1fr auto;
+      block-size: 100%;
+    }
+
+    .hero {
+      min-block-size: 29.375rem;
+      max-block-size: none;
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .hero {
+      block-size: clamp(22rem, 62dvh, 35rem);
+      max-block-size: none;
+      aspect-ratio: auto;
+    }
+
+    .name {
+      font-size: var(--font-size-42);
+    }
+
+    /* Con texto, junto a sus datos. */
+    .actions {
+      display: none;
+    }
+  }
+
+  .name[data-fit="md"] {
+    font-size: var(--font-size-32);
+  }
+
+  .name[data-fit="sm"] {
+    font-size: var(--font-size-26);
+  }
+}

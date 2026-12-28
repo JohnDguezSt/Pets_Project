@@ -43,39 +43,117 @@
     line-height: var(--line-height-120);
   }
 
-  /* ---------- Mientras carga ---------- */
-  .foldLoading {
+  /* ---------- Las partes: en celular, los datos van al final ---------- */
+  .side,
+  .content {
+    display: contents;
+  }
+
+  .side > :last-child {
+    order: 3;
+  }
+
+  .next {
     display: grid;
+    order: 1;
+  }
+
+  .tabs {
+    display: grid;
+    order: 2;
     gap: var(--space-3);
-    margin-block-start: 3.5rem;
-    padding: 1.125rem var(--space-3-5) var(--space-4);
-    border-radius: var(--radius-block);
-    background-color: var(--color-tint);
+    align-content: start;
+    min-inline-size: 0;
   }
 
-  .rowLoading {
-    block-size: 5.5rem;
-    border-radius: 2.375rem;
+  .ad {
+    order: 4;
   }
 
-  @media (width >= 43.75rem) {
-    .profile {
-      gap: var(--space-6);
+  /* En Salud, Fotos y Documentos sobran sus datos. */
+  @media (width < 43.75rem) {
+    .profile:has([data-view]:not([data-view="summary"])) > .side > :last-child {
+      display: none;
     }
   }
 
-  /* Escritorio: la mascota a la izquierda, fija; a la derecha, sus pestañas. */
+  .more {
+    justify-self: end;
+    padding-block: var(--space-2);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-14);
+    text-underline-offset: 0.25em;
+  }
+
+  /* ---------- Mientras carga ---------- */
+  .tabsLoading {
+    block-size: 5.5rem;
+    border-radius: 1.375rem;
+  }
+
+  .rowLoading {
+    block-size: 4.5rem;
+    border-radius: var(--radius-soft);
+  }
+
+  /* Tableta: la foto a la izquierda; lo que sigue y sus datos, a la derecha. */
+  @media (43.75rem <= width < 64rem) {
+    .profile {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      gap: var(--space-3-5) 1.75rem;
+    }
+
+    .side > :first-child {
+      grid-row: span 2;
+    }
+
+    .side > :last-child {
+      order: 2;
+      align-self: start;
+    }
+
+    .tabs,
+    .ad {
+      grid-column: 1 / -1;
+    }
+
+    .tabs {
+      order: 3;
+      margin-block-start: var(--space-3-5);
+    }
+  }
+
+  /* Computadora: la foto y sus datos a la izquierda, fijos; a la derecha, lo demás. */
   @media (width >= 64rem) {
     .profile {
-      grid-template-columns: clamp(18.125rem, 31vw, 25rem) minmax(0, 1fr);
-      gap: 1.625rem;
+      grid-template-columns: clamp(18.125rem, 31vw, 28.125rem) minmax(0, 1fr);
+      gap: clamp(1.625rem, 3vw, 3.5rem);
       align-items: start;
+    }
+
+    .side,
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
     }
 
     /* Si es más alta que la pantalla, sube hasta mostrar su final (StickyColumn mide). */
     .side {
       position: sticky;
       inset-block-start: min(1.75rem, calc(100dvh - var(--column-size, 0rem) - 1.75rem));
+    }
+
+    .ad {
+      grid-column: 2;
+    }
+  }
+
+  /* Cabe debajo del menú (AppShell .sideNote): no se repite aquí. */
+  @media (width >= 64rem) and (height >= 46rem) {
+    .ad {
+      display: none;
     }
   }
 }

@@ -28,7 +28,7 @@ export function AddDocument({
   icon?: IconName;
   /** Lo que el formulario ya trae elegido: «tipo=cartilla», «registro=…» o «tratamiento=…». */
   query?: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "neutral";
   size?: "sm";
   className?: string;
   /** El botón principal del panel de color. */

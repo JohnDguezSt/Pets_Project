@@ -51,11 +51,6 @@
     cursor: pointer;
   }
 
-  .tile[data-tone="report"] {
-    background-color: var(--color-highlight-soft);
-    color: var(--color-highlight-text);
-  }
-
   .tileTitle {
     display: block;
     margin-block-end: 0.1875rem;

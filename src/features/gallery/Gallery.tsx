@@ -305,8 +305,8 @@ export function PhotoCaption() {
   const t = getMessages().gallery;
   const { photos, shown, mainId, canEdit, choose, choosing, failed, chosenId } = useGallery();
   const photo = photos[shown];
-  if (!photo) return <p className={styles.caption}>{t.noPhoto}</p>;
-  const many = photos.length > 1;
+  // Con una sola no hay nada que elegir: su fecha está al abrirla.
+  if (!photo || photos.length < 2) return null;
   const from = Math.max(0, Math.min(shown - 2, photos.length - CAPTION_DOTS));
   const about = photo.detail ? photo.title : photo.age;
   return (
@@ -314,26 +314,24 @@ export function PhotoCaption() {
       <span aria-live="polite">
         {photo.date}
         {about ? ` · ${about}` : null}
-        {many ? <span className="visuallyHidden">. {t.position(shown + 1, photos.length)}</span> : null}
+        <span className="visuallyHidden">. {t.position(shown + 1, photos.length)}</span>
         {failed ? <span className={styles.captionError}>{t.mainFailed}</span> : null}
       </span>
-      {many && canEdit && photo.id !== mainId ? (
+      {canEdit && photo.id !== mainId ? (
         <button type="button" className={`${styles.makeMain} enter`} disabled={choosing} onClick={() => choose(photo.id)}>
           {t.makeMain}
         </button>
-      ) : many && photo.id === chosenId ? (
+      ) : photo.id === chosenId ? (
         <span className={`${styles.isMain} enter`}>
           <Icon name="check" size="sm" />
           {t.main}
         </span>
       ) : null}
-      {many ? (
-        <span className={styles.captionDots} aria-hidden="true" data-testid="photo-dots">
-          {photos.slice(from, from + CAPTION_DOTS).map((item, index) => (
-            <span key={item.id} data-active={from + index === shown || undefined} />
-          ))}
-        </span>
-      ) : null}
+      <span className={styles.captionDots} aria-hidden="true" data-testid="photo-dots">
+        {photos.slice(from, from + CAPTION_DOTS).map((item, index) => (
+          <span key={item.id} data-active={from + index === shown || undefined} />
+        ))}
+      </span>
     </div>
   );
 }

@@ -60,7 +60,7 @@ test("registrar en una página: la tarjeta se arma, la foto va incluida y «¡Li
   await anio.press("Enter");
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\?aviso=alta$/);
   await expect(page.getByRole("img", { name: "Foto de Kira" })).toBeVisible();
-  await expect(page.getByRole("main").getByText("Alaskan malamute", { exact: true }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText(/Alaskan malamute$/).filter({ visible: true })).toBeVisible();
   const aviso = page.getByRole("status").filter({ hasText: "¡Listo! Kira ya está en Mis mascotas" });
   await expect(aviso.getByRole("link", { name: "Registrar vacuna" })).toBeVisible();
   await sinViolaciones(page);
@@ -97,7 +97,7 @@ test("editar en una página: cambia los datos y la foto en un solo guardado", as
   await page.getByRole("radio", { name: "Hembra" }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\?aviso=guardado$/);
-  await expect(page.getByRole("region", { name: "Datos básicos" })).toContainText("Hembra");
+  await expect(page.getByRole("main").getByText(/Hembra$/).filter({ visible: true })).toBeVisible();
   await expect(imagen).toHaveCount(1);
   await expect(imagen).not.toHaveAttribute("src", antes);
   await expect.poll(async () => (await page.request.get(antes)).ok()).toBe(false);

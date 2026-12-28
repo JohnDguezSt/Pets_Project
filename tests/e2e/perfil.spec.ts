@@ -31,10 +31,15 @@ test("perfil: muestra lo registrado y ofrece completar lo que falta", async ({ p
   await expect(page.getByRole("link", { name: "Agregar nacimiento" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agregar sexo" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Agregar esterilización" })).toBeVisible();
-  // Un aviso junta lo que falta.
+  await expect(page.getByRole("link", { name: "Agregar raza" })).toBeVisible();
+  // En el teléfono van al final del Resumen; en las otras pestañas sobran.
   const escritorio = page.viewportSize()!;
   await page.setViewportSize(TELEFONO);
-  await expect(page.getByText("Falta: nacimiento, sexo y esterilización.").filter({ visible: true })).toBeVisible();
+  await expect(datos(page)).toBeVisible();
+  await page.getByRole("tab", { name: "Fotos" }).click();
+  await expect(datos(page)).toBeHidden();
+  await page.getByRole("tab", { name: "Resumen" }).click();
+  await sinViolaciones(page);
   await page.setViewportSize(escritorio);
   await sinViolaciones(page);
 
@@ -70,9 +75,10 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   // Bajo el nombre ya no va «especie · edad» (la edad está en su bloque); la especie se comprueba al editar.
   await expect(page.getByText(/^Hurón · /)).toHaveCount(0);
   await expect(datos(page)).toContainText("Nacimiento15 mar 2023");
-  await expect(datos(page)).toContainText("SexoHembra");
+  // El sexo va sobre la foto, junto a la edad; ya no se repite en sus datos.
+  await expect(page.getByText(/· Hembra$/)).toBeVisible();
+  await expect(datos(page)).not.toContainText("Sexo");
   await expect(datos(page)).toContainText("EsterilizadaNo");
-  await expect(page.getByText(/^Falta:/).filter({ visible: true })).toHaveCount(0);
   await sinViolaciones(page);
 
   // Al volver a editar, la especie de la lista y la fecha siguen cargadas.

@@ -14,7 +14,7 @@ type AddPhotoProps = {
   animalId: string;
   /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
   milestone?: string;
-  /** `icon`: solo la cámara, junto a la foto, en celular y tableta. `name`: con texto, en el bloque de la mascota en escritorio (los dos toman el aspecto de `className`). `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
+  /** `icon`: solo la cámara, junto a la foto, en celular y tableta. `name`: con texto, junto a sus datos en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
   look: "icon" | "name" | "tab" | "tile" | "sheet" | "memory";
   /** Nombre completo cuando el texto visible no basta. */
   label?: string;
@@ -76,16 +76,16 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
           <Icon name="camera" />
         </button>
       ) : look === "name" ? (
-        <button type="button" className={className} onClick={open}>
+        <Button variant="neutral" onClick={open}>
           {content}
-        </button>
+        </Button>
       ) : look === "tile" ? (
         <button type="button" className={styles.add} aria-label={label} onClick={open}>
           {content}
         </button>
       ) : (
         <Button
-          variant={look === "memory" ? "secondary" : undefined}
+          variant={look === "memory" ? "secondary" : look === "tab" ? "neutral" : undefined}
           size={look === "tab" ? "sm" : undefined}
           block={look === "memory" ? "mobile" : look === "sheet"}
           className={className}

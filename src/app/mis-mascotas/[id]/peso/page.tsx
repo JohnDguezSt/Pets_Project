@@ -57,7 +57,7 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
   const today = toIsoDate(todayIn(timeZone));
 
   // Solo pesos vigentes (lo anulado queda en el Historial); hoy no importa aquí.
-  const { weights } = summarize(records, "");
+  const { weights } = summarize(records);
   const [last, previous] = weights;
   const unit = last?.weight?.unit ?? "kg";
   const change = last && previous ? weightChange(previous, last) : null;

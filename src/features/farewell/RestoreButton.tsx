@@ -16,7 +16,7 @@ export function RestoreButton({
 }: {
   animalId: string;
   name: string;
-  variant?: "ghost";
+  variant?: "ghost" | "neutral";
   size?: "sm";
   className?: string;
 }) {
