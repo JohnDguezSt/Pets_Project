@@ -1,0 +1,75 @@
+import { fold } from "@/domain/vaccines/suggest";
+import type { PetColor } from "./color";
+
+/**
+ * Qué personaje 3D le toca a cada mascota (maqueta aprobada el 28 dic 2026): la
+ * raza dice el tipo y la persona, el color. Si la raza no lo dice (mestizo, sin
+ * raza o una que no está aquí), se pregunta a cuál se parece. Por ahora solo hay
+ * perros; las demás especies conservan la huella.
+ */
+export type DogLook = "paradas" | "caidas" | "rizado" | "barba" | "largo" | "husky" | "pomerania";
+
+/** En el orden en que se ofrecen. */
+export const DOG_LOOKS: readonly DogLook[] = ["paradas", "caidas", "rizado", "barba", "largo", "husky", "pomerania"];
+
+export const isDogLook = (value: unknown): value is DogLook => DOG_LOOKS.some((look) => look === value);
+
+/** Por raza, sin acentos. Gana la primera que coincide: lo particular va antes que lo general. */
+const BREEDS: readonly (readonly [DogLook, RegExp])[] = [
+  ["pomerania", /pomerania|\bspitz\b|samoyedo|keeshond|eurasier|esquimal americano|volpino|chow chow/],
+  ["husky", /husky|malamute|\bakita\b|klee kai|groenlandia|esquimal canadiense|perro lobo|\blaika\b|pomsky|cazador de alces/],
+  [
+    "largo",
+    /maltes|yorkshire|shih tzu|lhasa apso|afgano|silky|skye terrier|collie de pelo largo|sheltie|\(bobtail\)|briard|terrier tibetano|habanero|coton|biewer|pequines/,
+  ],
+  [
+    "rizado",
+    /poodle|caniche|doodle|bichon|(malti|cava|cocka|yorki)poo|perro de agua|lagotto|barbet|\bpuli\b|\bpumi\b|komondor|bedlington|bolonka|pelo rizado/,
+  ],
+  [
+    "barba",
+    /schnauzer|west highland|westie|airedale|cairn|escoces|border terrier|lakeland|welsh terrier|kerry blue|terrier (irlandes|checo|ruso)|(fox terrier|braco.*|vizsla|sabueso.*|pastor.*) de pelo (duro|cerdoso)|norfolk|norwich|sealyham|dandie|glen of imaal|grifon|affenpinscher|lebrel irlandes|boyero de flandes|bearded collie|spinone|otterhound/,
+  ],
+  [
+    "paradas",
+    /pastor (aleman|belga|blanco suizo|holandes)|corgi|chihuahua|shiba|basenji|kelpie|ganadero australiano|^bull terrier|pinscher|xoloitzcuintle|sin pelo del peru|podenco|faraon|cirneco|papillon|hokkaido|\bkai\b|kishu|shikoku|jindo|canaan|vallhund|doberman|(rat|toy fox|manchester) terrier|toy ruso/,
+  ],
+  [
+    "caidas",
+    /labrador|golden|retriever|beagle|\bboxer\b|sabueso|braco|pointer|spaniel|setter|basset|salchicha|dachshund|hound|harrier|rottweiler|dogo|mastin|bullmastiff|gran danes|san bernardo|terranova|boyero|leonberger|weimaraner|vizsla|dalmata|pitbull|staffordshire|american bully|rhodesian|galgo|whippet|border collie|collie de pelo corto|pastor (australiano|americano|de anatolia|de asia|del caucaso|de maremma|de los pirineos)|(jack|parson) russell|cane corso|presa canario|\bfila\b|tosa inu|boerboel|kuvasz|perdiguero|montana de los pirineos/,
+  ],
+];
+
+/** El tipo que dice su raza, o null si no lo dice. */
+export function lookOfBreed(breed: string | null | undefined): DogLook | null {
+  const text = fold(breed ?? "");
+  return text ? (BREEDS.find(([, names]) => names.test(text))?.[0] ?? null) : null;
+}
+
+/** Colores de cada tipo que no son los siete de siempre o que no tiene: usa el más parecido. */
+const NEAREST: Partial<Record<DogLook, Partial<Record<PetColor, string>>>> = {
+  rizado: { fuego: "negro", manchado: "blanco" },
+  barba: { chocolate: "negro", fuego: "negro", manchado: "gris" },
+  largo: { chocolate: "miel", fuego: "negro", manchado: "blanco" },
+  husky: { miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
+  pomerania: { miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
+};
+
+export type Looks = {
+  /** Especie o su grupo de cuidado. */
+  dog: boolean;
+  breed: string | null | undefined;
+  /** Lo que contestó la persona si la raza no lo dice. */
+  looksLike: string | null | undefined;
+  color: PetColor | null | undefined;
+};
+
+/** Su tipo: el de la raza o, si no lo dice, el que eligió la persona. */
+export const lookOf = ({ dog, breed, looksLike }: Omit<Looks, "color">): DogLook | null =>
+  dog ? (lookOfBreed(breed) ?? (isDogLook(looksLike) ? looksLike : null)) : null;
+
+/** Nombre de su personaje («perro-caidas-miel»), exista ya su imagen o no; null si faltan datos. */
+export function characterName(pet: Looks): string | null {
+  const look = lookOf(pet);
+  return look && pet.color ? `perro-${look}-${NEAREST[look]?.[pet.color] ?? pet.color}` : null;
+}

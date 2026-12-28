@@ -92,6 +92,8 @@ export async function createAnimal(prev: AnimalFormState, formData: FormData): P
     p_breed: input.breed ?? undefined,
     p_distinguishing_marks: input.marks ?? undefined,
     p_microchip: input.microchip ?? undefined,
+    p_color: input.color ?? undefined,
+    p_looks_like: input.looksLike ?? undefined,
   });
   if (error) return databaseError(error.code, readAnimalForm(formData), prev.attempt + 1);
 
@@ -135,6 +137,8 @@ export async function updateAnimal(
       arrived_on: input.arrivedOn,
       celebrate_months: input.celebrateMonths,
       breed: input.breed,
+      color: input.color,
+      looks_like: input.looksLike,
       distinguishing_marks: input.marks,
       microchip: input.microchip,
     })

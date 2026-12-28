@@ -38,10 +38,11 @@ test("dos a la mitad y la lista se recuerda", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   await crearCuentaConfirmada(page, correoDePrueba("mosaico"));
-  await registrarMascota(page, { nombre: "Hela", especie: "Perro" });
+  // Gatos: a un perro sin color se le pregunta arriba, y aquí se miden solo las fotos.
+  await registrarMascota(page, { nombre: "Hela", especie: "Gato" });
   await registrarMascota(page, {
     nombre: "Zeus",
-    especie: "Perro",
+    especie: "Gato",
     datos: async (p) => p.getByRole("radio", { name: "Macho" }).check(),
   });
 

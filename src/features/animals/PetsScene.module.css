@@ -7,6 +7,12 @@
     animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
   }
 
+  /* Las patas cuelgan sobre la barra. */
+  .scene[data-of="family"] {
+    z-index: var(--layer-sticky);
+    pointer-events: none;
+  }
+
   .paw {
     --icon-size: 3.5rem;
 

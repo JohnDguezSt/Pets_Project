@@ -40,6 +40,17 @@
     fill: var(--color-next-bg);
   }
 
+  /* Asomado sobre la tarjeta: sus patas cuelgan bajo el corte (0.11875 de su ancho). */
+  .character {
+    --part: 0.47;
+
+    position: absolute;
+    inset-block-end: calc(-11.875% * var(--part) * 204 / 116);
+    inset-inline-start: calc(50% - 50% * var(--part));
+    inline-size: calc(100% * var(--part));
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
   .paw {
     --icon-size: 3.5rem;
 

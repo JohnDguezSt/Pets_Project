@@ -12,7 +12,10 @@ import { PetsBoard, PetsBoardLoading } from "@/features/animals/PetsBoard";
 import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/animals/pets-view";
 import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
+import { castOf } from "@/features/characters/cast";
+import { missingLook } from "@/features/characters/character";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
+import { nextUp } from "@/features/home/next-up";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { type AnimalSummary, countMyPastAnimals, getMyTimeZone, listMyAnimals } from "@/server/animals";
@@ -77,6 +80,11 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
     return age.kind === "unknown" ? null : formatAge(age, { short: true });
   };
   const celebrations = await listCelebrations(animals, today);
+  const editable = new Set(reminders.animals.filter((animal) => animal.canMark).map((animal) => animal.id));
+  const asked = animals.flatMap((animal) => {
+    const missing = editable.has(animal.id) ? missingLook(animal) : null;
+    return missing ? [{ id: animal.id, name: animal.name, missing }] : [];
+  });
   const back = animals.find((animal) => animal.id === query.volvio);
   return (
     <>
@@ -88,6 +96,8 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
         notices={petNotices(reminders.reminders)}
         cares={countCares(reminders.reminders)}
         past={past}
+        cast={castOf(reminders.animals, reminders.today, nextUp(reminders.reminders).next?.animalId)}
+        asked={asked}
       />
       <ArrivalToast message={back ? getMessages().farewell.past.restored(back.name) : null} />
     </>

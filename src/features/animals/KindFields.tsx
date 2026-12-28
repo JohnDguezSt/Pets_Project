@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FormField } from "@/design-system/patterns";
 import { Checkbox, Combobox, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { breedKind } from "@/domain/animals/breed";
+import { LooksFields } from "@/features/characters/LooksFields";
 import { fullField } from "@/features/forms/FormShell";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
@@ -33,7 +34,7 @@ export function KindFields({
 }: {
   /** Prefijo de los ids, único por formulario. */
   uid: string;
-  values: Pick<AnimalFormValues, "name" | "taxonChoice" | "taxonListed" | "uncertain" | "breed">;
+  values: Pick<AnimalFormValues, "name" | "taxonChoice" | "taxonListed" | "uncertain" | "breed" | "color" | "looksLike">;
   errors: Partial<Record<KindField, string>>;
   catalog: SpeciesCatalog;
   /** Quien ya no está: se pregunta en pasado. */
@@ -43,6 +44,9 @@ export function KindFields({
   const past = getMessages().farewell.remember;
   const id = (name: string) => `${uid}${name}`;
   const [species, setSpecies] = useState(values.taxonChoice ?? "");
+  const [name, setName] = useState(values.name ?? "");
+  const [breedText, setBreedText] = useState(values.breed ?? "");
+  const [breedLeft, setBreedLeft] = useState(true);
 
   const listed = species === OTHER_SPECIES;
   const otherAnimal = catalog.quickPicks.find((taxon) => taxon.slug === "animal");
@@ -64,6 +68,11 @@ export function KindFields({
   const speciesSlug = catalog.quickPicks.find((taxon) => taxon.id === species)?.slug ?? "";
   const breed = species ? breedKind(speciesSlug) : "none";
   const breedSuggestions = t.breedSuggestions[speciesSlug] ?? [];
+  const saved = species === values.taxonChoice;
+  const chooseSpecies = (value: string) => {
+    setSpecies(value);
+    setBreedText(value === values.taxonChoice ? (values.breed ?? "") : "");
+  };
 
   return (
     <>
@@ -75,7 +84,7 @@ export function KindFields({
         required
       >
         {(control) => (
-          <Input {...control} name="name" autoComplete="off" maxLength={60} placeholder={t.nameExample} defaultValue={values.name} />
+          <Input {...control} name="name" autoComplete="off" maxLength={60} placeholder={t.nameExample} defaultValue={values.name} onChange={(event) => setName(event.target.value)} />
         )}
       </FormField>
 
@@ -89,7 +98,7 @@ export function KindFields({
           options={speciesOptions}
           defaultValue={values.taxonChoice}
           error={listed ? undefined : errors.taxon}
-          onValueChange={setSpecies}
+          onValueChange={chooseSpecies}
           required
         />
       </div>
@@ -116,7 +125,7 @@ export function KindFields({
           </FormField>
         )
       ) : (
-        <div key={species} className="enter">
+        <div key={species} className="enter" onFocus={() => setBreedLeft(false)} onBlur={() => setBreedLeft(true)}>
           <FormField
             id={id("breed")}
             label={<OptionalLabel>{t.breedLabels[breed]}</OptionalLabel>}
@@ -129,7 +138,8 @@ export function KindFields({
                 name="breed"
                 maxLength={BREED_MAX}
                 suggestions={breedSuggestions}
-                defaultValue={species === values.taxonChoice ? values.breed : undefined}
+                defaultValue={saved ? values.breed : undefined}
+                onValueChange={setBreedText}
               />
             )}
           </FormField>
@@ -142,6 +152,19 @@ export function KindFields({
         className={styles.uncertain}
         defaultChecked={values.uncertain}
       />
+      {species && !remembered ? (
+        <LooksFields
+          key={`${species}-looks`}
+          uid={uid}
+          species={speciesSlug}
+          breed={breedText}
+          // Mientras se escribe la raza no se pregunta a cuál se parece.
+          settled={breedLeft || breedSuggestions.includes(breedText)}
+          name={name.trim()}
+          color={saved ? values.color : undefined}
+          looksLike={saved ? values.looksLike : undefined}
+        />
+      ) : null}
     </>
   );
 }

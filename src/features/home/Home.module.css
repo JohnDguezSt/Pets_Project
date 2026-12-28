@@ -61,6 +61,28 @@
     background-image: linear-gradient(to bottom, var(--color-surface-card), var(--color-hill-soft));
   }
 
+  /* Asomados sobre «lo que sigue» */
+  .stage[data-cast] {
+    gap: 0;
+  }
+
+  .cast {
+    position: relative;
+    z-index: var(--layer-sticky);
+    inline-size: min(100%, 19.5rem);
+    pointer-events: none;
+  }
+
+  .castScene {
+    position: relative;
+    aspect-ratio: 312 / 150;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .castNames {
+    display: none;
+  }
+
   .dog {
     --icon-size: 4rem;
   }
@@ -329,6 +351,37 @@
       block-size: 14.375rem;
     }
 
+    .stage[data-cast] {
+      gap: var(--space-8);
+    }
+
+    .cast {
+      flex: 0 1 20.625rem;
+      min-inline-size: 0;
+    }
+
+    .castScene {
+      z-index: var(--layer-sticky);
+      aspect-ratio: 330 / 190;
+    }
+
+    /* Donde se apoyan */
+    .castNames {
+      display: block;
+      min-block-size: 2.875rem;
+      padding: var(--space-3) var(--space-5);
+      overflow: hidden;
+      border-radius: var(--radius-tile);
+      background-color: var(--color-surface-card);
+      background-image: var(--gradient-surface);
+      font-size: var(--font-size-16);
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-140);
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .dog {
       --icon-size: 6.5rem;
     }
@@ -372,6 +425,18 @@
     .illustration {
       flex-basis: 30rem;
       block-size: 16.875rem;
+    }
+
+    .stage[data-cast] {
+      gap: var(--space-12);
+    }
+
+    .cast {
+      flex-basis: 28.75rem;
+    }
+
+    .castScene {
+      aspect-ratio: 460 / 236;
     }
 
     .dog {

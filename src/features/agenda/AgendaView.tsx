@@ -5,6 +5,7 @@ import { type CSSProperties, type ReactNode, startTransition, useEffect, useRef,
 import { Icon } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
+import { castOf } from "@/features/characters/cast";
 import { NextCard } from "@/features/home/NextUp";
 import { RegisterButton } from "@/features/register/RegisterActions";
 import { formatDayLong, formatDayMonth, formatDayMonthShort, formatDayShort, formatTime } from "@/features/treatments/format";
@@ -137,6 +138,11 @@ export function AgendaView({ data, initialPet, rest }: { data: RemindersData; in
     return time ? [{ time, next: item === next }] : [];
   });
 
+  // El de «lo que sigue»; sin nada para hoy, se turnan.
+  const character = next
+    ? (data.animals.find((animal) => animal.id === next.animalId)?.character ?? null)
+    : (castOf(data.animals, data.today)[0]?.character ?? null);
+
   return (
     <div className={styles.agenda}>
       <header className={styles.head}>
@@ -152,9 +158,9 @@ export function AgendaView({ data, initialPet, rest }: { data: RemindersData; in
 
       <div className={styles.now}>
         <div className={styles.scene}>
-          <DayArc marks={marks} />
+          <DayArc marks={marks} character={character} />
         </div>
-        <div className={styles.next}>{next ? <NextCard key={next.key} item={next} data={data} menu={menu} /> : rest}</div>
+        <div className={styles.next}>{next ? <NextCard key={next.key} item={next} data={data} menu={menu} photo={!character} /> : rest}</div>
       </div>
 
       <Days data={data} pending={pending} day={day} rest={state === "pending"} onDay={chooseDay} />

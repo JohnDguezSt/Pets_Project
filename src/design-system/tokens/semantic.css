@@ -60,6 +60,26 @@
     --color-next-bg: var(--theme-next);
     --color-next-bg-hover: var(--theme-next-hover);
     --color-next-text: var(--theme-on-next);
+    --color-character-shade: rgb(38 22 16 / 62%); /* sombra de un personaje sobre el de al lado */
+
+    /* Muestras del color de cada mascota; las de dos tonos van en diagonal */
+    --coat-edge: rgb(20 20 24 / 18%);
+    --coat-negro: #2b2a2e;
+    --coat-fuego: linear-gradient(135deg, #2b2a2e 55%, #b06a35 55%);
+    --coat-miel: #d9a566;
+    --coat-chocolate: #6b4430;
+    --coat-blanco: #f3ead9;
+    --coat-gris: #9a9ca1;
+    --coat-manchado: linear-gradient(135deg, #f3ead9 50%, #8a5a3a 50%);
+    --coat-atigrado: repeating-linear-gradient(135deg, #a59482 0 5px, #6f5f50 5px 8px);
+    --coat-naranja: #e39a54;
+    --coat-esmoquin: linear-gradient(135deg, #2b2a2e 50%, #f3ead9 50%);
+    --coat-tricolor: linear-gradient(135deg, #2b2a2e 34%, #e39a54 34% 67%, #f3ead9 67%);
+    --coat-cafe: #8a5a3a;
+    --coat-amarillo: #f0cf5a;
+    --coat-rojo: #c8503f;
+    --coat-verde: #6fa562;
+    --coat-azul: #5f93c4;
     --color-placeholder-line: var(--color-ink-400); /* contorno del lugar de una ilustración 3D */
     --color-nav-text: var(--color-ink-300);
     --gradient-photo-label: linear-gradient(

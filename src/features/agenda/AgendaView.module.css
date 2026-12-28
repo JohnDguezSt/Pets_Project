@@ -37,8 +37,11 @@
   }
 
   .scene {
+    position: relative;
+    z-index: var(--layer-sticky);
     grid-area: scene;
     align-self: end;
+    pointer-events: none;
   }
 
   .next {

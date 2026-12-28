@@ -56,7 +56,20 @@ export function NextUp({ item, data, own, children }: { item: Reminder | null; d
 }
 
 /** La tarjeta sola, para quien ya tiene las opciones (`menu`), como la Agenda. */
-export function NextCard({ item, data, menu, own = false }: { item: Reminder; data: RemindersData; menu: ReturnType<typeof useReminderMenu>; own?: boolean }) {
+export function NextCard({
+  item,
+  data,
+  menu,
+  own = false,
+  photo = true,
+}: {
+  item: Reminder;
+  data: RemindersData;
+  menu: ReturnType<typeof useReminderMenu>;
+  own?: boolean;
+  /** Con su personaje arriba, la foto sobra. */
+  photo?: boolean;
+}) {
   const t = getMessages().home.next;
   const pet = data.animals.find((animal) => animal.id === item.animalId);
   const { big, size, status, due } = describe(item, data.today);
@@ -116,7 +129,7 @@ export function NextCard({ item, data, menu, own = false }: { item: Reminder; da
           <span className={`${styles.icon} grain`} aria-hidden="true">
             <Icon name={reminderIcons[item.kind]} />
           </span>
-        ) : pet ? (
+        ) : pet && photo ? (
           <PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={styles.face} />
         ) : null}
       </button>
