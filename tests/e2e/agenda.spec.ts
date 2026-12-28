@@ -195,7 +195,11 @@ test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya es
   await page.getByRole("button", { name: "Borrar búsqueda" }).click();
 
   // La tira de días: mañana tocan las dos tomas, que no se repiten en la lista general.
-  const manana = page.getByRole("group", { name: "Elegir un día" }).getByRole("button").nth(1);
+  const dias = page.getByRole("group", { name: "Elegir un día" });
+  const manana = dias.getByRole("button").nth(1);
+  // Al entrar, hoy ya lleva el pico.
+  const pico = () => dias.locator("> div").evaluate((tira) => getComputedStyle(tira, "::after").opacity);
+  expect(await pico()).toBe("1");
   await expect(manana).toHaveAccessibleName(/2 cuidados$/);
   await manana.click();
   await expect(manana).toHaveAttribute("aria-pressed", "true");

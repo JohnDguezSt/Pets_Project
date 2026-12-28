@@ -138,12 +138,7 @@
     line-height: var(--line-height-120);
   }
 
-  .day[data-today] {
-    background-color: var(--color-hill-soft);
-    font-weight: var(--font-weight-bold);
-  }
-
-  .day[aria-pressed="true"] {
+  .day[data-marked] {
     font-weight: var(--font-weight-bold);
   }
 

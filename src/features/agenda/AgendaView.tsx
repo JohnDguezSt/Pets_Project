@@ -217,13 +217,14 @@ function Days({
   data: RemindersData;
   pending: readonly Reminder[];
   day: string | null;
-  /** Se ven los pendientes: sin un día elegido, se señala hoy. */
+  /** Se ven los pendientes: sin un día elegido, la marca espera en hoy. */
   rest: boolean;
   onDay: (day: string) => void;
 }) {
   const t = getMessages().agenda;
   const dates = Array.from({ length: AHEAD_DAYS }, (_, index) => addDays(data.today, index));
-  const chosen = day ? dates.indexOf(day) : -1;
+  // Sin un día elegido, la marca espera en hoy.
+  const chosen = day ? dates.indexOf(day) : rest ? 0 : -1;
   // Al quitar la elección, el tono se desvanece donde estaba.
   const [at, setAt] = useState(0);
   if (chosen >= 0 && chosen !== at) setAt(chosen);
@@ -238,7 +239,7 @@ function Days({
               type="button"
               className={styles.day}
               aria-pressed={day === date}
-              data-today={(index === 0 && rest && !day) || undefined}
+              data-marked={index === chosen || undefined}
               onClick={() => onDay(date)}
             >
               <span>{index === 0 ? t.today : formatDayShort(date).split(" ")[0]}</span> <b>{Number(date.slice(8))}</b>
