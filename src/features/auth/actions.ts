@@ -61,7 +61,16 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     return { status: "error", message: authErrorMessage(error.code), values: { email: parsed.data.email } };
   }
 
-  redirect(safeNextPath(text(formData, "siguiente")));
+  redirect(safeNextPath(text(formData, "siguiente") || (await nextFromReferer())));
+}
+
+/**
+ * El campo «siguiente» llega en streaming, después del formulario: quien entra
+ * muy rápido lo envía sin él. La dirección de la página también lo dice.
+ */
+async function nextFromReferer(): Promise<string> {
+  const referer = (await headers()).get("referer");
+  return referer && URL.canParse(referer) ? (new URL(referer).searchParams.get("siguiente") ?? "") : "";
 }
 
 export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
