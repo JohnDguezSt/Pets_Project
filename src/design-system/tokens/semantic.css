@@ -49,7 +49,6 @@
     --color-row: var(--color-ink-50); /* renglones sobre tarjeta blanca */
     --color-row-dashed: var(--color-ink-400);
     --color-block-line: var(--color-ink-150);
-    --color-late-group: var(--theme-accent-soft);
 
     /*
      * Maqueta limpia (28 dic 2026): fondo neutro, una colina y UN acento. El

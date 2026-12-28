@@ -88,6 +88,8 @@ export const esMX = {
       last: "Último:",
       lastAt: (day: string, time: string | null) => (time ? `, ${day} a las ${time}` : `, ${day}`),
       add: "Agregar cuidado",
+      /** En la Agenda, si hoy ya no toca nada y aún no se ha hecho ninguno. */
+      soon: "Lo próximo:",
       firstCare: "Su primer cuidado",
       firstCareText: "Registra una vacuna, un tratamiento o una cita.",
       register: "Registrar cuidado",
@@ -2044,26 +2046,27 @@ export const esMX = {
   agenda: {
     title: "Agenda",
     /** Debajo del título, según lo que haya. */
-    summary: (late: number, today: number) => {
-      const cares = (n: number) => (n === 1 ? "1 cuidado" : `${n} cuidados`);
-      if (late > 0) return `${cares(late)} ${late === 1 ? "atrasado" : "atrasados"}${today > 0 ? ` y ${today} para hoy` : ""}`;
-      return today > 0 ? `Hoy tienes ${cares(today)}` : "Hoy no tienes cuidados";
+    summary: (late: number, today: number, doneToday: boolean) => {
+      if (late > 0) return `${late} ${late === 1 ? "atrasado" : "atrasados"}${today > 0 ? ` y ${today} para hoy` : ""}`;
+      return today > 0 ? `${today} para hoy` : doneToday ? "Hoy ya no tienes pendientes" : "Hoy no tienes cuidados";
     },
     chooseDay: "Elegir un día",
     /** Lo que completa «sáb 26» para quien no ve los puntos. */
     dayRest: (month: string, count: number) => `${month}, ${count === 0 ? "sin cuidados" : count === 1 ? "1 cuidado" : `${count} cuidados`}`,
     today: "Hoy",
-    search: "Buscar recordatorio",
+    search: "Buscar cuidado",
     clearSearch: "Borrar búsqueda",
-    notFound: "No encontramos recordatorios con ese texto.",
+    notFound: "No encontramos cuidados con ese texto.",
     pet: "Mascota",
     filterLabel: "Mostrar mascota",
     all: "Todas",
     type: "Tipo",
+    /** Botón de solo icono, en celular. */
+    filterType: "Filtrar por tipo",
     types: { all: "Todos", dose: "Tratamientos", vaccine: "Vacunas", visit: "Citas" },
     stateLabel: "Estado",
     states: { pending: "Pendientes", done: "Hechos", archived: "Archivados" },
-    groups: { late: "Atrasados", passed: "Ya pasaron", today: "Hoy", week: "Próximos 7 días", later: "Más adelante" },
+    groups: { late: "Atrasados", passed: "Ya pasaron", today: "Hoy", week: "Próximos 7 días", later: "Más adelante", yesterday: "Ayer", before: "Días anteriores" },
     /** Después del número de un grupo. */
     records: (count: number) => (count === 1 ? "recordatorio" : "recordatorios"),
     unread: "sin leer",
@@ -2082,7 +2085,6 @@ export const esMX = {
     },
     markDone: (title: string) => `Marcar como hecho: ${title}`,
     unmarkDone: (title: string) => `Desmarcar: ${title}`,
-    moreOptions: (title: string) => `Más opciones: ${title}`,
     given: "Administrada",
     skip: "Omitir",
     correct: "Corregir",
@@ -2134,7 +2136,6 @@ export const esMX = {
     empty: {
       day: (day: string) => `Nada para el ${day}`,
       dayText: "Elige otro día o registra un cuidado nuevo.",
-      pending: "No hay nada pendiente",
       pendingText: "Registra una cita, un tratamiento o la próxima vacuna y aquí verás cuándo toca.",
       filtered: "Nada pendiente con este filtro",
       filteredText: "Cambia el filtro o registra un cuidado nuevo.",

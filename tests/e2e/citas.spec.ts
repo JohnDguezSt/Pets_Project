@@ -187,16 +187,16 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await page.goto("/agenda");
   const pasaron = page.getByRole("region", { name: "Ya pasaron" });
   await expect(pasaron).toContainText("¿Cómo les fue?");
-  await expect(page.getByRole("region", { name: "Agenda" })).toContainText("1 cuidado atrasado");
+  await expect(page.getByRole("main")).toContainText("1 atrasado");
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("agenda.png"), fullPage: true });
   await page.getByRole("button", { name: "Citas", exact: true }).click();
-  await expect(page.getByText("Rabia").filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole("listitem").filter({ hasText: "Rabia" })).toHaveCount(0);
   await expect(page.getByText("Cirugía").filter({ visible: true })).toBeVisible();
 
   // En celular, las opciones salen en una hoja.
   await page.setViewportSize(TELEFONO);
-  await page.getByRole("button", { name: "Más opciones: Cirugía" }).click();
+  await page.getByRole("listitem").getByRole("button", { name: /^Cirugía/ }).click();
   let hoja = page.getByRole("dialog", { name: "Cirugía" });
   await expect(hoja).toContainText("Clínica Muestra");
   await expect(hoja.getByRole("link", { name: "Ver la cita" })).toBeVisible();
@@ -214,7 +214,8 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await expect(page.getByText("Cita para estudios").filter({ visible: true })).toBeVisible();
 
   // La que pasó: su página dice lo que falta, y «No fuimos» la quita.
-  await pasaron.getByRole("link", { name: "Ver la cita: Revisión general" }).click();
+  await pasaron.getByRole("button", { name: /^Revisión general/ }).click();
+  await page.getByRole("dialog", { name: "Revisión general" }).getByRole("link", { name: "Ver la cita" }).click();
   await expect(page.getByText(/Cita con el veterinario, fue (ayer|hace 2 días)/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Contar cómo les fue" })).toBeEnabled();
   await expect(page.getByRole("heading", { name: "Para llevar" })).toHaveCount(0);
@@ -224,7 +225,7 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await expect(page.getByRole("link", { name: /Michi.*Atrasado/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Thor.*Atrasado/ })).toHaveCount(0);
   await page.goto("/agenda");
-  await pasaron.getByRole("button", { name: "Más opciones: Revisión general" }).click();
+  await pasaron.getByRole("button", { name: /^Revisión general/ }).click();
   await page.getByRole("dialog", { name: "Revisión general" }).getByRole("button", { name: "No fuimos" }).click();
   const noFueron = page.getByRole("dialog", { name: "¿No fueron a la cita?" });
   await expect(noFueron.getByText("Avísale también a la clínica")).toHaveCount(0);
@@ -235,7 +236,7 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await expect(pasaron).toHaveCount(0);
 
   // El refuerzo de una vacuna ya pasó: sus opciones llevan a agendar, con el motivo escrito.
-  await page.getByRole("button", { name: "Más opciones: Rabia" }).click();
+  await page.getByRole("region", { name: "Lo que sigue" }).getByRole("button", { name: /Rabia/ }).click();
   hoja = page.getByRole("dialog", { name: "Rabia" });
   await hoja.getByRole("link", { name: "Agendar cita" }).click();
   await expect(page.getByRole("radio", { name: "Vacunas" }).filter({ visible: true })).toBeChecked();

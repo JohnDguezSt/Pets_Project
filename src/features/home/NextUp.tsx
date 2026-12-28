@@ -55,7 +55,8 @@ export function NextUp({ item, data, own, children }: { item: Reminder | null; d
   );
 }
 
-function NextCard({ item, data, menu, own = false }: { item: Reminder; data: RemindersData; menu: ReturnType<typeof useReminderMenu>; own?: boolean }) {
+/** La tarjeta sola, para quien ya tiene las opciones (`menu`), como la Agenda. */
+export function NextCard({ item, data, menu, own = false }: { item: Reminder; data: RemindersData; menu: ReturnType<typeof useReminderMenu>; own?: boolean }) {
   const t = getMessages().home.next;
   const pet = data.animals.find((animal) => animal.id === item.animalId);
   const { big, size, status, due } = describe(item, data.today);

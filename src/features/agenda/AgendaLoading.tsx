@@ -1,31 +1,34 @@
-import { Icon } from "@/design-system/icons";
-import { Carved, CarvedBlob, Loading, Skeleton } from "@/design-system/patterns";
+import { Loading, Skeleton } from "@/design-system/patterns";
+import { NextLoading } from "@/features/home/NextEmpty";
 import { getMessages } from "@/i18n";
+import { DayArc } from "./DayArc";
 import styles from "./AgendaView.module.css";
 
-/** La Agenda mientras llegan los recordatorios: la banda y el título ya están. */
+/** La Agenda mientras llegan los cuidados: el título y el arco ya están. */
 export function AgendaLoading() {
   const t = getMessages();
   return (
     <Loading label={t.ui.loading} className={styles.agenda}>
-      <Carved className={styles.band} aria-label={t.agenda.title}>
-        <CarvedBlob shape={1} className={styles.art}>
-          <Icon name="calendar" className={styles.artIcon} />
-        </CarvedBlob>
-        <div className={styles.bandInner}>
-          <div className={styles.bandHead}>
-            <h1 className={styles.title}>{t.agenda.title}</h1>
-          </div>
-          <Skeleton className={styles.daySkeleton} />
+      <header className={styles.head}>
+        <h1 className={styles.title}>{t.agenda.title}</h1>
+        <Skeleton shape="line" width="7rem" />
+      </header>
+      <div className={styles.now}>
+        <div className={styles.scene}>
+          <DayArc />
         </div>
-      </Carved>
-      <div className={styles.filters}>
-        <Skeleton shape="pill" className={styles.controlSkeleton} />
-        <Skeleton shape="pill" className={styles.controlSkeleton} />
+        <div className={styles.next}>
+          <NextLoading />
+        </div>
       </div>
-      <div className={styles.loadingRows}>
-        <Skeleton className={styles.controlSkeleton} />
-        <Skeleton className={styles.groupSkeleton} />
+      <Skeleton className={styles.daySkeleton} />
+      <Skeleton shape="pill" className={styles.stateSkeleton} />
+      <div className={styles.results}>
+        <div className={styles.rows}>
+          {[1, 2, 3].map((row) => (
+            <Skeleton key={row} className={styles.rowSkeleton} />
+          ))}
+        </div>
       </div>
     </Loading>
   );

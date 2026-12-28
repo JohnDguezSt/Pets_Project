@@ -121,30 +121,4 @@
     text-underline-offset: 0.25em;
     cursor: pointer;
   }
-
-  /* ---------- Vigencia ---------- */
-  .chip {
-    display: inline-block;
-    flex: none;
-    padding: var(--space-1) 0.6875rem;
-    border-radius: var(--space-3-5);
-    background-color: var(--color-highlight-soft);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-bold);
-    white-space: nowrap;
-  }
-
-  .chip[data-tone="today"] {
-    background-color: var(--color-tint);
-  }
-
-  .chip[data-tone="later"] {
-    background-color: var(--color-tint-cool);
-  }
-
-  .chip[data-tone="late"] {
-    background-color: var(--color-next-bg);
-    color: var(--color-next-text);
-  }
 }

@@ -1,0 +1,88 @@
+@layer components {
+  .arc {
+    --mark: 0.3125rem;
+    --mark-next: 0.5rem;
+
+    position: relative;
+    inline-size: 12.75rem;
+    aspect-ratio: 204 / 116;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .day {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--color-hill);
+    stroke-dasharray: 1 8;
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+
+  .mark {
+    r: var(--mark);
+    fill: var(--color-text-primary);
+    stroke: var(--color-surface-page);
+    stroke-width: 3;
+    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) backwards;
+  }
+
+  .mark[data-next] {
+    r: var(--mark-next);
+    fill: var(--color-next-bg);
+  }
+
+  .paw {
+    --icon-size: 3.5rem;
+
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-start: calc(50% - 1.75rem);
+  }
+
+  @media (width < 23.4375rem) {
+    .arc {
+      inline-size: 10rem;
+    }
+
+    .paw {
+      --icon-size: 2.75rem;
+
+      inset-inline-start: calc(50% - 1.375rem);
+    }
+  }
+
+  /* El dibujo crece; los puntos, casi nada. */
+  @media (width >= 64rem) {
+    .arc {
+      --mark: 0.2rem;
+      --mark-next: 0.3125rem;
+
+      inline-size: 21.5rem;
+    }
+
+    .line,
+    .mark {
+      stroke-width: 2;
+    }
+
+    .line {
+      stroke-dasharray: 0.5 5;
+    }
+
+    .paw {
+      --icon-size: 5.75rem;
+
+      inset-block-end: 1.5rem;
+      inset-inline-start: calc(50% - 2.875rem);
+    }
+  }
+}
