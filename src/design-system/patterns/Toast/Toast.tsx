@@ -8,7 +8,10 @@ const TOAST_MS = 6000;
 
 type ToastItem = { id: number; content: ReactNode };
 
-/** Aviso breve vigente y cómo mostrar otro; se quita solo a los 6 segundos. */
+/** Quita el aviso que está a la vista. Todos salen en el mismo lugar: uno viejo encima taparía el «Deshacer» del nuevo. */
+let hideShown: (() => void) | null = null;
+
+/** Aviso breve vigente y cómo mostrar otro; se quita solo a los 6 segundos o al llegar otro, de cualquier parte de la pantalla. */
 export function useToast() {
   const [toast, setToast] = useState<ToastItem | null>(null);
 
@@ -18,9 +21,15 @@ export function useToast() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  const hide = useCallback(() => setToast(null), []);
   const notify = useCallback(
-    (content: ReactNode) => startTransition(() => setToast({ id: Date.now(), content })),
-    [],
+    (content: ReactNode) =>
+      startTransition(() => {
+        if (hideShown !== hide) hideShown?.();
+        hideShown = hide;
+        setToast({ id: Date.now(), content });
+      }),
+    [hide],
   );
   return { toast, notify };
 }
@@ -31,7 +40,7 @@ export function ToastArea({ toast }: { toast: ToastItem | null }) {
     <div className={styles.area} aria-live="polite">
       {toast ? (
         <NoticeMotion key={toast.id}>
-          <div className={styles.toast}>{toast.content}</div>
+          <div className={styles.toast} data-toast="">{toast.content}</div>
         </NoticeMotion>
       ) : null}
     </div>
