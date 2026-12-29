@@ -8,7 +8,9 @@ import { slug } from "@/features/documents/document-files";
 import { defaultTitle } from "@/features/documents/views";
 import { formatDose, formatSchedule, lastCivilDay, localParts } from "@/features/treatments/format";
 import { isSign } from "@/domain/diary/diary";
+import { rhythmOf, routineKind } from "@/domain/routines/routines";
 import { foodKinds } from "@/features/feeding/labels";
+import { rhythmText, routineTitle } from "@/features/routines/labels";
 import { moodLabel } from "@/features/diary/mood";
 import { getMessages } from "@/i18n";
 import type { MyData } from "@/server/copy";
@@ -292,12 +294,26 @@ export function copyData(
           plan.food,
           plan.portion,
           plan.times.map((time) => time.slice(0, 5)).join(", ") || null,
+          plan.remind ? t.yes : null,
           plan.by_vet ? t.yes : null,
           plan.avoid.join(", ") || null,
           plan.started_on,
           plan.ended_on,
           plan.change_reason,
           t.recordStatus[plan.status],
+        ]),
+      ),
+      sheet(
+        "routines",
+        data.routines.map((item) => [
+          item.animals.map((animal) => nameOf(animal.animal_id)).join(", "),
+          routineTitle({ kind: routineKind(item.kind), name: item.name }),
+          rhythmText(rhythmOf(item)),
+          item.at_times.map((time) => time.slice(0, 5)).join(", ") || null,
+          item.starts_on,
+          item.last_done_on,
+          item.remind ? t.yes : null,
+          t.recordStatus[item.status],
         ]),
       ),
       sheet("photos", photos.map((photo) => photo.row)),

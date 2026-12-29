@@ -7,7 +7,7 @@ import { AVOID_ITEMS, AVOID_MAX, FOOD_KINDS, FOOD_MAX, PORTION_MAX, REASON_MAX }
 import { getMessages } from "@/i18n";
 import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
-import { listFeeding, markMealRow, restorePlateRow, savePlateRow, voidPlateRow } from "@/server/feeding";
+import { listFeeding, markMealRows, restorePlateRow, savePlateRow, voidPlateRow } from "@/server/feeding";
 
 const t = getMessages().feeding.errors;
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -20,12 +20,18 @@ const input = z.object({
   times: z.array(time).max(8),
   byVet: z.boolean(),
   avoid: z.array(z.string().trim().min(1).max(AVOID_MAX)).max(AVOID_ITEMS),
+  remind: z.boolean(),
   /** Cambió de alimento: desde cuándo y por qué. Sin él, se corrige lo que ya estaba. */
   change: z.object({ from: z.iso.date(), reason: z.string().trim().max(REASON_MAX) }).nullable(),
 });
 export type PlateDraft = z.input<typeof input>;
 
-const refresh = () => revalidatePath("/mis-mascotas", "layout");
+function refresh() {
+  revalidatePath("/mis-mascotas", "layout");
+  // Sus comidas pueden estar en los recordatorios.
+  revalidatePath("/agenda");
+  revalidatePath("/");
+}
 
 /** Guarda su plato. null si salió bien, o el mensaje de error. La base exige ser su tutor. */
 export async function savePlate(value: PlateDraft): Promise<string | null> {
@@ -46,8 +52,7 @@ export async function savePlate(value: PlateDraft): Promise<string | null> {
     {
       ...plate,
       portion: portion || null,
-      // El recordatorio aún no se elige aquí: si lo tenía, lo conserva.
-      remind: (current?.remind ?? false) && plate.times.length > 0,
+      remind: plate.remind && plate.times.length > 0,
       ...(change && current ? { startedOn: change.from, reason: change.reason || null } : {}),
     },
     { change: Boolean(change && current) },
@@ -77,7 +82,7 @@ export async function markMeal(planId: string, at: string, done: boolean): Promi
   if (!user) return t.session;
   if (!z.uuid().safeParse(planId).success || !time.safeParse(at).success) return t.failed;
   const today = toIsoDate(todayIn(await getMyTimeZone(user.id)));
-  if (!(await markMealRow(planId, today, at, done))) return t.failed;
+  if (!(await markMealRows([planId], today, at, done))) return t.failed;
   refresh();
   return null;
 }

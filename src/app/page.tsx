@@ -28,6 +28,10 @@ import { SideAd } from "@/features/home/SideAd";
 import { SkyClock } from "@/features/home/SkyClock";
 import { QuickCard, QuickCardLoading } from "@/features/register/QuickCard";
 import { RegisterButton, StarterRows } from "@/features/register/RegisterActions";
+import { choreNow } from "@/features/routines/chores";
+import { loadChores } from "@/features/routines/load";
+import { HomeChore } from "@/features/routines/TodayChores";
+import { localParts } from "@/features/treatments/format";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyDisplayName, getMyTimeZone, listMyAnimals } from "@/server/animals";
@@ -100,11 +104,12 @@ async function Dashboard() {
   ]);
   const today = todayIn(timeZone);
   const { next, after, total } = nextUp(data.reminders);
-  const [celebrations, anniversaries, recent] = await Promise.all([
+  const [celebrations, anniversaries, recent, chores] = await Promise.all([
     listCelebrations(animals, today),
     listAnniversaries(user.id, today),
     // Con algo más pendiente no hace falta lo ya hecho.
     after.length === 0 && animals.length > 0 ? loadRecentCare({ timeZone, today: data.today, animals, limit: ROWS }) : [],
+    loadChores(data),
   ]);
   const pets = animals.map((animal) => {
     const age = ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today);
@@ -119,6 +124,7 @@ async function Dashboard() {
   });
   const registerAnimals = animals.map(({ id, name, photoUrl }) => ({ id, name, photoUrl }));
   const last = recent[0];
+  const chore = choreNow(chores, localParts(new Date(), timeZone).time);
 
   return (
     <div className={`${styles.home} ${appear}`}>
@@ -173,6 +179,7 @@ async function Dashboard() {
           <QuickCard animals={registerAnimals} className={styles.quick} />
         </div>
         <div className={styles.right}>
+          <HomeChore chore={chore} more={chores.length > 1} className={styles.chore} />
           <AfterList
             items={after.slice(0, ROWS)}
             data={data}

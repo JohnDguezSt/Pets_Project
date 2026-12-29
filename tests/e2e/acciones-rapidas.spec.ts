@@ -18,6 +18,8 @@ test("Inicio: las acciones rápidas llevan a cada formulario de la mascota elegi
 
   // Con una sola, cada acción abre directo su pantalla.
   const max = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
+  await page.goto("/");
+  await expect(tarjeta.getByRole("link")).toHaveText(["Cita", "Vacuna", "Tratamiento", "Peso", "Comida", "Rutina", "Diario", "Documento"]);
   const rutas = {
     Cita: "registrar/cita",
     Vacuna: "registrar/vacuna",

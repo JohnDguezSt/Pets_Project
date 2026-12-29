@@ -12,19 +12,21 @@ import type { EntryView } from "./entry-view";
 
 const RECENT = 3;
 
-/** «Día a día» en el perfil: cómo está hoy, con un toque, y los días pasados. `hasNotes`: hay notas de antes en su diario; `plate`, lo que come. */
+/** «Día a día» en el perfil: cómo está hoy, con un toque, y los días pasados. `hasNotes`: hay notas de antes en su diario; `plate`, lo que come; `routines`, sus rutinas. */
 export function DailyTab({
   pet,
   entries,
   today,
   hasNotes,
   plate,
+  routines,
 }: {
   pet: DiaryPet;
   entries: readonly EntryView[];
   today: string;
   hasNotes: boolean;
   plate: ReactNode;
+  routines: ReactNode;
 }) {
   const t = getMessages().diary;
   const openDiary = useDiary();
@@ -35,6 +37,7 @@ export function DailyTab({
   return (
     <div className={styles.daily}>
       {plate}
+      {routines}
       {openDiary ? (
         <HomeSection title={t.ask} link={link}>
           <MoodCard pet={pet} now={now} scene={plate ? null : <DiaryScene pet={pet} className={styles.cardScene} />} />

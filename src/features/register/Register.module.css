@@ -5,7 +5,7 @@
     container-type: inline-size;
   }
 
-  /* ---------- Inicio: seis tarjetas chicas ---------- */
+  /* ---------- Tarjetas chicas: tres por fila ---------- */
   .tiles {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -15,10 +15,17 @@
     list-style: none;
   }
 
-  @media (width >= 90rem) {
-    .tiles {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
+  /* Las ocho de Inicio: las dos últimas llenan su fila. */
+  .home {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .home > * {
+    grid-column: span 2;
+  }
+
+  .home > :nth-child(n + 7) {
+    grid-column: span 3;
   }
 
   /*
@@ -159,10 +166,26 @@
     }
   }
 
-  /* La hoja, con espacio: una sola fila. */
+  /* En la hoja, la ficha llena la última fila. */
+  .last {
+    display: grid;
+    grid-column: span 2;
+  }
+
   @container (width >= 35rem) {
     .tiles {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .last {
+      grid-column: auto;
+    }
+
+    .visit.report {
+      flex-direction: column;
+      padding: 0;
+      border-radius: var(--radius-soft);
+      font-size: var(--font-size-14);
     }
   }
 
