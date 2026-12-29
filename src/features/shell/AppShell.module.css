@@ -111,6 +111,13 @@
     --next-icon: var(--color-hill-soft);
   }
 
+  /* Su plato trae su propio sol, en el arco del día; en computadora la colina baja hasta él. */
+  .shell:has([data-view="daily"] [data-plate]) {
+    --page-light: hidden;
+    --page-wave: 37rem;
+    --page-air: 28rem;
+  }
+
   .shell:has([data-sky-top]) .logo {
     --focus-ring-color: var(--color-sky-text);
   }

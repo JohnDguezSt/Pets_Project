@@ -21,6 +21,10 @@ import { DailyTab } from "@/features/diary/DailyTab";
 import { diaryPet } from "@/features/diary/diary-pet";
 import { DiaryWindow } from "@/features/diary/DiaryWindow";
 import { entryView } from "@/features/diary/entry-view";
+import { isFoodAllergy } from "@/domain/feeding/feeding";
+import { PlateDay } from "@/features/feeding/PlateDay";
+import { PlateWindow } from "@/features/feeding/PlateWindow";
+import { localParts } from "@/features/treatments/format";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { livedText } from "@/features/farewell/lived";
 import { Memory } from "@/features/farewell/Memory";
@@ -65,6 +69,7 @@ import { requireUser } from "@/server/auth";
 import { getCareState } from "@/server/care";
 import { listConditions } from "@/server/conditions";
 import { listDiary } from "@/server/diary";
+import { listFeeding, listMealMarks } from "@/server/feeding";
 import { getDocumentUsage, listDocuments } from "@/server/documents";
 import { listMyAppointments } from "@/server/appointments";
 import { listPhotos } from "@/server/gallery";
@@ -182,7 +187,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary, foods, marks] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -200,6 +205,8 @@ async function Profile({
     loadReminders(user.id),
     listEmergencyContacts(id),
     listDiary(id, { limit: DIARY_DAYS }),
+    listFeeding(id),
+    getMyTimeZone(user.id).then((zone) => listMealMarks(id, toIsoDate(todayIn(zone)))),
   ]);
   if (!animal) notFound();
   const pets = vetPets(animals);
@@ -237,6 +244,20 @@ async function Profile({
   const summary = summarize(records);
   const { lastWeight } = summary;
   const entries = diary.map((entry) => entryView(entry, { timeZone, today: todayIso, sex: animal.sex }));
+  /** Lo que come ahora, y lo que ya no: de quien ya no está, todo. */
+  const plan = foods.find((food) => !food.endedOn) ?? null;
+  const pastFoods = gone ? foods : foods.filter((food) => food.endedOn);
+  const allergies = conditions.filter((item) => item.kind === "allergy" && !item.resolved && isFoodAllergy(item.name)).map((item) => item.name);
+  const plate =
+    !gone && (animal.canEdit || plan) ? (
+      <PlateDay
+        pet={diaryPet(animal)}
+        plan={plan}
+        marks={marks}
+        avoid={[...new Set([...allergies, ...(plan?.avoid ?? [])])]}
+        now={localParts(new Date(), timeZone).time}
+      />
+    ) : null;
   const age = animal.birthDatePrecision
     ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today), { short: true })
     : null;
@@ -253,10 +274,11 @@ async function Profile({
     animal.canEdit && care ? <CareRow animalId={animal.id} name={animal.name} pet={carePet(animal, records, conditions)} state={care} today={todayIso} always={always} /> : null;
 
   /** El Historial de un tipo, o un aviso si no hay nada. */
-  const history = (kind?: HealthRecord["kind"], shown = kind ? [] : finished) => {
+  const history = (kind?: HealthRecord["kind"]) => {
     const list = kind ? records.filter((record) => record.kind === kind) : records;
-    return list.length + shown.length > 0 ? (
-      <HistoryList records={list} treatments={shown} documented={documented} today={todayIso} />
+    const [shown, eaten] = kind ? [[], []] : [finished, pastFoods];
+    return list.length + shown.length + eaten.length > 0 ? (
+      <HistoryList records={list} treatments={shown} foods={eaten} canEdit={animal.canEdit} documented={documented} today={todayIso} />
     ) : (
       <p className={styles.note}>{health.history.emptyFiltered}</p>
     );
@@ -298,7 +320,9 @@ async function Profile({
         )
       }
       daily={
-        animal.canEdit || entries.length > 0 ? <DailyTab pet={diaryPet(animal)} entries={entries} today={todayIso} hasNotes={records.some((record) => record.kind === "note")} /> : null
+        plate || entries.length > 0 ? (
+          <DailyTab pet={diaryPet(animal)} entries={entries} today={todayIso} hasNotes={records.some((record) => record.kind === "note")} plate={plate} />
+        ) : null
       }
       photos={
         <PhotosTab
@@ -318,11 +342,14 @@ async function Profile({
         ...(records.some((record) => record.kind === "visit") ? { consultas: history("visit") } : {}),
         vacunas: history("vaccine"),
         peso: history("weight"),
+        ...(pastFoods.length > 0
+          ? { comida: <HistoryList records={[]} treatments={[]} foods={pastFoods} canEdit={animal.canEdit} documented={documented} today={todayIso} /> }
+          : {}),
         notas: history("note"),
         ...(finished.length > 0 ? { tratamientos: <HistoryList records={[]} treatments={finished} documented={documented} today={todayIso} /> } : {}),
       }}
       emptyHistory={
-        records.length + finished.length > 0 ? null : animal.canEdit ? (
+        records.length + finished.length + pastFoods.length > 0 ? null : animal.canEdit ? (
           <div className={styles.emptyHistory}>
             <b>{health.history.emptyTitle(animal.name)}</b>
             {health.history.emptyText}
@@ -511,7 +538,15 @@ async function Profile({
               saved={records.length + visits.length}
             >
               <DiaryWindow pet={diaryPet(animal)} today={todayIso}>
-                {profile}
+                <PlateWindow
+                  pet={diaryPet(animal)}
+                  plan={plan}
+                  allergies={allergies}
+                  today={todayIso}
+                  arrival={query.plato === "1" ? new Date().toISOString() : null}
+                >
+                  {profile}
+                </PlateWindow>
               </DiaryWindow>
             </RegisterWindow>
           ) : (

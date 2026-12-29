@@ -149,6 +149,7 @@ export function layoutReport(data: ReportData, options: ReportOptions, measure: 
     if (previous) facts.push({ label: t.previousWeight(previous.date), value: previous.value, span: 1 });
   }
   facts.push({ label: t.marks, value: data.marks ?? t.missing, span: 2 });
+  if (data.food) facts.push({ label: t.food, value: data.food, span: 2 });
 
   const label: Style = { font: "text", size: 12, color: SOFT };
   const value: Style = { font: "strong", size: 15 };

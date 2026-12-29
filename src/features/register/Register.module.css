@@ -148,6 +148,17 @@
     }
   }
 
+  .visit.report {
+    background-color: var(--color-tint);
+    color: var(--color-text-primary);
+  }
+
+  @media (hover: hover) {
+    .visit.report:hover {
+      background-color: var(--color-tint-strong);
+    }
+  }
+
   /* La hoja, con espacio: una sola fila. */
   @container (width >= 35rem) {
     .tiles {
