@@ -5,6 +5,7 @@ import { Icon } from "@/design-system/icons";
 import { FormField, InfoName, ToastArea, useToast } from "@/design-system/patterns";
 import { Input } from "@/design-system/primitives";
 import { FormMessage } from "@/features/forms/FormMessage";
+import { settle } from "@/features/forms/unsaved";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
@@ -26,7 +27,9 @@ export function ProfileForm({ name, email, hasPhoto }: { name: string; email: st
   const { toast, notify } = useToast();
   useFocusResult(formRef, state);
   useEffect(() => {
-    if (state.status === "success") notify(t.saved);
+    if (state.status !== "success") return;
+    settle(formRef.current);
+    notify(t.saved);
   }, [state, notify, t.saved]);
 
   return (

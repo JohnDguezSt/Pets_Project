@@ -38,7 +38,7 @@ export function PasswordForm({
   useFocusResult(formRef, state);
 
   return (
-    <form ref={formRef} action={action} className={styles.form} noValidate>
+    <form ref={formRef} data-free="" action={action} className={styles.form} noValidate>
       {state.status === "error" ? <FormMessage state={state} /> : null}
       {/* Para que el gestor de contraseñas sepa de qué cuenta es la nueva. */}
       <input type="hidden" name="username" autoComplete="username" value={email ?? ""} />

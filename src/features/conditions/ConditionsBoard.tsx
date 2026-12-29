@@ -7,6 +7,8 @@ import { Button } from "@/design-system/primitives";
 import { conditionCare } from "@/domain/care/conditions";
 import { splitAlerts } from "@/domain/conditions/conditions";
 import { DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@/features/animals/DetailPage";
+import { PetPhoto } from "@/features/animals/PetPhoto";
+import { Sheet, sheetFace, SheetFoot } from "@/features/documents/Sheet";
 import { FormButton, FormLink } from "@/features/forms/FormShell";
 import { ArtDot } from "@/features/health/EntryRow";
 import { getMessages } from "@/i18n";
@@ -16,43 +18,20 @@ import styles from "./Conditions.module.css";
 import { conditionDetail, conditionIcons, groupConditions } from "./format";
 import { type ConditionPet, useConditionWindow } from "./useConditionWindow";
 
-/** Afecciones y antecedentes de una mascota (maqueta aprobada el 26 dic 2026). */
-export function ConditionsBoard({
-  pet,
-  conditions,
-  toAsk,
-  alerts,
-  declaredOn,
-}: {
+export type ConditionsData = {
   pet: ConditionPet;
   conditions: readonly Condition[];
-  /** Cuántas vacunas y revisiones hay para preguntar. */
-  toAsk: number;
   /** El texto libre de antes, mientras no se clasifique. */
   alerts: string | null;
   /** Cuándo dijo que no tiene ninguna, ya escrito. */
   declaredOn: string | null;
-}) {
-  const t = getMessages().conditions;
-  const { add, edit, classify, drop, run, pending, element } = useConditionWindow(pet);
-  const { current, allergies, past } = groupConditions(conditions);
-  const written = splitAlerts(alerts);
-  const empty = conditions.length === 0 && written.length === 0;
+};
 
-  const block = (key: "current" | "allergies" | "past", tone: BlockTone, items: readonly Condition[]) =>
-    items.length > 0 ? (
-      <Section key={key} id={key} tone={tone} title={t[key].title} text={t[key].text}>
-        <ul role="list" className={styles.list}>
-          {items.map((item) => (
-            <ViewTransition key={item.id} enter="rowIn" exit="rowOut" default="none">
-              <li>
-                <ConditionRow species={pet.speciesSlug} item={item} onEdit={() => edit(item)} />
-              </li>
-            </ViewTransition>
-          ))}
-        </ul>
-      </Section>
-    ) : null;
+/** Afecciones y antecedentes de una mascota (maqueta aprobada el 26 dic 2026). */
+export function ConditionsBoard({ toAsk, ...data }: ConditionsData & { /** Cuántas vacunas y revisiones hay para preguntar. */ toAsk: number }) {
+  const { pet } = data;
+  const t = getMessages().conditions;
+  const { add, content, element } = useConditions(data);
 
   return (
     <DetailPage
@@ -81,6 +60,67 @@ export function ConditionsBoard({
         </>
       }
     >
+      {content}
+      {element}
+    </DetailPage>
+  );
+}
+
+/** Lo mismo en una ventana, para no salir de lo que se está editando. Cada antecedente se guarda por su cuenta. */
+export function ConditionsWindow({ open, onClose, ...data }: ConditionsData & { open: boolean; onClose: () => void }) {
+  const { pet } = data;
+  const t = getMessages().conditions;
+  const { add, content, element, empty } = useConditions(data);
+  return (
+    <>
+      <Sheet
+        open={open}
+        wide
+        kicker={pet.name}
+        title={t.title}
+        lead={<PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={sheetFace} />}
+        onClose={onClose}
+      >
+        {content}
+        <SheetFoot>
+          {empty ? null : (
+            <Button variant="neutral" onClick={() => add("condition")}>
+              <Icon name="plus" />
+              {t.add}
+            </Button>
+          )}
+          <Button variant={empty ? "neutral" : "primary"} onClick={onClose}>{t.backToEdit}</Button>
+        </SheetFoot>
+      </Sheet>
+      {element}
+    </>
+  );
+}
+
+function useConditions({ pet, conditions, alerts, declaredOn }: ConditionsData) {
+  const t = getMessages().conditions;
+  const { add, edit, classify, drop, run, pending, element } = useConditionWindow(pet);
+  const { current, allergies, past } = groupConditions(conditions);
+  const written = splitAlerts(alerts);
+  const empty = conditions.length === 0 && written.length === 0;
+
+  const block = (key: "current" | "allergies" | "past", tone: BlockTone, items: readonly Condition[]) =>
+    items.length > 0 ? (
+      <Section key={key} id={key} tone={tone} title={t[key].title} text={t[key].text}>
+        <ul role="list" className={styles.list}>
+          {items.map((item) => (
+            <ViewTransition key={item.id} enter="rowIn" exit="rowOut" default="none">
+              <li>
+                <ConditionRow species={pet.speciesSlug} item={item} onEdit={() => edit(item)} />
+              </li>
+            </ViewTransition>
+          ))}
+        </ul>
+      </Section>
+    ) : null;
+
+  const content = (
+    <>
       {written.length > 0 ? (
         <Section id="written" tone="accent" title={t.written.title} text={t.written.text}>
           <ul role="list" className={styles.list}>
@@ -138,9 +178,9 @@ export function ConditionsBoard({
           </div>
         </Block>
       ) : null}
-      {element}
-    </DetailPage>
+    </>
   );
+  return { add, content, element, empty };
 }
 
 function Section({ id, tone, title, text, children }: { id: string; tone: BlockTone; title: string; text: string; children: ReactNode }) {

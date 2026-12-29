@@ -7,7 +7,7 @@ import { getMessages } from "@/i18n";
 export function SignOut({ block = false }: { block?: boolean }) {
   return (
     <form action={signOut}>
-      <Button type="submit" variant="neutral" block={block}>
+      <Button type="submit" data-leaves="" variant="neutral" block={block}>
         <Icon name="logOut" />
         {getMessages().account.signOut}
       </Button>

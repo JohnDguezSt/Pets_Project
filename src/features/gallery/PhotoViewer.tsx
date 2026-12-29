@@ -6,6 +6,7 @@ import { Button, DatePicker } from "@/design-system/primitives";
 import { isStill } from "@/design-system/still";
 import { changePhotoDate, deleteGalleryPhoto, savePhoto } from "@/features/animals/photo-actions";
 import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
+import { hasUnsaved, leaveSafely } from "@/features/forms/unsaved";
 import { getMessages } from "@/i18n";
 import type { PhotoView } from "./gallery-context";
 import type { PickTarget } from "./PhotoPicker";
@@ -189,6 +190,10 @@ export function PhotoViewer({
     setPanel(null);
     setError(false);
   };
+  const dismissPanel = () => {
+    const dialog = panelRef.current;
+    if (dialog) leaveSafely(dialog, () => dialog.close());
+  };
   const confirmDelete = () => {
     if (!photo) return;
     // La siguiente; si era la última, la anterior.
@@ -309,12 +314,15 @@ export function PhotoViewer({
         data-panel={lastPanel}
         aria-labelledby={`${uid}title`}
         onCancel={(event) => {
-          if (saving) event.preventDefault();
+          if (event.target !== event.currentTarget) return;
+          if (!saving && !hasUnsaved(event.currentTarget)) return;
+          event.preventDefault();
+          if (!saving) dismissPanel();
         }}
         onClose={closePanel}
         // Tocar fuera la cierra.
         onClick={(event) => {
-          if (event.target === event.currentTarget && !saving) panelRef.current?.close();
+          if (event.target === event.currentTarget && !saving) dismissPanel();
         }}
       >
         <div key={lastPanel} className={styles.panelContent}>
@@ -411,7 +419,9 @@ export function PhotoViewer({
             </>
           ) : (
             <>
-              <p className={styles.detail}>{t.dateText}</p>
+              <p data-draft={date ?? ""} className={styles.detail}>
+                {t.dateText}
+              </p>
               <label htmlFor={`${uid}date`} className="visuallyHidden">
                 {t.dateField}
               </label>
@@ -427,7 +437,7 @@ export function PhotoViewer({
             </>
           )}
           {lastPanel === "options" ? null : (
-            <Button block variant="ghost" disabled={saving} onClick={() => panelRef.current?.close()}>
+            <Button block variant="ghost" disabled={saving} onClick={dismissPanel}>
               {getMessages().ui.cancel}
             </Button>
           )}

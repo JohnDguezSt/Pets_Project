@@ -22,7 +22,7 @@ export function SignInForm({ extra }: { extra?: ReactNode }) {
   useFocusResult(formRef, state);
 
   return (
-    <form ref={formRef} action={action} noValidate>
+    <form ref={formRef} data-free="" action={action} noValidate>
       <Stack gap="md">
         <FormMessage state={state} />
         {extra}

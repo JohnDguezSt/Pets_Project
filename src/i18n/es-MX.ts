@@ -33,6 +33,12 @@ export const esMX = {
     loadingProfile: "Cargando el perfil",
     loadingForm: "Cargando el formulario",
     cancel: "Cancelar",
+    unsaved: {
+      title: "¿Salir sin guardar?",
+      text: "Lo que cambiaste todavía no se guarda. Si sales ahora, se pierde.",
+      stay: "Seguir editando",
+      leave: "Salir sin guardar",
+    },
     /** Calendario propio (maqueta, sección 13). */
     datePicker: {
       placeholder: "Elige una fecha",
@@ -1852,6 +1858,7 @@ export const esMX = {
     healthOf: (name: string) => `Salud de ${name}`,
     about: "Lo que anotas aquí ajusta las revisiones que te sugerimos y sale en su ficha. La app no diagnostica.",
     backToPet: (name: string) => `Volver al perfil de ${name}`,
+    backToEdit: "Seguir editando",
     add: "Agregar",
     toAsk: (count: number) => `Ver ${count} para preguntar`,
     edit: (name: string) => `Editar ${name}`,

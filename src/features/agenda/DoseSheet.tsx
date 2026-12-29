@@ -203,7 +203,7 @@ export function DoseSheet({
                 {t.skip}
               </Button>
             ) : (
-              <Button variant="ghost" disabled={pending} onClick={onClose}>
+              <Button variant="ghost" data-leaves="" disabled={pending} onClick={onClose}>
                 {kind === "already" ? t.already.keep : getMessages().ui.cancel}
               </Button>
             )}
