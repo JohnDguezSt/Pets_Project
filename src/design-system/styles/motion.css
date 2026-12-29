@@ -1,7 +1,7 @@
 /*
  * Entrada y salida de todo (regla de Johnatan, 2026-12-18; maqueta, sección 15).
- * Tiempos y distancias: tokens --motion-* (semantic.css). Con «reducir
- * movimiento» las distancias valen 0 y solo quedan los fundidos.
+ * Tiempos y distancias: tokens --motion-* (semantic.css). Sin
+ * animaciones (`data-motion="off"`) no duran nada.
  */
 @layer base {
   @keyframes motion-fade-in {
@@ -70,7 +70,7 @@
   }
 
   /* Al volver con el navegador (BackMotion): aparece sin moverse, para que sus barras fijas no salten. */
-  [data-back] > main {
+  [data-back] > :is(main, [data-screen]) {
     animation: motion-fade-in var(--motion-screen-in) var(--easing-standard) backwards;
   }
 
@@ -119,6 +119,13 @@
   /* Esqueleto → datos: el esqueleto se desvanece mientras los datos aparecen. */
   ::view-transition-old(.skeletonOut) {
     animation: motion-fade-out var(--motion-screen-out) var(--easing-exit) both;
+  }
+
+  /* Lo que el navegador anima por su cuenta también se queda quieto. */
+  :root[data-motion="off"]::view-transition-group(*),
+  :root[data-motion="off"]::view-transition-old(*),
+  :root[data-motion="off"]::view-transition-new(*) {
+    animation: none;
   }
 
   /*

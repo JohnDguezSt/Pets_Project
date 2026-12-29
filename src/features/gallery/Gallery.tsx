@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Icon } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
+import { isStill } from "@/design-system/still";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { chooseMainPhoto } from "@/features/animals/photo-actions";
 import { getMessages } from "@/i18n";
@@ -80,7 +81,7 @@ export function GalleryProvider({
 
   const scrollTo = (index: number, smooth: boolean) => {
     const element = track.current;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = isStill();
     element?.scrollTo({ left: index * element.clientWidth, behavior: smooth && !calm ? "smooth" : "instant" });
   };
 

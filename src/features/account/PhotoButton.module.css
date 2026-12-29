@@ -1,0 +1,23 @@
+@layer components {
+  .camera {
+    --icon-size: 1.25rem;
+
+    position: absolute;
+    inset-block-end: -0.25rem;
+    inset-inline-end: -0.375rem;
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-target-touch);
+    block-size: var(--size-target-touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-menu-bg);
+    color: var(--color-ink-0);
+    cursor: pointer;
+  }
+
+  .camera:disabled {
+    cursor: progress;
+  }
+}

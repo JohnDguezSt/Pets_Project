@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button, DatePicker } from "@/design-system/primitives";
+import { isStill } from "@/design-system/still";
 import { changePhotoDate, deleteGalleryPhoto, savePhoto } from "@/features/animals/photo-actions";
 import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { getMessages } from "@/i18n";
@@ -107,7 +108,7 @@ export function PhotoViewer({
 
   const goTo = (target: number, smooth: boolean) => {
     const track = trackRef.current;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = isStill();
     track?.scrollTo({ left: target * track.clientWidth, behavior: smooth && !calm ? "smooth" : "instant" });
   };
 

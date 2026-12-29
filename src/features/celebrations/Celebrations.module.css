@@ -341,10 +341,8 @@
     }
   }
 
-  /* Menos movimiento: solo fundidos, sin destello blanco. */
-  @media (prefers-reduced-motion: reduce) {
-    .flash {
-      display: none;
-    }
+  /* Sin animaciones: sin destello blanco. */
+  :root[data-motion="off"] .flash {
+    display: none;
   }
 }

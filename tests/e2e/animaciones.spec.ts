@@ -23,7 +23,7 @@ async function anotar(page: Page) {
       for (const animation of document.getAnimations()) {
         const { effect } = animation;
         if (!(effect instanceof KeyframeEffect) || !("animationName" in animation)) continue;
-        const where = effect.pseudoElement?.startsWith("::view-transition") ? "cambio" : effect.target?.matches("main, [inert]") ? "volver" : null;
+        const where = effect.pseudoElement?.startsWith("::view-transition") ? "cambio" : effect.target?.matches("main, [data-screen], [inert]") ? "volver" : null;
         if (where) seen.add(`${where} ${animation.animationName}`);
       }
       requestAnimationFrame(look);
@@ -62,4 +62,22 @@ test("con sesión, las pantallas salen y entran animadas, también al volver", a
   await expect.poll(vistas).toEqual(expect.arrayContaining(["volver motion-fade-out", "volver motion-fade-in"]));
   await expect(visibles(page)).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1, name: "Hola" })).toBeVisible();
+});
+
+test("Cuenta: solo cambia la sección, con entrada y salida, también al volver", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("animaciones-cuenta"));
+  await page.goto("/cuenta/perfil");
+  await expect(page.getByRole("button", { name: "Guardar cambios" })).toBeVisible();
+  const nombre = await page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true }).elementHandle();
+  const vistas = await anotar(page);
+
+  await page.getByRole("navigation", { name: "Secciones de tu cuenta" }).getByRole("link", { name: "Avisos" }).click();
+  await expect(page).toHaveURL(/\/cuenta\/avisos$/);
+  await expect.poll(vistas).toEqual(expect.arrayContaining(["cambio motion-fade-out", "cambio motion-rise-in"]));
+  expect(await nombre!.isVisible()).toBe(true);
+
+  await page.goBack();
+  await expect.poll(vistas).toEqual(expect.arrayContaining(["volver motion-fade-out", "volver motion-fade-in"]));
+  await expect(page.getByRole("button", { name: "Guardar cambios" }).filter({ visible: true })).toHaveCount(1);
+  expect(await nombre!.isVisible()).toBe(true);
 });

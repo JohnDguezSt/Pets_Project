@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
 import { Button, DatePicker, RadioGroup } from "@/design-system/primitives";
+import { isStill } from "@/design-system/still";
 import type { VaccinePart } from "@/domain/vaccines/schedule";
 import { suggestNextVaccine } from "@/domain/vaccines/suggest";
 import { SubmitButton } from "@/features/forms/SubmitButton";
@@ -72,7 +73,7 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
   useEffect(() => {
     if (shownFor.current === applied) return;
     shownFor.current = applied;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = isStill();
     card.current?.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   }, [applied]);
 

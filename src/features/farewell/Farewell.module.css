@@ -151,8 +151,8 @@
     text-align: center;
   }
 
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .option:hover {
+  @media (hover: hover) {
+    :root:not([data-motion="off"]) .option:hover {
       translate: 0 calc(-1 * var(--space-1));
     }
   }

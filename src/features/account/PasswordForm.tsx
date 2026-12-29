@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { ToastArea, useToast } from "@/design-system/patterns";
+import { useActionState, useRef } from "react";
 import { PasswordField } from "@/features/auth/Fields";
 import { PasswordPair } from "@/features/auth/PasswordPair";
 import { FormMessage } from "@/features/forms/FormMessage";
@@ -14,34 +13,40 @@ import type { PasswordFormState } from "./form-state";
 
 const idle: PasswordFormState = { status: "idle" };
 
-export function PasswordForm({ email }: { email: string | null }) {
+export function PasswordForm({
+  email,
+  onDone,
+  onPending,
+}: {
+  email: string | null;
+  /** Ya cambió: el mensaje para la persona. */
+  onDone: (message: string) => void;
+  onPending?: (pending: boolean) => void;
+}) {
   const t = getMessages().account.security;
-  const [state, action] = useActionState(changePassword, idle);
+  const [state, action] = useActionState(async (previous: PasswordFormState, formData: FormData) => {
+    onPending?.(true);
+    try {
+      const next = await changePassword(previous, formData);
+      if (next.status === "success") onDone(next.message ?? t.changed);
+      return next;
+    } finally {
+      onPending?.(false);
+    }
+  }, idle);
   const formRef = useRef<HTMLFormElement>(null);
-  const { toast, notify } = useToast();
   useFocusResult(formRef, state);
-  useEffect(() => {
-    if (state.status === "success") notify(state.message);
-  }, [state, notify]);
 
   return (
     <form ref={formRef} action={action} className={styles.form} noValidate>
       {state.status === "error" ? <FormMessage state={state} /> : null}
       {/* Para que el gestor de contraseñas sepa de qué cuenta es la nueva. */}
       <input type="hidden" name="username" autoComplete="username" value={email ?? ""} />
-      <div className={styles.fields}>
-        <div className={styles.whole}>
-          <PasswordField kind="current" name="current" label={t.current} error={state.fieldErrors?.current} />
-        </div>
-        <PasswordPair label={getMessages().auth.fields.newPassword} errors={state.fieldErrors} />
-      </div>
-      <p className={styles.muted}>{t.note}</p>
+      <PasswordField kind="current" name="current" label={t.current} error={state.fieldErrors?.current} />
+      <PasswordPair label={getMessages().auth.fields.newPassword} errors={state.fieldErrors} />
       <div className={styles.actions}>
-        <SubmitButton pendingLabel={t.submitting}>
-          {t.submit}
-        </SubmitButton>
+        <SubmitButton pendingLabel={t.submitting}>{t.submit}</SubmitButton>
       </div>
-      <ToastArea toast={toast} />
     </form>
   );
 }
