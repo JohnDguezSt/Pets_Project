@@ -39,7 +39,7 @@ export default function DiaryPage(props: PageProps<"/mis-mascotas/[id]/diario">)
       tabBar
       backdrop={
         <>
-          <HomeSky />
+          <HomeSky place="diary" />
           <SkyClock />
         </>
       }
