@@ -9,7 +9,8 @@ import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { livedText } from "@/features/farewell/lived";
 import { Memories } from "@/features/farewell/Memories";
 import type { Adopted, Remembered } from "@/features/farewell/past";
-import { MemoriesBand } from "@/features/farewell/Shelf";
+import { MemoriesHead } from "@/features/farewell/Shelf";
+import { MemoriesSky } from "@/features/farewell/MemoriesSky";
 import styles from "@/features/farewell/Shelf.module.css";
 import { themOf } from "@/features/farewell/them";
 import { formatRecordDate } from "@/features/health/format";
@@ -30,11 +31,11 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
  */
 export default function MemoriesPage(props: PageProps<"/mis-mascotas/anteriores">) {
   return (
-    <AppShell current="pets" tabBar calm>
+    <AppShell current="pets" tabBar calm backdrop={<MemoriesSky />}>
       <Suspense
         fallback={
-          <div className={styles.page}>
-            <MemoriesBand />
+          <div className={styles.page} data-sky="night">
+            <MemoriesHead />
             <Loading label={getMessages().ui.loadingPets}>
               <Skeleton className={styles.loading} />
             </Loading>
@@ -62,6 +63,7 @@ const toRemembered = (animal: PastAnimal, now: Date): Remembered => ({
   lived: livedText(animal),
   words: animal.farewellWords,
   candles: animal.candles && { count: animal.candles.count, lit: candlesLit(animal.candles.litAt, now) },
+  flowers: animal.flowers,
 });
 
 function toAdopted(animal: PastAnimal, timeZone: string): Adopted {
@@ -85,7 +87,7 @@ async function MyMemories({ searchParams }: PageProps<"/mis-mascotas/anteriores"
   const justAdopted = adopted.find((animal) => animal.id === query.adoptada);
   const toWall = adopted.length > 0 && (justAdopted !== undefined || query.ver === "adoptados" || deceased.length === 0);
   return (
-    <div className={`${styles.page} enterCalm`}>
+    <div className="enterCalm">
       <ArrivalToast message={justAdopted ? texts.adoptedNotice(justAdopted.name) : null} param="adoptada" value={query.adoptada} />
       <Memories
         // Next conserva esta pantalla: al llegar de nuevo manda el espacio que pide la dirección.

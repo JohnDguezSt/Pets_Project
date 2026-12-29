@@ -58,7 +58,7 @@ const stars = [
  * con estrellas) y nubes que cruzan muy despacio de orilla a orilla. `at` fija la hora en el catálogo.
  * En el perfil (`place`) solo sale en tableta y computadora; en los formularios la luz va detrás del personaje.
  */
-export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "form" }) {
+export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "form" | "outside" | "memories" }) {
   const id = useId();
   return (
     <div className={styles.sky} data-sky={at} data-place={place} aria-hidden="true">

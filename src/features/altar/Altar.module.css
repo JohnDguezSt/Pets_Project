@@ -230,6 +230,11 @@
     text-align: center;
   }
 
+  .lit[data-light] {
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
+  }
+
   .white.white,
   .outline.outline {
     min-block-size: 2.875rem;

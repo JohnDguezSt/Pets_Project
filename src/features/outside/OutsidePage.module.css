@@ -1,118 +1,85 @@
 @layer components {
-  .page {
-    --art-width: clamp(8.125rem, 42vw, 11.875rem);
-    --art-depth: 8rem;
-
+  .outside {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
     min-block-size: 100dvh;
-    padding: var(--space-4) var(--space-4) var(--space-5);
     overflow-x: clip;
     isolation: isolate;
+
+    --color-panel-text: var(--color-text-primary);
+    --color-panel-inverse-text: var(--color-surface-card);
   }
 
-  .page[data-kind="welcome"],
+  /* Hasta dónde baja la colina en celular (HomeSky): que los personajes queden sobre ella. */
+  .outside[data-kind="welcome"] {
+    --phone-wave: 33rem;
+    --tablet-wave: 42rem;
+  }
+
+  .page {
+    --cast: 360 / 118;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) var(--space-5);
+    align-content: start;
+    max-inline-size: 36rem;
+    margin-inline: auto;
+    padding: var(--space-4) var(--space-4) var(--space-8);
+  }
+
+  .page[data-kind="welcome"] {
+    --cast: 360 / 176;
+  }
+
   .page[data-kind="notice"] {
-    --art-width: clamp(10rem, calc(100vw - 9.375rem), 18.75rem);
-    --art-depth: clamp(12.5rem, 58vw, 16.875rem);
+    --cast: 360 / 190;
   }
 
-  /* ---------- El panel ---------- */
-  .hero {
-    --carve-fill: var(--color-panel-bg);
-    --carve-radius: 3.25rem;
-    --carve-gap: 0.625rem;
-    --carve-soft: 1.625rem;
-    --focus-ring-color: var(--color-panel-text);
+  /* ---------- Sobre el cielo ---------- */
+  .head {
+    --focus-ring-color: var(--color-sky-text);
 
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: var(--space-4);
-    align-items: flex-start;
-    padding: 1.625rem var(--space-6) 1.75rem;
-    color: var(--color-panel-text);
-  }
-
-  .page:not([data-kind="entry"]) .hero {
-    flex: 1 0 auto;
-  }
-
-  .page[data-kind="entry"] .hero {
-    gap: var(--space-2-5);
-  }
-
-  .art {
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    inline-size: var(--art-width);
-    block-size: calc(var(--art-depth) - var(--carve-gap));
-  }
-
-  .icons {
-    --icon-size: min(calc(var(--art-width) * 0.3), calc(var(--art-depth) * 0.4));
-
-    display: flex;
-    gap: 4%;
-    align-items: flex-end;
-    justify-content: center;
-  }
-
-  .icons > :nth-child(2) {
-    --icon-size: min(calc(var(--art-width) * 0.22), calc(var(--art-depth) * 0.3));
-  }
-
-  .icons > :nth-child(3) {
-    --icon-size: min(calc(var(--art-width) * 0.17), calc(var(--art-depth) * 0.24));
+    justify-items: start;
+    padding-inline: var(--space-1);
+    color: var(--color-sky-text);
   }
 
   .brand {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1-5);
+    gap: var(--space-2-5);
     align-items: center;
-    border-radius: var(--radius-5);
+    border-radius: var(--radius-pill);
     color: inherit;
     font-family: var(--font-display);
-    font-size: var(--font-size-21);
+    font-size: var(--font-size-20);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
     text-decoration: none;
   }
 
-  .page:not([data-kind="entry"]) .brand {
-    margin-block-end: clamp(6.25rem, 34vw, 9.375rem);
-  }
-
-  .logo {
-    --icon-size: 2.25rem;
-
-    display: grid;
-    place-items: center;
-    inline-size: 4.125rem;
-    block-size: 4.125rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-menu-bg);
-    color: var(--color-highlight);
-  }
-
+  .logo,
   .back {
     display: grid;
+    flex: none;
     place-items: center;
     inline-size: var(--size-11);
     block-size: var(--size-11);
     border-radius: var(--radius-pill);
-    margin-block-end: 4.375rem;
-    background-color: var(--color-panel-text);
-    color: var(--color-panel-inverse-text);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .words {
+    display: grid;
+    gap: var(--space-1-5);
   }
 
   .title {
-    max-inline-size: 100%;
-    font-size: clamp(2.125rem, 10vw, 2.75rem);
+    font-size: var(--font-size-32);
     font-weight: var(--font-weight-bold);
-    line-height: 1.04;
+    line-height: var(--line-height-110);
+    letter-spacing: -0.02em;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
@@ -121,35 +88,54 @@
     outline: none;
   }
 
-  .page[data-kind="entry"] .title {
-    font-size: var(--font-size-32);
+  .page[data-kind="welcome"] .title {
+    font-size: clamp(2.125rem, 9.6vw, 2.75rem);
+    line-height: 1.04;
   }
 
   .text {
-    max-inline-size: 38ch;
-    font-size: var(--font-size-18);
+    max-inline-size: 34ch;
+    font-size: var(--font-size-16);
     font-weight: var(--font-weight-semibold);
   }
 
-  .page[data-kind="entry"] .text {
-    font-size: var(--font-size-16);
+  /* ---------- Los personajes, asomados a la tarjeta ---------- */
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .cast {
+    position: relative;
+    z-index: var(--layer-sticky);
+    aspect-ratio: var(--cast);
+    pointer-events: none;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: 1.375rem var(--space-5) var(--space-5);
+    border-radius: var(--radius-next);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
   }
 
   .actions {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: var(--space-2);
-    inline-size: 100%;
   }
 
   .actions > * {
-    flex: 1 1 100%;
     min-block-size: 3.375rem;
-    padding-inline: 1.625rem;
     font-size: var(--font-size-17);
   }
 
   .note {
+    text-align: center;
     font-weight: var(--font-weight-semibold);
   }
 
@@ -179,110 +165,78 @@
 
   @media (width >= 43.75rem) {
     .page {
-      --art-width: 40vw;
-      --art-depth: 13.75rem;
+      --cast: 560 / 190;
 
       gap: var(--space-5);
-      padding: var(--space-6);
+      padding: var(--space-8) var(--space-6);
     }
 
-    .page[data-kind="welcome"] {
-      --art-width: 42vw;
-      --art-depth: 20.625rem;
-    }
-
-    .page[data-kind="notice"] {
-      --art-width: 42vw;
-      --art-depth: 18.75rem;
-    }
-
-    .hero {
-      --carve-radius: 4.5rem;
-      --carve-gap: 0.875rem;
-      --carve-soft: 2.125rem;
-
-      gap: var(--space-5);
-      padding: var(--space-10) 2.75rem 2.75rem;
-    }
-
-    .page:not([data-kind="entry"]) .hero {
-      min-block-size: clamp(35rem, 52vw, 43.75rem);
-    }
-
-    .page[data-kind="entry"] .hero {
-      min-block-size: 22rem;
-    }
-
-    .page[data-kind="entry"] .hero > :is(.title, .text) {
-      max-inline-size: calc(100% - 40vw);
+    .page:is([data-kind="welcome"], [data-kind="notice"]) {
+      --cast: 560 / 250;
     }
 
     .back {
       display: none;
     }
 
-    .brand {
-      align-items: flex-start;
-    }
-
-    .page .hero .brand {
-      margin-block-end: auto;
-    }
-
-    .title {
-      max-inline-size: 11ch;
-      font-size: clamp(3rem, 6.2vw, 5.25rem);
-    }
-
-    .page[data-kind="entry"] .title {
-      font-size: var(--font-size-42);
+    .title,
+    .page[data-kind="welcome"] .title {
+      font-size: 3rem;
+      line-height: 1.04;
     }
 
     .text {
-      max-inline-size: 32ch;
-      font-size: var(--font-size-20);
+      font-size: var(--font-size-18);
     }
 
-    .page[data-kind="notice"] .text {
-      max-inline-size: 26ch;
-    }
-
-    .actions > * {
-      flex: 0 0 auto;
+    .card {
+      padding: var(--space-8);
     }
   }
 
+  /* Computadora: el título a un lado, a la altura del cielo. */
   @media (width >= 64rem) {
-    .page[data-kind="welcome"],
+    .page {
+      --cast: 520 / 186;
+
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 32.5rem);
+      gap: var(--space-8) var(--space-12);
+      max-inline-size: calc(var(--size-page) - 10rem);
+      padding: var(--space-8) var(--space-10) var(--space-10);
+    }
+
+    .page[data-kind="welcome"] {
+      --cast: 640 / 260;
+
+      grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+    }
+
     .page[data-kind="notice"] {
-      --art-depth: min(40vw, 37.5rem);
+      --cast: 520 / 240;
     }
 
-    .page[data-kind="notice"] .text {
-      max-inline-size: 32ch;
+    .head {
+      grid-template-rows: auto 1fr;
     }
 
-    .page[data-kind="entry"] {
-      --art-width: 32vw;
-      --art-depth: min(36vw, 26.25rem);
-
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      align-items: stretch;
+    .words {
+      gap: var(--space-4);
+      align-content: start;
+      padding-block-start: clamp(2rem, 11vh, 8rem);
     }
 
-    .page[data-kind="entry"] .title {
-      max-inline-size: 10ch;
-      font-size: clamp(2.75rem, 4.6vw, 4.25rem);
+    .title,
+    .page[data-kind="welcome"] .title {
+      max-inline-size: 12ch;
+      font-size: clamp(3.25rem, 5vw, 4.5rem);
     }
 
-    .page[data-kind="entry"] .hero > .title {
-      max-inline-size: 10ch;
+    .text {
+      font-size: var(--font-size-20);
     }
 
-    .page[data-kind="entry"] .hero > .text {
-      max-inline-size: 34ch;
-      font-size: var(--font-size-19);
+    .desk {
+      padding-block-start: clamp(1rem, 7vh, 5rem);
     }
   }
 }

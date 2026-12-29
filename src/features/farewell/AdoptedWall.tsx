@@ -36,12 +36,12 @@ export function HungPhotos({ pets, label, small = false }: { pets: readonly Adop
           </li>
         ))}
       </ul>
-      <Sheet open={open} wide tone="adopted" icon="heartHouse" title={chosen?.name ?? ""} onClose={() => setOpen(false)}>
+      <Sheet open={open} wide icon="heartHouse" title={chosen?.name ?? ""} onClose={() => setOpen(false)}>
         {chosen ? (
           <>
             <div className={sheetColumns}>
               <Polaroid pet={chosen} />
-              <Block tone="adopted">
+              <Block tone="tint">
                 {chosen.sinceDay ? <p className={styles.toldTitle}>{t.adoptedOn(chosen.them, chosen.sinceDay)}</p> : null}
                 <Points items={t.copyPoints} icons={["bookOpen", "eye", "undo"]} />
               </Block>
@@ -72,10 +72,10 @@ export function OneAdopted({ pet }: { pet: Adopted }) {
         {pet.sinceDay ? <p className={styles.storySince}>{t.newHomeSince(pet.sinceDay)}</p> : null}
         <p>{t.yourCopy(pet.them)}</p>
         <div className={styles.actions}>
-          <ButtonLink href={`/mis-mascotas/${pet.id}`} className={styles.white}>
+          <ButtonLink href={`/mis-mascotas/${pet.id}`} variant="neutral">
             {t.seeRecord}
           </ButtonLink>
-          <RestoreButton animalId={pet.id} name={pet.name} className={styles.outline} />
+          <RestoreButton animalId={pet.id} name={pet.name} variant="ghost" />
         </div>
       </div>
     </section>
@@ -101,7 +101,7 @@ export function NoAdopted() {
         <h2 className={styles.emptyTitle}>{t.noAdoptedTitle}</h2>
         <p>{t.noAdoptedText}</p>
         <div className={styles.actions}>
-          <ButtonLink href="/mis-mascotas" className={styles.white}>
+          <ButtonLink href="/mis-mascotas">
             {t.noAdoptedAction}
           </ButtonLink>
         </div>
@@ -109,6 +109,3 @@ export function NoAdopted() {
     </div>
   );
 }
-
-/** El zócalo de la pared. */
-export const Skirting = () => <span className={styles.skirting} aria-hidden="true" />;

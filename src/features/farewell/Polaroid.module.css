@@ -9,7 +9,7 @@
     margin-inline: auto;
     padding: var(--space-3-5) var(--space-3-5) 1.375rem;
     border-radius: var(--round, 2.875rem);
-    background-color: var(--color-surface-card);
+    background-color: var(--paper, var(--color-surface-card));
     color: var(--color-text-primary);
     text-align: start;
   }
@@ -22,7 +22,7 @@
     overflow: hidden;
     aspect-ratio: 1;
     border-radius: calc(var(--round, 2.875rem) - 0.75rem);
-    background-color: var(--color-highlight-soft);
+    background-color: var(--color-hill-soft);
   }
 
   .photo > img {

@@ -418,4 +418,73 @@
       --light-y: 6%;
     }
   }
+
+  /* ---------- Sin sesión: el paisaje es más alto y el título puede ser largo ---------- */
+  .sky[data-place="outside"] {
+    --wave-height: var(--phone-wave, 27rem);
+    --air-height: calc(0.8 * var(--wave-height));
+    --hello-end: 0.9;
+    --hello-top: 5rem;
+    --hello-bottom: 15rem;
+  }
+
+  .sky[data-place="outside"] .light {
+    --light-x: 0.8;
+    --light-y: 7%;
+  }
+
+  /* En angosto el título va de lado a lado: las aves pasarían detrás. */
+  @media (width < 64rem) {
+    .sky[data-place="outside"] .birds {
+      display: none;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="outside"] {
+      --wave-height: var(--tablet-wave, 36rem);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="outside"] {
+      --wave-height: min(48rem, 92vh);
+      --air-height: min(36rem, 69vh);
+      --hello-end: 0.52;
+      --hello-bottom: 28rem;
+    }
+
+    .sky[data-place="outside"] .light {
+      --light-x: 0.48;
+      --light-y: 12%;
+    }
+  }
+
+  /* ---------- Recuerdos: el paisaje llega hasta donde se apoyan los marcos ---------- */
+  .sky[data-place="memories"] {
+    --wave-height: var(--phone-wave, 32rem);
+    --air-height: calc(0.8 * var(--wave-height));
+    --hello-end: 1;
+    --hello-top: 4.5rem;
+    --hello-bottom: 13rem;
+  }
+
+  .sky[data-place="memories"] .light {
+    --light-x: 0.5;
+    --light-y: 6%;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="memories"] {
+      --wave-height: 38rem;
+      --air-height: 29rem;
+      --hello-end: 0.55;
+      --hello-top: 1rem;
+      --hello-bottom: 12rem;
+    }
+
+    .sky[data-place="memories"] .light {
+      --light-x: 0.6;
+    }
+  }
 }

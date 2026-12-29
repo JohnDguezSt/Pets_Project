@@ -1,4 +1,5 @@
 import type { IconName } from "@/design-system/icons";
+import type { Flower } from "@/domain/animals/altar";
 import type { Them } from "./them";
 
 /** Cuántos caben en una sola repisa grande, con sus palabras. */
@@ -25,6 +26,8 @@ export type Remembered = {
   words: string | null;
   /** Solo si se le puso un altar con velas (es opcional). */
   candles: { count: number; lit: boolean } | null;
+  /** Las flores que eligió para su altar. */
+  flowers: Flower | null;
 };
 
 /** Quien fue adoptado. */

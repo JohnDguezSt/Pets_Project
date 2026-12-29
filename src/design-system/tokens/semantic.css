@@ -84,6 +84,7 @@
     --coat-rojo: #c8503f;
     --coat-verde: #6fa562;
     --coat-azul: #5f93c4;
+    --color-press-edge: color-mix(in oklab, var(--color-hill) 80%, var(--color-menu-bg)); /* orilla de los botones con volumen */
     --color-placeholder-line: var(--color-ink-400); /* contorno del lugar de una ilustración 3D */
     --color-nav-text: var(--color-ink-300);
     --gradient-photo-label: linear-gradient(
@@ -450,6 +451,13 @@
     --motion-scale-from: 0.96;
     --motion-press-scale: 0.97;
 
+    /* Botones con volumen (solo los de icono 3D): se hunden y se aplastan */
+    --motion-release: var(--duration-300);
+    --motion-press-drop: calc(var(--size-press-depth) - 0.0625rem);
+    --motion-squash: 1.015, 0.95;
+    --motion-squash-art: 1.05, 0.92;
+    --size-press-depth: 0.4375rem;
+
     /* Capas (z-index con nombre; prohibidos los números sueltos) */
     --layer-behind: -1; /* fondo propio de un bloque con `isolation: isolate` */
     --layer-base: 0;
@@ -601,6 +609,9 @@
       --motion-sheet-from: 0;
       --motion-scale-from: 1;
       --motion-press-scale: 1;
+      --motion-press-drop: 0;
+      --motion-squash: 1;
+      --motion-squash-art: 1;
       --motion-pop-from: 1;
       --motion-party-leave: 1;
     }
