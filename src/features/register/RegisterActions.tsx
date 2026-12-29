@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { Sheet, SheetBack } from "@/features/documents/Sheet";
+import { CareArt, hasCareArt } from "@/features/health/CareArt";
 import type { RegisterAnimal } from "@/features/health/RegisterMenu";
 import { openHere } from "@/features/health/RegisterWindow";
 import { registerOptions } from "@/features/health/register-options";
@@ -38,7 +39,7 @@ function Face({ action, label }: { action: Action; label: string }) {
   return (
     <span className={styles.face}>
       <span className={styles.art} aria-hidden="true">
-        <Icon name={action.icon} />
+        {hasCareArt(action.kind) ? <CareArt kind={action.kind} /> : <Icon name={action.icon} />}
       </span>
       {label}
     </span>
@@ -143,7 +144,7 @@ function usePetPicker(animals: readonly RegisterAnimal[]) {
   };
 }
 
-/** «Registro rápido» de Inicio: tarjetas chicas con el lugar de su icono 3D y su etiqueta. */
+/** «Registro rápido» de Inicio: tarjetas chicas con su icono 3D y su etiqueta. */
 export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }) {
   const t = getMessages().home.quickActions;
   const { onPick, sheet } = usePetPicker(animals);

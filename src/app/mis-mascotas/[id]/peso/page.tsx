@@ -11,6 +11,7 @@ import { documentView, placeholderTitles } from "@/features/documents/views";
 import { FormLink } from "@/features/forms/FormShell";
 import { recordWeightHere } from "@/features/health/actions";
 import { formatAxisMonth, formatRecordDate, formatWeight, gramsTo, weightChange } from "@/features/health/format";
+import { CareSpot } from "@/features/health/CareArt";
 import { HealthForm } from "@/features/health/HealthForm";
 import { recordHref } from "@/features/health/HealthParts";
 import { recordViews } from "@/features/health/record-view";
@@ -85,9 +86,12 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
               {t.weightPage.on(formatRecordDate(last.occurredOn, last.precision, "short"))}
             </BigNumber>
           ) : (
-            <div>
-              <p className={detailTitle}>{t.weightPage.empty}</p>
-              <p className={detailText}>{t.weightPage.emptyText}</p>
+            <div className={styles.empty}>
+              <CareSpot kind="weight" />
+              <div>
+                <p className={detailTitle}>{t.weightPage.empty}</p>
+                <p className={detailText}>{t.weightPage.emptyText}</p>
+              </div>
             </div>
           )}
           {change && previous ? (
