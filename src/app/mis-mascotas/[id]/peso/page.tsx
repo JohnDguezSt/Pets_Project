@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, Block } from "@/design-system/patterns";
+import { Block } from "@/design-system/patterns";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { BigNumber, DetailLoading, DetailPage, detailHead, detailKicker, detailPair, detailText, detailTitle } from "@/features/animals/DetailPage";
 import { documentView, placeholderTitles } from "@/features/documents/views";
 import { FormLink } from "@/features/forms/FormShell";
@@ -108,14 +109,6 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
           ) : null}
         </>
       }
-      message={
-        query.aviso === "peso" ? (
-          // Con otro peso vuelve a entrar, y a anunciarse.
-          <Alert key={weights.length} tone="success" announce="polite">
-            {t.saved.weight}
-          </Alert>
-        ) : null
-      }
     >
       {points.length > 1 ? (
         <Block>
@@ -200,6 +193,7 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
           </Block>
         ) : null}
       </div>
+      <ArrivalToast message={query.aviso === "peso" ? t.saved.weight : null} value={query.aviso} />
     </DetailPage>
   );
 }

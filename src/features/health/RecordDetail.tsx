@@ -17,7 +17,6 @@ export function RecordDetail({
   animalId,
   petName,
   record,
-  notice,
   documents,
   freshDocument,
   onAttach,
@@ -28,7 +27,6 @@ export function RecordDetail({
   animalId: string;
   petName: string;
   record: RecordView;
-  notice?: string;
   /** Puede verlos solo su tutor; adjuntar, quien conserva la ficha. */
   documents: "none" | "read" | "add";
   freshDocument?: string;
@@ -74,11 +72,6 @@ export function RecordDetail({
   );
   return (
     <>
-      {notice && !voided ? (
-        <Alert tone="success" announce="polite">
-          {notice}
-        </Alert>
-      ) : null}
       {voided ? (
         <Alert tone="warning" title={t.voidedTitle} announce="polite">
           {record.voided}

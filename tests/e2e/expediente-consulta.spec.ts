@@ -110,7 +110,7 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   await expect(valor).toHaveValue("24");
   await valor.fill("24.1");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Corrección guardada/);
+  await expect(page.locator("[data-toast]")).toHaveText(/Corrección guardada/);
   await expect(page.getByRole("heading", { level: 1, name: /24\.1 kg$/ })).toBeVisible();
   await expect(page.getByText("Corregido 1 vez")).toBeVisible();
   await page.getByText("Ver versión anterior").click();

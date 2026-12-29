@@ -64,7 +64,7 @@ test("la fecha se anota desde ahí, y la vacuna queda resuelta", async ({ page }
   await expect(page.getByRole("combobox", { name: "Vacuna" })).toHaveValue("Rabia");
   await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-01-10");
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
-  await expect(page).toHaveURL(/aviso=vacuna$/);
+  await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
   await page.goto(`/mis-mascotas/${id}/preguntar`);
   await expect(page.getByText("Rabia, la última: 10 ene 2026")).toBeVisible();
   await expect(tarjeta(page, "Rabia")).toHaveCount(0);

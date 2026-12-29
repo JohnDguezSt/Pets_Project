@@ -27,5 +27,10 @@
     .area {
       inset-block-end: var(--space-6);
     }
+
+    /* En una ventana va sobre su pie, sin tapar los botones. */
+    dialog .area {
+      inset-block-end: 5.75rem;
+    }
   }
 }

@@ -138,7 +138,7 @@ test("microchip repetido: avisa entre mis mascotas y deja guardar; de otra cuent
   // Editar el mismo animal no lo compara consigo mismo.
   await a.goto(`/mis-mascotas/${id}/editar`);
   await a.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(a).toHaveURL(/\?aviso=guardado$/);
+  await expect(a.locator("[data-toast]")).toHaveText("Cambios guardados.");
 
   const otra = await registrarMascota(a, { nombre: "Nina", especie: "Perro" });
   await a.goto(`/mis-mascotas/${otra}/editar`);
@@ -148,7 +148,7 @@ test("microchip repetido: avisa entre mis mascotas y deja guardar; de otra cuent
   await expect(microchip(a)).toHaveValue(/900 ?0000 ?0099 ?9888/);
   await sinViolaciones(a);
   await a.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(a).toHaveURL(/\?aviso=guardado$/);
+  await expect(a.locator("[data-toast]")).toHaveText("Cambios guardados.");
 
   // Otra cuenta registra el mismo número sin que se le revele nada.
   const contextoB = await browser.newContext({ timezoneId: "America/Mazatlan" });

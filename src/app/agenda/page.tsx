@@ -38,7 +38,7 @@ async function Agenda({ searchParams }: PageProps<"/agenda">) {
     <div className={appear}>
       <AgendaView data={data} initialPet={pet} rest={nextNow(data.reminders) ? null : await restOf(data)} />
       {/* Fuera de su página, porque la cita ya no está. */}
-      <ArrivalToast message={query.aviso === "cita" ? getMessages().visits.cancelWindow.done : null} />
+      <ArrivalToast message={query.aviso === "cita" ? getMessages().visits.cancelWindow.done : null} value={query.aviso} />
     </div>
   );
 }

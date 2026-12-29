@@ -60,7 +60,7 @@ test("peso: se registra junto a la gráfica, sin salir de la pantalla", async ({
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}/peso`));
     await expect(page.getByRole("textbox", { name: "Peso" })).toHaveValue("");
   }
-  await expect(page.getByRole("status").filter({ hasText: "Peso guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Peso guardado." })).toBeVisible();
   await expect(page.getByRole("img", { name: /Peso de Nala de/ })).toBeVisible();
   await sinViolaciones(page);
 

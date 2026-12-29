@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { Facts, Loading, Skeleton } from "@/design-system/patterns";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { WindowPage } from "@/features/documents/Sheet";
 import { documentView } from "@/features/documents/views";
 import { voidHealth } from "@/features/health/actions";
@@ -94,7 +95,6 @@ async function Detail({
         animalId={animal.id}
         petName={animal.name}
         record={view}
-        notice={notice}
         documents={animal.isTutor ? (animal.canKeep ? "add" : "read") : "none"}
         freshDocument={typeof query.documento === "string" ? query.documento : undefined}
         onVoid={animal.canEdit ? voidHealth.bind(null, animal.id, record.id) : undefined}
@@ -122,6 +122,7 @@ async function Detail({
           ) : null
         }
       />
+      <ArrivalToast message={view.voided ? null : notice} value={query.aviso} />
     </WindowPage>
   );
 }

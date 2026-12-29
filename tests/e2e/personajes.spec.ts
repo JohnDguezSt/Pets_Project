@@ -155,7 +155,7 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await page.getByRole("combobox", { name: /^Raza/ }).fill("Schnauzer");
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar cambios" }).first().click();
-  await page.waitForURL(/aviso=guardado/);
+  await expect(page.locator("[data-toast]")).toHaveText("Cambios guardados.");
   await expect(page.locator("main dl").getByText("Gris", { exact: true })).toBeVisible();
 
   // En su perfil, sobre el cielo de Inicio; en celular, ni cielo ni personaje.

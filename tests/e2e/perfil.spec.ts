@@ -69,8 +69,17 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await page.getByRole("group", { name: "¿Está esterilizada?" }).getByRole("radio", { name: "No", exact: true }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 
-  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\?aviso=guardado$/);
-  await expect(page.getByRole("status")).toHaveText(/Cambios guardados\./);
+  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
+  await expect(page.locator("[data-toast]")).toHaveText(/Cambios guardados\./);
+  // El aviso flota sin empujar la foto ni tapar el menú, se va solo y no vuelve al recargar.
+  const aviso = (await page.locator("[data-toast]").boundingBox())!;
+  const menu = (await page.getByRole("navigation", { name: "Principal" }).filter({ visible: true }).boundingBox())!;
+  const separados = aviso.y + aviso.height <= menu.y || aviso.x >= menu.x + menu.width;
+  expect(separados).toBe(true);
+  await expect(page.locator("[data-toast]")).toHaveCount(0, { timeout: 9000 });
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Toto Grande" })).toBeVisible();
+  await expect(page.locator("[data-toast]")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1, name: "Toto Grande" })).toBeVisible();
   // Bajo el nombre ya no va «especie · edad» (la edad está en su bloque); la especie se comprueba al editar.
   await expect(page.getByText(/^Hurón · /)).toHaveCount(0);

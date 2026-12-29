@@ -62,8 +62,8 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   await page.getByLabel(/Clínica o veterinario/).fill("Clínica Patitas");
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
-  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}\?aviso=vacuna$/);
-  await expect(page.getByRole("status")).toHaveText(/Vacuna guardada\./);
+  await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
+  await expect(page.locator("[data-toast]")).toHaveText(/Vacuna guardada\./);
 
   // Peso: hoy por defecto, en libras y aproximado.
   await abrirRegistro(page, "Peso");
@@ -71,7 +71,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   await page.getByRole("radio", { name: "lb", exact: true }).check();
   await page.getByRole("radio", { name: "Aproximado" }).check();
   await page.getByRole("button", { name: "Guardar peso" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Peso guardado\./);
+  await expect(page.locator("[data-toast]")).toHaveText(/Peso guardado\./);
 
   // Nota con solo mes y año.
   await abrirRegistro(page, "Nota");
@@ -80,7 +80,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   await elegir(page, /^Mes/, "Noviembre");
   await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("2026");
   await page.getByRole("button", { name: "Guardar nota" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Nota guardada\./);
+  await expect(page.locator("[data-toast]")).toHaveText(/Nota guardada\./);
 
   const supabase = await comoPersona(correo);
   const { data, error } = await supabase

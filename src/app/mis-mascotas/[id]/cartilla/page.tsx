@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, Block } from "@/design-system/patterns";
+import { Block } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { MAX_SHEETS } from "@/domain/documents/documents";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { BigNumber, DetailLoading, DetailPage, detailHead, detailNote, detailText, detailTitle } from "@/features/animals/DetailPage";
 import { visitQuestions } from "@/features/care/visit-questions";
 import { AddDocument } from "@/features/documents/AddDocument";
@@ -107,14 +108,6 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
           </p>
         </>
       }
-      message={
-        notice ? (
-          // Con otra hoja u otra vacuna vuelve a entrar, y a anunciarse.
-          <Alert key={`${dates.length}${vaccines.length}`} tone="success" announce="polite">
-            {notice}
-          </Alert>
-        ) : null
-      }
     >
       <Block tone="tint">
         {card ? (
@@ -213,6 +206,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
           page
         )}
       </RecordWindow>
+      <ArrivalToast message={notice} value={query.aviso} />
     </VetNames>
   );
 }

@@ -96,7 +96,7 @@ test("editar en una página: cambia los datos y la foto en un solo guardado", as
   await expect(page.getByText("Se guarda junto con los demás cambios.").filter({ visible: true })).toBeVisible();
   await page.getByRole("radio", { name: "Hembra" }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/\?aviso=guardado$/);
+  await expect(page.locator("[data-toast]")).toHaveText("Cambios guardados.");
   await expect(page.getByRole("main").getByText(/Hembra$/).filter({ visible: true })).toBeVisible();
   await expect(imagen).toHaveCount(1);
   await expect(imagen).not.toHaveAttribute("src", antes);

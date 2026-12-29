@@ -96,7 +96,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await expect(page.getByLabel("Fecha del documento")).toBeHidden();
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar documento" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Documento guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
   await expect(page.getByText(/2 hojas · actualizada el/)).toBeVisible();
 
   // Más hojas se agregan a la misma cartilla.
@@ -105,7 +105,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await page.getByRole("radio", { name: "Cartilla" }).check();
   await expect(page.getByText("Max ya tiene cartilla. Estas hojas se agregan a ella.")).toBeVisible();
   await page.getByRole("button", { name: "Agregar a la cartilla" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Hojas agregadas a su cartilla." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Hojas agregadas a su cartilla." })).toBeVisible();
   await expect(page.getByText(/3 hojas · actualizada el/)).toBeVisible();
 
   await page.getByRole("link", { name: /^Cartilla.*3 hojas/ }).click();
@@ -168,7 +168,8 @@ test("cartilla: agregar hojas y anotar una vacuna sin salir de la pantalla; nadi
   await page.keyboard.press("Tab");
   await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-01-10");
   await ventana.getByRole("button", { name: "Guardar vacuna" }).click();
-  await expect(page).toHaveURL(/\/cartilla\?aviso=vacuna$/);
+  await expect(page).toHaveURL(/\/cartilla$/);
+  await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
   await expect(page.getByRole("link", { name: /Rabia/ })).toBeVisible();
   await sinViolaciones(page);
 
@@ -223,7 +224,7 @@ test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", a
   await page.getByRole("button", { name: "Cambiar" }).click();
   await elegirArchivos(page, /Elegir fotos/, [await foto("otra.jpg", "#5b3fc4")]);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Cambios guardados." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Cambios guardados." })).toBeVisible();
   await expect(page.getByRole("button", { name: /Receta del \d+ \w+.*1 hoja/ })).toBeVisible();
 
   // Volver a «Registrar → Documento» empieza de cero.
@@ -262,7 +263,7 @@ test("PDF: se comprime y pierde sus datos ocultos sin tocar el texto", async ({ 
   await expect(page.getByText(/«analisis\.pdf» traía archivos adjuntos/)).toBeVisible();
   await page.getByRole("radio", { name: "Estudio" }).check();
   await page.getByRole("button", { name: "Guardar documento" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Documento guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
 
   const guardado = await pdfGuardado(page);
   expect(guardado.length).toBeLessThan(original.length * 0.6);
@@ -298,7 +299,7 @@ test("PDF con contraseña o demasiado pesado: se avisa antes de guardar", async 
   await expect(page.getByText(/«cerrado\.pdf» tiene firma o contraseña.*conservará sus datos ocultos/)).toBeVisible();
   await page.getByRole("radio", { name: "Estudio" }).check();
   await page.getByRole("button", { name: "Guardar documento" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Documento guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
   expect((await pdfGuardado(page)).equals(cerrado)).toBe(true);
 });
 

@@ -52,7 +52,7 @@ async function conDatos(page: Page) {
   await page.goto(`/mis-mascotas/${id}/registrar/nota`);
   await page.getByLabel("¿Qué pasó?").fill('=1+1 <b>"comió" & durmió</b>\nmuy bien');
   await boton(page, "Guardar nota").click();
-  await expect(page).toHaveURL(/aviso=nota/);
+  await expect(page.locator("[data-toast]")).toHaveText("Nota guardada.");
 
   await page.goto(`/mis-mascotas/${id}?vista=documentos`);
   await boton(page, "Agregar documento").click();
@@ -62,7 +62,7 @@ async function conDatos(page: Page) {
   await (await selector).setFiles([{ name: "1.jpg", mimeType: "image/jpeg", buffer: await imagen("#36aaa3") }]);
   await expect(page.getByRole("radio", { name: "Cartilla" })).toBeChecked();
   await boton(page, "Guardar documento").click();
-  await expect(page.getByRole("status").filter({ hasText: "Documento guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
   return id;
 }
 
@@ -70,7 +70,7 @@ async function conTratamientoYPeso(page: Page, id: string) {
   await page.goto(`/mis-mascotas/${id}/registrar/peso`);
   await campo(page, "Peso").fill("4.2");
   await boton(page, "Guardar peso").click();
-  await expect(page).toHaveURL(/aviso=peso/);
+  await expect(page.locator("[data-toast]")).toHaveText("Peso guardado.");
   await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
   await campo(page, "¿Cómo se llama?").fill("Amoxicilina");
   await campo(page, "Cantidad por toma").fill("1");

@@ -452,7 +452,7 @@ test("sin nacimiento: la fecha de llegada da el aniversario en casa", async ({ p
   await elegirFecha(page, /^Llegó a casa el…/, fecha({ anios: -3, dias: -1 }));
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Cambios guardados\./);
+  await expect(page.locator("[data-toast]")).toHaveText(/Cambios guardados\./);
 
   // Ayer: no se abre sola, pero Inicio todavía lo ofrece.
   await page.goto("/");
@@ -469,7 +469,7 @@ test("sin nacimiento: la fecha de llegada da el aniversario en casa", async ({ p
   await page.getByLabel("Llegó a casa el…").filter({ visible: true }).click();
   await page.getByRole("dialog", { name: "Elegir fecha" }).getByRole("button", { name: "Borrar" }).click();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByRole("status")).toHaveText(/Cambios guardados\./);
+  await expect(page.locator("[data-toast]")).toHaveText(/Cambios guardados\./);
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Celebrar a Coral" })).toHaveCount(0);
 });

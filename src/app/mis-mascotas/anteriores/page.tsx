@@ -86,7 +86,7 @@ async function MyMemories({ searchParams }: PageProps<"/mis-mascotas/anteriores"
   const toWall = adopted.length > 0 && (justAdopted !== undefined || query.ver === "adoptados" || deceased.length === 0);
   return (
     <div className={`${styles.page} enterCalm`}>
-      <ArrivalToast message={justAdopted ? texts.adoptedNotice(justAdopted.name) : null} />
+      <ArrivalToast message={justAdopted ? texts.adoptedNotice(justAdopted.name) : null} param="adoptada" value={query.adoptada} />
       <Memories
         // Next conserva esta pantalla: al llegar de nuevo manda el espacio que pide la dirección.
         key={`${query.adoptada ?? ""}${query.ver ?? ""}`}

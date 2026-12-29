@@ -177,7 +177,7 @@ test.describe("cuenta", () => {
     await page.getByLabel("Contraseña nueva").filter({ visible: true }).fill(nueva);
     await page.getByLabel("Confirma tu contraseña").filter({ visible: true }).fill(nueva);
     await page.getByRole("button", { name: "Guardar contraseña" }).click();
-    await expect(page).toHaveURL(/\/entrar\?aviso=contrasena-actualizada$/);
+    await expect(page).toHaveURL(/\/entrar$/);
     await expect(page.getByText("Ya puedes entrar con tu contraseña nueva")).toBeVisible();
 
     await entrar(page, correo, CONTRASENA);
