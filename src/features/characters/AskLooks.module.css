@@ -1,0 +1,33 @@
+@layer components {
+  .card {
+    min-inline-size: 0;
+    padding: var(--space-3-5) var(--space-4) var(--space-2-5);
+    border: 0;
+    border-radius: var(--radius-tile);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+  }
+
+  /* Dentro del contenedor, no sobre su orilla */
+  .title {
+    float: inline-start;
+    inline-size: 100%;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    overflow-wrap: anywhere;
+  }
+
+  .text {
+    clear: both;
+    margin-block-end: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .text[data-failed] {
+    color: var(--color-status-danger-text);
+  }
+}

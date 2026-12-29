@@ -5,6 +5,9 @@ import { type ReactNode, startTransition, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { Loading, SwapMotion } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
+import { AskLooks, type AskedPet } from "@/features/characters/AskLooks";
+import type { CastMember } from "@/features/characters/cast";
+import { characterOf } from "@/features/characters/character";
 import { getMessages } from "@/i18n";
 import { PetList, PetListSkeleton } from "./PetList";
 import { PetMosaic, PetMosaicSkeleton, type PetsShown } from "./PetMosaic";
@@ -32,6 +35,8 @@ function Board({
   subtitle,
   search,
   cares,
+  cast,
+  ask,
   children,
 }: {
   initial: PetsView;
@@ -39,6 +44,10 @@ function Board({
   search?: ReactNode;
   /** Cuidados atrasados y de hoy, de todas. */
   cares?: { late: number; today: number };
+  /** Quiénes salen en el encabezado; sin él, aún cargan. */
+  cast?: readonly CastMember[];
+  /** La pregunta que falta para que alguna tenga personaje. */
+  ask?: ReactNode;
   children: (view: PetsView) => ReactNode;
 }) {
   const t = getMessages().myPets;
@@ -58,7 +67,7 @@ function Board({
             <h1 className={styles.title}>{t.title}</h1>
             <p>{subtitle}</p>
           </div>
-          <PetsScene />
+          <PetsScene cast={cast} />
         </div>
         <div className={styles.bar}>
           <div role="group" aria-label={t.viewLabel} className={styles.switch} data-view={chosen}>
@@ -95,6 +104,7 @@ function Board({
           </SwapMotion>
         </div>
       </header>
+      {ask}
       <SwapMotion key={view}>
         <div>{children(view)}</div>
       </SwapMotion>
@@ -106,8 +116,15 @@ function Board({
 export function PetsBoard({
   initial,
   cares,
+  cast,
+  asked,
   ...pets
-}: { initial: PetsView; cares: { late: number; today: number } } & Omit<PetsShown, "searching">) {
+}: {
+  initial: PetsView;
+  cares: { late: number; today: number };
+  cast: readonly CastMember[];
+  asked: readonly AskedPet[];
+} & Omit<PetsShown, "searching">) {
   const t = getMessages().myPets;
   const [query, setQuery] = useState("");
   const words = plain(query.trim());
@@ -118,6 +135,8 @@ export function PetsBoard({
       initial={initial}
       subtitle={t.count(pets.animals.length)}
       cares={cares}
+      cast={cast}
+      ask={<AskLooks pets={asked} ready={pets.animals.filter((animal) => characterOf(animal)).map((animal) => animal.id)} />}
       search={
         pets.animals.length >= SEARCH_FROM ? (
           <div className={styles.search}>

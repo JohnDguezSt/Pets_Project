@@ -47,6 +47,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       # Supabase local y desechable (Auth + correo de prueba); nunca un proyecto remoto.
       - run: npm install --global supabase@3.2.0
+      # Los puertos de Supabase caen en el rango que Linux reparte al azar: se apartan para que nadie los tome antes.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Variables de Supabase local
         run: |
@@ -71,6 +73,8 @@ jobs:
           node-version-file: .nvmrc
       # Base local y desechable dentro de la CI: nunca se conecta a un proyecto remoto.
       - run: npm install --global supabase@3.2.0
+      # Los puertos de Supabase caen en el rango que Linux reparte al azar: se apartan para que nadie los tome antes.
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: supabase db start
       - run: supabase db lint --level warning --fail-on warning
       - run: supabase test db

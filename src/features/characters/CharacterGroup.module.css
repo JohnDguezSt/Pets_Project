@@ -1,0 +1,64 @@
+@layer components {
+  .group,
+  .stage {
+    position: absolute;
+    inset: 0;
+  }
+
+  .stage {
+    display: none;
+  }
+
+  .one {
+    position: absolute;
+    display: block;
+  }
+
+  .image {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: auto;
+  }
+
+  /* La sombra del de enfrente cae solo sobre la silueta del de al lado. */
+  .shaded {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    mask: var(--of) 0 0 / 100% 100%;
+  }
+
+  .shade {
+    position: absolute;
+    aspect-ratio: 640 / 728;
+    filter: blur(0.3125rem);
+    transform: translateY(0.125rem) scale(1.04);
+  }
+
+  .shade::before {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-character-shade);
+    mask: var(--by) 0 0 / 100% 100%;
+    content: "";
+  }
+
+  @media (width < 43.75rem) {
+    .stage[data-size="phone"] {
+      display: block;
+    }
+  }
+
+  @media (43.75rem <= width < 64rem) {
+    .stage[data-size="tablet"] {
+      display: block;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .stage[data-size="desktop"] {
+      display: block;
+    }
+  }
+}

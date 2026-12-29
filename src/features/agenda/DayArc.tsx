@@ -1,4 +1,5 @@
 import { Icon } from "@/design-system/icons";
+import { CharacterImage } from "@/features/characters/CharacterGroup";
 import { Wave, type WaveShape } from "@/features/shell/Wave";
 import styles from "./DayArc.module.css";
 
@@ -23,12 +24,14 @@ function place(time: string) {
 /**
  * El día de hoy en la Agenda (maqueta aprobada el 28 dic 2026): un arco con un
  * punto por cuidado, según su hora; el del acento es «lo que sigue». Aquí se
- * asomará el personaje de esa mascota; mientras llega, una huella.
+ * asoma el personaje de esa mascota; si no tiene, una huella. Sin `character`,
+ * mientras carga, solo el arco.
  */
-export function DayArc({ marks = [] }: { marks?: readonly DayMark[] }) {
+export function DayArc({ marks = [], character }: { marks?: readonly DayMark[]; character?: string | null }) {
   return (
     <div className={styles.arc} data-sky="afternoon" aria-hidden="true">
       <Wave shapes={hill} />
+      {character ? <CharacterImage key={character} character={character} className={styles.character} /> : null}
       <svg viewBox="0 0 204 116" className={styles.day} focusable="false">
         <path d="M9 116A93 93 0 0 1 195 116" className={styles.line} />
         {/* El del acento, encima */}
@@ -38,7 +41,7 @@ export function DayArc({ marks = [] }: { marks?: readonly DayMark[] }) {
             <circle key={index} {...place(time)} className={styles.mark} data-next={next || undefined} />
           ))}
       </svg>
-      <Icon name="pawPrintFill" className={styles.paw} />
+      {character === null ? <Icon name="pawPrintFill" className={styles.paw} /> : null}
     </div>
   );
 }

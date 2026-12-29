@@ -9,6 +9,7 @@ import { loadReminders } from "@/features/agenda/load";
 import { formatAge } from "@/features/animals/format-age";
 import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
+import { castOf } from "@/features/characters/cast";
 import { listAnniversaries } from "@/features/farewell/anniversaries";
 import { HeartCard } from "@/features/farewell/PastCard";
 import { AfterList } from "@/features/home/AfterList";
@@ -122,7 +123,7 @@ async function Dashboard() {
   return (
     <div className={`${styles.home} ${appear}`}>
       <HomeHeader title={name ? t.greetingName(name) : t.greeting} />
-      <HomeStage>
+      <HomeStage cast={castOf(data.animals, data.today, next?.animalId)}>
         <NextUp item={next} data={data}>
           {animals.length === 0 ? (
             <NextEmpty

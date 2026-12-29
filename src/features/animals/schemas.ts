@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { CivilDate } from "@/domain/animals/age";
 import { parseCivilDate, toIsoDate } from "@/domain/animals/age";
+import { isDogLook } from "@/domain/animals/character";
+import { isPetColor } from "@/domain/animals/color";
 import { isValidMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { getMessages } from "@/i18n";
 import { type AnimalFormValues, BREED_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
@@ -67,6 +69,8 @@ export function animalSchema(today: CivilDate) {
       arrivedOn: z.string().optional(),
       celebrateMonths: z.boolean().optional(),
       breed: z.string().optional(),
+      color: z.string().optional(),
+      looksLike: z.string().optional(),
       marks: z.string().optional(),
       microchip: z.string().optional(),
     })
@@ -140,6 +144,9 @@ export function animalSchema(today: CivilDate) {
         arrivedOn: input.arrivedOn === undefined ? undefined : arrivedOn,
         celebrateMonths: input.celebrateMonths,
         breed: breed.data || null,
+        // Se eligen de una lista: cualquier otra cosa no se guarda.
+        color: isPetColor(input.color) ? input.color : null,
+        looksLike: isDogLook(input.looksLike) ? input.looksLike : null,
         marks: marks.data || null,
         microchip: microchip.data || null,
       };
@@ -170,6 +177,8 @@ export function readAnimalForm(formData: FormData): AnimalFormValues {
     arrivedOn: text("arrived_on"),
     celebrateMonths: formData.has("celebrate_months_asked") ? formData.get("celebrate_months") === "on" : undefined,
     breed: text("breed"),
+    color: text("color"),
+    looksLike: text("looks_like"),
     marks: skipped ? undefined : text("marks"),
     microchip: skipped ? undefined : text("microchip"),
     microchipSeen: text("microchip_seen"),

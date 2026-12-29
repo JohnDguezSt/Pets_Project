@@ -191,6 +191,8 @@ test("lo marcado va a la cita: al agendar y a una que ya existe", async ({ page 
   const ventana = page.getByRole("dialog", { name: "Canela" });
   await ventana.getByRole("button", { name: "Cita", exact: true }).click();
   await ventana.getByRole("button", { name: `Quitar pregunta: ${lepto}` }).click();
+  // La lista se acorta con una animación: el campo de abajo se toca cuando ya llegó a su sitio.
+  await expect(ventana.getByRole("button", { name: `Quitar pregunta: ${lepto}` })).toHaveCount(0);
   await elegirFecha(page, "¿Qué día?", new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10));
   await ventana.getByRole("button", { name: "Agendar cita" }).click();
   await expect(page).toHaveURL(/\/citas\/[0-9a-f-]{36}/);

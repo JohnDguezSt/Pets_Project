@@ -38,7 +38,7 @@ select bag_eq(
        ('animals', 'sterilized'), ('animals', 'photo_path'),
        ('animals', 'arrived_on'), ('animals', 'celebrate_months'),
        ('animals', 'breed'), ('animals', 'distinguishing_marks'), ('animals', 'microchip'),
-       ('animals', 'health_alerts') $$,
+       ('animals', 'health_alerts'), ('animals', 'color'), ('animals', 'looks_like') $$,
   'authenticated solo puede editar las columnas de perfil previstas'
 );
 

@@ -1,4 +1,6 @@
 import { Icon } from "@/design-system/icons";
+import type { CastMember } from "@/features/characters/cast";
+import { CharacterGroup, type Stage } from "@/features/characters/CharacterGroup";
 import { Wave, type WaveShape } from "@/features/shell/Wave";
 import styles from "./PetsScene.module.css";
 
@@ -23,16 +25,30 @@ const first = (["phone", "tablet", "desktop"] as const).map((size) => ({
   front: alone(130, 124),
 }));
 
+/** Hasta tres en celular y tableta, y cinco en computadora; terminan antes de la esquina redonda de la barra. */
+const stages = [
+  { size: "phone", width: 176, height: 124, most: 3, air: 10, end: 12 },
+  { size: "tablet", width: 380, height: 170, most: 3, air: 8, end: 28 },
+  { size: "desktop", width: 640, height: 190, most: 5, air: 10, end: 32 },
+] as const satisfies readonly Stage[];
+
 /**
- * El paisaje de Mis mascotas (maqueta aprobada el 28 dic 2026): medios círculos
- * apoyados en lo que sigue. Aquí posarán los personajes 3D de cada mascota;
- * mientras llegan, una huella.
+ * El paisaje de Mis mascotas (maqueta aprobada el 28 dic 2026): los personajes
+ * de cada mascota, asomados sobre la barra; si ninguna tiene, una huella. Sin
+ * `cast`, mientras cargan, solo guarda el lugar.
  */
-export function PetsScene({ of = "family" }: { of?: "family" | "first" }) {
+export function PetsScene({ of = "family", cast }: { of?: "family" | "first"; cast?: readonly CastMember[] }) {
+  if (!cast && of === "family") return <div className={styles.scene} data-of={of} data-waiting="" />;
   return (
-    <div className={styles.scene} data-of={of} data-sky="afternoon" aria-hidden="true">
-      <Wave shapes={of === "first" ? first : family} />
-      <Icon name="pawPrintFill" className={styles.paw} />
+    <div key={cast?.map((one) => one.character).join()} className={styles.scene} data-of={of} data-sky="afternoon" aria-hidden="true">
+      {cast && cast.length > 0 ? (
+        <CharacterGroup cast={cast} stages={stages} />
+      ) : (
+        <>
+          <Wave shapes={of === "first" ? first : family} />
+          <Icon name="pawPrintFill" className={styles.paw} />
+        </>
+      )}
     </div>
   );
 }

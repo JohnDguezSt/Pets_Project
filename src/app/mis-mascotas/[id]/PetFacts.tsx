@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/design-system/icons";
 import { ButtonLink } from "@/design-system/primitives";
 import { breedKind } from "@/domain/animals/breed";
+import { isPetColor } from "@/domain/animals/color";
 import { formatMicrochip } from "@/domain/animals/microchip";
 import { CopyButton } from "@/features/animals/CopyButton";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
@@ -12,6 +13,7 @@ import type { AnimalDetail } from "@/server/animals";
 import styles from "./PetFacts.module.css";
 
 const t = getMessages().animalProfile;
+const { looks } = getMessages();
 
 /**
  * Lo que no va sobre la foto: nacimiento, esterilización, señas y microchip. El
@@ -32,6 +34,12 @@ export function PetFacts({ animal }: { animal: AnimalDetail }) {
       add: t.addSterilized,
     },
     ...(animal.breed || breed === "none" ? [] : [{ label: t.breedLabels[breed], value: null, add: t.addBreed[breed], optional: true }]),
+    {
+      label: looks.color,
+      value: isPetColor(animal.color) ? looks.colors[animal.color] : null,
+      add: looks.addColor,
+      optional: true,
+    },
     { label: t.marksShort, value: animal.marks ? <span className={styles.marks}>{animal.marks}</span> : null, add: t.addMarks, optional: true },
     {
       label: t.microchip,

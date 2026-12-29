@@ -1,0 +1,186 @@
+@layer components {
+  .field {
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .legend {
+    padding: 0 0 0 var(--space-2);
+    margin-block-end: var(--space-1-5);
+    font-size: var(--text-label-size);
+    font-weight: var(--text-label-weight);
+    line-height: var(--text-label-line-height);
+  }
+
+  .chosen {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Muestras de color ---------- */
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    justify-items: center;
+    max-inline-size: 24rem;
+  }
+
+  .swatch {
+    position: relative;
+    inline-size: 2.125rem;
+    block-size: 2.125rem;
+    margin: 0.4375rem 0;
+    border: var(--border-width-thin) solid var(--coat-edge);
+    border-radius: var(--radius-pill);
+    background-origin: border-box;
+    outline: 0.1875rem solid transparent;
+    outline-offset: 0.1875rem;
+    appearance: none;
+    cursor: pointer;
+    transition: outline-color var(--motion-indicator);
+  }
+
+  /* El círculo es chico; la zona que se toca, no. */
+  .swatch::after {
+    position: absolute;
+    inset: -0.4375rem;
+    content: "";
+  }
+
+  .swatch:checked {
+    outline-color: var(--color-text-primary);
+  }
+
+  .swatch:focus-visible {
+    outline-color: var(--focus-ring-color);
+    outline-style: dashed;
+  }
+
+  /* ---------- A cuál se parece ---------- */
+  .looks {
+    --bleed: var(--space-4);
+
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--bleed);
+    margin-inline: calc(-1 * var(--bleed));
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--bleed);
+    scrollbar-width: none;
+  }
+
+  .look {
+    position: relative;
+    flex: none;
+    inline-size: 5.375rem;
+  }
+
+  .lookRadio {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    border-radius: 1.375rem;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .lookLabel {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-1);
+    place-items: center;
+    block-size: 100%;
+    padding: var(--space-2) var(--space-1) var(--space-2-5);
+    border-radius: 1.375rem;
+    background-color: var(--color-surface-card);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .lookRadio:checked + .lookLabel {
+    background-color: var(--color-hill);
+  }
+
+  .lookRadio:focus-visible + .lookLabel {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  }
+
+  .lookArt {
+    display: grid;
+    place-items: center;
+    inline-size: 3.125rem;
+    block-size: 3.5rem;
+  }
+
+  @media (hover: hover) {
+    .lookRadio:not(:checked) + .lookLabel:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  /* ---------- Cómo saldrá ---------- */
+  .preview {
+    display: grid;
+    justify-items: center;
+    min-inline-size: 0;
+  }
+
+  .scene {
+    position: relative;
+    inline-size: 13.25rem;
+    block-size: 8.75rem;
+  }
+
+  .hill {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 6.625rem;
+  }
+
+  .character {
+    position: absolute;
+    inset-block-end: -1.0095rem;
+    inset-inline-start: calc(50% - 4.25rem);
+    z-index: var(--layer-sticky);
+    inline-size: 8.5rem;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .paw {
+    --icon-size: 4.25rem;
+
+    position: absolute;
+    inset-block-end: 1rem;
+    inset-inline-start: calc(50% - 2.125rem);
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .says {
+    inline-size: 100%;
+    padding: var(--space-3-5) var(--space-4);
+    border-radius: var(--radius-tile);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .title {
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    overflow-wrap: anywhere;
+  }
+}

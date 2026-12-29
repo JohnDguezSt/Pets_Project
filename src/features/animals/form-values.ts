@@ -27,6 +27,8 @@ export function formValuesFrom(animal: AnimalDetail, catalog: SpeciesCatalog, to
     arrivedOn: animal.arrivedOn ?? undefined,
     celebrateMonths: asksMonths ? animal.celebrateMonths : undefined,
     breed: animal.breed ?? undefined,
+    color: animal.color ?? undefined,
+    looksLike: animal.looksLike ?? undefined,
     marks: animal.marks ?? undefined,
     microchip: animal.microchip ? formatMicrochip(animal.microchip) : undefined,
   };

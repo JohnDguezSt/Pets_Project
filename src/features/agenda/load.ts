@@ -1,5 +1,6 @@
 import "server-only";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
+import { characterOf } from "@/features/characters/character";
 import { addDays } from "@/features/treatments/schemas";
 import { listAgendaDoses, listMyTutorAnimalIds } from "@/server/agenda";
 import { getMyTimeZone, listMyAnimals } from "@/server/animals";
@@ -31,7 +32,10 @@ export async function loadReminders(userId: string, { history = false } = {}): P
     listMyVeterinarians(),
     listReminderStates(oldest),
   ]);
-  const mine = animals.map(({ id, name, careGroup, photoUrl }) => ({ id, name, careGroup, photoUrl, canMark: tutorOf.has(id) }));
+  const mine = animals.map((animal) => {
+    const { id, name, careGroup, photoUrl } = animal;
+    return { id, name, careGroup, photoUrl, canMark: tutorOf.has(id), character: characterOf(animal) };
+  });
   return {
     today,
     timeZone,

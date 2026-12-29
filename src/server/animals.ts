@@ -26,6 +26,10 @@ export type AnimalSummary = {
   photoUrl: string | null;
   sex: Enums["animal_sex"] | null;
   breed: string | null;
+  /** Color de la lista (domain/animals/color.ts). */
+  color: string | null;
+  /** A cuál se parece, si su raza no lo dice (domain/animals/character.ts). */
+  looksLike: string | null;
 };
 
 export type AnimalDetail = AnimalSummary & {
@@ -94,7 +98,7 @@ export const listMyAnimals = cache(async (): Promise<AnimalListItem[]> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, arrived_on, celebrate_months, taxon_certainty, sex, breed, photo_path, taxon:taxa(common_name_es, care_group)")
+    .select("id, name, birth_date, birth_date_precision, arrived_on, celebrate_months, taxon_certainty, sex, breed, color, looks_like, photo_path, taxon:taxa(common_name_es, care_group)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
@@ -112,6 +116,8 @@ export const listMyAnimals = cache(async (): Promise<AnimalListItem[]> => {
     photoLargeUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
     sex: row.sex,
     breed: row.breed,
+    color: row.color,
+    looksLike: row.looks_like,
   }));
 });
 
@@ -163,7 +169,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     supabase
       .from("animals")
       .select(
-        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, distinguishing_marks, health_alerts, no_conditions_on, microchip, taxon:taxa(slug, common_name_es, care_group)",
+        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, color, looks_like, distinguishing_marks, health_alerts, no_conditions_on, microchip, taxon:taxa(slug, common_name_es, care_group)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -186,6 +192,8 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     taxonId: row.taxon_id,
     speciesSlug: row.taxon.slug,
     breed: row.breed,
+    color: row.color,
+    looksLike: row.looks_like,
     marks: row.distinguishing_marks,
     alerts: row.health_alerts,
     noConditionsOn: row.no_conditions_on,

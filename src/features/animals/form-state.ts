@@ -18,6 +18,9 @@ export type AnimalFormValues = {
   /** Solo al editar y si aplica; undefined = no se preguntó y no se cambia. */
   celebrateMonths?: boolean;
   breed?: string;
+  color?: string;
+  /** A cuál se parece; solo se pregunta si la raza no lo dice. */
+  looksLike?: string;
   marks?: string;
   /** Solo al editar: alergias y condiciones. */
   microchip?: string;
