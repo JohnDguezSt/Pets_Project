@@ -64,6 +64,7 @@ test("armar su plato, marcar, corregir, cambiar de alimento, quitar y deshacer",
   // Corregir: el nombre, otra comida y los detalles; no deja nada en el historial.
   await plato(page).getByRole("button", { name: "Cambiar su plato" }).click();
   // Letra por letra: lo que aparece mientras se escribe no se come ninguna.
+  await ventana(page).getByLabel("¿Cuál es?").fill("");
   await ventana(page).getByLabel("¿Cuál es?").pressSequentially("Croquetas con uvas", { delay: 20 });
   await expect(ventana(page).getByLabel("¿Cuál es?")).toHaveValue("Croquetas con uvas");
   await expect(ventana(page).getByText("Ojo: le hace daño a Thor")).toBeVisible();
