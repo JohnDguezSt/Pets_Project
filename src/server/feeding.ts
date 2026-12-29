@@ -113,8 +113,31 @@ export async function voidPlateRow(id: string): Promise<boolean> {
   return !error;
 }
 
-export async function markMealRow(planId: string, day: string, time: string, done: boolean): Promise<boolean> {
+/** Vale para varias mascotas que comen a la misma hora. */
+export async function markMealRows(planIds: string[], day: string, time: string, done: boolean): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("mark_meals", { p_plan_ids: [planId], p_day: day, p_time: time, p_done: done });
+  const { error } = await supabase.rpc("mark_meals", { p_plan_ids: planIds, p_day: day, p_time: time, p_done: done });
   return !error;
+}
+
+export type MealsOfDay = {
+  /** Lo que comen ahora las que piden recordatorio. */
+  plans: (Pick<FeedingPlan, "id" | "kinds" | "times"> & { animalId: string })[];
+  /** Lo ya marcado ese día: pudo ser con el alimento anterior. */
+  marks: (MealMark & { animalId: string })[];
+};
+
+/** Las comidas que se recuerdan en la Agenda y en Inicio, de todas sus mascotas. */
+export async function listMealsToRemind(day: string): Promise<MealsOfDay> {
+  const supabase = await createSupabaseServerClient();
+  const [plans, marks] = await Promise.all([
+    supabase.from("feeding_plans").select("id, animal_id, kind, mixed_with, times").eq("status", "active").eq("remind", true).is("ended_on", null),
+    supabase.from("feeding_marks").select("plan_id, at_time, plan:feeding_plans!inner(animal_id, status)").eq("plan.status", "active").eq("day", day),
+  ]);
+  const error = plans.error ?? marks.error;
+  if (error) throw new Error(`No se pudieron leer las comidas: ${error.code}`);
+  return {
+    plans: plans.data!.map((row) => ({ id: row.id, animalId: row.animal_id, kinds: [row.kind, ...row.mixed_with], times: row.times.map((time) => time.slice(0, 5)) })),
+    marks: marks.data!.map((row) => ({ planId: row.plan_id, animalId: row.plan.animal_id, time: row.at_time.slice(0, 5) })),
+  };
 }

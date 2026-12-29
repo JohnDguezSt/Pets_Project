@@ -1,0 +1,425 @@
+"use client";
+
+import { createContext, type ReactNode, use, useCallback, useEffect, useEffectEvent, useMemo, useState, useTransition } from "react";
+import { Icon } from "@/design-system/icons";
+import { Alert, FormField, NoticeMotion, ToastArea, useToast } from "@/design-system/patterns";
+import { Button, DatePicker, Input, Select, Switch } from "@/design-system/primitives";
+import { addRhythm, EVERY_MAX, type Rhythm, ROUTINE_NAME_MAX, ROUTINE_UNITS, type RoutineKind, type RoutineUnit, routinesFor, usualRhythm } from "@/domain/routines/routines";
+import { PetPhoto } from "@/features/animals/PetPhoto";
+import { type DiaryPet, DiaryScene } from "@/features/diary/DiaryScene";
+import { Sheet, SheetBack } from "@/features/documents/Sheet";
+import { formatTime, joinList } from "@/features/treatments/format";
+import { getMessages } from "@/i18n";
+import { removeRoutine, restoreRoutine, saveRoutine } from "./actions";
+import { dayText, rhythmText, routineTitle } from "./labels";
+import { RoutineArt, Tub } from "./RoutineArt";
+import { RoutineRing } from "./RoutineRing";
+import type { RoutineView } from "./routine-view";
+import row from "./Routines.module.css";
+import styles from "./RoutineWindow.module.css";
+
+const t = getMessages().routines;
+
+export type RoutinePet = DiaryPet & { photoUrl: string | null };
+
+type Start = { kind: RoutineKind } | { routine: RoutineView } | null;
+type Routines = {
+  /** Sin nada, a elegir el dibujo; con uno, directo a su frase; con una rutina, a cambiarla. */
+  open: (start?: Start) => void;
+  notify: (message: ReactNode) => void;
+};
+const RoutinesContext = createContext<Routines | null>(null);
+/** La ventana de sus rutinas; null si en esta pantalla no se pueden cambiar. */
+export const useRoutines = () => use(RoutinesContext);
+
+/** La ventana de la pantalla visible, para «Registrar», que vive fuera de ella. */
+let shown: { animalId: string; open: () => void } | null = null;
+/** Si en esta pantalla se le puede agregar una rutina a esa mascota, abre la ventana. */
+export function openRoutineHere(animalId: string): boolean {
+  if (shown?.animalId !== animalId) return false;
+  shown.open();
+  return true;
+}
+
+/** Agregar o cambiar una rutina (maqueta aprobada el 28 dic 2026): se elige un dibujo y se completa una sola frase. */
+export function RoutineWindow({
+  pet,
+  pets,
+  today,
+  arrival,
+  children,
+}: {
+  pet: RoutinePet;
+  /** Todas las que la persona cuida, ella incluida: una rutina puede ser de varias. */
+  pets: readonly RoutinePet[];
+  today: string;
+  /** Se llegó aquí para agregar una; cambia en cada llegada. */
+  arrival: string | null;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(arrival !== null);
+  const [start, setStart] = useState<Start>(null);
+  const [session, setSession] = useState(0);
+  const [arrived, setArrived] = useState(arrival);
+  const { toast, notify } = useToast();
+  const openWindow = useCallback((next: Start = null) => {
+    setStart(next);
+    setSession((value) => value + 1);
+    setOpen(true);
+  }, []);
+  // Next conserva el perfil montado entre visitas.
+  if (arrived !== arrival) {
+    setArrived(arrival);
+    if (arrival !== null) openWindow();
+  }
+
+  const openLatest = useEffectEvent(() => openWindow());
+  useEffect(() => {
+    const mine = { animalId: pet.id, open: () => openLatest() };
+    shown = mine;
+    return () => {
+      if (shown === mine) shown = null;
+    };
+  }, [pet.id]);
+  useEffect(() => {
+    if (arrival === null) return;
+    // Al recargar o volver, no debe abrirse otra vez.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("rutina");
+    window.history.replaceState(null, "", url);
+  }, [arrival]);
+
+  const routines = useMemo(() => ({ open: openWindow, notify }), [openWindow, notify]);
+  const undo = (id: string) => async () => notify((await restoreRoutine(id).catch(() => t.errors.failed)) ?? t.restored);
+  return (
+    <RoutinesContext value={routines}>
+      {children}
+      <RoutineSheet
+        key={session}
+        pet={pet}
+        pets={pets}
+        today={today}
+        start={start}
+        open={open}
+        onClose={() => setOpen(false)}
+        onSaved={() => {
+          setOpen(false);
+          notify(t.saved);
+        }}
+        onRemoved={(id) => {
+          setOpen(false);
+          notify(
+            <>
+              <span>{t.removed}</span>
+              <UndoButton run={undo(id)} />
+            </>,
+          );
+        }}
+      />
+      <ToastArea toast={toast} />
+    </RoutinesContext>
+  );
+}
+
+export function UndoButton({ run }: { run: () => Promise<void> }) {
+  const [pending, start] = useTransition();
+  return (
+    <button type="button" className={row.undo} disabled={pending} onClick={() => start(run)}>
+      {getMessages().diary.undo}
+    </button>
+  );
+}
+
+type Part = "name" | "pets" | "rhythm" | "day" | "time";
+const HOURS = Array.from({ length: 48 }, (_, n) => `${String(Math.floor(n / 2)).padStart(2, "0")}:${n % 2 ? "30" : "00"}`);
+const ANY = "any";
+
+function RoutineSheet({
+  pet,
+  pets,
+  today,
+  start,
+  open,
+  onClose,
+  onSaved,
+  onRemoved,
+}: {
+  pet: RoutinePet;
+  pets: readonly RoutinePet[];
+  today: string;
+  start: Start;
+  open: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+  onRemoved: (id: string) => void;
+}) {
+  const routine = start && "routine" in start ? start.routine : null;
+  const [kind, setKind] = useState<RoutineKind | null>(routine?.kind ?? (start && "kind" in start ? start.kind : null));
+  const [name, setName] = useState(routine?.name ?? "");
+  const [ids, setIds] = useState<readonly string[]>(routine?.animalIds ?? [pet.id]);
+  const first = kind ? (routine?.rhythm ?? usualRhythm(kind)) : ({ schedule: "daily" } as const);
+  const [rhythm, setRhythm] = useState<Rhythm>(first);
+  /** null: sin tocarla, la fecha se calcula sola. */
+  const [day, setDay] = useState<string | null>(routine && !routine.lastDoneOn ? routine.next : null);
+  const [time, setTime] = useState<string | null>(routine?.time ?? null);
+  const [remind, setRemind] = useState(routine?.remind ?? true);
+  const [part, setPart] = useState<Part | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, startSaving] = useTransition();
+  const [removing, startRemoving] = useTransition();
+
+  const last = routine?.lastDoneOn ?? null;
+  const counted = last && rhythm.schedule === "every" ? addRhythm(last, rhythm.count, rhythm.unit) : today;
+  const startsOn = rhythm.schedule === "every" ? (day ?? (counted > today ? counted : today)) : today;
+
+  const choose = (next: RoutineKind) => {
+    setKind(next);
+    setRhythm(usualRhythm(next));
+    setPart(next === "other" ? "name" : null);
+    setError(null);
+  };
+  const toggle = (next: Part) => {
+    setError(null);
+    setPart(part === next ? null : next);
+  };
+
+  // A quien no se le hace, no se le ofrece; quien ya estaba, sigue.
+  const offered = pets
+    .filter((one) => !kind || ids.includes(one.id) || routinesFor(one.careGroup).includes(kind))
+    .sort((a, b) => Number(b.id === pet.id) - Number(a.id === pet.id));
+  const chosen = offered.filter((one) => ids.includes(one.id));
+
+  const save = () => {
+    if (!kind) return;
+    const missing: [Part, string] | null =
+      kind === "other" && !name.trim()
+        ? ["name", t.errors.name]
+        : ids.length === 0
+          ? ["pets", t.errors.pets]
+          : rhythm.schedule === "weekdays" && rhythm.weekdays.length === 0
+            ? ["rhythm", t.errors.weekdays]
+            : null;
+    if (missing) {
+      setPart(missing[0]);
+      setError(missing[1]);
+      return;
+    }
+    startSaving(async () => {
+      const problem = await saveRoutine({
+        id: routine?.id ?? null,
+        kind,
+        name: kind === "other" ? name : null,
+        animalIds: [...ids],
+        rhythm: rhythm.schedule === "weekdays" ? { ...rhythm, weekdays: [...rhythm.weekdays] } : rhythm,
+        startsOn,
+        time: rhythm.schedule === "every" ? null : time,
+        remind,
+      }).catch(() => t.errors.failed);
+      if (problem) setError(problem);
+      else onSaved();
+    });
+  };
+
+  const phrase = (which: Part, text: string, after = "") => (
+    <span className={styles.bit}>
+      <button type="button" className={styles.part} aria-expanded={part === which} aria-controls="rutina-parte" onClick={() => toggle(which)}>
+        {text}
+      </button>
+      {after}
+    </span>
+  );
+  const others = chosen.filter((one) => one.id !== pet.id);
+  const main = chosen.find((one) => one.id === pet.id) ?? chosen[0] ?? pet;
+
+  return (
+    <Sheet
+      open={open}
+      wide
+      sceneSmall={!kind}
+      title={kind ? t.sentence : t.choose(pet.name)}
+      lead={kind && !routine ? <SheetBack label={t.back} onClick={() => setKind(null)} /> : undefined}
+      scene={
+        <DiaryScene pet={kind ? main : pet} friend={kind ? (others.find((one) => one.id !== main.id) ?? null) : null} shape="side" className={styles.sceneFill} bath={kind === "bath"}>
+          {kind ? (
+            <span key={kind} className={kind === "bath" ? styles.tub : styles.thing}>
+              {kind === "bath" ? <Tub /> : <RoutineArt kind={kind} named />}
+            </span>
+          ) : null}
+        </DiaryScene>
+      }
+      locked={saving || removing}
+      onClose={onClose}
+    >
+      {!kind ? (
+        <ul key="choose" role="list" className={`${styles.choices} enterList`}>
+          {routinesFor(pet.careGroup).map((one) => (
+            <li key={one}>
+              <button type="button" className={row.choice} onClick={() => choose(one)}>
+                <RoutineRing>
+                  <RoutineArt kind={one} />
+                </RoutineRing>
+                <b>{t.kinds[one]}</b>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div key="sentence" className={`${styles.form} enter`}>
+          <p className={styles.sentence}>
+            {kind === "other" ? phrase("name", name.trim() || t.kinds.other) : <span>{routineTitle({ kind, name: null })}</span>} {t.for}{" "}
+            {offered.length > 1 ? phrase("pets", joinList(chosen.map((one) => one.name)) || "…", ",") : `${pet.name},`} {phrase("rhythm", rhythmText(rhythm), ",")}{" "}
+            {rhythm.schedule === "every"
+              ? phrase("day", last ? t.nextOn(dayText(startsOn, today)) : t.from(dayText(startsOn, today)))
+              : phrase("time", time ? t.at(formatTime(time)) : t.anytime)}
+          </p>
+
+          <div id="rutina-parte" className={styles.place}>
+            {part === "name" ? (
+              <div key="name" className={`${styles.panel} enter`}>
+                <FormField id="rutina-nombre" label={t.ask.name}>
+                  {(control) => (
+                    <Input {...control} maxLength={ROUTINE_NAME_MAX} autoComplete="off" placeholder={t.namePlaceholder} value={name} onChange={(event) => setName(event.currentTarget.value)} />
+                  )}
+                </FormField>
+              </div>
+            ) : part === "pets" ? (
+              <div key="pets" className={`${styles.panel} enter`}>
+                <h3 className={styles.question}>{t.ask.pets}</h3>
+                <div role="group" aria-label={t.ask.pets} className={styles.chips}>
+                  {offered.map((one) => (
+                    <button
+                      key={one.id}
+                      type="button"
+                      className={styles.chip}
+                      data-face=""
+                      aria-pressed={ids.includes(one.id)}
+                      onClick={() => setIds((list) => (!list.includes(one.id) ? [...list, one.id] : list.length > 1 ? list.filter((id) => id !== one.id) : list))}
+                    >
+                      <PetPhoto id={one.id} name={one.name} url={one.photoUrl} className={styles.face} />
+                      {one.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : part === "rhythm" ? (
+              <RhythmPanel key="rhythm" value={rhythm} usual={usualRhythm(kind)} onChange={setRhythm} />
+            ) : part === "day" ? (
+              <div key="day" className={`${styles.panel} enter`}>
+                <FormField id="rutina-dia" label={last ? t.ask.nextDay : t.ask.day}>
+                  {(control) => <DatePicker {...control} min={today} today={today} defaultValue={startsOn} onValueChange={(value) => setDay(value || null)} />}
+                </FormField>
+              </div>
+            ) : part === "time" ? (
+              <div key="time" className={`${styles.panel} enter`}>
+                <h3 className={styles.question}>{t.ask.time}</h3>
+                <Select
+                  id="rutina-hora"
+                  aria-label={t.ask.time}
+                  options={[{ value: ANY, label: t.anyHour }, ...[...new Set([...HOURS, ...(time ? [time] : [])])].sort().map((value) => ({ value, label: formatTime(value) }))]}
+                  value={time ?? ANY}
+                  onValueChange={(value) => setTime(value === ANY ? null : value)}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <Switch label={t.remind} hint={t.remindHint} checked={remind} onCheckedChange={setRemind} />
+
+          {error ? (
+            <NoticeMotion>
+              <Alert tone="danger" announce="polite" title={error} />
+            </NoticeMotion>
+          ) : null}
+          <Button block loading={saving} loadingLabel={getMessages().health.saving} disabled={removing} onClick={save}>
+            {t.save}
+          </Button>
+          {routine ? (
+            <Button
+              variant="ghost"
+              block
+              loading={removing}
+              disabled={saving}
+              onClick={() =>
+                startRemoving(async () => {
+                  const problem = await removeRoutine(routine.id).catch(() => t.errors.failed);
+                  if (problem) setError(problem);
+                  else onRemoved(routine.id);
+                })
+              }
+            >
+              {t.remove}
+            </Button>
+          ) : null}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** «¿Cada cuándo?»: todos los días, ciertos días o cada tanto. */
+function RhythmPanel({ value, usual, onChange }: { value: Rhythm; usual: Rhythm; onChange: (rhythm: Rhythm) => void }) {
+  const every = value.schedule === "every" ? value : null;
+  const step = (by: number) => every && onChange({ ...every, count: Math.min(EVERY_MAX, Math.max(1, every.count + by)) });
+  const pick = (schedule: Rhythm["schedule"]) => {
+    if (schedule === value.schedule) return;
+    if (schedule === "daily") onChange({ schedule });
+    else if (schedule === "weekdays") onChange({ schedule, weekdays: [1, 4] });
+    else onChange(usual.schedule === "every" ? usual : { schedule, count: 2, unit: "day" });
+  };
+  return (
+    <div className={`${styles.panel} enter`}>
+      <h3 className={styles.question}>{t.ask.rhythm}</h3>
+      <div role="group" aria-label={t.ask.rhythm} className={styles.chips}>
+        {(["daily", "weekdays", "every"] as const).map((schedule) => (
+          <button key={schedule} type="button" className={styles.chip} aria-pressed={value.schedule === schedule} onClick={() => pick(schedule)}>
+            {t.rhythms[schedule]}
+          </button>
+        ))}
+      </div>
+      {value.schedule === "weekdays" ? (
+        <div role="group" aria-label={t.rhythms.weekdays} className={`${styles.week} enter`}>
+          {getMessages().treatments.weekdayNames.map((name, index) => {
+            const day = index + 1;
+            const on = value.weekdays.includes(day);
+            return (
+              <button
+                key={name}
+                type="button"
+                className={styles.weekday}
+                aria-label={name}
+                aria-pressed={on}
+                onClick={() => {
+                  // Siempre queda al menos uno.
+                  const next = on ? value.weekdays.filter((one) => one !== day) : [...value.weekdays, day];
+                  if (next.length > 0) onChange({ schedule: "weekdays", weekdays: next });
+                }}
+              >
+                {name.charAt(0)}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      {every ? (
+        <div className={`${styles.every} enter`}>
+          <div role="group" aria-label={t.count} className={styles.stepper}>
+            <button type="button" aria-label={t.less} disabled={every.count <= 1} onClick={() => step(-1)}>
+              <Icon name="minus" />
+            </button>
+            <output aria-live="polite">{every.count}</output>
+            <button type="button" aria-label={t.more} disabled={every.count >= EVERY_MAX} onClick={() => step(1)}>
+              <Icon name="plus" />
+            </button>
+          </div>
+          <div role="group" aria-label={t.unit} className={styles.units}>
+            {ROUTINE_UNITS.map((unit: RoutineUnit) => (
+              <button key={unit} type="button" className={styles.chip} aria-pressed={every.unit === unit} onClick={() => onChange({ ...every, unit })}>
+                {t.units[unit]}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

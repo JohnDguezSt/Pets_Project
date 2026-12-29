@@ -36,29 +36,40 @@ const shapes = {
 /** Un pedazo del cielo y la colina de Inicio, con su mascota al frente y, delante de ella, lo que se le ponga (su plato). */
 export function DiaryScene({
   pet,
+  friend = null,
   shape = "low",
+  bath = false,
   className,
   children,
 }: {
   pet: DiaryPet;
+  /** Otra que la acompaña, a su lado. */
+  friend?: DiaryPet | null;
   shape?: keyof typeof shapes;
+  /** Está en la tina. */
+  bath?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={className ? `${styles.scene} ${className}` : styles.scene} data-shape={shape} aria-hidden="true">
+    <div className={className ? `${styles.scene} ${className}` : styles.scene} data-shape={shape} data-bath={bath || undefined} data-pair={friend ? "" : undefined} aria-hidden="true">
       <span className={`${styles.light} grain`} />
       <div className={styles.hills}>
         <Wave shapes={shapes[shape]} />
       </div>
-      {pet.character ? (
-        <span key={pet.character} className={styles.character}>
-          <CharacterImage character={pet.character} />
-        </span>
-      ) : (
-        <Face look={pet.face} mood="usual" className={styles.face} />
-      )}
+      <Someone pet={pet} />
+      {friend ? <Someone key={friend.id} pet={friend} /> : null}
       {children}
     </div>
+  );
+}
+
+function Someone({ pet }: { pet: DiaryPet }) {
+  return pet.character ? (
+    <span key={pet.character} className={styles.character}>
+      <CharacterImage character={pet.character} />
+    </span>
+  ) : (
+    <Face look={pet.face} mood="usual" className={styles.face} />
   );
 }

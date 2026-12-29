@@ -170,6 +170,7 @@ function PlateSheet({
   const [more, setMore] = useState(false);
   const [portion, setPortion] = useState(plan?.portion ?? "");
   const [byVet, setByVet] = useState(plan?.byVet ?? false);
+  const [remind, setRemind] = useState(plan?.remind ?? false);
   const [avoid, setAvoid] = useState<readonly string[]>(plan?.avoid ?? []);
   const [item, setItem] = useState("");
   const [changes, setChanges] = useState(true);
@@ -213,6 +214,7 @@ function PlateSheet({
         times: MEALS.flatMap((meal) => times[meal] ?? []),
         byVet,
         avoid: [...withItem()],
+        remind,
         change: other && changes ? { from, reason } : null,
       }).catch(() => t.errors.failed);
       if (problem) setError(problem);
@@ -347,6 +349,12 @@ function PlateSheet({
             );
           })}
         </div>
+
+        {MEALS.some((meal) => times[meal]) ? (
+          <div className="enter">
+            <Switch label={t.remind} hint={t.remindHint} checked={remind} onCheckedChange={setRemind} />
+          </div>
+        ) : null}
 
         <button type="button" className={styles.more} aria-expanded={more} aria-controls="plato-detalles" onClick={() => setMore(!more)}>
           <span>

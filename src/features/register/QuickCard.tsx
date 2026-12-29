@@ -21,7 +21,7 @@ export function QuickCardLoading({ className }: { className?: string }) {
   return (
     <HomeSection title={getMessages().home.quickActions.title} className={className}>
       <div className={styles.tiles} aria-hidden="true">
-        {Array.from({ length: 6 }, (_, index) => (
+        {Array.from({ length: 9 }, (_, index) => (
           <Skeleton key={index} className={styles.tileSkeleton} />
         ))}
       </div>

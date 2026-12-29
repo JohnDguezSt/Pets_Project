@@ -60,6 +60,26 @@
     block-size: calc(94% - 5.25rem);
   }
 
+  /* Dos: uno al lado del otro. */
+  .scene[data-pair] {
+    --aside: 27%;
+  }
+
+  .scene[data-pair] > :is(.character, .face) {
+    inset-inline-start: calc(50% - var(--aside));
+  }
+
+  .scene[data-pair] > :is(.character, .face) + :is(.character, .face) {
+    inset-inline-start: calc(50% + var(--aside));
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  @media (width < 43.75rem) {
+    .scene[data-pair] {
+      --aside: 21%;
+    }
+  }
+
   @media (width >= 43.75rem) {
     .scene[data-shape="side"] > .light {
       inset-block-start: 12%;
@@ -69,7 +89,7 @@
     }
 
     .scene[data-shape="side"] > .character {
-      inset-block-end: -2.25rem;
+      inset-block-end: calc(var(--lift, 0rem) - 2.25rem);
       inline-size: 88%;
       block-size: auto;
     }
@@ -78,6 +98,14 @@
       inset-block-end: 12%;
       inline-size: 62%;
       block-size: auto;
+    }
+
+    .scene[data-pair][data-shape="side"] > .character {
+      inline-size: 62%;
+    }
+
+    .scene[data-pair][data-shape="side"] > .face {
+      inline-size: 44%;
     }
   }
 }

@@ -1,0 +1,319 @@
+@layer components {
+  /* ---------- El círculo con su anillo ---------- */
+  .ring {
+    position: relative;
+    display: block;
+    inline-size: var(--ring, 7.25rem);
+    block-size: var(--ring, 7.25rem);
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  .track {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    rotate: -90deg;
+  }
+
+  .track > circle {
+    fill: none;
+    stroke: var(--color-hill-soft);
+    stroke-width: 4;
+  }
+
+  .track > circle + circle {
+    stroke: var(--color-text-primary);
+    stroke-dasharray: 1;
+    stroke-dashoffset: var(--left);
+    stroke-linecap: round;
+    transition:
+      stroke-dashoffset var(--motion-hill) var(--easing-standard),
+      opacity var(--motion-indicator);
+  }
+
+  .track > circle[data-empty] {
+    opacity: 0;
+  }
+
+  .disc {
+    position: absolute;
+    inset: 7%;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-hill-soft) 75%, var(--color-surface-card)), var(--color-surface-card));
+    transition: background-color var(--motion-indicator);
+  }
+
+  /* Hecha: el cielo se llena de color. */
+  .disc::before {
+    position: absolute;
+    inset: 0;
+    background-color: color-mix(in srgb, var(--color-hill) 62%, var(--color-surface-card));
+    opacity: 0;
+    transition: opacity var(--motion-indicator);
+    content: "";
+  }
+
+  .ring[data-done] .disc::before {
+    opacity: 1;
+  }
+
+  .mound {
+    position: absolute;
+    inset: auto 0 0;
+    inline-size: 100%;
+  }
+
+  .moundTop {
+    stop-color: color-mix(in srgb, var(--color-hill) 34%, var(--color-surface-card));
+  }
+
+  .moundLow {
+    stop-color: color-mix(in srgb, var(--color-hill) 82%, var(--color-surface-card));
+  }
+
+  .drawing {
+    position: absolute;
+    inset: auto 19% 17%;
+    display: block;
+  }
+
+  .drawing > svg {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .tick {
+    --icon-size: 1.125rem;
+
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset-block-end: 2%;
+    inset-inline-end: 2%;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+    scale: 0;
+    transition: scale var(--motion-indicator) var(--easing-pop);
+  }
+
+  .card .tick {
+    display: none;
+  }
+
+  .ring[data-done] > .tick {
+    scale: 1;
+  }
+
+  /* ---------- Una fila que se desliza ---------- */
+  .row {
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-4) var(--space-1);
+    margin: 0;
+    margin-inline: calc(-1 * var(--space-4));
+    overflow: auto hidden;
+    list-style: none;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .item {
+    display: grid;
+    flex: none;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: center;
+    inline-size: 7.75rem;
+  }
+
+  .mark,
+  .choice {
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .choice {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    border-radius: var(--radius-soft);
+  }
+
+  @media (hover: hover) {
+    :is(.mark, .choice):hover .ring {
+      scale: 1.03;
+    }
+  }
+
+  .name {
+    display: grid;
+    justify-items: center;
+    max-inline-size: 100%;
+    min-block-size: var(--size-target-touch);
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: var(--radius-soft);
+    background: none;
+    align-content: start;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  button.name {
+    cursor: pointer;
+  }
+
+  .name small {
+    display: block;
+    margin-block-start: var(--space-0-5);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-130);
+  }
+
+  .label {
+    --icon-size: 0.875rem;
+
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+  }
+
+  .label > svg {
+    flex: none;
+    color: var(--color-text-secondary);
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: var(--space-3);
+  }
+
+  .title {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    letter-spacing: -0.01em;
+  }
+
+  .add {
+    position: relative;
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-14);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .add::after {
+    position: absolute;
+    inset: -0.75rem -0.5rem;
+    content: "";
+  }
+
+  .undo {
+    min-block-size: var(--size-target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  /* No cuenta como parte de la página: no debe dejar un hueco. */
+  .overlays {
+    position: absolute;
+  }
+
+  /* ---------- Inicio: solo la que sigue ---------- */
+  .card {
+    --ring: 4.5rem;
+
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+    border-radius: var(--radius-soft);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+  }
+
+  .cardText {
+    flex: 1;
+    min-inline-size: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-140);
+    overflow-wrap: anywhere;
+  }
+
+  .cardText > b {
+    display: block;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-17);
+    line-height: var(--line-height-125);
+  }
+
+  .check {
+    --icon-size: var(--size-5);
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    padding: 0;
+    border: var(--border-width-thick) solid var(--color-text-primary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator);
+  }
+
+  .check:hover {
+    background-color: var(--color-hill-soft);
+  }
+
+  @media (width >= 43.75rem) {
+    .row {
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-2);
+      padding-inline: 0;
+      margin-inline: 0;
+      overflow: visible;
+    }
+  }
+}
