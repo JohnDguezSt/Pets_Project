@@ -7,15 +7,19 @@ import type { PetColor } from "./color";
  * raza o una que no está aquí), se pregunta a cuál se parece. Por ahora solo hay
  * perros; las demás especies conservan la huella.
  */
-export type DogLook = "paradas" | "caidas" | "rizado" | "barba" | "largo" | "husky" | "pomerania" | "chato";
+export type DogLook = "paradas" | "caidas" | "rizado" | "barba" | "largo" | "husky" | "pomerania" | "chato" | "golden" | "collie" | "xolo" | "dalmata";
 
 /** En el orden en que se ofrecen. */
-export const DOG_LOOKS: readonly DogLook[] = ["paradas", "caidas", "rizado", "barba", "largo", "husky", "pomerania", "chato"];
+export const DOG_LOOKS: readonly DogLook[] = ["paradas", "caidas", "golden", "collie", "rizado", "barba", "largo", "husky", "pomerania", "chato", "xolo", "dalmata"];
 
 export const isDogLook = (value: unknown): value is DogLook => DOG_LOOKS.some((look) => look === value);
 
 /** Por raza, sin acentos. Gana la primera que coincide: lo particular va antes que lo general. */
 const BREEDS: readonly (readonly [DogLook, RegExp])[] = [
+  ["golden", /golden retriever|\bsetter\b/],
+  ["collie", /border collie|pastor (australiano|americano)/],
+  ["xolo", /xoloitzcuintle|sin pelo del peru/],
+  ["dalmata", /dalmata/],
   ["chato", /\bpug\b|bulldog|shar pei/],
   ["pomerania", /pomerania|\bspitz\b|samoyedo|keeshond|eurasier|esquimal americano|volpino|chow chow/],
   ["husky", /husky|malamute|\bakita\b|klee kai|groenlandia|esquimal canadiense|perro lobo|\blaika\b|pomsky|cazador de alces/],
@@ -33,11 +37,11 @@ const BREEDS: readonly (readonly [DogLook, RegExp])[] = [
   ],
   [
     "paradas",
-    /pastor (aleman|belga|blanco suizo|holandes)|corgi|chihuahua|shiba|basenji|kelpie|ganadero australiano|^bull terrier|pinscher|xoloitzcuintle|sin pelo del peru|podenco|faraon|cirneco|papillon|hokkaido|\bkai\b|kishu|shikoku|jindo|canaan|vallhund|doberman|(rat|toy fox|manchester) terrier|toy ruso/,
+    /pastor (aleman|belga|blanco suizo|holandes)|corgi|chihuahua|shiba|basenji|kelpie|ganadero australiano|^bull terrier|pinscher|podenco|faraon|cirneco|papillon|hokkaido|\bkai\b|kishu|shikoku|jindo|canaan|vallhund|doberman|(rat|toy fox|manchester) terrier|toy ruso/,
   ],
   [
     "caidas",
-    /labrador|golden|retriever|beagle|\bboxer\b|sabueso|braco|pointer|spaniel|setter|basset|salchicha|dachshund|hound|harrier|rottweiler|dogo|mastin|bullmastiff|gran danes|san bernardo|terranova|boyero|leonberger|weimaraner|vizsla|dalmata|pitbull|staffordshire|american bully|rhodesian|galgo|whippet|border collie|collie de pelo corto|pastor (australiano|americano|de anatolia|de asia|del caucaso|de maremma|de los pirineos)|(jack|parson) russell|cane corso|presa canario|\bfila\b|tosa inu|boerboel|kuvasz|perdiguero|montana de los pirineos/,
+    /labrador|retriever|beagle|\bboxer\b|sabueso|braco|pointer|spaniel|basset|salchicha|dachshund|hound|harrier|rottweiler|dogo|mastin|bullmastiff|gran danes|san bernardo|terranova|boyero|leonberger|weimaraner|vizsla|pitbull|staffordshire|american bully|rhodesian|galgo|whippet|collie de pelo corto|pastor (de anatolia|de asia|del caucaso|de maremma|de los pirineos)|(jack|parson) russell|cane corso|presa canario|\bfila\b|tosa inu|boerboel|kuvasz|perdiguero|montana de los pirineos/,
   ],
 ];
 
@@ -57,7 +61,14 @@ const NEAREST: Partial<Record<DogLook, Partial<Record<PetColor, string>>>> = {
   husky: { negroblanco: "negro", miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
   pomerania: { negroblanco: "negro", miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
   chato: { negroblanco: "negro", miel: "leonado", chocolate: "leonado", blanco: "manchado", gris: "negro", fuego: "negro" },
+  golden: { negro: "cobrizo", negroblanco: "miel", fuego: "cobrizo", chocolate: "cobrizo", gris: "blanco", manchado: "miel" },
+  collie: { negro: "negroblanco", fuego: "negroblanco", manchado: "negroblanco", miel: "chocolate", blanco: "gris" },
+  xolo: { gris: "negro", manchado: "negro", negroblanco: "negro", fuego: "chocolate", miel: "chocolate", blanco: "chocolate" },
+  dalmata: { negro: "manchado", negroblanco: "manchado", fuego: "manchado", miel: "manchado", chocolate: "manchado", blanco: "manchado", gris: "manchado" },
 };
+
+/** Tipos cuyas imágenes vienen en camino: mientras tanto salen con las de otro tipo. */
+const STAND_IN: Partial<Record<DogLook, DogLook>> = { golden: "caidas", collie: "caidas", xolo: "paradas", dalmata: "caidas" };
 
 export type Looks = {
   /** Especie o su grupo de cuidado. */
@@ -75,5 +86,14 @@ export const lookOf = ({ dog, breed, looksLike }: Omit<Looks, "color">): DogLook
 /** Nombre de su personaje («perro-caidas-miel»), exista ya su imagen o no; null si faltan datos. */
 export function characterName(pet: Looks): string | null {
   const look = lookOf(pet);
-  return look && pet.color ? `perro-${look}-${NEAREST[look]?.[pet.color] ?? pet.color}` : null;
+  return look && pet.color ? nameOf(look, pet.color) : null;
 }
+
+/** El de otro tipo, para mientras no exista su imagen. */
+export function standInName(pet: Looks): string | null {
+  const look = lookOf(pet);
+  const other = look && STAND_IN[look];
+  return other && pet.color ? nameOf(other, pet.color) : null;
+}
+
+const nameOf = (look: DogLook, color: PetColor) => `perro-${look}-${NEAREST[look]?.[color] ?? color}`;

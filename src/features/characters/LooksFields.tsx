@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { Icon } from "@/design-system/icons";
-import { DOG_LOOKS, type DogLook, isDogLook, lookOfBreed } from "@/domain/animals/character";
+import { type DogLook, isDogLook, lookOfBreed } from "@/domain/animals/character";
 import { colorsFor, isPetColor, type PetColor } from "@/domain/animals/color";
 import { fullField } from "@/features/forms/FormShell";
 import { Wave, type WaveShape } from "@/features/shell/Wave";
 import { getMessages } from "@/i18n";
-import { readyCharacter } from "./character";
+import { offeredLooks, readyCharacter } from "./character";
 import { CharacterImage } from "./CharacterGroup";
 import styles from "./LooksFields.module.css";
 
@@ -42,7 +42,7 @@ export function ColorSwatches({
           aria-label={colors[color]}
           title={colors[color]}
           className={styles.swatch}
-          style={{ background: `var(--coat-${color})` }}
+          style={{ background: `var(--coat-${color}) border-box` }}
           onChange={() => onChange(color)}
           onClick={() => {
             if (value === color) onChange(null);
@@ -70,7 +70,7 @@ export function LookTiles({
   const t = getMessages().looks;
   return (
     <div className={styles.looks}>
-      {DOG_LOOKS.map((look) => {
+      {offeredLooks.map((look) => {
         const sample = (["miel", "gris"] as const).map((color) => readyCharacter({ dog: true, breed: null, looksLike: look, color })).find(Boolean);
         return (
           <div key={look} className={styles.look}>

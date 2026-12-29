@@ -12,6 +12,9 @@ export type PetColor =
   | "naranja"
   | "esmoquin"
   | "tricolor"
+  | "naranjablanco"
+  | "grisblanco"
+  | "siames"
   | "cafe"
   | "amarillo"
   | "rojo"
@@ -21,7 +24,7 @@ export type PetColor =
 /** Los que se ofrecen según la especie (`taxa.slug`), en el orden en que se ven. */
 const bySpecies: Record<string, readonly PetColor[]> = {
   perro: ["negro", "negroblanco", "fuego", "miel", "chocolate", "blanco", "gris", "manchado"],
-  gato: ["negro", "atigrado", "naranja", "blanco", "gris", "esmoquin", "tricolor"],
+  gato: ["negro", "esmoquin", "atigrado", "naranja", "naranjablanco", "blanco", "gris", "grisblanco", "siames", "tricolor"],
   conejo: ["negro", "chocolate", "miel", "blanco", "gris", "manchado"],
 };
 const others: readonly PetColor[] = ["negro", "cafe", "blanco", "gris", "manchado", "naranja", "amarillo", "rojo", "verde", "azul"];
