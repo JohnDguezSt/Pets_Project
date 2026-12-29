@@ -1,39 +1,39 @@
 @layer components {
-  .band {
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-3-5);
+    align-items: center;
     margin-block-end: 1.125rem;
   }
 
-  .artIcon {
-    --icon-size: 4rem;
-  }
-
-  .head {
-    align-content: start;
-  }
-
   .back {
-    --icon-size: var(--size-5);
-
     display: grid;
+    flex: none;
     place-items: center;
-    inline-size: var(--size-11);
-    block-size: var(--size-11);
-    margin-block-end: var(--space-2);
+    inline-size: var(--size-12);
+    block-size: var(--size-12);
     border-radius: var(--radius-pill);
-    background-color: var(--color-panel-text);
-    color: var(--color-panel-inverse-text);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
   }
 
-  .add {
-    border: 0;
-    font-family: inherit;
-    font-size: inherit;
-    cursor: pointer;
+  .heading {
+    flex: 1;
+    min-inline-size: 12rem;
+    color: var(--color-text-secondary);
+  }
+
+  .title {
+    color: var(--color-text-primary);
+    font-size: var(--font-size-32);
+    line-height: var(--line-height-110);
+    letter-spacing: -0.03em;
   }
 
   .list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23.75rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 23.75rem), 1fr));
     gap: 1.125rem;
   }
 

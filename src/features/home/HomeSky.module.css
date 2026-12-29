@@ -4,6 +4,11 @@
     --wave-height: 20.625rem;
     --air-height: 16.5rem; /* termina detrás de la onda */
 
+    /* Dónde va el saludo (Home.module.css .greeting), hasta dos renglones */
+    --hello-end: 80%;
+    --hello-top: 1rem;
+    --hello-bottom: 6.5rem;
+
     position: absolute;
     inset: 0 0 auto;
     z-index: var(--layer-behind);
@@ -96,6 +101,16 @@
     fill: var(--color-moon);
     stroke: var(--color-moon);
     stroke-width: 0.7;
+
+    /* Ninguna pasa detrás del saludo: se borran de ese renglón, solo en su ancho. */
+    mask-image:
+      linear-gradient(to right, transparent var(--hello-end), currentcolor calc(var(--hello-end) + 2rem)),
+      linear-gradient(
+        to bottom,
+        currentcolor calc(var(--hello-top) - 0.5rem),
+        transparent var(--hello-top) var(--hello-bottom),
+        currentcolor calc(var(--hello-bottom) + 0.75rem)
+      );
   }
 
   .twinkle {
@@ -221,6 +236,8 @@
     .sky {
       --wave-height: 28.75rem;
       --air-height: 22.5rem;
+      --hello-end: 50%;
+      --hello-bottom: 7.25rem;
     }
 
     .cloud {
@@ -269,6 +286,9 @@
     .sky {
       --wave-height: 32.5rem;
       --air-height: 24rem;
+      --hello-end: 63%;
+      --hello-top: 1.75rem;
+      --hello-bottom: 8.75rem;
     }
 
     .cloud,
@@ -366,6 +386,31 @@
 
     .sky[data-place="profile"] .birds {
       --start: 0.72;
+    }
+  }
+
+  /* ---------- En los formularios: la luz va arriba, entre el título y el personaje ---------- */
+  .sky[data-place="form"] {
+    --hello-end: 62%;
+    --hello-top: 1rem;
+    --hello-bottom: 9.5rem;
+  }
+
+  .sky[data-place="form"] .light {
+    --light-x: 48%;
+    --light-y: 27%;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="form"] {
+      --hello-end: 78%;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="form"] .light {
+      --light-x: 75%;
+      --light-y: 6%;
     }
   }
 }

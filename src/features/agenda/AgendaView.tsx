@@ -13,7 +13,7 @@ import { addDays } from "@/features/treatments/schemas";
 import { getMessages } from "@/i18n";
 import { DayArc } from "./DayArc";
 import { nextNow } from "./next-now";
-import { AHEAD_DAYS, isLate, isPassedVisit, type Reminder, reminderMeta, type RemindersData } from "./reminders";
+import { AHEAD_DAYS, isLate, isPassedVisit, kindName, type Reminder, reminderMeta, type RemindersData } from "./reminders";
 import { markableFrom, reminderIcons, useReminderMenu, vaccineHref } from "./useReminderMenu";
 import styles from "./AgendaView.module.css";
 
@@ -393,11 +393,11 @@ function noteOf(item: Reminder, today: string): { text: string; due: boolean } |
 
 /** Quién y qué; lo que ya dice la derecha no se repite. */
 function metaOf(item: Reminder, pet: string, today: string, ofDay: boolean): string {
-  if (item.state === "done") return [pet, resultOf(item)].filter(Boolean).join(" · ");
+  if (item.state === "done") return [item.kind === "vaccine" ? null : kindName(item), pet, resultOf(item)].filter(Boolean).join(" · ");
   const sameDay = ofDay || item.days === 0;
   if (item.kind === "dose" && sameDay && !item.snoozed)
-    return [pet, item.dose, item.times.length > 1 ? item.times.map(formatTime).join(", ") : null].filter(Boolean).join(" · ");
-  if (item.kind === "visit" && sameDay) return [pet, item.visit.veterinarian].filter(Boolean).join(" · ");
+    return [kindName(item), pet, item.dose, item.times.length > 1 ? item.times.map(formatTime).join(", ") : null].filter(Boolean).join(" · ");
+  if (item.kind === "visit" && sameDay) return [kindName(item), pet, item.visit.veterinarian].filter(Boolean).join(" · ");
   return reminderMeta(item, pet, today);
 }
 

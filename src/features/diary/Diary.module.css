@@ -162,7 +162,7 @@
       scale var(--motion-press) var(--easing-standard);
   }
 
-  .tick {
+  .sign > .tick {
     inline-size: 0;
     opacity: 0;
     transition:

@@ -59,6 +59,18 @@
     white-space: pre-line;
   }
 
+  .contacts {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .contacts small {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
+  }
+
   .chip {
     display: inline-flex;
     gap: var(--space-1);

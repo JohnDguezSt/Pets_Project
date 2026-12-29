@@ -198,7 +198,7 @@ export function TreatmentWizard({ action: submit, animal, today, active, initial
           animalId={animal.id}
           active={active}
         />
-        <FormGroup icon="check" title={t.page.soFar} tone="white" off={step !== LAST_STEP} phoneOnly>
+        <FormGroup icon="check" title={t.page.soFar} off={step !== LAST_STEP} phoneOnly>
           <div className={`${fullField} ${styles.review}`}>{summary}</div>
           <p className={fieldNote}>{t.reviewWarning}</p>
         </FormGroup>
@@ -310,7 +310,7 @@ function Fields({ values, errors, step, today, animalId, active }: FieldsProps) 
 
   return (
     <>
-      <FormGroup icon="pill" title={t.page.medicine} tone="tint" off={off(1)}>
+      <FormGroup icon="pill" title={t.page.medicine} off={off(1)}>
         <FormField id={id("medication")} label={t.medication} error={errors.medication} required>
           {(control) => (
             <Input
@@ -388,7 +388,7 @@ function Fields({ values, errors, step, today, animalId, active }: FieldsProps) 
         <p className={fieldNote}>{t.noDoseAdvice}</p>
       </FormGroup>
 
-      <FormGroup icon="clock" title={t.page.schedule} tone="accent" off={off(2)}>
+      <FormGroup icon="clock" title={t.page.schedule} off={off(2)}>
         <div className={fullField}>
           <RadioGroup
             id={id("schedule")}
@@ -491,7 +491,7 @@ function Fields({ values, errors, step, today, animalId, active }: FieldsProps) 
         )}
       </FormGroup>
 
-      <FormGroup icon="calendar" title={t.page.duration} tone="cool" off={off(3)}>
+      <FormGroup icon="calendar" title={t.page.duration} off={off(3)}>
         <FormField id={id("starts_on")} label={t.startsOn} error={errors.startsOn} required>
           {(control) => (
             <DatePicker
@@ -553,7 +553,7 @@ function Fields({ values, errors, step, today, animalId, active }: FieldsProps) 
         </div>
       </FormGroup>
 
-      <FormGroup icon="stickyNote" title={t.page.notes} tone="white" off={off(NOTES_STEP)}>
+      <FormGroup icon="stickyNote" title={t.page.notes} off={off(NOTES_STEP)}>
         <div className={fullField}>
           <FormField id={id("instructions")} label={<OptionalLabel>{t.instructions}</OptionalLabel>} error={errors.instructions}>
             {(control) => (

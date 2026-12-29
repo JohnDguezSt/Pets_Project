@@ -129,7 +129,7 @@ test("agregar, corregir y anular; el perfil y Editar llevan ahí", async ({ page
   await page.screenshot({ path: info.outputPath("perfil-celular.png"), fullPage: true });
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.screenshot({ path: info.outputPath("perfil.png"), fullPage: true });
-  await page.goto(`/mis-mascotas/${id}/editar`);
+  await page.goto(`/mis-mascotas/${id}/editar?dato=care`);
   await page.screenshot({ path: info.outputPath("editar.png"), fullPage: true });
   await page.getByRole("link", { name: /Afecciones y antecedentes/ }).click();
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}/antecedentes$`));

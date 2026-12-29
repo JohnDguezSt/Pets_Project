@@ -50,7 +50,7 @@ test("alta mínima por pasos: nombre y especie, omite foto y llega a «¡Listo!�
   await seguir(page, 2);
   await omitir(page, 3);
   await sinViolaciones(page);
-  await seguir(page, 4);
+  await omitir(page, 4);
   await seguir(page, 5);
 
   // Paso 5: la foto se puede dejar para después; todo se guarda al final.
@@ -83,6 +83,7 @@ test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opci
   await page.getByLabel("Nombre").filter({ visible: true }).fill("Toto");
   await page.getByRole("radio", { name: "Otra especie" }).check();
   await elegir(page, "Elige la especie", "Hurón");
+  await seguir(page, 2);
   await page.getByLabel("No estoy seguro de la especie exacta").filter({ visible: true }).check();
   await page.getByRole("button", { name: "Seguir" }).click();
 
@@ -90,7 +91,6 @@ test("alta completa: especie de la lista, dudosa, con fecha parcial y datos opci
   await page.getByRole("radio", { name: "Mes y año" }).check();
   await elegir(page, "Mes", nombreDeMes(hoy.month));
   await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill(String(hoy.year - 2));
-  await page.getByRole("button", { name: "Seguir" }).click();
 
   await page.getByRole("radio", { name: "Macho" }).check();
   await page.getByRole("group", { name: "¿Está esterilizado?" }).getByRole("radio", { name: "Sí" }).check();
@@ -126,19 +126,19 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
   await expect(page.getByText("Paso 1 de 5").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
 
-  // Fecha futura: la rechaza el servidor al guardar y vuelve al paso 2 con lo escrito.
+  // Fecha futura: la rechaza el servidor al guardar y vuelve al paso 3 con lo escrito.
   await nombre.fill("Kira");
   await page.getByRole("radio", { name: "Perro", exact: true }).check();
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await seguir(page, 2);
+  await seguir(page, 3);
   await page.getByRole("radio", { name: "Fecha exacta" }).check();
   const hoy = hoyEnMazatlan();
   // El calendario no deja elegir días futuros…
   await page.getByLabel("Fecha", { exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("button", { name: "Mes siguiente" })).toBeDisabled();
   await page.keyboard.press("Escape");
-  // …y si alguien manipula el envío, el servidor rechaza la fecha y vuelve al paso 2.
+  // …y si alguien manipula el envío, el servidor rechaza la fecha y vuelve al paso 3.
   await elegirFecha(page, "Fecha", `${hoy.year - 1}-01-15`);
-  await seguir(page, 3);
   await seguir(page, 4);
   await seguir(page, 5);
   // En el momento del envío: antes, la tarjeta viva podría volver a pintar el campo con la fecha buena.
@@ -150,12 +150,11 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
   const fecha = page.getByLabel("Fecha", { exact: true }).filter({ visible: true });
   await expect(fecha).toBeFocused();
   await expect(fecha).toHaveAccessibleDescription(/no puede ser posterior a hoy/);
-  await expect(page.getByText("Paso 2 de 5").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 3 de 5").filter({ visible: true })).toBeVisible();
 
   // Año incompleto.
   await page.getByRole("radio", { name: "Año", exact: true }).check();
   await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("21");
-  await seguir(page, 3);
   await seguir(page, 4);
   await seguir(page, 5);
   await page.getByRole("button", { name: "Por ahora no" }).click();
@@ -165,13 +164,14 @@ test("errores: el paso 1 no avanza sin datos y el servidor devuelve al paso con 
 
   // Lo del paso 1 sigue ahí.
   await page.getByRole("button", { name: "Paso anterior" }).click();
+  await page.getByRole("button", { name: "Paso anterior" }).click();
   await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("Kira");
   await expect(page.getByRole("radio", { name: "Perro", exact: true })).toBeChecked();
-  await page.getByRole("button", { name: "Seguir" }).click();
+  await seguir(page, 2);
+  await seguir(page, 3);
 
   // Corregido, se guarda.
   await anio.fill(String(hoy.year - 3));
-  await seguir(page, 3);
   await seguir(page, 4);
   await seguir(page, 5);
   await page.getByRole("button", { name: "Por ahora no" }).click();

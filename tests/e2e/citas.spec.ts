@@ -96,7 +96,7 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
   await (await bajada).saveAs(info.outputPath("cita.ics"));
   const ics = readFileSync(info.outputPath("cita.ics"), "utf8").replace(/\r\n /g, "");
   expect(ics).toContain(`DTSTART:${dentroDe(4).replace(/-/g, "")}T183000Z`);
-  expect(ics).toContain("SUMMARY:Cita de seguimiento: Thor");
+  expect(ics).toContain("SUMMARY:Cita de Thor: seguimiento");
   expect(ics).toContain("LOCATION:Dra. Elena Prueba\\, Clínica Ejemplo\\, Calle de Ejemplo 123");
   expect(ics).toContain("1. ¿Ya podemos dejar las gotas?");
 
@@ -236,7 +236,7 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await expect(pasaron).toHaveCount(0);
 
   // El refuerzo de una vacuna ya pasó: sus opciones llevan a agendar, con el motivo escrito.
-  await page.getByRole("region", { name: "Lo que sigue" }).getByRole("button", { name: /Rabia/ }).click();
+  await page.getByRole("region", { name: "Lo que sigue" }).getByRole("button", { name: /^Vacuna/ }).click();
   hoja = page.getByRole("dialog", { name: "Rabia" });
   await hoja.getByRole("link", { name: "Agendar cita" }).click();
   await expect(page.getByRole("radio", { name: "Vacunas" }).filter({ visible: true })).toBeChecked();

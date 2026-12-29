@@ -1,4 +1,5 @@
 import { daysBetween } from "@/domain/animals/age";
+import { vaccinePurpose } from "@/domain/vaccines/purpose";
 import { partsAs } from "@/domain/vaccines/suggest";
 import { formatDateShort, joinList, formatDayMonthShort, formatTime, localParts } from "@/features/treatments/format";
 import { addDays } from "@/features/treatments/schemas";
@@ -60,6 +61,8 @@ export type VaccineReminder = Common & {
   date: string;
   /** La sugirió la app: falta confirmarla con el veterinario. */
   suggested: boolean;
+  /** Para qué sirve, en una frase; null si no la conocemos. */
+  purpose: string | null;
 };
 
 /** Una cita: siempre a la vista hasta que se cancela o se cuenta cómo les fue. No se pospone ni se archiva. */
@@ -171,7 +174,7 @@ export function buildReminders(input: {
   for (const record of input.vaccines) {
     const animal = animals.get(record.animalId);
     if (!animal || !record.vaccine) continue;
-    const common = { kind: "vaccine" as const, animalId: record.animalId, recordId: record.id, title: record.vaccine.name, tutor: animal.canMark, repeat: false };
+    const common = { kind: "vaccine" as const, animalId: record.animalId, recordId: record.id, title: record.vaccine.name, purpose: vaccinePurpose(animal.speciesSlug, record.vaccine.name, record.vaccine.parts), tutor: animal.canMark, repeat: false };
     if (record.precision === "day" && record.occurredOn <= today && daysBetween(record.occurredOn, today) <= VACCINE_DONE_DAYS)
       list.push({
         ...common,
@@ -226,8 +229,18 @@ const hour = (item: Reminder) => {
 export const byDate = (a: Reminder, b: Reminder) =>
   a.day.localeCompare(b.day) || hour(a).localeCompare(hour(b)) || a.title.localeCompare(b.title, "es-MX");
 
-/** «Thor · 2 gotas · 9:00»; de otro día, con su fecha («29 dic») y, si está lejos, el año. */
-export function reminderMeta(item: Reminder, petName: string, today: string): string {
+/** Qué tipo de cuidado es, en palabras: «Vacuna», «Tratamiento» o «Cita». */
+export const kindName = (item: Reminder): string => getMessages().agenda.kinds[item.kind];
+
+/** «Vacuna de Zeus»; sin nombre, «Vacuna». */
+export const kindOf = (item: Reminder, petName?: string): string => (petName ? getMessages().agenda.kindOf(kindName(item), petName) : kindName(item));
+
+/** «Tratamiento · Thor · 2 gotas · 9:00»; de otro día, con su fecha («29 dic») y, si está lejos, el año. */
+export const reminderMeta = (item: Reminder, petName: string, today: string): string =>
+  [kindName(item), reminderData(item, petName, today)].filter(Boolean).join(" · ");
+
+/** Lo mismo, donde el tipo ya se dijo. */
+export function reminderData(item: Reminder, petName: string, today: string): string {
   const day = item.date === today ? null : (Math.abs(daysBetween(today, item.date)) > 300 ? formatDateShort : formatDayMonthShort)(item.date);
   if (item.kind === "visit") {
     const when = [day, item.visit.time && formatTime(item.visit.time)].filter(Boolean).join(", ");

@@ -5,7 +5,6 @@ import { Icon } from "@/design-system/icons";
 import { type DogLook, isDogLook, lookOfBreed } from "@/domain/animals/character";
 import { colorsFor, isPetColor, type PetColor } from "@/domain/animals/color";
 import { fullField } from "@/features/forms/FormShell";
-import { Wave, type WaveShape } from "@/features/shell/Wave";
 import { getMessages } from "@/i18n";
 import { offeredLooks, readyCharacter } from "./character";
 import { CharacterImage } from "./CharacterGroup";
@@ -97,14 +96,6 @@ export function LookTiles({
   );
 }
 
-const hill = (["phone", "tablet", "desktop"] as const).map((size) => ({
-  size,
-  width: 212,
-  height: 106,
-  back: "",
-  front: "M0 106A106 106 0 0 1 212 106Z",
-})) satisfies readonly WaveShape[];
-
 /** Cómo saldrá en la app, o qué falta para saberlo. */
 function Preview({ name, character, needs }: { name: string; character: string | null; needs: "color" | "look" | null }) {
   const t = getMessages().looks.preview;
@@ -114,21 +105,9 @@ function Preview({ name, character, needs }: { name: string; character: string |
       ? [needs === "color" ? t.needsColor : t.needsLook, t.needsText]
       : [t.onItsWay, t.onItsWayText];
   return (
-    <div className={styles.preview}>
-      <div className={styles.scene} data-sky="afternoon" aria-hidden="true">
-        <span className={styles.hill}>
-          <Wave shapes={hill} />
-        </span>
-        {character ? (
-          <CharacterImage key={character} character={character} className={styles.character} />
-        ) : (
-          <Icon name="pawPrintFill" className={styles.paw} />
-        )}
-      </div>
-      <div className={styles.says} role="status">
-        <p className={styles.title}>{title}</p>
-        <p>{text}</p>
-      </div>
+    <div className={styles.says} role="status">
+      <p className={styles.title}>{title}</p>
+      <p>{text}</p>
     </div>
   );
 }

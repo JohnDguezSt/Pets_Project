@@ -75,7 +75,7 @@ async function Detail({
     String(query.aviso)
   ];
   const today = toIsoDate(todayIn(timeZone));
-  const view = recordViews([record], {
+  const view = recordViews([record], { species: animal.speciesSlug,
     partyId,
     timeZone,
     documentsOf: () =>

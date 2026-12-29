@@ -2,7 +2,7 @@ import { formatDose, localParts } from "@/features/treatments/format";
 import type { AgendaDose } from "@/server/agenda";
 
 /** Lo que la Agenda necesita de cada mascota (para el filtro, el avatar y su personaje). */
-export type AgendaAnimal = { id: string; name: string; careGroup: string; canMark: boolean; photoUrl: string | null; character: string | null };
+export type AgendaAnimal = { id: string; name: string; careGroup: string; speciesSlug: string; canMark: boolean; photoUrl: string | null; character: string | null };
 
 export type TodayDose = {
   kind: "dose";

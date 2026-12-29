@@ -88,7 +88,7 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
   expect(archivo.suggestedFilename()).toBe("amoxicilina-250-mg-max.ics");
   const ics = await (await request.fetch(`${detalle}/calendario`, { headers: { cookie: await cookies(page) } })).text();
   expect(ics).toContain("BEGIN:VCALENDAR");
-  expect(ics).toContain("SUMMARY:Amoxicilina 250 mg · Max");
+  expect(ics).toContain("SUMMARY:Tratamiento de Max: Amoxicilina 250 mg");
   expect(ics).toContain("TRIGGER:PT0M");
   const eventos = ics.match(/BEGIN:VEVENT/g)?.length ?? 0;
   expect(eventos).toBeGreaterThanOrEqual(12);

@@ -142,15 +142,15 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
       >
         {/* Todos los pasos quedan montados: lo escrito no se pierde al ir y volver. */}
         <Fragment key={state.attempt}>
-          <FormGroup icon="heart" title={t.stepTitles[0]} tone="tint" off={off(1)}>
+          <FormGroup icon="heart" title={t.stepTitles[0]} off={off(1)}>
             <KindFields uid={uid} values={state.kind} errors={{ ...errors.kind, ...missing }} catalog={catalog} remembered />
           </FormGroup>
-          <FormGroup icon="calendar" title={t.page.dates} tone="accent" off={off(2)}>
+          <FormGroup icon="calendar" title={t.page.dates} off={off(2)}>
             <DateFields uid={uid} prefix="birth_" legend={t.page.born} values={state.birth} errors={errors.birth} today={today} brief />
             <DateFields uid={uid} legend={t.page.died} values={state.death} errors={errors.death} today={today} brief />
             <p className={fieldNote}>{t.page.datesHint}</p>
           </FormGroup>
-          <FormGroup icon="stickyNote" title={t.page.words} tone="white" off={off(3)}>
+          <FormGroup icon="stickyNote" title={t.page.words} off={off(3)}>
             <WordsField
               id={`${uid}words`}
               label={t.page.wordsLabel}
@@ -160,7 +160,7 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
             />
           </FormGroup>
         </Fragment>
-        <FormGroup icon="camera" title={t.stepTitles[3]} tone="tint" off={off(4)} phoneOnly>
+        <FormGroup icon="camera" title={t.stepTitles[3]} off={off(4)} phoneOnly>
           <MemoryPhoto url={photo?.url} picker={picker} />
         </FormGroup>
       </FormShell>

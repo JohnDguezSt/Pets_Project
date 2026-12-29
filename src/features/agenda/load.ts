@@ -33,8 +33,8 @@ export async function loadReminders(userId: string, { history = false } = {}): P
     listReminderStates(oldest),
   ]);
   const mine = animals.map((animal) => {
-    const { id, name, careGroup, photoUrl } = animal;
-    return { id, name, careGroup, photoUrl, canMark: tutorOf.has(id), character: characterOf(animal) };
+    const { id, name, careGroup, speciesSlug, photoUrl } = animal;
+    return { id, name, careGroup, speciesSlug, photoUrl, canMark: tutorOf.has(id), character: characterOf(animal) };
   });
   return {
     today,

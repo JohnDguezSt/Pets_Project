@@ -3,10 +3,16 @@ import { formatMicrochip } from "@/domain/animals/microchip";
 import { hasMonthlyCelebrations, monthsReached } from "@/domain/celebrations/celebrations";
 import { factsOf } from "@/features/celebrations/model";
 import type { AnimalDetail, SpeciesCatalog } from "@/server/animals";
+import type { EmergencyContact } from "@/server/contacts";
 import { type AnimalFormValues, OTHER_SPECIES } from "./form-state";
 
 /** Valores iniciales del formulario a partir de un animal guardado (edición). */
-export function formValuesFrom(animal: AnimalDetail, catalog: SpeciesCatalog, today: CivilDate): AnimalFormValues {
+export function formValuesFrom(
+  animal: AnimalDetail,
+  contacts: readonly EmergencyContact[],
+  catalog: SpeciesCatalog,
+  today: CivilDate,
+): AnimalFormValues {
   const quick = catalog.quickPicks.some((taxon) => taxon.id === animal.taxonId);
   const [year, month] = animal.birthDate?.split("-") ?? [];
   // La casilla de cada mes solo se pregunta si todavía puede servir: especie que los festeja y sin cumplir un año.
@@ -31,5 +37,7 @@ export function formValuesFrom(animal: AnimalDetail, catalog: SpeciesCatalog, to
     looksLike: animal.looksLike ?? undefined,
     marks: animal.marks ?? undefined,
     microchip: animal.microchip ? formatMicrochip(animal.microchip) : undefined,
+    handling: animal.handling ?? undefined,
+    contacts: contacts.map(({ name, relation, phone }) => ({ name, relation: relation ?? undefined, phone })),
   };
 }

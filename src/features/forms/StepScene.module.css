@@ -1,0 +1,75 @@
+@layer components {
+  .scene {
+    position: relative;
+    flex: none;
+    inline-size: 9.375rem;
+    aspect-ratio: 150 / 88;
+  }
+
+  /* Sus patas cuelgan bajo el corte (0.11875 de su ancho), sobre el grupo. */
+  .scene .character {
+    --part: 0.6;
+
+    position: absolute;
+    inset-block-end: calc(-11.875% * var(--part) * 150 / 88);
+    inset-inline-start: calc(50% - 50% * var(--part));
+    z-index: var(--layer-sticky);
+    inline-size: calc(100% * var(--part));
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .icon {
+    --icon-size: 2.75rem;
+
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-start: calc(50% - 1.375rem);
+    display: grid;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  /* Sobre el cielo: el personaje llena su lugar; el icono, en su círculo blanco. */
+  .scene[data-big] {
+    inline-size: 10rem;
+    aspect-ratio: 160 / 164;
+  }
+
+  .scene[data-big] .character {
+    --part: 1;
+
+    inset-block-end: -11.875%;
+  }
+
+  .scene[data-big] .icon {
+    --icon-size: 3.25rem;
+
+    inset-block-end: 1.75rem;
+    inset-inline-start: calc(50% - 3.5rem);
+    place-items: center;
+    inline-size: 7rem;
+    block-size: 7rem;
+    border: var(--border-width-field) dashed var(--color-text-secondary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  @media (width >= 64rem) {
+    .scene[data-big] {
+      inline-size: 12.5rem;
+      aspect-ratio: 200 / 196;
+    }
+  }
+
+  @media (width < 23.4375rem) {
+    .scene {
+      inline-size: 7.5rem;
+    }
+
+    .icon {
+      --icon-size: 2.25rem;
+
+      inset-inline-start: calc(50% - 1.125rem);
+    }
+  }
+}

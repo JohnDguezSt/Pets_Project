@@ -23,6 +23,11 @@
     line-height: var(--line-height-120);
   }
 
+  /* Con explicación: área cómoda para el dedo, sin separar los renglones. */
+  .menuTitle > button {
+    margin-block: calc(-1 * var(--space-2-5));
+  }
+
   .options {
     display: grid;
     gap: var(--space-0-5);

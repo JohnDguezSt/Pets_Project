@@ -159,6 +159,7 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await expect(page.locator("main dl").getByText("Gris", { exact: true })).toBeVisible();
 
   // En su perfil, sobre el cielo de Inicio; en celular, ni cielo ni personaje.
+  await page.reload();
   const cielo = page.locator("[data-sky-top]");
   for (const [width, height, sale] of [[1440, 900, true], [820, 1180, true], [390, 844, false]] as const) {
     await page.setViewportSize({ width, height });

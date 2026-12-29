@@ -19,7 +19,9 @@ export type Alta = {
   nombre: string;
   /** Botón rápido de especie («Gato», «Perro»…). */
   especie: string;
-  /** Paso 2: rellena el nacimiento; sin él se omite el paso. */
+  /** Paso 2: raza y color; sin ellos se omite el paso. */
+  aspecto?: (page: Page) => Promise<void>;
+  /** Paso 3: rellena el nacimiento. */
   nacimiento?: (page: Page) => Promise<void>;
   /** Paso 3: sexo y esterilización. */
   datos?: (page: Page) => Promise<void>;
@@ -40,6 +42,12 @@ export async function enPaso(page: Page, paso: number) {
   await expect(page.getByText(`Paso ${paso} de 5`).filter({ visible: true })).toBeVisible();
 }
 
+/** Abre una tarjeta de lo opcional («Sexo», «Señas»…); en computadora y tableta, y siempre al editar. */
+export async function abrirTarjeta(page: Page, nombre: string) {
+  const tarjeta = page.getByRole("button", { name: new RegExp(`^${nombre}`) }).filter({ visible: true });
+  if ((await tarjeta.getAttribute("aria-expanded")) !== "true") await tarjeta.click();
+}
+
 /** Omite un paso opcional y espera el siguiente. */
 export async function omitir(page: Page, paso: number) {
   await page.getByRole("button", { name: "Omitir", exact: true }).filter({ visible: true }).click();
@@ -57,12 +65,13 @@ export async function registrarMascota(page: Page, alta: Alta): Promise<string> 
   await page.getByLabel("Nombre").filter({ visible: true }).fill(alta.nombre);
   await page.getByRole("radio", { name: alta.especie, exact: true }).check();
   await seguir(page, 2);
-  if (alta.nacimiento) {
-    await alta.nacimiento(page);
+  if (alta.aspecto) {
+    await alta.aspecto(page);
     await seguir(page, 3);
   } else {
     await omitir(page, 3);
   }
+  if (alta.nacimiento) await alta.nacimiento(page);
   if (alta.datos) await alta.datos(page);
   await seguir(page, 4);
   if (alta.identidad) {

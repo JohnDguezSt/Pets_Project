@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { vaccinePurpose } from "../../src/domain/vaccines/purpose";
 import { vaccineSchedule } from "../../src/domain/vaccines/schedule";
 import { findVaccineRule, suggestNextVaccine, type VaccineAnswers, type VaccinePet } from "../../src/domain/vaccines/suggest";
 
@@ -22,6 +23,22 @@ test("reconoce como se escribe en la cartilla, y solo en su especie", () => {
   expect(findVaccineRule("perro", "antirrábica")?.names).toEqual(["Rabia"]);
   expect(findVaccineRule("perro", "Giardia")).toBeNull();
   expect(findVaccineRule("conejo", "Rabia")).toBeNull();
+});
+
+test("cada vacuna de la lista dice para qué sirve; una escrita a mano que no conocemos, no", () => {
+  for (const [species, rules] of Object.entries(vaccineSchedule))
+    for (const name of rules.flatMap((rule) => rule.names)) {
+      const text = vaccinePurpose(species, name);
+      expect(text, `${species}: ${name}`).toMatch(/^Protege contra .+\.$/);
+      expect(text!.length, name).toBeLessThan(120);
+    }
+  expect(vaccinePurpose("perro", "Leptospirosis")).toContain("agua u orina");
+  expect(vaccinePurpose("perro", "SÉXTUPLE", ["distemper", "parvovirus", "lepto"])).toBe(
+    "Protege contra varias enfermedades a la vez: moquillo, parvovirus y leptospirosis.",
+  );
+  expect(vaccinePurpose("perro", "Moquillo y parvovirus")).toContain("varias");
+  expect(vaccinePurpose("perro", "Giardia")).toBeNull();
+  expect(vaccinePurpose("conejo", "Rabia")).toBeNull();
 });
 
 test("sin lo necesario no hay fecha: dice qué falta", () => {

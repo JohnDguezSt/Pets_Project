@@ -38,6 +38,8 @@ export type AnimalDetail = AnimalSummary & {
   speciesSlug: string;
   /** Señas particulares. */
   marks: string | null;
+  /** Lo que hay que saber para tratarla en el día a día. */
+  handling: string | null;
   /** El texto libre de antes («Alergias y condiciones»), mientras no se pase a sus antecedentes. */
   alerts: string | null;
   /** Día en que su tutor dijo que no tiene ninguna afección, que él sepa (AAAA-MM-DD). */
@@ -78,7 +80,7 @@ export type PastAnimal = Pick<
 };
 
 /** Animal de la lista: su foto en miniatura y también en grande, para las tarjetas grandes. */
-export type AnimalListItem = AnimalSummary & { photoLargeUrl: string | null };
+export type AnimalListItem = AnimalSummary & { photoLargeUrl: string | null; speciesSlug: string };
 
 export type TaxonOption = { id: string; slug: string; name: string };
 
@@ -98,7 +100,7 @@ export const listMyAnimals = cache(async (): Promise<AnimalListItem[]> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, arrived_on, celebrate_months, taxon_certainty, sex, breed, color, looks_like, photo_path, taxon:taxa(common_name_es, care_group)")
+    .select("id, name, birth_date, birth_date_precision, arrived_on, celebrate_months, taxon_certainty, sex, breed, color, looks_like, photo_path, taxon:taxa(slug, common_name_es, care_group)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
@@ -107,6 +109,7 @@ export const listMyAnimals = cache(async (): Promise<AnimalListItem[]> => {
     name: row.name,
     speciesName: row.taxon.common_name_es,
     careGroup: row.taxon.care_group,
+    speciesSlug: row.taxon.slug,
     speciesUncertain: row.taxon_certainty === "uncertain",
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
@@ -169,7 +172,7 @@ export const getMyAnimal = cache(async (id: string): Promise<AnimalDetail | null
     supabase
       .from("animals")
       .select(
-        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, color, looks_like, distinguishing_marks, health_alerts, no_conditions_on, microchip, taxon:taxa(slug, common_name_es, care_group)",
+        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, color, looks_like, distinguishing_marks, handling_notes, health_alerts, no_conditions_on, microchip, taxon:taxa(slug, common_name_es, care_group)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -195,6 +198,7 @@ export const getMyAnimal = cache(async (id: string): Promise<AnimalDetail | null
     color: row.color,
     looksLike: row.looks_like,
     marks: row.distinguishing_marks,
+    handling: row.handling_notes,
     alerts: row.health_alerts,
     noConditionsOn: row.no_conditions_on,
     microchip: row.microchip,

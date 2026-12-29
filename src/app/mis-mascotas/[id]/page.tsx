@@ -59,6 +59,7 @@ import { VetNames } from "@/features/vets/VetField";
 import { vetPets } from "@/features/vets/vet-view";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
+import { listEmergencyContacts } from "@/server/contacts";
 import { getMyAnimal, getMyPartyId, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { getCareState } from "@/server/care";
@@ -181,7 +182,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, diary] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -197,6 +198,7 @@ async function Profile({
     getMyTimeZone(user.id).then((zone) => getCareState(id, zone)),
     listConditions(id),
     loadReminders(user.id),
+    listEmergencyContacts(id),
     listDiary(id, { limit: DIARY_DAYS }),
   ]);
   if (!animal) notFound();
@@ -366,7 +368,7 @@ async function Profile({
               : { href: "/mis-mascotas", label: t.back }
           }
         />
-        <PetFacts animal={animal} />
+        <PetFacts animal={animal} contacts={gone ? [] : contacts} />
       </StickyColumn>
       <div className={styles.content}>
         {gone ? null : (
@@ -377,7 +379,8 @@ async function Profile({
             <NextUp own item={next} data={own}>
               {last ? (
                 <NextEmpty title={home.allDone} icon="check" action={animal.canEdit ? <RegisterButton look="neutral" animals={registerAnimals} /> : null}>
-                  {home.last} <b>{last.title}</b>
+                  {home.last} {last.kind ? `${last.kind} · ` : null}
+              <b>{last.title}</b>
                   {last.sentence}
                 </NextEmpty>
               ) : (
@@ -454,7 +457,7 @@ async function Profile({
         <RecordWindow
           animalId={animal.id}
           name={animal.name}
-          records={recordViews(records, {
+          records={recordViews(records, { species: animal.speciesSlug,
             partyId,
             timeZone,
             documentsOf: (recordId) =>

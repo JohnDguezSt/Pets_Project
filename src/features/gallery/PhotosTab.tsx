@@ -86,7 +86,7 @@ export function PhotosTab({
                     <h4 className={styles.sectionTitle}>{t.noDateTitle}</h4>
                     <p>{t.noDateText}</p>
                   </div>
-                  <ButtonLink href={`/mis-mascotas/${animalId}/editar`} variant="secondary" size="sm">
+                  <ButtonLink href={`/mis-mascotas/${animalId}/editar?dato=birth`} variant="secondary" size="sm">
                     {t.noDateAction}
                   </ButtonLink>
                 </section>

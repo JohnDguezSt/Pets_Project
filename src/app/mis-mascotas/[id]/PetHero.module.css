@@ -12,7 +12,7 @@
     aspect-ratio: 0.9;
     inline-size: 100%;
     min-block-size: 20rem;
-    max-block-size: max(20rem, 60svh);
+    max-block-size: max(20rem, 54svh);
     background-color: var(--color-hill-soft);
     isolation: isolate;
   }
@@ -27,44 +27,11 @@
     border-radius: 0;
   }
 
-  /* Oscurece y difumina solo la parte baja, para leer el nombre sobre cualquier foto. */
-  .veil {
-    position: absolute;
-    inset: auto 0 0;
-    block-size: 46%;
-    background-image: var(--gradient-photo-hero);
-    pointer-events: none;
-    backdrop-filter: blur(var(--blur-photo));
-    mask-image: var(--mask-photo-hero);
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .veil {
-      backdrop-filter: none;
-    }
-  }
-
-  .data {
-    position: absolute;
-    inset-block-end: 1.375rem;
-    inset-inline: var(--space-6);
-    color: var(--color-on-photo-name);
-    font-weight: var(--font-weight-medium);
-    pointer-events: none;
-  }
-
-  .name {
-    font-size: var(--font-size-32);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
-    letter-spacing: -0.02em;
-    overflow-wrap: anywhere;
-  }
-
-  .about {
-    margin-block-start: var(--space-1);
-    line-height: var(--line-height-130);
-    overflow-wrap: anywhere;
+  /* El gafete mientras llega. */
+  .badge {
+    block-size: 8.5rem;
+    border-radius: var(--radius-next);
+    margin: calc(-4rem - var(--space-3)) var(--space-4) 0;
   }
 
   /* ---------- Botones sobre la foto ---------- */
@@ -126,7 +93,8 @@
 
   @media (43.75rem <= width < 64rem) {
     .wrap {
-      grid-template-rows: 1fr auto;
+      grid-template-rows: 1fr;
+      grid-auto-rows: auto;
       block-size: 100%;
     }
 
@@ -144,21 +112,9 @@
       aspect-ratio: auto;
     }
 
-    .name {
-      font-size: var(--font-size-42);
-    }
-
     /* Con texto, junto a sus datos. */
     .actions {
       display: none;
     }
-  }
-
-  .name[data-fit="md"] {
-    font-size: var(--font-size-32);
-  }
-
-  .name[data-fit="sm"] {
-    font-size: var(--font-size-26);
   }
 }
