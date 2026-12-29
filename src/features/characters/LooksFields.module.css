@@ -33,6 +33,12 @@
     max-inline-size: 27.5rem;
   }
 
+  /* Diez: dos renglones parejos. */
+  .swatches:has(> :nth-child(10):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-inline-size: 17.5rem;
+  }
+
   .swatch {
     position: relative;
     inline-size: min(2.125rem, 100% - 0.5rem);
@@ -40,7 +46,6 @@
     margin: 0.4375rem 0;
     border: var(--border-width-thin) solid var(--coat-edge);
     border-radius: var(--radius-pill);
-    background-origin: border-box;
     outline: 0.1875rem solid transparent;
     outline-offset: 0.1875rem;
     appearance: none;

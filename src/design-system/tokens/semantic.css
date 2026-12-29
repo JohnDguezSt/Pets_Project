@@ -75,6 +75,9 @@
     --coat-atigrado: repeating-linear-gradient(135deg, #a59482 0 5px, #6f5f50 5px 8px);
     --coat-naranja: #e39a54;
     --coat-esmoquin: var(--coat-negroblanco);
+    --coat-naranjablanco: linear-gradient(135deg, #e39a54 50%, #f3ead9 50%);
+    --coat-grisblanco: linear-gradient(135deg, #9a9ca1 50%, #f3ead9 50%);
+    --coat-siames: linear-gradient(135deg, #f3ead9 62%, #5a4438 62%);
     --coat-tricolor: linear-gradient(135deg, #2b2a2e 34%, #e39a54 34% 67%, #f3ead9 67%);
     --coat-cafe: #8a5a3a;
     --coat-amarillo: #f0cf5a;

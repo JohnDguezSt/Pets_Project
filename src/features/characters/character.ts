@@ -1,4 +1,4 @@
-import { characterName, lookOf, type Looks } from "@/domain/animals/character";
+import { characterName, DOG_LOOKS, lookOf, standInName, type Looks } from "@/domain/animals/character";
 import { isPetColor } from "@/domain/animals/color";
 import { characterImages } from "./images";
 
@@ -14,11 +14,13 @@ const looksOf = ({ careGroup, breed, color, looksLike }: PetLooks): Looks => ({
   color: isPetColor(color) ? color : null,
 });
 
-/** Nombre de la imagen, o null si faltan datos o si todavía no existe. */
+/** Nombre de la imagen, o null si faltan datos o si todavía no existe ni hay otra que la supla. */
 export function readyCharacter(looks: Looks): string | null {
-  const name = characterName(looks);
-  return name && name in characterImages ? name : null;
+  return [characterName(looks), standInName(looks)].find((name) => name && name in characterImages) ?? null;
 }
+
+/** Los tipos que ya tienen alguna imagen propia: los demás no se ofrecen, porque se verían repetidos. */
+export const offeredLooks = DOG_LOOKS.filter((look) => Object.keys(characterImages).some((name) => name.startsWith(`perro-${look}-`)));
 
 export const characterOf = (pet: PetLooks): string | null => readyCharacter(looksOf(pet));
 

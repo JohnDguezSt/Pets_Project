@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { characterName, DOG_LOOKS, lookOfBreed } from "../../src/domain/animals/character";
 import { colorsFor } from "../../src/domain/animals/color";
 import { arrange, castOf, lineUp } from "../../src/features/characters/cast";
+import { readyCharacter } from "../../src/features/characters/character";
 import { characterImages, characterSrc } from "../../src/features/characters/images";
 import { correoDePrueba } from "./helpers/correo";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
@@ -14,6 +15,15 @@ test("la raza dice el tipo, y si no lo dice no se inventa", () => {
     "Corgi galés pembroke": "paradas",
     "Labrador retriever": "caidas",
     "retriever de pelo rizado": "rizado",
+    "Golden retriever": "golden",
+    "Setter irlandés": "golden",
+    Goldendoodle: "rizado",
+    "Border collie": "collie",
+    "Collie de pelo corto": "caidas",
+    "Pastor de Anatolia": "caidas",
+    Xoloitzcuintle: "xolo",
+    "Perro sin pelo del Perú": "xolo",
+    "Dálmata": "dalmata",
     Beagle: "caidas",
     "Poodle (caniche)": "rizado",
     "Bichón maltés": "largo",
@@ -35,15 +45,16 @@ test("la raza dice el tipo, y si no lo dice no se inventa", () => {
 
 test("cada color tiene nombre de personaje, muestra y archivo", () => {
   const perro = { dog: true, breed: null };
-  const existentes = { largo: ["miel", "fuego", "blanco", "manchado"], chato: ["leonado", "negro", "manchado"], husky: ["negro", "gris", "cobrizo"], pomerania: ["naranja", "blanco", "negro"] } as Record<string, string[]>;
+  const existentes = { largo: ["miel", "fuego", "blanco", "manchado"], chato: ["leonado", "negro", "manchado"], husky: ["negro", "gris", "cobrizo"], pomerania: ["naranja", "blanco", "negro"], golden: ["miel", "blanco", "cobrizo"], collie: ["negroblanco", "chocolate", "gris"], xolo: ["negro", "chocolate"], dalmata: ["manchado"] } as Record<string, string[]>;
   for (const looksLike of DOG_LOOKS)
     for (const color of colorsFor("perro")) {
       const name = characterName({ ...perro, looksLike, color });
       expect(name).not.toBeNull();
       if (existentes[looksLike]) expect(existentes[looksLike]).toContain(name!.split("-")[2]);
     }
-  // Negro con blanco siempre sale con algo, aunque su imagen no haya llegado.
-  for (const looksLike of DOG_LOOKS) expect(characterName({ ...perro, looksLike, color: "negroblanco" })! in characterImages, looksLike).toBe(true);
+  // Ningún perro se queda sin personaje, aunque la imagen de su tipo no haya llegado.
+  for (const looksLike of DOG_LOOKS)
+    for (const color of colorsFor("perro")) expect(readyCharacter({ ...perro, looksLike, color }), `${looksLike} ${color}`).not.toBeNull();
   expect(characterName({ dog: false, breed: null, looksLike: "caidas", color: "miel" })).toBeNull();
   const tokens = readFileSync("src/design-system/tokens/semantic.css", "utf8");
   for (const color of ["perro", "gato", "conejo", "pez"].flatMap(colorsFor)) expect(tokens).toContain(`--coat-${color}:`);
@@ -88,7 +99,7 @@ function sinImagen() {
   for (const raza of ["Labrador retriever", "Chihuahua", "Poodle (caniche)", "Pug"])
     for (const [color, nombre] of Object.entries(colores)) {
       const name = characterName({ dog: true, breed: raza, looksLike: null, color: color as keyof typeof colores });
-      if (name && !(name in characterImages)) return { raza, color: nombre };
+      if (name && !readyCharacter({ dog: true, breed: raza, looksLike: null, color: color as keyof typeof colores })) return { raza, color: nombre };
     }
   return null;
 }
