@@ -7,7 +7,7 @@ import { getMessages } from "@/i18n";
 import { findMyAnimalByMicrochip, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
-import type { AnimalField, AnimalFormState, AnimalFormValues } from "./form-state";
+import { type AnimalField, type AnimalFormState, type AnimalFormValues, CONTACTS } from "./form-state";
 import { type AnimalInput, animalSchema, readAnimalForm } from "./schemas";
 import { saveFormPhoto } from "./store-photo";
 
@@ -15,7 +15,17 @@ const t = getMessages().animalForm;
 
 type Parsed = { ok: true; input: AnimalInput } | { ok: false; state: AnimalFormState };
 
-const FIELDS: readonly AnimalField[] = ["name", "taxon", "birth", "arrived", "breed", "marks", "microchip"];
+const FIELDS: readonly AnimalField[] = [
+  "name",
+  "taxon",
+  "birth",
+  "arrived",
+  "breed",
+  "marks",
+  "microchip",
+  "handling",
+  ...CONTACTS.flatMap((n) => [`contact${n}_name`, `contact${n}_relation`, `contact${n}_phone`] as const),
+];
 
 /** Sesión + validación comunes al alta y a la edición (`animalId`: el que se edita). */
 async function parseAnimal(prev: AnimalFormState, formData: FormData, animalId?: string): Promise<Parsed> {
@@ -123,6 +133,14 @@ export async function updateAnimal(
   const values = readAnimalForm(formData);
   const attempt = prev.attempt + 1;
   const supabase = await createSupabaseServerClient();
+  // Primero los contactos: si algo falla, lo demás sigue sin cambios y se puede volver a guardar.
+  if (input.contacts) {
+    const saved = await supabase.rpc("set_emergency_contacts", { p_animal_id: animalId, p_contacts: input.contacts });
+    if (saved.error) {
+      const message = saved.error.code === "42501" || saved.error.code === "55000" ? t.errors.notAllowed : t.errors.unexpected;
+      return { status: "error", message, values, attempt };
+    }
+  }
   const { data, error } = await supabase
     .from("animals")
     .update({
@@ -141,6 +159,7 @@ export async function updateAnimal(
       looks_like: input.looksLike,
       distinguishing_marks: input.marks,
       microchip: input.microchip,
+      handling_notes: input.handling,
     })
     .eq("id", animalId)
     .select("id");

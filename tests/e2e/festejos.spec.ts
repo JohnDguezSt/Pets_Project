@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { correoDePrueba } from "./helpers/correo";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
-import { elegirFecha, registrarMascota, sinViolaciones, subirFoto, usarFoto } from "./helpers/mascotas";
+import { abrirTarjeta, elegirFecha, registrarMascota, sinViolaciones, subirFoto, usarFoto } from "./helpers/mascotas";
 
 /*
  * Celebración, galería y carrusel contra Supabase LOCAL. Crean cuentas con
@@ -448,6 +448,7 @@ test("sin nacimiento: la fecha de llegada da el aniversario en casa", async ({ p
   await page.getByRole("link", { name: "Agregar una fecha" }).click();
 
   // Un pez no tiene festejo de cada mes.
+  await abrirTarjeta(page, "Llegada");
   await expect(page.getByText("Festejar cada mes durante su primer año")).toHaveCount(0);
   await elegirFecha(page, /^Llegó a casa el…/, fecha({ anios: -3, dias: -1 }));
   await sinViolaciones(page);
@@ -465,7 +466,7 @@ test("sin nacimiento: la fecha de llegada da el aniversario en casa", async ({ p
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // La fecha es opcional: se puede volver a dejar vacía.
-  await page.goto(`/mis-mascotas/${id}/editar`);
+  await page.goto(`/mis-mascotas/${id}/editar?dato=more`);
   await page.getByLabel("Llegó a casa el…").filter({ visible: true }).click();
   await page.getByRole("dialog", { name: "Elegir fecha" }).getByRole("button", { name: "Borrar" }).click();
   await page.getByRole("button", { name: "Guardar cambios" }).click();

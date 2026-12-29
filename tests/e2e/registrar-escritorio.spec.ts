@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { correoDePrueba } from "./helpers/correo";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
-import { sinViolaciones } from "./helpers/mascotas";
+import { abrirTarjeta, sinViolaciones } from "./helpers/mascotas";
 
 /* «Nueva mascota» y «Editar» en escritorio: todo en una página, contra Supabase LOCAL. */
 test.beforeEach(({}, testInfo) => {
@@ -37,6 +37,8 @@ test("registrar en una página: la tarjeta se arma, la foto va incluida y «¡Li
   await page.getByRole("radio", { name: "Perro", exact: true }).check();
   await page.getByRole("combobox", { name: /^Raza/ }).fill("malamute");
   await page.getByRole("option", { name: "Alaskan malamute" }).click();
+  await abrirTarjeta(page, "Nacimiento");
+  await sinViolaciones(page);
   await page.getByRole("radio", { name: "Año", exact: true }).check();
   await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("21");
 
@@ -94,6 +96,7 @@ test("editar en una página: cambia los datos y la foto en un solo guardado", as
   await page.getByRole("button", { name: "Acercar más" }).click();
   await page.getByRole("button", { name: "Usar foto" }).click();
   await expect(page.getByText("Se guarda junto con los demás cambios.").filter({ visible: true })).toBeVisible();
+  await abrirTarjeta(page, "Sexo");
   await page.getByRole("radio", { name: "Hembra" }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).filter({ visible: true }).click();
   await expect(page.locator("[data-toast]")).toHaveText("Cambios guardados.");

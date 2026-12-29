@@ -5,7 +5,7 @@ import { isDogLook } from "@/domain/animals/character";
 import { isPetColor } from "@/domain/animals/color";
 import { isValidMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { getMessages } from "@/i18n";
-import { type AnimalFormValues, BREED_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
+import { type AnimalFormValues, BREED_MAX, CONTACT_MAX, CONTACTS, HANDLING_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 
 const v = getMessages().animalForm.validation;
 
@@ -45,6 +45,20 @@ const paragraphs = (max: number, tooLong: string) =>
     .refine((value) => !/\p{Cc}/u.test(value.replaceAll("\n", "")), v.textInvalid);
 const marksSchema = paragraphs(MARKS_MAX, v.marksTooLong);
 
+const handlingSchema = paragraphs(HANDLING_MAX, v.handlingTooLong);
+
+const contactLine = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, v.contactTooLong)
+    .refine((value) => !/\p{Cc}/u.test(value), v.textInvalid);
+const contactSchema = {
+  name: contactLine(CONTACT_MAX.name).refine(Boolean, v.contactName),
+  relation: contactLine(CONTACT_MAX.relation),
+  phone: contactLine(CONTACT_MAX.phone).refine((value) => /^[0-9+*#() .-]*\d[0-9+*#() .-]*$/.test(value), v.contactPhone),
+};
+
 const microchipSchema = z
   .string()
   .transform(normalizeMicrochip)
@@ -73,6 +87,11 @@ export function animalSchema(today: CivilDate) {
       looksLike: z.string().optional(),
       marks: z.string().optional(),
       microchip: z.string().optional(),
+      handling: z.string().optional(),
+      contacts: z
+        .array(z.object({ name: z.string().optional(), relation: z.string().optional(), phone: z.string().optional() }))
+        .max(CONTACTS.length)
+        .optional(),
     })
     .transform((input, ctx) => {
       const name = nameSchema.safeParse(input.name);
@@ -126,11 +145,28 @@ export function animalSchema(today: CivilDate) {
       const breed = breedSchema.safeParse(input.breed ?? "");
       const marks = marksSchema.safeParse(input.marks ?? "");
       const microchip = microchipSchema.safeParse(input.microchip ?? "");
-      for (const [path, result] of Object.entries({ breed, marks, microchip })) {
+      const handling = handlingSchema.safeParse(input.handling ?? "");
+      for (const [path, result] of Object.entries({ breed, marks, microchip, handling })) {
         if (!result.success) {
           ctx.addIssue({ code: "custom", path: [path], message: result.error.issues[0]!.message });
         }
       }
+
+      // Un contacto vacío no cuenta; el que se empezó necesita nombre y teléfono.
+      const contacts = input.contacts?.flatMap((contact, index) => {
+        if (!Object.values(contact).some((value) => value?.trim())) return [];
+        const parts = {
+          name: contactSchema.name.safeParse(contact.name ?? ""),
+          relation: contactSchema.relation.safeParse(contact.relation ?? ""),
+          phone: contactSchema.phone.safeParse(contact.phone ?? ""),
+        };
+        for (const [part, result] of Object.entries(parts)) {
+          if (!result.success) {
+            ctx.addIssue({ code: "custom", path: [`contact${index + 1}_${part}`], message: result.error.issues[0]!.message });
+          }
+        }
+        return [{ name: parts.name.data ?? "", relation: parts.relation.data || null, phone: parts.phone.data ?? "" }];
+      });
 
       return {
         name: name.data ?? "",
@@ -149,6 +185,9 @@ export function animalSchema(today: CivilDate) {
         looksLike: isDogLook(input.looksLike) ? input.looksLike : null,
         marks: marks.data || null,
         microchip: microchip.data || null,
+        /** undefined = el formulario no lo preguntó (alta): no se cambia. */
+        handling: input.handling === undefined ? undefined : handling.data || null,
+        contacts,
       };
     });
 }
@@ -182,5 +221,9 @@ export function readAnimalForm(formData: FormData): AnimalFormValues {
     marks: skipped ? undefined : text("marks"),
     microchip: skipped ? undefined : text("microchip"),
     microchipSeen: text("microchip_seen"),
+    handling: text("handling"),
+    contacts: formData.has("contacts_asked")
+      ? CONTACTS.map((n) => ({ name: text(`contact${n}_name`), relation: text(`contact${n}_relation`), phone: text(`contact${n}_phone`) }))
+      : undefined,
   };
 }

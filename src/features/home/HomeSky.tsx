@@ -64,9 +64,10 @@ const seas = [
  * El cielo y la colina de Inicio (28 y 29 dic 2026): el color de la onda llega
  * hasta arriba y cambia con la hora; el sol y la luna salen detrás de la colina,
  * cruzan y se ocultan (sky.ts), y las nubes pasan muy despacio de orilla a orilla.
- * `at` fija una escena en el catálogo. En el perfil (`place`) solo sale en tableta y computadora.
+ * `at` fija una escena en el catálogo. En el perfil (`place`) solo sale en tableta y computadora;
+ * en los formularios, el sol y la luna van junto al personaje.
  */
-export function HomeSky({ at, place }: { at?: Sky; place?: "profile" }) {
+export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "form" }) {
   const id = useId();
   return (
     <div className={styles.sky} data-sky={at} data-place={place} aria-hidden="true">

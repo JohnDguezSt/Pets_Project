@@ -38,7 +38,8 @@ select bag_eq(
        ('animals', 'sterilized'), ('animals', 'photo_path'),
        ('animals', 'arrived_on'), ('animals', 'celebrate_months'),
        ('animals', 'breed'), ('animals', 'distinguishing_marks'), ('animals', 'microchip'),
-       ('animals', 'health_alerts'), ('animals', 'color'), ('animals', 'looks_like') $$,
+       ('animals', 'health_alerts'), ('animals', 'color'), ('animals', 'looks_like'),
+       ('animals', 'handling_notes') $$,
   'authenticated solo puede editar las columnas de perfil previstas'
 );
 
@@ -75,7 +76,7 @@ select bag_eq(
             ('schedule_appointment'), ('update_appointment'), ('cancel_appointment'),
             ('record_visit'), ('correct_visit'), ('link_to_visit'),
             ('save_condition'), ('void_condition'), ('declare_no_conditions'),
-            ('set_care_profile'), ('answer_care'),
+            ('set_care_profile'), ('answer_care'), ('set_emergency_contacts'),
             ('my_storage_files'), ('check_my_account_deletion'), ('delete_my_account') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );

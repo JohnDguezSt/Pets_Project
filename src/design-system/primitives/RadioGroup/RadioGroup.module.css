@@ -142,6 +142,11 @@
 
   /* Cuadros: el icono en su círculo punteado y el texto abajo, a todo el ancho */
   .options[data-tiles] {
+    --tile-radius: 2.125rem 2.125rem 1.625rem 1.625rem;
+    --tile-bg: var(--color-surface-card);
+    --tile-dot: var(--color-surface-card);
+    --tile-line: var(--color-action-primary-bg);
+
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.4375rem;
@@ -156,7 +161,8 @@
     min-block-size: 6.5rem;
     padding: var(--space-1);
     border-color: transparent;
-    border-radius: 2.125rem 2.125rem 1.625rem 1.625rem;
+    border-radius: var(--tile-radius);
+    background-color: var(--tile-bg);
     font-size: var(--font-size-14);
     line-height: var(--line-height-120);
     text-align: center;
@@ -201,25 +207,27 @@
     place-items: center;
     inline-size: 3.125rem;
     block-size: 3.125rem;
-    border: var(--border-width-field) dashed var(--color-action-primary-bg);
+    border: var(--border-width-field) dashed var(--tile-line);
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
+    background-color: var(--tile-dot);
     color: var(--color-text-primary);
     transition: border-color var(--motion-indicator);
   }
 
   .options[data-tiles] .radio:checked + .label .tileCircle {
     border-color: transparent;
+    background-color: var(--color-surface-card);
   }
 
   @media (width >= 43.75rem) {
     .options[data-tiles] {
+      --tile-radius: 2.75rem 2.75rem 2rem 2rem;
+
       grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: var(--space-2);
     }
 
     .options[data-tiles] .label {
-      border-radius: 2.75rem 2.75rem 2rem 2rem;
       font-size: var(--font-size-15);
     }
   }
@@ -228,6 +236,16 @@
     .options[data-tiles] {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
+
+  /* Dirección limpia: cuadros neutros con su icono en el tono de la colina; el elegido, en ese tono. */
+  [data-clean] .options[data-tiles] {
+    --tile-radius: var(--radius-soft);
+    --tile-bg: var(--color-surface-page);
+    --tile-dot: var(--color-hill-soft);
+    --tile-line: var(--color-text-secondary);
+    --color-action-primary-bg: var(--color-hill);
+    --color-action-primary-text: var(--color-text-primary);
   }
 
   /* Barra de opciones del mismo ancho; la elegida se rellena de violeta. */

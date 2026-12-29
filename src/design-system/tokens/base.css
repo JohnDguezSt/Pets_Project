@@ -214,4 +214,29 @@
     --size-80: 20rem;
     --size-130: 32.5rem;
   }
+
+  /* Celular: letra un poco más chica (pedido del responsable, 29 dic 2026). Desde 14 px hacia abajo no cambia. */
+  @media (width < 43.75rem) {
+    :root {
+      --font-size-16: 0.9375rem;
+      --font-size-17: 1rem; /* los campos: 16 px o más, o iOS acerca la página */
+      --font-size-18: 1.0625rem;
+      --font-size-19: 1.0625rem;
+      --font-size-20: 1.125rem;
+      --font-size-21: 1.1875rem;
+      --font-size-24: 1.375rem;
+      --font-size-26: 1.5rem;
+      --font-size-28: 1.625rem;
+      --font-size-30: 1.75rem;
+      --font-size-32: 1.75rem;
+      --font-size-34: 1.875rem;
+      --font-size-38: 2.125rem;
+      --font-size-42: 2.375rem;
+      --font-size-46: 2.5rem;
+      --font-size-56: 3.125rem;
+      --font-size-64: 3.5rem;
+      --font-size-fluid-heading: 1.75rem;
+      --font-size-fluid-display: 2.25rem;
+    }
+  }
 }

@@ -55,6 +55,7 @@ import { VetNames } from "@/features/vets/VetField";
 import { vetPets } from "@/features/vets/vet-view";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
+import { listEmergencyContacts } from "@/server/contacts";
 import { getMyAnimal, getMyPartyId, getMyTimeZone, listMyAnimals } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { getCareState } from "@/server/care";
@@ -172,7 +173,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -188,6 +189,7 @@ async function Profile({
     getMyTimeZone(user.id).then((zone) => getCareState(id, zone)),
     listConditions(id),
     loadReminders(user.id),
+    listEmergencyContacts(id),
   ]);
   if (!animal) notFound();
   const pets = vetPets(animals);
@@ -352,7 +354,7 @@ async function Profile({
               : { href: "/mis-mascotas", label: t.back }
           }
         />
-        <PetFacts animal={animal} />
+        <PetFacts animal={animal} contacts={gone ? [] : contacts} />
       </StickyColumn>
       <div className={styles.content}>
         {gone ? null : (

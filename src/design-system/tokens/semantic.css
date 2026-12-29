@@ -94,9 +94,8 @@
     );
     --gradient-photo-label-big: linear-gradient(to top, rgb(20 20 24 / 72%) 0% 12%, rgb(20 20 24 / 0%) 40%);
 
-    /* Portada del perfil: solo la parte baja de la foto, para no taparle la cara */
-    --gradient-photo-hero: linear-gradient(to top, rgb(20 20 24 / 80%), rgb(20 20 24 / 72%) 36%, rgb(20 20 24 / 54%) 66%, rgb(20 20 24 / 0%));
-    --color-on-photo-name: var(--color-ink-0);
+    /* El gafete del perfil, montado en la foto */
+    --shadow-badge: 0 0.5rem 1.75rem rgb(20 20 24 / 14%);
     --radius-photo-hero: 2.5rem;
 
     /* Luz suave en los contenedores: va sobre su color, que aún cambia al pasar el cursor */
@@ -361,6 +360,7 @@
     --size-choice-row: 4.5rem;
     --size-button: var(--size-13-5);
     --size-avatar-edit: var(--size-33);
+    --size-page: 90rem; /* ancho máximo de la página: el menú y el contenido, centrados */
     --size-target-min: var(--size-6);
     --size-target-touch: var(--size-11);
     --size-content-max: 72rem;
@@ -611,6 +611,21 @@
 
     background-color: var(--color-surface-page);
     color: var(--color-text-primary);
+  }
+
+  /*
+   * Dirección limpia (28 dic 2026): lo elegido y los botones van en tinta; el
+   * color queda para la colina y «lo que sigue». Se marca en cada pantalla ya
+   * rediseñada; cuando estén todas, pasa a `:root`.
+   */
+  [data-clean] {
+    --color-action-primary-bg: var(--color-menu-bg);
+    --color-action-primary-bg-hover: var(--color-night-900);
+    --color-text-link: var(--color-text-primary);
+    --color-option-active-bg: var(--color-hill-soft);
+    --color-option-selected-text: var(--color-text-primary);
+    --color-calendar-selected-bg: var(--color-menu-bg);
+    --color-control-checked-bg: var(--color-menu-bg);
   }
 
   /* Densidad compacta: expediente, historial, organizaciones (doc. 20 §11) */

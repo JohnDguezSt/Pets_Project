@@ -155,6 +155,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"animal_emergency_contacts": {
+                  Row: {
+                    "animal_id": string,"name": string,"phone": string,"position": number,"relation": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"name": string,"phone": string,"position": number,"relation"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "animal_id"?: string,"name"?: string,"phone"?: string,"position"?: number,"relation"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "animal_emergency_contacts_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"animal_photos": {
                   Row: {
                     "animal_id": string,"created_at": string,"created_by": string | null,"id": string,"milestone": Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover": boolean,"milestone_number": number | null,"taken_on": string | null
@@ -209,14 +229,14 @@ isOneToOne: false
                   ]
                 },"animals": {
                   Row: {
-                    "archived_at": string | null,"arrived_on": string | null,"birth_date": string | null,"birth_date_precision": Database["public"]['Enums']["date_precision"] | null,"breed": string | null,"celebrate_months": boolean,"color": string | null,"created_at": string,"created_by": string,"deceased_on": string | null,"deceased_precision": Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks": string | null,"farewell_words": string | null,"health_alerts": string | null,"id": string,"looks_like": string | null,"microchip": string | null,"name": string,"no_conditions_on": string | null,"photo_path": string | null,"schema_version": number,"sex": Database["public"]['Enums']["animal_sex"] | null,"status": Database["public"]['Enums']["animal_status"],"sterilized": Database["public"]['Enums']["tri_state"] | null,"taxon_certainty": Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at": string,"updated_by": string | null
+                    "archived_at": string | null,"arrived_on": string | null,"birth_date": string | null,"birth_date_precision": Database["public"]['Enums']["date_precision"] | null,"breed": string | null,"celebrate_months": boolean,"color": string | null,"created_at": string,"created_by": string,"deceased_on": string | null,"deceased_precision": Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks": string | null,"farewell_words": string | null,"handling_notes": string | null,"health_alerts": string | null,"id": string,"looks_like": string | null,"microchip": string | null,"name": string,"no_conditions_on": string | null,"photo_path": string | null,"schema_version": number,"sex": Database["public"]['Enums']["animal_sex"] | null,"status": Database["public"]['Enums']["animal_status"],"sterilized": Database["public"]['Enums']["tri_state"] | null,"taxon_certainty": Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"color"?: string | null,"created_at"?: string,"created_by": string,"deceased_on"?: string | null,"deceased_precision"?: Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks"?: string | null,"farewell_words"?: string | null,"health_alerts"?: string | null,"id"?: string,"looks_like"?: string | null,"microchip"?: string | null,"name": string,"no_conditions_on"?: string | null,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at"?: string,"updated_by"?: string | null
+                    "archived_at"?: string | null,"arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"color"?: string | null,"created_at"?: string,"created_by": string,"deceased_on"?: string | null,"deceased_precision"?: Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks"?: string | null,"farewell_words"?: string | null,"handling_notes"?: string | null,"health_alerts"?: string | null,"id"?: string,"looks_like"?: string | null,"microchip"?: string | null,"name": string,"no_conditions_on"?: string | null,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "archived_at"?: string | null,"arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"color"?: string | null,"created_at"?: string,"created_by"?: string,"deceased_on"?: string | null,"deceased_precision"?: Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks"?: string | null,"farewell_words"?: string | null,"health_alerts"?: string | null,"id"?: string,"looks_like"?: string | null,"microchip"?: string | null,"name"?: string,"no_conditions_on"?: string | null,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "archived_at"?: string | null,"arrived_on"?: string | null,"birth_date"?: string | null,"birth_date_precision"?: Database["public"]['Enums']["date_precision"] | null,"breed"?: string | null,"celebrate_months"?: boolean,"color"?: string | null,"created_at"?: string,"created_by"?: string,"deceased_on"?: string | null,"deceased_precision"?: Database["public"]['Enums']["date_precision"] | null,"distinguishing_marks"?: string | null,"farewell_words"?: string | null,"handling_notes"?: string | null,"health_alerts"?: string | null,"id"?: string,"looks_like"?: string | null,"microchip"?: string | null,"name"?: string,"no_conditions_on"?: string | null,"photo_path"?: string | null,"schema_version"?: number,"sex"?: Database["public"]['Enums']["animal_sex"] | null,"status"?: Database["public"]['Enums']["animal_status"],"sterilized"?: Database["public"]['Enums']["tri_state"] | null,"taxon_certainty"?: Database["public"]['Enums']["taxon_certainty"],"taxon_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -778,6 +798,9 @@ isOneToOne: false
                            },
 "set_care_profile":
 { Args: { "p_animal_id": string,"p_size"?: string,"p_traits": (string)[] }; Returns: undefined
+                           },
+"set_emergency_contacts":
+{ Args: { "p_animal_id": string,"p_contacts": Json }; Returns: undefined
                            },
 "set_photo_cover":
 { Args: { "p_animal_id": string,"p_photo_id": string }; Returns: undefined

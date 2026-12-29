@@ -5,19 +5,24 @@
     --air-height: 16.5rem; /* termina detrás de la onda */
 
     /* Dónde va el saludo (Home.module.css .greeting), hasta dos renglones */
-    --hello-end: 80%;
+    --hello-end: 0.8;
     --hello-top: 1rem;
     --hello-bottom: 6.5rem;
 
+    /* El cielo va de orilla a orilla; lo que hay en él se acomoda según la página. */
+    --sky-page: min(100%, var(--size-page));
+    --sky-edge: calc((100% - var(--sky-page)) / 2);
+    --hello-stop: calc(var(--sky-edge) + var(--hello-end) * var(--sky-page));
+
     /* El camino del sol y la luna: de un lado a otro, entre --path-low (detrás de la
        colina) y --path-top (por debajo del saludo). */
-    --path-from: 5%;
-    --path-to: 95%;
+    --path-from: calc(0.05 * var(--sky-page));
+    --path-to: calc(0.95 * var(--sky-page));
     --path-low: 13.25rem;
     --path-top: 5.6875rem;
     --sun-size: 3.25rem;
     --moon-size: 2.75rem;
-    --sun-x: calc(var(--path-from) + (var(--path-to) - var(--path-from)) * var(--sun-along));
+    --sun-x: calc(var(--sky-edge) + var(--path-from) + (var(--path-to) - var(--path-from)) * var(--sun-along));
 
     position: absolute;
     inset: 0 0 auto;
@@ -82,7 +87,7 @@
 
   .moon {
     --size: var(--moon-size);
-    --x: calc(var(--path-from) + (var(--path-to) - var(--path-from)) * var(--moon-along));
+    --x: calc(var(--sky-edge) + var(--path-from) + (var(--path-to) - var(--path-from)) * var(--moon-along));
     --height: var(--moon-height);
 
     opacity: calc(0.45 + 0.55 * var(--sky-night));
@@ -148,7 +153,7 @@
 
     /* Ninguna pasa detrás del saludo: se borran de ese renglón, solo en su ancho. */
     mask-image:
-      linear-gradient(to right, transparent var(--hello-end), currentcolor calc(var(--hello-end) + 2rem)),
+      linear-gradient(to right, transparent var(--hello-stop), currentcolor calc(var(--hello-stop) + 2rem)),
       linear-gradient(
         to bottom,
         currentcolor calc(var(--hello-top) - 0.5rem),
@@ -270,12 +275,12 @@
     .sky {
       --wave-height: 28.75rem;
       --air-height: 22.5rem;
-      --hello-end: 50%;
+      --hello-end: 0.5;
       --hello-bottom: 7.25rem;
 
       /* Entre «lo que sigue» y la orilla: el saludo termina antes (Home.module.css .greeting). */
-      --path-from: 53%;
-      --path-to: 98.5%;
+      --path-from: calc(0.53 * var(--sky-page));
+      --path-to: calc(0.985 * var(--sky-page));
       --path-low: 16.75rem;
       --path-top: 4.5rem;
       --sun-size: 5rem;
@@ -311,10 +316,10 @@
     .sky {
       --wave-height: 32.5rem;
       --air-height: 24rem;
-      --hello-end: 63%;
+      --hello-end: 0.63;
       --hello-top: 1.75rem;
       --hello-bottom: 8.75rem;
-      --path-from: 68%;
+      --path-from: calc(0.68 * var(--sky-page));
       --path-low: 18.75rem;
       --path-top: 5rem;
       --sun-size: 6.25rem;
@@ -380,8 +385,8 @@
 
   @media (width >= 43.75rem) {
     .sky[data-place="profile"] {
-      --path-from: 55%;
-      --path-to: 95%;
+      --path-from: calc(0.55 * var(--sky-page));
+      --path-to: calc(0.95 * var(--sky-page));
       --path-low: 14.5rem;
       --path-top: 4.25rem;
     }
@@ -389,14 +394,39 @@
 
   @media (width >= 64rem) {
     .sky[data-place="profile"] {
-      --path-from: 57%;
-      --path-to: 97%;
+      --path-from: calc(0.57 * var(--sky-page));
+      --path-to: calc(0.97 * var(--sky-page));
       --path-low: 16rem;
       --path-top: 5rem;
     }
 
     .sky[data-place="profile"] .birds {
       --start: 0.72;
+    }
+  }
+
+  /* ---------- En los formularios: suben y bajan junto al personaje, sin pasar detrás del título ---------- */
+  .sky[data-place="form"] {
+    --hello-end: 0.62;
+    --hello-top: 1rem;
+    --hello-bottom: 9.5rem;
+    --path-from: calc(0.58 * var(--sky-page));
+    --path-to: calc(0.97 * var(--sky-page));
+    --path-top: 5rem;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="form"] {
+      --hello-end: 0.78;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="form"] {
+      --path-from: calc(0.825 * var(--sky-page));
+      --path-to: calc(0.845 * var(--sky-page));
+      --path-top: 3.75rem;
+      --moon-size: 3.75rem;
     }
   }
 }
