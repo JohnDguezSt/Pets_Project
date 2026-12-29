@@ -1,0 +1,65 @@
+import { expect, type Page, test } from "@playwright/test";
+import { crearCuentaConfirmada } from "./helpers/cuentas";
+import { correoDePrueba } from "./helpers/correo";
+
+/*
+ * Todo elemento entra y sale animado (regla de Johnatan, 2026-12-18): aquí, el
+ * cambio de pantalla, con los enlaces y con el botón de atrás del navegador.
+ * Contra Supabase LOCAL; crea una cuenta con correo: solo en escritorio.
+ */
+test.beforeEach(({}, testInfo) => {
+  test.skip(testInfo.project.name !== "escritorio", "Recorridos con cuenta: solo en escritorio.");
+});
+
+type Recorder = { seen: Set<string> };
+
+/** Anota desde ahora las animaciones del cambio de pantalla: «cambio» con los enlaces, «volver» con el navegador. */
+async function anotar(page: Page) {
+  await page.evaluate(() => {
+    const seen = new Set<string>();
+    Object.assign(window, { seen });
+    const look = () => {
+      if ((window as unknown as Recorder).seen !== seen) return;
+      for (const animation of document.getAnimations()) {
+        const { effect } = animation;
+        if (!(effect instanceof KeyframeEffect) || !("animationName" in animation)) continue;
+        const where = effect.pseudoElement?.startsWith("::view-transition") ? "cambio" : effect.target?.matches("main, [inert]") ? "volver" : null;
+        if (where) seen.add(`${where} ${animation.animationName}`);
+      }
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  return () => page.evaluate(() => [...(window as unknown as Recorder).seen]);
+}
+
+const visibles = (page: Page) => page.locator("main").filter({ visible: true });
+
+test("sin sesión, las pantallas salen y entran animadas, también al volver", async ({ page }) => {
+  await page.goto("/");
+  const vistas = await anotar(page);
+
+  await page.getByRole("link", { name: "Ya tengo cuenta" }).click();
+  await expect(page).toHaveURL(/\/entrar$/);
+  await expect.poll(vistas).toEqual(expect.arrayContaining(["cambio motion-fade-out", "cambio motion-rise-in"]));
+
+  await page.goBack();
+  await expect.poll(vistas).toEqual(expect.arrayContaining(["volver motion-fade-out", "volver motion-rise-in"]));
+  await expect(visibles(page)).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toBeVisible();
+});
+
+test("con sesión, las pantallas salen y entran animadas, también al volver", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("animaciones"));
+  await expect(page.getByRole("heading", { level: 1, name: "Hola" })).toBeVisible();
+  const vistas = await anotar(page);
+
+  await page.getByRole("link", { name: "Agenda", exact: true }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/agenda$/);
+  await expect.poll(vistas).toEqual(expect.arrayContaining(["cambio motion-fade-out", "cambio motion-rise-in"]));
+
+  await page.goBack();
+  await expect.poll(vistas).toEqual(expect.arrayContaining(["volver motion-fade-out", "volver motion-fade-in"]));
+  await expect(visibles(page)).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1, name: "Hola" })).toBeVisible();
+});

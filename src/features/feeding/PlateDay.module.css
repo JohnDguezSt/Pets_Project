@@ -15,7 +15,7 @@
     z-index: var(--layer-behind);
     min-block-size: 29rem;
     pointer-events: none;
-    animation: motion-fade-in var(--motion-scene-in) var(--easing-standard) backwards;
+    animation: var(--animation-fade-in) var(--motion-scene-in) var(--easing-standard) backwards;
   }
 
   .air {
@@ -84,7 +84,7 @@
   .light {
     inline-size: 2.75rem;
     block-size: 2.75rem;
-    animation: motion-fade-in var(--motion-scene-in) var(--easing-standard) backwards;
+    animation: var(--animation-fade-in) var(--motion-scene-in) var(--easing-standard) backwards;
     transition:
       inset-block-start var(--motion-indicator) var(--easing-standard),
       inset-inline-start var(--motion-indicator) var(--easing-standard);
@@ -112,7 +112,7 @@
     inset-block-end: -7%;
     inset-inline-start: calc(50% - var(--part) / 2);
     inline-size: var(--part);
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .pet > svg {

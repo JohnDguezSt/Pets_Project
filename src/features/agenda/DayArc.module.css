@@ -6,7 +6,7 @@
     position: relative;
     inline-size: 12.75rem;
     aspect-ratio: 204 / 116;
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .day {
@@ -32,7 +32,7 @@
     fill: var(--color-text-primary);
     stroke: var(--color-surface-page);
     stroke-width: 3;
-    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) backwards;
+    animation: var(--animation-fade-in) var(--motion-calm-in) var(--easing-standard) backwards;
   }
 
   .mark[data-next] {
@@ -48,7 +48,7 @@
     inset-block-end: calc(-11.875% * var(--part) * 204 / 116);
     inset-inline-start: calc(50% - 50% * var(--part));
     inline-size: calc(100% * var(--part));
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .paw {

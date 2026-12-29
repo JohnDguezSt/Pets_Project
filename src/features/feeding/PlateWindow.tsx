@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, type ReactNode, use, useCallback, useEffect, useEffectEvent, useMemo, useState, useTransition } from "react";
+import { createContext, type ReactNode, use, useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useState, useTransition, ViewTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, FormField, NoticeMotion, ToastArea, useToast } from "@/design-system/patterns";
 import { Button, DatePicker, Input, RadioGroup, Select, Switch } from "@/design-system/primitives";
@@ -188,10 +188,17 @@ function PlateSheet({
   const sameKinds = plan?.kinds.length === kinds.length && plan.kinds.every((kind) => kinds.includes(kind));
   const other = plan !== null && (!sameKinds || plan.food !== name);
 
+  // Lo que aparece o se quita según lo elegido va un paso atrás: así entra y sale animado sin frenar lo que se toca.
+  const askDate = useDeferredValue(changes);
+  const listed = useDeferredValue(avoid);
+  const shownKinds = useDeferredValue(kinds);
+  // Lo que depende de lo que se escribe entra y sale con CSS: durante un ViewTransition se pierden letras.
   const harmful = harmfulIn(food, pet.careGroup);
-  const notes = !kinds.includes("raw")
+  const [warned, setWarned] = useState(harmful);
+  if (harmful.length > 0 && harmful.join() !== warned.join()) setWarned(harmful);
+  const notes = !shownKinds.includes("raw")
     ? []
-    : [{ ...t.notes.raw, source: RAW_SOURCE }, ...(kinds.includes("kibble") ? [{ ...t.notes.mix, source: SWITCH_SOURCE }] : [])];
+    : [{ ...t.notes.raw, source: RAW_SOURCE }, ...(shownKinds.includes("kibble") ? [{ ...t.notes.mix, source: SWITCH_SOURCE }] : [])];
 
   const withItem = () => {
     const next = item.trim();
@@ -253,14 +260,16 @@ function PlateSheet({
         {/* Siempre presente: así se lee en voz alta lo que aparece. */}
         <div role="status" className={styles.notes}>
           {notes.map((note) => (
-            <p key={note.title} className={`${styles.note} enter`}>
-              <Icon name="info" />
-              <span>
-                <b>{note.title}</b>
-                {note.text}
-                <Sources list={[note.source]} />
-              </span>
-            </p>
+            <ViewTransition key={note.title} enter="rowIn" exit="rowOut" default="none">
+              <p className={styles.note}>
+                <Icon name="info" />
+                <span>
+                  <b>{note.title}</b>
+                  {note.text}
+                  <Sources list={[note.source]} />
+                </span>
+              </p>
+            </ViewTransition>
           ))}
         </div>
         <FormField id="plato-alimento" label={t.foodLabel}>
@@ -276,20 +285,20 @@ function PlateSheet({
           )}
         </FormField>
         <div role="status" className={styles.notes}>
-          {harmful.length > 0 ? (
-            <p className={`${styles.note} enter`}>
-              <FoodArt item={harmful[0]!} className={styles.noteArt} />
+          {warned.length > 0 ? (
+            <p hidden={harmful.length === 0} className={`${styles.note} enter`}>
+              <FoodArt item={warned[0]!} className={styles.noteArt} />
               <span>
                 <b>{t.notes.harmful(pet.name)}</b>
-                {joinList(harmful.map((item) => t.harmful.items[item].name))}
+                {joinList(warned.map((item) => t.harmful.items[item].name))}
                 <Sources list={harmfulFor(pet.careGroup)?.sources ?? []} />
               </span>
             </p>
           ) : null}
         </div>
 
-        {other ? (
-          <div className={`${styles.changed} enter`}>
+        {plan ? (
+          <div hidden={!other} className={`${styles.changed} enter`}>
             <RadioGroup
               id="plato-cambio"
               name="plato-cambio"
@@ -301,18 +310,20 @@ function PlateSheet({
               defaultValue="yes"
               onValueChange={(value) => setChanges(value === "yes")}
             />
-            {changes ? (
-              <div className={`${styles.fields} enter`}>
-                <p className={styles.hint}>{t.changed.text}</p>
-                <FormField id="plato-desde" label={t.changed.from}>
-                  {(control) => <DatePicker {...control} max={today} today={today} defaultValue={from} onValueChange={(day) => setFrom(day || today)} />}
-                </FormField>
-                <FormField id="plato-porque" label={t.changed.reason}>
-                  {(control) => (
-                    <Input {...control} maxLength={REASON_MAX} placeholder={t.changed.reasonPlaceholder} value={reason} onChange={(event) => setReason(event.currentTarget.value)} />
-                  )}
-                </FormField>
-              </div>
+            {askDate ? (
+              <ViewTransition enter="rowIn" exit="rowOut" default="none">
+                <div className={styles.fields}>
+                  <p className={styles.hint}>{t.changed.text}</p>
+                  <FormField id="plato-desde" label={t.changed.from}>
+                    {(control) => <DatePicker {...control} max={today} today={today} defaultValue={from} onValueChange={(day) => setFrom(day || today)} />}
+                  </FormField>
+                  <FormField id="plato-porque" label={t.changed.reason}>
+                    {(control) => (
+                      <Input {...control} maxLength={REASON_MAX} placeholder={t.changed.reasonPlaceholder} value={reason} onChange={(event) => setReason(event.currentTarget.value)} />
+                    )}
+                  </FormField>
+                </div>
+              </ViewTransition>
             ) : null}
           </div>
         ) : null}
@@ -385,7 +396,7 @@ function PlateSheet({
                 </span>
               )}
             </FormField>
-            {allergies.length + avoid.length > 0 ? (
+            {allergies.length + listed.length > 0 ? (
               <ul role="list" className={styles.items}>
                 {allergies.map((one) => (
                   <li key={one}>
@@ -393,14 +404,16 @@ function PlateSheet({
                     {one}
                   </li>
                 ))}
-                {avoid.map((one) => (
-                  <li key={one} className="enter">
-                    <Icon name="ban" />
-                    {one}
-                    <button type="button" className={styles.drop} aria-label={t.avoidDrop(one)} onClick={() => setAvoid(avoid.filter((value) => value !== one))}>
-                      <Icon name="x" />
-                    </button>
-                  </li>
+                {listed.map((one) => (
+                  <ViewTransition key={one} enter="rowIn" exit="rowOut" default="none">
+                    <li>
+                      <Icon name="ban" />
+                      {one}
+                      <button type="button" className={styles.drop} aria-label={t.avoidDrop(one)} onClick={() => setAvoid(avoid.filter((value) => value !== one))}>
+                        <Icon name="x" />
+                      </button>
+                    </li>
+                  </ViewTransition>
                 ))}
               </ul>
             ) : null}

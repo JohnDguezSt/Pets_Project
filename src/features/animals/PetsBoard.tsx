@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, startTransition, useState } from "react";
+import { type ReactNode, startTransition, useEffect, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { Loading, SwapMotion } from "@/design-system/patterns";
 import { ButtonLink } from "@/design-system/primitives";
@@ -11,7 +11,7 @@ import { characterOf } from "@/features/characters/character";
 import { getMessages } from "@/i18n";
 import { PetList, PetListSkeleton } from "./PetList";
 import { PetMosaic, PetMosaicSkeleton, type PetsShown } from "./PetMosaic";
-import { type PetsView, rememberPetsView } from "./pets-view";
+import { currentPetsView, type PetsView, rememberPetsView, setCurrentPetsView } from "./pets-view";
 import { PetsScene } from "./PetsScene";
 import styles from "./PetsBoard.module.css";
 
@@ -126,6 +126,7 @@ export function PetsBoard({
   asked: readonly AskedPet[];
 } & Omit<PetsShown, "searching">) {
   const t = getMessages().myPets;
+  useEffect(() => setCurrentPetsView(initial), [initial]);
   const [query, setQuery] = useState("");
   const words = plain(query.trim());
   const animals = words ? pets.animals.filter(({ name }) => plain(name).includes(words)) : pets.animals;
@@ -169,10 +170,10 @@ export function PetsBoard({
 }
 
 /** La página mientras llegan las mascotas: el encabezado ya funciona. */
-export function PetsBoardLoading({ initial }: { initial: PetsView }) {
+export function PetsBoardLoading() {
   const t = getMessages();
   return (
-    <Board initial={initial} subtitle={t.myPets.counting}>
+    <Board initial={currentPetsView()} subtitle={t.myPets.counting}>
       {(view) => <Loading label={t.ui.loadingPets}>{view === "list" ? <PetListSkeleton /> : <PetMosaicSkeleton />}</Loading>}
     </Board>
   );

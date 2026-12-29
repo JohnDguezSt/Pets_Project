@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "@/design-system/styles/index.css";
 import { Tooltips } from "@/design-system/primitives";
 import { skyScript } from "@/features/home/sky";
+import { AppFrame } from "@/features/shell/AppFrame";
 import { colorsScript } from "@/features/theme/apply";
 import { getMessages, locale } from "@/i18n";
 import { dmSans, quicksand } from "./fonts";
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: colorsScript + skyScript }} />
       </head>
       <body>
-        {children}
+        <AppFrame>{children}</AppFrame>
         <Tooltips />
       </body>
     </html>

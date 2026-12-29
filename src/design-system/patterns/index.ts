@@ -3,7 +3,7 @@ export type { FieldControlProps } from "./FormField/FormField";
 export { Alert } from "./Alert/Alert";
 export { EmptyState } from "./EmptyState/EmptyState";
 export { appear, Loading, Skeleton } from "./Skeleton/Skeleton";
-export { NoticeMotion, ScreenMotion, SkeletonMotion, SwapMotion } from "./Motion/Motion";
+export { NoticeMotion, ScreenMotion, SkeletonMotion, SkyMotion, SwapMotion } from "./Motion/Motion";
 export { ToastArea, useToast } from "./Toast/Toast";
 export { Carved, CarvedBlob } from "./Carved/Carved";
 export { Chips } from "./Chips/Chips";

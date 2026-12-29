@@ -1,0 +1,15 @@
+@layer components {
+  /* La copia: justo donde estaba en la ventana, aunque la que llega esté en otro punto. */
+  .ghost {
+    position: fixed;
+    inset: var(--ghost-top) auto auto var(--ghost-left);
+    inline-size: var(--ghost-width);
+    pointer-events: none;
+    animation: var(--animation-fade-out) var(--motion-screen-out) var(--easing-exit) forwards;
+  }
+
+  /* Ya estaba puesta: sus piezas no vuelven a entrar. */
+  .ghost * {
+    animation: none;
+  }
+}

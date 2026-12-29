@@ -154,7 +154,7 @@
 
   .sheetItem {
     flex: none;
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) both;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .sheet {
@@ -202,7 +202,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr));
     gap: 1.125rem var(--space-5);
     align-items: start;
-    animation: motion-fade-in var(--motion-tab-in) var(--easing-standard) both;
+    animation: var(--animation-fade-in) var(--motion-tab-in) var(--easing-standard) backwards;
   }
 
   .fields[hidden] {

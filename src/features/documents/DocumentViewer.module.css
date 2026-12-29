@@ -101,7 +101,7 @@
     min-block-size: 0;
     object-fit: contain;
     border-radius: 1.625rem;
-    animation: motion-fade-in var(--motion-card-in) var(--easing-standard) both;
+    animation: var(--animation-fade-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .pdfPage {
