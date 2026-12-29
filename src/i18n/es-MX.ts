@@ -1218,6 +1218,8 @@ export const esMX = {
     today: "Hoy",
     todayAt: (time: string) => `Hoy, ${time}`,
     done: "Hecho",
+    /** Cuando toca varias veces al día. */
+    partsDone: (done: number, all: number) => (done === 0 ? `Hoy, ${all} veces` : `${done} de ${all}`),
     /** Después de su nombre, para quien no ve el dibujo. */
     mark: (name: string, when: string) => `${name}, ${when}`,
     /** Antes de su nombre, para quien no ve el lápiz. */
@@ -1236,9 +1238,12 @@ export const esMX = {
     nextOn: (day: string) => `la siguiente, ${day}`,
     fromToday: "hoy",
     fromDay: (day: string) => `el ${day}`,
-    at: (time: string) => `a ${time.startsWith("1:") ? "la" : "las"} ${time}`,
     anytime: "a cualquier hora",
-    ask: { pets: "¿Para quién?", rhythm: "¿Cada cuándo?", day: "¿Desde cuándo?", nextDay: "¿Cuándo toca la siguiente?", time: "¿A qué hora?", name: "¿Qué es?" },
+    moment: { morning: "en la mañana", afternoon: "en la tarde", night: "en la noche" },
+    moments: { morning: "mañana", afternoon: "tarde", night: "noche" },
+    partAt: (moment: string, time: string) => `${moment.charAt(0).toLocaleUpperCase("es-MX")}${moment.slice(1)}, ${time}`,
+    momentsHint: "Uno o varios. Cada uno se marca aparte.",
+    ask: { pets: "¿Para quién?", rhythm: "¿Cada cuándo?", day: "¿Desde cuándo?", nextDay: "¿Cuándo toca la siguiente?", time: "¿En qué momento?", name: "¿Qué es?" },
     namePlaceholder: "Por ejemplo, corte de pelo",
     rhythms: { daily: "Todos los días", weekdays: "Ciertos días", every: "Cada tanto" },
     count: "Cuántos",
@@ -1246,7 +1251,6 @@ export const esMX = {
     more: "Más",
     unit: "Días, semanas o meses",
     units: { day: "Días", week: "Semanas", month: "Meses" },
-    anyHour: "A cualquier hora",
     remind: "Avisarme ese día",
     remindHint: "En Inicio y en la Agenda",
     save: "Listo",

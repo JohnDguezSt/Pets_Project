@@ -31,6 +31,9 @@ test("la siguiente fecha: desde que se hizo, nunca en el pasado", () => {
   // Se adelantó a la primera: cuenta desde ese día. Si después se corrigió la fecha, manda la corrección.
   expect(nextDay(plan({ rhythm: mes, startsOn: "2027-01-02", lastDoneOn: hoy, doneSinceSaved: true }), hoy)).toBe("2027-01-26");
   expect(nextDay(plan({ rhythm: mes, startsOn: "2027-01-02", lastDoneOn: hoy }), hoy)).toBe("2027-01-02");
+  // Le falta la noche: todavía toca hoy, también en ciertos días.
+  expect(nextDay(plan({ lastDoneOn: hoy, partial: true }), hoy)).toBe(hoy);
+  expect(nextDay(plan({ rhythm: dias, lastDoneOn: "2026-12-31", partial: true }), "2026-12-31")).toBe("2026-12-31");
   expect(addRhythm("2027-01-31", 1, "month")).toBe("2027-02-28");
   expect(addRhythm("2026-11-30", 3, "month")).toBe("2027-02-28");
   expect(turnOf({ ...plan({ rhythm: mes, lastDoneOn: "2026-12-15" }), savedOn: "2026-12-01" }, hoy)).toEqual({ next: "2027-01-12", days: 14, done: false, progress: 0.5 });
@@ -68,7 +71,7 @@ test("agregar, marcar, cambiar, quitar y deshacer; Agenda e Inicio", async ({ pa
   await ventana(page).getByRole("button", { name: "cada 4 semanas" }).click();
   await ventana(page).getByRole("button", { name: "Más", exact: true }).click();
   await sinViolaciones(page);
-  await expect(ventana(page).getByText(/Baño para\s*Thor y Nala\s*,\s*cada 5 semanas\s*,\s*desde hoy/)).toBeVisible();
+  await expect(ventana(page).getByText(/Baño\s*para\s*Thor y Nala\s*cada 5 semanas\s*desde hoy/)).toBeVisible();
   await ventana(page).getByRole("button", { name: "Listo" }).click();
   await expect(aviso(page, "Su rutina quedó guardada")).toBeVisible();
 
@@ -84,7 +87,8 @@ test("agregar, marcar, cambiar, quitar y deshacer; Agenda e Inicio", async ({ pa
   for (const dia of ["Martes", "Miércoles", "Viernes", "Sábado", "Domingo"]) await ventana(page).getByRole("button", { name: dia }).click();
   await ventana(page).getByRole("button", { name: "todos los días", exact: true }).click();
   await ventana(page).getByRole("button", { name: "a cualquier hora" }).click();
-  await ventana(page).getByRole("combobox", { name: "¿A qué hora?" }).click();
+  await ventana(page).getByRole("button", { name: /^Noche/ }).click();
+  await ventana(page).getByRole("combobox", { name: "Hora de la noche" }).click();
   await page.getByRole("option", { name: "23:30" }).click();
   await ventana(page).getByRole("button", { name: "Listo" }).click();
   await expect(ventana(page)).toBeHidden();
@@ -172,6 +176,57 @@ test("agregar, marcar, cambiar, quitar y deshacer; Agenda e Inicio", async ({ pa
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     }
   }
+});
+
+test("varias veces al día: cada momento se marca aparte", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize(TELEFONO);
+  await crearCuentaConfirmada(page, correoDePrueba("rutina-momentos"));
+  const id = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
+  await page.goto(`/mis-mascotas/${id}?vista=dia`);
+  await page.getByRole("region", { name: "¿Le sumas una rutina?" }).getByRole("button", { name: "Paseo" }).click();
+  await ventana(page).getByRole("button", { name: "a cualquier hora" }).click();
+  await ventana(page).getByRole("button", { name: /^Mañana/ }).click();
+  await ventana(page).getByRole("button", { name: /^Noche/ }).click();
+  await expect(ventana(page).getByRole("button", { name: "mañana y noche" })).toBeVisible();
+  await sinViolaciones(page);
+  await ventana(page).getByRole("button", { name: "Listo" }).click();
+
+  const paseo = rutinas(page).getByRole("button", { name: /^Paseo,/ });
+  const manana = rutinas(page).getByRole("button", { name: "En la mañana, 8:00" });
+  const noche = rutinas(page).getByRole("button", { name: "En la noche, 19:00" });
+  await expect(paseo).toHaveAccessibleName("Paseo, hoy, 2 veces");
+  await manana.click();
+  await expect(manana).toHaveAttribute("aria-pressed", "true");
+  await expect(noche).toHaveAttribute("aria-pressed", "false");
+  await expect(paseo).toHaveAccessibleName("Paseo, 1 de 2");
+  await expect(paseo).toHaveAttribute("aria-pressed", "false");
+  await page.waitForLoadState("networkidle");
+  await sinViolaciones(page);
+
+  // En la Agenda, cada una es la suya; la de la noche completa el día.
+  await page.goto("/agenda");
+  const hoy = page.getByRole("region", { name: "Rutinas de hoy" }).getByRole("button", { name: /^Paseo/ });
+  await expect(hoy).toHaveText([/8:00 · Thor/, /19:00 · Thor/]);
+  await expect(hoy.first()).toHaveAttribute("aria-pressed", "true");
+  await hoy.last().click();
+  await expect(hoy.last()).toHaveAttribute("aria-pressed", "true");
+  await page.waitForLoadState("networkidle");
+  await page.goto(`/mis-mascotas/${id}?vista=dia`);
+  await expect(paseo).toHaveAccessibleName("Paseo, hecho");
+
+  // Su dibujo la desmarca y vuelve a marcar lo que falta.
+  await paseo.click();
+  await expect(paseo).toHaveAccessibleName("Paseo, 1 de 2");
+  await expect(noche).toHaveAttribute("aria-pressed", "false");
+  await page.waitForLoadState("networkidle");
+
+  // Quitarla y deshacer conserva lo de hoy.
+  await rutinas(page).getByRole("button", { name: "Cambiar Paseo" }).click();
+  await ventana(page).getByRole("button", { name: "Quitar", exact: true }).click();
+  await aviso(page, "Se quitó su rutina").getByRole("button", { name: "Deshacer" }).click();
+  await expect(paseo).toHaveAccessibleName("Paseo, 1 de 2");
+  await expect(manana).toHaveAttribute("aria-pressed", "true");
 });
 
 test("«Rutina» en Registrar abre la ventana en «Día a día»", async ({ page }) => {

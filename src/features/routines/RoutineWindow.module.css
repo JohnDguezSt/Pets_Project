@@ -59,42 +59,88 @@
   }
 
   .sentence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5) var(--space-2);
+    align-items: center;
     font-family: var(--font-display);
-    font-size: 1.625rem;
+    font-size: 1.375rem;
     font-weight: var(--font-weight-bold);
-    line-height: 1.6;
+    line-height: var(--line-height-125);
     letter-spacing: -0.02em;
-    text-wrap: pretty;
   }
 
-  /* La coma no se separa de su parte. */
-  .bit {
-    white-space: nowrap;
-  }
-
+  /* Lo que se cambia al tocar: pastilla con su dibujo y su flecha. */
   .part {
-    max-inline-size: 97%;
-    padding: 0;
+    --icon-size: 1.25rem;
+
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: var(--size-target-touch);
+    padding: var(--space-1-5) var(--space-3);
     border: 0;
-    border-radius: var(--radius-field);
-    background: none;
-    color: inherit;
+    border-radius: var(--radius-soft);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
     font: inherit;
+    font-size: 1.1875rem;
     letter-spacing: inherit;
     text-align: start;
-    text-decoration: underline solid var(--color-hill) 0.1875rem;
-    text-underline-offset: 0.35em;
-    white-space: normal;
     cursor: pointer;
-    transition: text-decoration-color var(--motion-indicator);
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .part:has(.who) {
+    padding-inline-start: var(--space-1-5);
   }
 
   .part[aria-expanded="true"] {
-    text-decoration-color: var(--color-text-primary);
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
   }
 
-  .part:active {
-    scale: none;
+  .part > svg {
+    flex: none;
+  }
+
+  .part > .arrow {
+    --icon-size: 1rem;
+
+    transition: rotate var(--motion-indicator) var(--easing-standard);
+  }
+
+  .part[aria-expanded="true"] > .arrow {
+    rotate: 180deg;
+  }
+
+  .who {
+    display: flex;
+    flex: none;
+  }
+
+  .moments {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+  }
+
+  .hint {
+    margin-block-start: calc(-1 * var(--space-2));
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .who > * + * {
+    margin-inline-start: calc(-1 * var(--space-2-5));
+  }
+
+  .who > * {
+    background-color: var(--color-surface-card);
   }
 
   /* Lo que se va y lo que llega comparten lugar. */
@@ -114,6 +160,8 @@
   }
 
   .panel {
+    --pick-surface: var(--color-surface-card);
+
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);

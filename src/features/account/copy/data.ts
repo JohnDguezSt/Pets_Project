@@ -309,7 +309,7 @@ export function copyData(
           item.animals.map((animal) => nameOf(animal.animal_id)).join(", "),
           routineTitle({ kind: routineKind(item.kind), name: item.name }),
           rhythmText(rhythmOf(item)),
-          item.at_time?.slice(0, 5) ?? null,
+          item.at_times.map((time) => time.slice(0, 5)).join(", ") || null,
           item.starts_on,
           item.last_done_on,
           item.remind ? t.yes : null,

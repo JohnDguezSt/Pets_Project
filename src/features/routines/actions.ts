@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { EVERY_MAX, nextDay, ROUTINE_KINDS, ROUTINE_NAME_MAX, ROUTINE_PETS_MAX, ROUTINE_UNITS } from "@/domain/routines/routines";
+import { mealOf } from "@/domain/feeding/feeding";
+import { EVERY_MAX, type Moment, momentOf, nextDay, ROUTINE_KINDS, ROUTINE_NAME_MAX, ROUTINE_PETS_MAX, ROUTINE_UNITS, TIMES_MAX } from "@/domain/routines/routines";
 import { getMessages } from "@/i18n";
 import { getMyTimeZone } from "@/server/animals";
 import { getCurrentUser } from "@/server/auth";
@@ -25,7 +26,8 @@ const input = z
       z.object({ schedule: z.literal("every"), count: z.int().min(1).max(EVERY_MAX), unit: z.enum(ROUTINE_UNITS) }),
     ]),
     startsOn: z.iso.date(),
-    time: time.nullable(),
+    // Una por momento: mañana, tarde y noche.
+    times: z.array(time).max(TIMES_MAX).refine((times) => new Set(times.map(mealOf)).size === times.length),
     remind: z.boolean(),
   })
   .refine(({ kind, name }) => kind !== "other" || name);
@@ -50,11 +52,11 @@ export async function saveRoutine(value: RoutineDraft): Promise<string | null> {
   return null;
 }
 
-/** Marca que ya se hizo hoy, o le quita la marca. */
-export async function markRoutine(id: string, done: boolean): Promise<string | null> {
+/** Marca que ya se hizo hoy, o uno de sus momentos, o le quita la marca. */
+export async function markRoutine(id: string, done: boolean, moment: Moment = "day"): Promise<string | null> {
   const user = await getCurrentUser();
   if (!user) return t.session;
-  if (!z.uuid().safeParse(id).success || !(await markRoutineRow(id, await myToday(user.id), done))) return t.failed;
+  if (!z.uuid().safeParse(id).success || !(await markRoutineRow(id, await myToday(user.id), done, momentOf(moment)))) return t.failed;
   refresh();
   return null;
 }
@@ -85,7 +87,7 @@ export async function restoreRoutine(id: string): Promise<string | null> {
   const today = toIsoDate(todayIn(timeZone));
   const again = await saveRoutineRow(null, { ...routine, startsOn: nextDay(routine, today) });
   if (!again) return t.failed;
-  if (routine.lastDoneOn === today) await markRoutineRow(again, today, true);
+  if (routine.lastDoneOn === today) for (const moment of routine.marked) await markRoutineRow(again, today, true, moment);
   refresh();
   return null;
 }

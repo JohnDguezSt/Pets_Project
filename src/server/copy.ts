@@ -134,7 +134,7 @@ export async function readMyData() {
     all("sus rutinas", (from, to) =>
       db
         .from("routines")
-        .select("kind, name, schedule, weekdays, every_count, every_unit, starts_on, at_time, remind, last_done_on, status, animals:routine_animals(animal_id)")
+        .select("kind, name, schedule, weekdays, every_count, every_unit, starts_on, at_times, remind, last_done_on, status, animals:routine_animals(animal_id)")
         .order("created_at", { ascending: false })
         .order("id")
         .range(from, to),

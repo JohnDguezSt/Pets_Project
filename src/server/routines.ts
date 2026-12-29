@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { rhythmOf, type Plan, type Rhythm, type RoutineKind, routineKind } from "@/domain/routines/routines";
+import { byMeal } from "@/domain/feeding/feeding";
+import { rhythmOf, type Plan, type Rhythm, type Moment, momentOf, momentsOf, type RoutineKind, routineKind } from "@/domain/routines/routines";
 import { createSupabaseServerClient } from "./supabase";
 
 export type Routine = Plan & {
@@ -11,8 +12,10 @@ export type Routine = Plan & {
   name: string | null;
   /** Las suyas que alcanza a ver. */
   animalIds: string[];
-  /** «HH:MM»; null, a cualquier hora. */
-  time: string | null;
+  /** «HH:MM», en orden; ninguna, a cualquier hora. */
+  times: string[];
+  /** Lo que se marcó el último día que se hizo. */
+  marked: Moment[];
   remind: boolean;
   /** Cuándo se guardó por última vez, en su zona. */
   savedOn: string;
@@ -27,30 +30,40 @@ type Row = {
   every_count: number | null;
   every_unit: "day" | "week" | "month" | null;
   starts_on: string;
-  at_time: string | null;
+  at_times: string[];
   remind: boolean;
   last_done_on: string | null;
   updated_at: string;
   animals: { animal_id: string }[];
-  marks: { day: string; marked_at: string }[];
+  marks: { day: string; moment: string; marked_at: string }[];
 };
 
 const COLUMNS =
-  "id, kind, name, schedule, weekdays, every_count, every_unit, starts_on, at_time, remind, last_done_on, updated_at, animals:routine_animals(animal_id), marks:routine_marks(day, marked_at)";
+  "id, kind, name, schedule, weekdays, every_count, every_unit, starts_on, at_times, remind, last_done_on, updated_at, animals:routine_animals(animal_id), marks:routine_marks(day, moment, marked_at)";
 
-const toRoutine = (row: Row, timeZone: string): Routine => ({
-  id: row.id,
-  kind: routineKind(row.kind),
-  name: row.name,
-  animalIds: row.animals.map((animal) => animal.animal_id),
-  rhythm: rhythmOf(row),
-  startsOn: row.starts_on,
-  time: row.at_time?.slice(0, 5) ?? null,
-  remind: row.remind,
-  lastDoneOn: row.last_done_on,
-  doneSinceSaved: (row.marks[0]?.marked_at ?? "") > row.updated_at,
-  savedOn: toIsoDate(todayIn(timeZone, new Date(row.updated_at))),
-});
+/** Las marcas de un día: una por momento, o la del día completo. */
+const DAY_MARKS = 4;
+
+function toRoutine(row: Row, timeZone: string): Routine {
+  const times = row.at_times.map((time) => time.slice(0, 5)).sort(byMeal);
+  const last = row.marks.filter((mark) => mark.day === row.last_done_on);
+  const marked = last.map((mark) => momentOf(mark.moment));
+  return {
+    id: row.id,
+    kind: routineKind(row.kind),
+    name: row.name,
+    animalIds: row.animals.map((animal) => animal.animal_id),
+    rhythm: rhythmOf(row),
+    startsOn: row.starts_on,
+    times,
+    marked,
+    partial: momentsOf(times).some((moment) => !marked.includes(moment)),
+    remind: row.remind,
+    lastDoneOn: row.last_done_on,
+    doneSinceSaved: last.some((mark) => mark.marked_at > row.updated_at),
+    savedOn: toIsoDate(todayIn(timeZone, new Date(row.updated_at))),
+  };
+}
 
 /** Las rutinas de sus mascotas. RLS: solo las de alguna con vínculo activo. */
 export const listRoutines = cache(async (timeZone: string): Promise<Routine[]> => {
@@ -61,12 +74,12 @@ export const listRoutines = cache(async (timeZone: string): Promise<Routine[]> =
     .eq("status", "active")
     .order("created_at")
     .order("day", { referencedTable: "routine_marks", ascending: false })
-    .limit(1, { referencedTable: "routine_marks" });
+    .limit(DAY_MARKS, { referencedTable: "routine_marks" });
   if (error) throw new Error(`No se pudieron leer las rutinas: ${error.code}`);
   return data.map((row) => toRoutine(row, timeZone));
 });
 
-export type RoutineInput = Pick<Routine, "kind" | "name" | "animalIds" | "rhythm" | "startsOn" | "time" | "remind">;
+export type RoutineInput = Pick<Routine, "kind" | "name" | "animalIds" | "rhythm" | "startsOn" | "times" | "remind">;
 
 /** Guarda una rutina, nueva o ya existente. Devuelve su id, o null si la base no lo aceptó. */
 export async function saveRoutineRow(id: string | null, input: RoutineInput): Promise<string | null> {
@@ -83,17 +96,17 @@ export async function saveRoutineRow(id: string | null, input: RoutineInput): Pr
       ...(rhythm.schedule === "weekdays" ? { weekdays: rhythm.weekdays.map(String) } : {}),
       ...(rhythm.schedule === "every" ? { every_count: rhythm.count, every_unit: rhythm.unit } : {}),
       starts_on: input.startsOn,
-      at_time: input.time,
+      at_times: input.times,
       remind: input.remind,
     },
   });
   return error ? null : data;
 }
 
-/** Vale para todas sus mascotas. */
-export async function markRoutineRow(id: string, day: string, done: boolean): Promise<boolean> {
+/** Vale para todas sus mascotas. Quitar «day» quita también los momentos de ese día. */
+export async function markRoutineRow(id: string, day: string, done: boolean, moment: Moment): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("mark_routine", { p_id: id, p_day: day, p_done: done });
+  const { error } = await supabase.rpc("mark_routine", { p_id: id, p_day: day, p_done: done, p_moment: moment });
   return !error;
 }
 
@@ -114,7 +127,7 @@ export async function getRemovedRoutine(id: string, timeZone: string): Promise<R
     .eq("id", id)
     .eq("status", "voided")
     .order("day", { referencedTable: "routine_marks", ascending: false })
-    .limit(1, { referencedTable: "routine_marks" })
+    .limit(DAY_MARKS, { referencedTable: "routine_marks" })
     .maybeSingle();
   return data ? toRoutine(data, timeZone) : null;
 }

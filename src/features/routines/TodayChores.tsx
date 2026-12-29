@@ -16,7 +16,7 @@ import styles from "./Routines.module.css";
 const t = getMessages().routines;
 
 const send = ({ target }: Chore, done: boolean) =>
-  ("routine" in target ? markRoutine(target.routine, done) : markMeals(done || target.off.length === 0 ? target.on : target.off, target.time, done)).catch(() => t.errors.failed);
+  ("routine" in target ? markRoutine(target.routine, done, target.moment) : markMeals(done || target.off.length === 0 ? target.on : target.off, target.time, done)).catch(() => t.errors.failed);
 
 const art = ({ art }: Chore): ReactNode => ("kind" in art ? <RoutineArt kind={art.kind} named /> : <Bowl kinds={art.food} careGroup={art.careGroup} />);
 

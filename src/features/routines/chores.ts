@@ -1,6 +1,6 @@
 import type { FoodKind } from "@/domain/feeding/feeding";
 import { byMeal, mealOf } from "@/domain/feeding/feeding";
-import type { RoutineKind } from "@/domain/routines/routines";
+import type { Moment, RoutineKind } from "@/domain/routines/routines";
 import { formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { MealsOfDay } from "@/server/feeding";
@@ -22,7 +22,7 @@ export type Chore = {
   done: boolean;
   /** Puede marcarla: es tutor de todas. */
   canMark: boolean;
-  target: { routine: string } | { on: string[]; off: string[]; time: string };
+  target: { routine: string; moment: Moment } | { on: string[]; off: string[]; time: string };
 };
 
 type Pet = { id: string; name: string; careGroup: string; canMark: boolean };
@@ -40,17 +40,19 @@ export function buildChores({ routines, meals, animals, today }: { routines: rea
     .filter((routine) => routine.remind && own(routine.animalIds).length > 0)
     .map((routine) => routineView(routine, today))
     .filter((routine) => routine.done || routine.days === 0)
-    .map(
-      (routine): Chore => ({
-        ...common(routine.animalIds, routine.time),
-        key: routine.id,
+    .flatMap((routine): Chore[] => {
+      // Varias veces al día, cada una es la suya.
+      const turns = routine.parts.length > 0 ? routine.parts : [{ moment: "day" as const, time: routine.times[0] ?? null, done: routine.done }];
+      return turns.map(({ moment, time, done }) => ({
+        ...common(routine.animalIds, time),
+        key: `${routine.id}-${moment}`,
         art: { kind: routine.kind },
         title: routine.title,
-        time: routine.time,
-        done: routine.done,
-        target: { routine: routine.id },
-      }),
-    );
+        time,
+        done,
+        target: { routine: routine.id, moment },
+      }));
+    });
 
   const plans = meals.plans.filter((plan) => animals.some((animal) => animal.id === plan.animalId));
   const eaten = [...new Set(plans.flatMap((plan) => plan.times))].sort(byMeal).map((time): Chore => {

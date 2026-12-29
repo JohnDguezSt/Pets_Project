@@ -3,15 +3,18 @@
 import { createContext, type ReactNode, startTransition, use, useCallback, useEffect, useEffectEvent, useMemo, useState, useTransition, ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { Alert, FormField, SwapMotion, ToastArea, useToast } from "@/design-system/patterns";
-import { Button, DatePicker, Input, Select, Switch } from "@/design-system/primitives";
+import { Button, DatePicker, Input, Switch } from "@/design-system/primitives";
 import { addRhythm, EVERY_MAX, type Rhythm, ROUTINE_NAME_MAX, ROUTINE_UNITS, type RoutineKind, type RoutineUnit, routinesFor, usualRhythm } from "@/domain/routines/routines";
 import { PetPhoto } from "@/features/animals/PetPhoto";
+import { Face } from "@/features/diary/Face";
 import { type DiaryPet, DiaryScene } from "@/features/diary/DiaryScene";
 import { Sheet, SheetBack } from "@/features/documents/Sheet";
-import { formatTime, joinList } from "@/features/treatments/format";
+import { MEALS, type Meal, mealOf } from "@/domain/feeding/feeding";
+import { MomentPicker, slotIcons } from "@/features/feeding/MomentPicker";
+import { joinList } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import { removeRoutine, restoreRoutine, saveRoutine } from "./actions";
-import { dayText, rhythmText, routineTitle } from "./labels";
+import { dayText, momentsText, rhythmText, routineTitle } from "./labels";
 import { RoutineArt, Tub } from "./RoutineArt";
 import { RoutineRing } from "./RoutineRing";
 import type { RoutineView } from "./routine-view";
@@ -131,8 +134,14 @@ export function UndoButton({ run }: { run: () => Promise<void> }) {
 }
 
 type Part = "name" | "pets" | "rhythm" | "day" | "time";
-const HOURS = Array.from({ length: 48 }, (_, n) => `${String(Math.floor(n / 2)).padStart(2, "0")}:${n % 2 ? "30" : "00"}`);
-const ANY = "any";
+const partIcons = { name: "pencil", rhythm: "repeat", day: "calendar", time: "clock" } as const;
+/** Cuántas caras caben en la frase; las demás van solo con su nombre. */
+const FACES = 3;
+
+/** Su foto o, si no tiene, su carita. */
+function PetFace({ pet }: { pet: RoutinePet }) {
+  return pet.photoUrl ? <PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={styles.face} /> : <Face look={pet.face} mood="usual" className={styles.face} />;
+}
 
 function RoutineSheet({
   pet,
@@ -161,7 +170,8 @@ function RoutineSheet({
   const [rhythm, setRhythm] = useState<Rhythm>(first);
   /** null: sin tocarla, la fecha se calcula sola. */
   const [day, setDay] = useState<string | null>(routine && !routine.lastDoneOn ? routine.next : null);
-  const [time, setTime] = useState<string | null>(routine?.time ?? null);
+  const [times, setTimes] = useState<Partial<Record<Meal, string>>>(() => Object.fromEntries((routine?.times ?? []).map((time) => [mealOf(time), time])));
+  const moments = MEALS.filter((meal) => times[meal]);
   const [remind, setRemind] = useState(routine?.remind ?? true);
   const [part, setPart] = useState<Part | null>(null);
   // Al irse conserva su texto, para que el aviso se desvanezca con él.
@@ -216,7 +226,7 @@ function RoutineSheet({
         animalIds: [...ids],
         rhythm: rhythm.schedule === "weekdays" ? { ...rhythm, weekdays: [...rhythm.weekdays] } : rhythm,
         startsOn,
-        time: rhythm.schedule === "every" ? null : time,
+        times: rhythm.schedule === "every" ? [] : moments.map((moment) => times[moment]!),
         remind,
       }).catch(() => t.errors.failed);
       if (problem) fail(problem);
@@ -224,14 +234,34 @@ function RoutineSheet({
     });
   };
 
-  const phrase = (which: Part, text: string, after = "") => (
-    <span className={styles.bit}>
-      <button type="button" className={styles.part} aria-expanded={part === which} aria-controls="rutina-parte" onClick={() => toggle(which)}>
-        {text}
-      </button>
-      {after}
-    </span>
+  const art = (which: Part) =>
+    which === "pets" ? (
+      <span className={styles.who} aria-hidden="true">
+        {chosen.slice(0, FACES).map((one) => (
+          <PetFace key={one.id} pet={one} />
+        ))}
+      </span>
+    ) : which === "time" && moments.length > 0 ? (
+      <span className={styles.moments}>
+        {moments.map((moment) => (
+          <Icon key={moment} name={slotIcons[moment]} />
+        ))}
+      </span>
+    ) : (
+      <Icon name={partIcons[which]} />
+    );
+  /** Una parte de la frase que se puede cambiar: su dibujo, lo elegido y la flecha que dice que se abre. */
+  const phrase = (which: Part, text: string) => (
+    <button type="button" className={styles.part} aria-expanded={part === which} aria-controls="rutina-parte" onClick={() => toggle(which)}>
+      {art(which)}
+      <span>{text}</span>
+      <Icon name="chevronDown" className={styles.arrow} />
+    </button>
   );
+  const names = joinList(chosen.map((one) => one.name));
+  const when = rhythm.schedule === "every" ? "day" : "time";
+  const whenSaid =
+    rhythm.schedule !== "every" ? momentsText(moments) : last ? t.nextOn(dayText(startsOn, today)) : t.from(dayText(startsOn, today));
   const others = chosen.filter((one) => one.id !== pet.id);
   const main = chosen.find((one) => one.id === pet.id) ?? chosen[0] ?? pet;
 
@@ -273,11 +303,8 @@ function RoutineSheet({
         <SwapMotion key="sentence">
           <div className={styles.form}>
             <p className={styles.sentence}>
-              {kind === "other" ? phrase("name", name.trim() || t.kinds.other) : <span>{routineTitle({ kind, name: null })}</span>} {t.for}{" "}
-              {offered.length > 1 ? phrase("pets", joinList(chosen.map((one) => one.name)) || "…", ",") : `${pet.name},`} {phrase("rhythm", rhythmText(rhythm), ",")}{" "}
-              {rhythm.schedule === "every"
-                ? phrase("day", last ? t.nextOn(dayText(startsOn, today)) : t.from(dayText(startsOn, today)))
-                : phrase("time", time ? t.at(formatTime(time)) : t.anytime)}
+              {kind === "other" ? phrase("name", name.trim() || t.kinds.other) : <span>{routineTitle({ kind, name: null })}</span>} <span>{t.for}</span>{" "}
+              {offered.length > 1 ? phrase("pets", names) : <span>{pet.name}</span>} {phrase("rhythm", rhythmText(rhythm))} {phrase(when, whenSaid)}
             </p>
 
             <div id="rutina-parte" className={styles.place}>
@@ -305,7 +332,7 @@ function RoutineSheet({
                           aria-pressed={ids.includes(one.id)}
                           onClick={() => startTransition(() => setIds((list) => (!list.includes(one.id) ? [...list, one.id] : list.length > 1 ? list.filter((id) => id !== one.id) : list)))}
                         >
-                          <PetPhoto id={one.id} name={one.name} url={one.photoUrl} className={styles.face} />
+                          <PetFace pet={one} />
                           {one.name}
                         </button>
                       ))}
@@ -328,13 +355,8 @@ function RoutineSheet({
                 <SwapMotion key="time">
                   <div className={styles.panel}>
                     <h3 className={styles.question}>{t.ask.time}</h3>
-                    <Select
-                      id="rutina-hora"
-                      aria-label={t.ask.time}
-                      options={[{ value: ANY, label: t.anyHour }, ...[...new Set([...HOURS, ...(time ? [time] : [])])].sort().map((value) => ({ value, label: formatTime(value) }))]}
-                      value={time ?? ANY}
-                      onValueChange={(value) => setTime(value === ANY ? null : value)}
-                    />
+                    <p className={styles.hint}>{t.momentsHint}</p>
+                    <MomentPicker id="rutina" label={t.ask.time} times={times} onChange={setTimes} />
                   </div>
                 </SwapMotion>
               ) : null}

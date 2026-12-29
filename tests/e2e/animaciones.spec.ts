@@ -76,6 +76,6 @@ test("en la ventana de una rutina, cada parte de la frase entra y sale animada",
 
   const vistas = await anotar(page);
   await ventana.getByRole("button", { name: "a cualquier hora" }).click();
-  await expect(ventana.getByRole("combobox", { name: "¿A qué hora?" })).toBeVisible();
+  await expect(ventana.getByRole("group", { name: "¿En qué momento?" })).toBeVisible();
   await expect.poll(vistas).toEqual(expect.arrayContaining(["cambio motion-fade-out", "cambio motion-shift-in"]));
 });

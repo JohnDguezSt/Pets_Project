@@ -2,13 +2,15 @@
 
 import { startTransition, useOptimistic, ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
-import { type RoutineKind, routinesFor } from "@/domain/routines/routines";
+import { mealOf } from "@/domain/feeding/feeding";
+import { type Moment, type RoutineKind, routinesFor } from "@/domain/routines/routines";
+import { slotIcons } from "@/features/feeding/MomentPicker";
+import { formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import { markRoutine } from "./actions";
-import { whenText } from "./labels";
 import { RoutineArt } from "./RoutineArt";
 import { RoutineRing } from "./RoutineRing";
-import { byTurn, type RoutineView } from "./routine-view";
+import { byTurn, markedView, type RoutineView } from "./routine-view";
 import { useRoutines } from "./RoutineWindow";
 import styles from "./Routines.module.css";
 
@@ -22,17 +24,25 @@ const IDEAS = 3;
  */
 export function RoutinesDay({ careGroup, routines }: { careGroup: string; routines: readonly RoutineView[] }) {
   const window = useRoutines();
-  const [shown, mark] = useOptimistic(routines, (list, { id, done }: { id: string; done: boolean }) =>
-    list.map((item) => (item.id === id ? { ...item, done, when: whenText({ done, days: done ? item.days : 0, time: item.time }) } : item)),
+  const [shown, mark] = useOptimistic(routines, (list, { id, moment, done }: { id: string; moment: Moment; done: boolean }) =>
+    list.map((item) => (item.id === id ? markedView(item, moment, done) : item)),
   );
 
   if (routines.length === 0 && !window) return null;
-  const toggle = ({ id, done }: RoutineView) =>
+  const send = (id: string, moment: Moment, done: boolean) =>
     startTransition(async () => {
-      mark({ id, done: !done });
-      const problem = await markRoutine(id, !done).catch(() => t.errors.failed);
+      mark({ id, moment, done });
+      const problem = await markRoutine(id, done, moment).catch(() => t.errors.failed);
       if (problem) window?.notify(problem);
     });
+  /** Su dibujo marca la de ahora o, si ya está, la primera que falte. */
+  const toggle = ({ id, done, parts }: RoutineView) => {
+    if (parts.length === 0) return send(id, "day", !done);
+    const now = mealOf(`${String(new Date().getHours()).padStart(2, "0")}:00`);
+    const open = parts.filter((part) => !part.done);
+    const next = open.find((part) => part.moment === now) ?? open[0];
+    send(id, (next ?? parts.at(-1)!).moment, next !== undefined);
+  };
   const ideas = routinesFor(careGroup)
     .filter((kind): kind is Exclude<RoutineKind, "other"> => kind !== "other")
     .slice(0, IDEAS);
@@ -69,7 +79,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
           {order.map((id) => {
             const item = shown.find((one) => one.id === id)!;
             const ring = (
-              <RoutineRing progress={item.progress} done={item.done}>
+              <RoutineRing progress={item.progress} done={item.done} parts={item.parts}>
                 <RoutineArt kind={item.kind} named />
               </RoutineRing>
             );
@@ -89,6 +99,15 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
                         </span>
                         <small>{item.when}</small>
                       </button>
+                      {item.parts.length > 0 ? (
+                        <div role="group" aria-label={item.title} className={styles.parts}>
+                          {item.parts.map(({ moment, time, done }) => (
+                            <button key={moment} type="button" className={styles.part} aria-label={t.partAt(t.moment[moment], formatTime(time))} aria-pressed={done} onClick={() => send(item.id, moment, !done)}>
+                              <Icon name={slotIcons[moment]} />
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
                     </>
                   ) : (
                     <>

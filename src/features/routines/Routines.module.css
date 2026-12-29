@@ -23,7 +23,7 @@
     stroke-width: 4;
   }
 
-  .track > circle + circle {
+  .track > circle:not([data-part]) + circle {
     stroke: var(--color-text-primary);
     stroke-dasharray: 1;
     stroke-dashoffset: var(--left);
@@ -31,6 +31,16 @@
     transition:
       stroke-dashoffset var(--motion-hill) var(--easing-standard),
       opacity var(--motion-indicator);
+  }
+
+  /* Varias veces al día: una parte por momento. */
+  .track > circle[data-part] {
+    stroke-linecap: round;
+    transition: stroke var(--motion-indicator);
+  }
+
+  .track > circle[data-part="done"] {
+    stroke: var(--color-text-primary);
   }
 
   .track > circle[data-empty] {
@@ -110,6 +120,37 @@
 
   .ring[data-done] > .tick {
     scale: 1;
+  }
+
+  /* Cada momento de hoy, para marcarlo aparte. */
+  .parts {
+    display: flex;
+    gap: var(--space-1);
+    justify-content: center;
+  }
+
+  .part {
+    --icon-size: 1.25rem;
+
+    display: grid;
+    place-items: center;
+    inline-size: 2.375rem;
+    block-size: 2.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .part[aria-pressed="true"] {
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
   }
 
   /* ---------- Una fila que se desliza ---------- */

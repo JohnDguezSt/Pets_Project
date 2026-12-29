@@ -217,7 +217,8 @@ test.describe("recorridos", () => {
     // Con altar también se agregan fotos, y sin fotos de festejos no hay «Festejos».
     await expect(boton(page, "Agregar foto").first()).toBeVisible();
     await page.getByRole("tab", { name: "Fotos" }).click();
-    await expect(boton(page, "Agregar foto")).toBeVisible();
+    // El de su pestaña; junto a su altar hay otro igual.
+    await expect(page.getByRole("tabpanel", { name: "Fotos" }).getByRole("button", { name: "Agregar foto", exact: true })).toBeVisible();
     await expect(boton(page, "Festejos")).toHaveCount(0);
     await boton(page, "Encender la vela").click();
     await expect(visible(page, "Encendida hasta mañana")).toBeVisible();

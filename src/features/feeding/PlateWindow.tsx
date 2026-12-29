@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, type ReactNode, use, useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useState, useTransition, ViewTransition } from "react";
-import { Icon, type IconName } from "@/design-system/icons";
+import { Icon } from "@/design-system/icons";
 import { Alert, FormField, NoticeMotion, ToastArea, useToast } from "@/design-system/patterns";
-import { Button, DatePicker, Input, RadioGroup, Select, Switch } from "@/design-system/primitives";
+import { Button, DatePicker, Input, RadioGroup, Switch } from "@/design-system/primitives";
 import {
   AVOID_ITEMS,
   AVOID_MAX,
@@ -16,12 +16,11 @@ import {
   MEALS,
   PORTION_MAX,
   REASON_MAX,
-  timesOf,
 } from "@/domain/feeding/feeding";
 import { harmfulFor, harmfulIn, RAW_SOURCE, SWITCH_SOURCE } from "@/domain/feeding/harmful";
 import { type DiaryPet, DiaryScene } from "@/features/diary/DiaryScene";
 import { Sheet } from "@/features/documents/Sheet";
-import { formatTime, joinList } from "@/features/treatments/format";
+import { joinList } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { FeedingPlan } from "@/server/feeding";
 import { removePlate, restorePlate, savePlate } from "./actions";
@@ -29,6 +28,7 @@ import { Bowl } from "./Bowl";
 import { FoodArt } from "./FoodArt";
 import { foodExample, foodHint, foodKind, foodKinds } from "./labels";
 import { Sources } from "./Sources";
+import { MomentPicker } from "./MomentPicker";
 import styles from "./Plate.module.css";
 
 const t = getMessages().feeding;
@@ -48,8 +48,6 @@ export function openPlateHere(animalId: string): boolean {
   return true;
 }
 
-const slotIcons: Record<Meal, IconName> = { morning: "sunset", afternoon: "sun", night: "moon" };
-const slotTimes = Object.fromEntries(MEALS.map((meal) => [meal, timesOf(meal)])) as Record<Meal, string[]>;
 
 /** «El plato de…» (maqueta aprobada el 28 dic 2026): se arma tocando; solo el nombre se escribe, y es opcional. */
 export function PlateWindow({
@@ -331,35 +329,7 @@ function PlateSheet({
         ) : null}
 
         <h3 className={styles.question}>{t.when}</h3>
-        <div role="group" aria-label={t.when} className={styles.trio}>
-          {MEALS.map((meal) => {
-            const time = times[meal];
-            return (
-              <div key={meal} className={styles.slot} data-on={time ? "" : undefined}>
-                <button
-                  type="button"
-                  className={styles.pick}
-                  aria-pressed={time !== undefined}
-                  onClick={() => setTimes((value) => ({ ...value, [meal]: value[meal] ? undefined : MEAL_HOURS[meal].usual }))}
-                >
-                  <Icon name={slotIcons[meal]} />
-                  {t.slots[meal]}
-                  {time ? null : <small>{t.addSlot}</small>}
-                </button>
-                {time ? (
-                  <Select
-                    id={`plato-${meal}`}
-                    size="sm"
-                    aria-label={t.hourOf(t.slots[meal])}
-                    options={[...new Set([...slotTimes[meal], time])].map((value) => ({ value, label: formatTime(value) }))}
-                    value={time}
-                    onValueChange={(value) => setTimes((last) => ({ ...last, [meal]: value }))}
-                  />
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+        <MomentPicker id="plato" label={t.when} times={times} onChange={setTimes} />
 
         <div hidden={!MEALS.some((meal) => times[meal])} className={`${styles.remind} enter`}>
           <Switch label={t.remind} hint={t.remindHint} checked={remind} onCheckedChange={setRemind} />
