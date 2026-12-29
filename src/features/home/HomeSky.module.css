@@ -410,12 +410,29 @@
     .sky[data-place="form"] {
       --hello-end: 0.78;
     }
+
+    .sky[data-place="form"] .light {
+      --light-x: 0.68;
+      --light-y: 7%;
+    }
   }
 
   @media (width >= 64rem) {
+    /* A 1024 el texto va en varios renglones, a un lado del personaje. */
+    .sky[data-place="form"] {
+      --hello-bottom: 16rem;
+    }
+
     .sky[data-place="form"] .light {
       --light-x: 0.75;
       --light-y: 6%;
+    }
+  }
+
+  @media (width >= 80rem) {
+    .sky[data-place="form"] .light {
+      --light-x: 0.785;
+      --light-y: 4%;
     }
   }
 
@@ -451,6 +468,7 @@
       --wave-height: min(48rem, 92vh);
       --air-height: min(36rem, 69vh);
       --hello-end: 0.52;
+      --hello-top: 1rem;
       --hello-bottom: 28rem;
     }
 

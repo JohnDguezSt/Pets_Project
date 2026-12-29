@@ -46,6 +46,7 @@
 
   .facts {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2) var(--space-5);
     margin: 0;
   }
@@ -54,9 +55,9 @@
     flex: none;
   }
 
-  /* La raza puede ser larga: es la que se acomoda. */
+  /* La raza puede ser larga: es la que se acomoda, o baja a su propio renglón. */
   .facts > :last-child {
-    flex: 0 1 auto;
+    flex: 1 1 7rem;
     min-inline-size: 0;
   }
 

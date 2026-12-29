@@ -513,6 +513,11 @@
       block-size: var(--size-13);
     }
 
+    .headText {
+      flex: 1;
+      min-inline-size: 0;
+    }
+
     .title {
       font-size: clamp(1.875rem, 3vw, 2.5rem);
       font-weight: var(--font-weight-bold);
@@ -574,7 +579,35 @@
     }
   }
 
+  /* Con poco ancho, volver va arriba del título: al lado del personaje no cabrían los dos. */
+  @media (64rem <= width < 80rem) {
+    .shell[data-scenic] .head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-3) var(--space-2);
+    }
+
+    .shell[data-scenic] .head > .headText {
+      grid-area: 2 / 1;
+      margin-block-end: var(--space-8);
+    }
+
+    .shell[data-scenic] .head > .round {
+      margin-block-end: 0;
+    }
+
+    .shell[data-scenic] .head > :last-child {
+      grid-area: 1 / 2 / span 2;
+      margin-inline: 0;
+    }
+  }
+
   @media (43.75rem <= width < 64rem) {
+    /* Termina antes del sol o la luna (HomeSky). */
+    .headText {
+      max-inline-size: 25rem;
+    }
+
     .panel[data-split] {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     }
@@ -582,9 +615,15 @@
 
   @media (width >= 64rem) {
     .shell {
+      grid-template-rows: auto 1fr;
       grid-template-columns: clamp(18.125rem, 31vw, 25rem) minmax(0, 1fr);
-      gap: 1.75rem;
+      column-gap: 1.75rem;
       align-items: start;
+    }
+
+    .head,
+    .main {
+      grid-column: 2;
     }
 
     .bar {
@@ -592,6 +631,7 @@
     }
 
     .side {
+      grid-area: 1 / 1 / span 2;
       position: sticky;
       inset-block-start: min(1.75rem, calc(100dvh - var(--column-size, 0rem) - 1.75rem));
     }
