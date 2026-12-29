@@ -64,6 +64,10 @@ import { listPhotos } from "@/server/gallery";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
 import { listMyVeterinarians } from "@/server/veterinarians";
+import { CharacterGroup, type Stage } from "@/features/characters/CharacterGroup";
+import { characterOf } from "@/features/characters/character";
+import { HomeSky } from "@/features/home/HomeSky";
+import { SkyClock } from "@/features/home/SkyClock";
 import styles from "./page.module.css";
 import { PetFacts } from "./PetFacts";
 import { PetHero, PetHeroLoading } from "./PetHero";
@@ -87,6 +91,11 @@ export default function AnimalProfilePage(
     <AppShell
       current="pets"
       tabBar
+      backdrop={
+        <Suspense>
+          <ProfileSky params={props.params} />
+        </Suspense>
+      }
       sideNote={
         <Suspense>
           <ProfileSideAd params={props.params} />
@@ -98,6 +107,18 @@ export default function AnimalProfilePage(
       </Suspense>
     </AppShell>
   );
+}
+
+/** El cielo de Inicio, en tableta y computadora; el recuerdo de quien ya no está no lo lleva. */
+async function ProfileSky({ params }: Pick<PageProps<"/mis-mascotas/[id]">, "params">) {
+  const { id } = await params;
+  await requireUser(`/mis-mascotas/${id}`);
+  return (await getMyAnimal(id))?.status === "active" ? (
+    <>
+      <HomeSky place="profile" />
+      <SkyClock />
+    </>
+  ) : null;
 }
 
 /** El anuncio, debajo del menú si cabe; nunca con quien ya no está. */
@@ -113,7 +134,10 @@ function ProfileLoading() {
     <Loading label={getMessages().ui.loadingProfile} className={styles.profile}>
       <PetHeroLoading />
       <div className={styles.content}>
-        <NextLoading />
+        <div className={styles.next}>
+          <div className={styles.character} />
+          <NextLoading />
+        </div>
         <div className={styles.tabs}>
           <Skeleton className={styles.tabsLoading} />
           <Skeleton className={styles.rowLoading} />
@@ -124,6 +148,12 @@ function ProfileLoading() {
     </Loading>
   );
 }
+
+/** Su personaje, asomado sobre «Lo que sigue» (en celular no sale). */
+const stages = [
+  { size: "tablet", width: 180, height: 150, most: 1, air: 4 },
+  { size: "desktop", width: 210, height: 172, most: 1, air: 4 },
+] as const satisfies readonly Stage[];
 
 const VIEWS: Record<string, View> = {
   salud: "health",
@@ -287,6 +317,7 @@ async function Profile({
     />
   );
 
+  const character = characterOf(animal);
   const added = query.aviso === "alta" || query.aviso === "alta-sin-foto";
   const profile = (
     <>
@@ -324,6 +355,9 @@ async function Profile({
       <div className={styles.content}>
         {gone ? null : (
           <div className={styles.next}>
+            <div key={character} className={styles.character} aria-hidden="true">
+              {character ? <CharacterGroup cast={[{ name: animal.name, character }]} stages={stages} /> : null}
+            </div>
             <NextUp own item={next} data={own}>
               {last ? (
                 <NextEmpty title={home.allDone} icon="check" action={animal.canEdit ? <RegisterButton look="neutral" animals={registerAnimals} /> : null}>

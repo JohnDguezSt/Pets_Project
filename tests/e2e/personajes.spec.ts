@@ -125,6 +125,16 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await page.getByRole("button", { name: "Guardar cambios" }).first().click();
   await page.waitForURL(/aviso=guardado/);
   await expect(page.locator("main dl").getByText("Gris", { exact: true })).toBeVisible();
+
+  // En su perfil, sobre el cielo de Inicio; en celular, ni cielo ni personaje.
+  const cielo = page.locator("[data-sky-top]");
+  for (const [width, height, sale] of [[1440, 900, true], [820, 1180, true], [390, 844, false]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(cielo).toBeVisible({ visible: sale });
+    await expect(personaje(page, "perro-barba-gris")).toHaveCount(sale ? 1 : 0);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sinViolaciones(page);
   await page.goto("/mis-mascotas");
   await expect(personaje(page, "perro-barba-gris").first()).toBeVisible();
 

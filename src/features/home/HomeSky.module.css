@@ -339,4 +339,33 @@
       --light-x: 54%;
     }
   }
+
+  /* ---------- En el perfil: la luz va entre la foto y su personaje ---------- */
+  .sky[data-place="profile"] {
+    animation: motion-fade-in var(--motion-scene-in) var(--easing-standard) backwards;
+  }
+
+  @media (width < 43.75rem) {
+    .sky[data-place="profile"] {
+      display: none;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="profile"] .light {
+      --light-x: 55%;
+      --light-y: 9%;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="profile"] .light {
+      --light-x: 59%;
+      --light-y: 14%;
+    }
+
+    .sky[data-place="profile"] .birds {
+      --start: 0.72;
+    }
+  }
 }
