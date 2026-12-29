@@ -34,7 +34,7 @@ test("reglas: el texto de antes se separa sin perder nada", () => {
   expect(draftFromAlert(largo, "allergy").note).toBe(largo);
 });
 
-test("agregar, corregir y anular; el perfil y Editar llevan ahí", async ({ page }, info) => {
+test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima", async ({ page }, info) => {
   test.slow();
   await crearCuentaConfirmada(page, correoDePrueba("antecedentes"));
   const id = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
@@ -131,8 +131,10 @@ test("agregar, corregir y anular; el perfil y Editar llevan ahí", async ({ page
   await page.screenshot({ path: info.outputPath("perfil.png"), fullPage: true });
   await page.goto(`/mis-mascotas/${id}/editar?dato=care`);
   await page.screenshot({ path: info.outputPath("editar.png"), fullPage: true });
-  await page.getByRole("link", { name: /Afecciones y antecedentes/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}/antecedentes$`));
+  // En Editar se abren encima, sin salir de la página.
+  await page.getByRole("button", { name: /Afecciones y antecedentes/ }).click();
+  await expect(page.getByRole("dialog", { name: /Afecciones y antecedentes/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/editar\?dato=care$/);
 });
 
 test("el texto de antes se clasifica y otra persona no ve nada", async ({ page, browser }, info) => {
