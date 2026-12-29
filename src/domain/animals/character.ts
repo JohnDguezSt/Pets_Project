@@ -54,7 +54,7 @@ const NEAREST: Partial<Record<DogLook, Partial<Record<PetColor, string>>>> = {
   largo: { negro: "fuego", chocolate: "fuego", gris: "manchado" },
   husky: { miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
   pomerania: { miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
-  chato: { miel: "leonado", chocolate: "leonado", blanco: "leonado", gris: "negro", fuego: "negro" },
+  chato: { miel: "leonado", chocolate: "leonado", blanco: "manchado", gris: "negro", fuego: "negro" },
 };
 
 export type Looks = {

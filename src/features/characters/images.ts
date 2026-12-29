@@ -35,6 +35,7 @@ export const characterImages: Readonly<Record<string, readonly [number, number, 
   "perro-pomerania-negro": [0.027, 0.975, 0.042, 0.963, 0.848],
   "perro-chato-leonado": [0.056, 0.944, 0.055, 0.953, 0.872],
   "perro-chato-negro": [0.067, 0.933, 0.05, 0.955, 0.87],
+  "perro-chato-manchado": [0.055, 0.945, 0.055, 0.953, 0.877],
 };
 
 /** Lo que va debajo del corte (las patas que cuelgan), en partes del ancho. */
