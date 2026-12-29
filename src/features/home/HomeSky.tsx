@@ -52,11 +52,19 @@ const stars = [
   ],
 ] as const;
 
+/** Los mares de la luna, en un disco de 100: [x, y, radio]. */
+const seas = [
+  [36, 34, 13],
+  [63, 55, 17],
+  [35, 70, 9],
+  [68, 24, 7],
+] as const;
+
 /**
- * El cielo y la colina de Inicio (28 dic 2026): el color de la onda llega hasta
- * arriba, con el tono y la escena de la hora (sol que sale, sol bajo con aves, luna
- * con estrellas) y nubes que cruzan muy despacio de orilla a orilla. `at` fija la hora en el catálogo.
- * En el perfil (`place`) solo sale en tableta y computadora.
+ * El cielo y la colina de Inicio (28 y 29 dic 2026): el color de la onda llega
+ * hasta arriba y cambia con la hora; el sol y la luna salen detrás de la colina,
+ * cruzan y se ocultan (sky.ts), y las nubes pasan muy despacio de orilla a orilla.
+ * `at` fija una escena en el catálogo. En el perfil (`place`) solo sale en tableta y computadora.
  */
 export function HomeSky({ at, place }: { at?: Sky; place?: "profile" }) {
   const id = useId();
@@ -72,15 +80,29 @@ export function HomeSky({ at, place }: { at?: Sky; place?: "profile" }) {
             </g>
           ))}
         </svg>
-        <span className={`${styles.light} ${styles.sunrise}`}>
+        <div className={styles.dusk} />
+        <div className={`${styles.light} ${styles.moon}`}>
+          <svg viewBox="0 0 100 100" className={styles.moonFace} focusable="false">
+            <mask id={`${id}lit`}>
+              <rect x="50" width="50" height="100" className={styles.lit} />
+              <circle cx="50" cy="50" r="50" className={styles.bulge} />
+            </mask>
+            <linearGradient id={`${id}moon`} x1="0" y1="0" x2="0" y2="1">
+              <stop className={styles.moonTop} />
+              <stop offset="1" className={styles.moonEnd} />
+            </linearGradient>
+            <circle cx="50" cy="50" r="49.5" className={styles.moonShade} />
+            <g mask={`url(#${id}lit)`}>
+              <circle cx="50" cy="50" r="50" fill={`url(#${id}moon)`} />
+              {seas.map(([x, y, r]) => (
+                <circle key={x} cx={x} cy={y} r={r} className={styles.sea} />
+              ))}
+            </g>
+          </svg>
+        </div>
+        <div className={styles.light} data-sun="">
           <span className={`${styles.disc} grain`} />
-        </span>
-        <span className={`${styles.light} ${styles.sunset}`}>
-          <span className={`${styles.disc} grain`} />
-        </span>
-        <span className={`${styles.light} ${styles.moon}`}>
-          <span className={`${styles.disc} grain`} />
-        </span>
+        </div>
         {Array.from({ length: cloudCount }, (_, n) => (
           <svg key={n} viewBox="0 0 190 72" data-lane={n + 1} className={styles.cloud} focusable="false">
             <linearGradient id={`${id}cloud${n}`} x1="0" y1="0" x2="0" y2="1">
