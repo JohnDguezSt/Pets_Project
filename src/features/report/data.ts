@@ -4,13 +4,15 @@ import { listParts } from "@/domain/vaccines/suggest";
 import { formatAge } from "@/features/animals/format-age";
 import { initialOf } from "@/features/animals/species-icon";
 import { type ConditionGroup, conditionGroups } from "@/features/conditions/format";
+import { moodLabel } from "@/features/diary/mood";
 import { formatRecordDate, formatWeight, nextDueText } from "@/features/health/format";
 import { reasonText } from "@/features/consults/consult-view";
-import { formatRange, formatSchedule, lastCivilDay } from "@/features/treatments/format";
+import { formatDayMonthShort, formatRange, formatSchedule, formatTime, lastCivilDay, localParts } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { AnimalDetail } from "@/server/animals";
 import type { Appointment } from "@/server/appointments";
 import type { Condition } from "@/server/conditions";
+import type { DiaryEntry } from "@/server/diary";
 import type { HealthRecord } from "@/server/health";
 import type { Treatment } from "@/server/treatments";
 import type { Veterinarian } from "@/server/veterinarians";
@@ -41,11 +43,17 @@ export type ReportData = {
   notes: string[][];
   /** Las notas son las que eligió en la cita, no las más recientes. */
   notesChosen: boolean;
+  /** Su diario, del día más reciente al más antiguo; el PDF deja los que caben en el periodo. */
+  diary: { day: string; row: string[] }[];
   /** Su próxima cita: a qué va y qué quiere preguntar. */
   visit: { reason: string; questions: string[] } | null;
   /** «Dra. Ruiz, Clínica Patitas, 667 000 0000». */
   vet: string | null;
 };
+
+/** Cuántos días del diario puede llevar. */
+export const DIARY_PERIODS = [7, 30, 90] as const;
+export type DiaryPeriod = (typeof DIARY_PERIODS)[number];
 
 const NOTES = 5;
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
@@ -56,6 +64,8 @@ export function reportData({
   records,
   treatments,
   documented,
+  diary,
+  timeZone,
   visit,
   vet,
   today,
@@ -67,6 +77,9 @@ export function reportData({
   treatments: readonly Treatment[];
   /** Registros con algún documento adjunto. */
   documented: ReadonlySet<string>;
+  /** Lo más reciente primero. */
+  diary: readonly DiaryEntry[];
+  timeZone: string;
   visit: Appointment | null;
   /** Su veterinario habitual. */
   vet: Veterinarian | null;
@@ -74,6 +87,7 @@ export function reportData({
 }): ReportData {
   const t = getMessages().report.pdf;
   const missing = t.missing;
+  const { signs } = getMessages().diary;
   const todayIso = toIsoDate(today);
   // Lo anulado nunca sale en la ficha.
   const valid = records.filter((record) => record.status !== "voided");
@@ -121,6 +135,11 @@ export function reportData({
     ),
     notes: (chosen.length > 0 ? chosen : notes.slice(0, NOTES)).map((record) => [date(record), oneLine(record.note ?? "")]),
     notesChosen: chosen.length > 0,
+    diary: diary.map((entry) => {
+      const { date: day, time } = localParts(entry.occurredAt, timeZone);
+      const noted = [entry.signs.map((sign) => signs[sign]).join(", "), entry.note && oneLine(entry.note)].filter(Boolean).join(". ");
+      return { day, row: [`${formatDayMonthShort(day)}, ${formatTime(time)}`, entry.mood ? moodLabel(entry.mood, animal.sex) : "", noted] };
+    }),
     visit: visit && {
       reason: [reasonText(visit.reason), visit.detail && oneLine(visit.detail)].filter(Boolean).join(". "),
       questions: visit.questions.map(oneLine),

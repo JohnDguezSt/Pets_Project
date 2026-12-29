@@ -121,6 +121,19 @@
     }
   }
 
+  /* Las cinco caben también en un celular angosto. */
+  @media (width < 24.5rem) {
+    .tabs {
+      gap: var(--space-1);
+    }
+
+    .tab {
+      padding-inline: 0;
+      font-size: var(--font-size-13);
+      letter-spacing: -0.02em;
+    }
+  }
+
   .panel {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

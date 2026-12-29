@@ -1,0 +1,173 @@
+@layer components {
+  .month {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .month + .month {
+    margin-block-start: var(--space-8);
+  }
+
+  .monthTitle {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+  }
+
+  .path {
+    --node: 6rem; /* lugar de la carita; la foto es más grande */
+    --node-x: 24%; /* centro de la carita, desde su lado */
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    min-block-size: 9.75rem;
+    align-items: start;
+  }
+
+  .step:last-child {
+    min-block-size: 0;
+  }
+
+  /* Va de su centro al del siguiente, detrás de los dos. */
+  .trail {
+    position: absolute;
+    inset-block: calc(var(--node) / 2) calc(var(--node) / -2);
+    inset-inline: var(--node-x);
+    z-index: var(--layer-behind);
+    inline-size: calc(100% - 2 * var(--node-x));
+    max-inline-size: none;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--color-hill);
+    stroke-dasharray: 0.1 13;
+    stroke-linecap: round;
+    stroke-width: 5;
+    overflow: visible;
+  }
+
+  .trail > path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .step:last-child > .trail {
+    display: none;
+  }
+
+  .step:nth-child(even) > .trail {
+    scale: -1 1;
+  }
+
+  .link {
+    display: grid;
+    grid-template-columns: calc(2 * var(--node-x)) minmax(0, 1fr);
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--node);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    text-align: start;
+    text-decoration: none;
+  }
+
+  button.link {
+    cursor: pointer;
+  }
+
+  .place {
+    display: grid;
+    justify-items: center;
+  }
+
+  .big {
+    --art-size: var(--node);
+    --shot-size: min(8rem, 100% - 0.5rem);
+    --shot-radius: var(--radius-tile);
+  }
+
+  .small {
+    --art-size: 4.5rem;
+  }
+
+  .words {
+    display: grid;
+    gap: var(--space-0-5);
+    justify-items: start;
+    padding-inline: var(--space-1) var(--space-2);
+    line-height: var(--line-height-130);
+  }
+
+  .words > small {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .words > b {
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    letter-spacing: -0.01em;
+  }
+
+  .words > b,
+  .rest {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow-wrap: anywhere;
+  }
+
+  .step:nth-child(even) .link {
+    grid-template-columns: minmax(0, 1fr) calc(2 * var(--node-x));
+    text-align: end;
+  }
+
+  .step:nth-child(even) .place {
+    order: 2;
+  }
+
+  .step:nth-child(even) .words {
+    justify-items: end;
+    padding-inline: var(--space-2) var(--space-1);
+  }
+
+  .link .place > * {
+    transition: scale var(--motion-indicator) var(--easing-standard);
+  }
+
+  @media (hover: hover) {
+    button.link:hover .place > *,
+    a.link:hover .place > * {
+      scale: 1.04;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .path {
+      --node: 7.5rem;
+    }
+
+    .step {
+      min-block-size: 11.5rem;
+    }
+
+    .big {
+      --shot-size: min(11rem, 100% - 1rem);
+    }
+
+    .words > b {
+      font-size: var(--font-size-24);
+    }
+  }
+}

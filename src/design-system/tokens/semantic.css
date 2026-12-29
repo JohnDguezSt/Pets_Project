@@ -479,6 +479,7 @@
     --display-morning: none;
     --display-afternoon: block;
     --display-night: none;
+    --color-sky-light: var(--color-sun);
     --color-sky: color-mix(in srgb, var(--theme-hill) 88%, var(--color-ink-0));
     --color-sky-low: color-mix(in srgb, var(--theme-hill) 30%, var(--color-ink-0));
     --color-sky-cloud: color-mix(in srgb, var(--theme-hill) 18%, var(--color-ink-0));
@@ -493,6 +494,7 @@
     --display-morning: block;
     --display-afternoon: none;
     --display-night: none;
+    --color-sky-light: var(--color-sun);
     --color-sky: color-mix(in srgb, var(--theme-hill) 46%, var(--color-ink-0));
     --color-sky-low: color-mix(in srgb, var(--theme-hill) 10%, var(--color-ink-0));
     --color-sky-cloud: var(--color-ink-0);
@@ -507,6 +509,7 @@
     --display-morning: none;
     --display-afternoon: none;
     --display-night: block;
+    --color-sky-light: var(--color-moon);
     --color-sky: color-mix(in srgb, var(--theme-action) 28%, var(--theme-menu));
     --color-sky-low: color-mix(in srgb, var(--theme-hill) 42%, var(--theme-action));
     --color-sky-cloud: color-mix(in srgb, var(--theme-action) 72%, var(--theme-menu));

@@ -77,6 +77,10 @@ select bag_eq(
             ('record_visit'), ('correct_visit'), ('link_to_visit'),
             ('save_condition'), ('void_condition'), ('declare_no_conditions'),
             ('set_care_profile'), ('answer_care'), ('set_emergency_contacts'),
+            ('save_diary_entry'), ('void_diary_entry'),
+            ('save_feeding'), ('change_feeding'), ('void_feeding'), ('mark_meals'),
+            ('save_routine'), ('mark_routine'), ('void_routine'),
+            ('save_walk'), ('void_walk'),
             ('my_storage_files'), ('check_my_account_deletion'), ('delete_my_account') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );
