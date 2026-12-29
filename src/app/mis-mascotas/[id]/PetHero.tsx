@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/design-system/icons";
 import { Skeleton } from "@/design-system/patterns";
+import { breedKind } from "@/domain/animals/breed";
+import { PetBadge } from "@/features/animals/PetBadge";
 import { AddPhoto } from "@/features/gallery/AddPhoto";
 import { PhotoCaption, PhotoCarousel } from "@/features/gallery/Gallery";
 import { getMessages } from "@/i18n";
@@ -11,11 +13,10 @@ import styles from "./PetHero.module.css";
 const t = getMessages().animalProfile;
 
 /** La forma de la portada: la foto llena su contenedor; igual mientras carga. */
-function Hero({ photo, back, actions, children }: { photo: ReactNode; back: { href: string; label: string }; actions?: ReactNode; children?: ReactNode }) {
+function Hero({ photo, back, actions }: { photo: ReactNode; back: { href: string; label: string }; actions?: ReactNode }) {
   return (
     <div className={styles.hero}>
       {photo}
-      {children}
       <Link href={back.href} className={styles.back} aria-label={back.label}>
         <Icon name="arrowLeft" />
       </Link>
@@ -24,15 +25,14 @@ function Hero({ photo, back, actions, children }: { photo: ReactNode; back: { hr
   );
 }
 
-/**
- * El protagonista del perfil (maqueta limpia, 28 dic 2026): su foto, con el
- * nombre, la edad, el sexo y la raza en la parte baja para no taparle la cara.
- */
+/** El protagonista del perfil: su foto de orilla a orilla y, montado en ella, su gafete. */
 export function PetHero({ animal, age, back }: { animal: AnimalDetail; age: string | null; back: { href: string; label: string } }) {
-  const about = [age, animal.sex && animal.sex !== "unknown" ? t.sexValues[animal.sex] : null, animal.breed].filter(Boolean).join(" · ");
-  // El nombre se achica antes que partir una palabra.
-  const longestWord = Math.max(...animal.name.split(/\s+/).map((word) => word.length));
-  const fit = longestWord > 13 || animal.name.length > 24 ? "sm" : longestWord > 10 ? "md" : undefined;
+  const breed = breedKind(animal.speciesSlug);
+  const facts = [
+    { label: t.age, value: age },
+    { label: t.sex, value: animal.sex && animal.sex !== "unknown" ? t.sexValues[animal.sex] : null },
+    { label: t.breedLabels[breed === "none" ? "either" : breed], value: animal.breed },
+  ].flatMap(({ label, value }) => (value ? [{ label, value }] : []));
   return (
     <div className={styles.wrap}>
       <Hero
@@ -48,14 +48,8 @@ export function PetHero({ animal, age, back }: { animal: AnimalDetail; age: stri
             </div>
           ) : null
         }
-      >
-        <div className={styles.data}>
-          <h1 className={styles.name} data-fit={fit}>
-            {animal.name}
-          </h1>
-          {about ? <p className={styles.about}>{about}</p> : null}
-        </div>
-      </Hero>
+      />
+      <PetBadge heading name={animal.name} facts={facts} />
       <PhotoCaption />
     </div>
   );
@@ -66,6 +60,7 @@ export function PetHeroLoading() {
   return (
     <div className={styles.wrap}>
       <Hero photo={<Skeleton className={styles.photo} />} back={{ href: "/mis-mascotas", label: t.back }} />
+      <Skeleton className={styles.badge} />
     </div>
   );
 }

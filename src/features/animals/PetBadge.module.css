@@ -1,0 +1,75 @@
+@layer components {
+  .badge {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5) var(--space-4);
+    border-radius: var(--radius-next);
+    margin: calc(-4rem - var(--space-3)) var(--space-4) 0;
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    box-shadow: var(--shadow-badge);
+    color: var(--color-text-primary);
+  }
+
+  /* La ranura por donde se cuelga */
+  .slot {
+    justify-self: center;
+    inline-size: var(--space-12);
+    block-size: var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+  }
+
+  .name {
+    font-family: var(--font-display);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .name[data-fit="md"] {
+    font-size: var(--font-size-26);
+  }
+
+  .name[data-fit="sm"] {
+    font-size: var(--font-size-24);
+  }
+
+  .text {
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  .facts {
+    display: flex;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+  }
+
+  .facts > div {
+    flex: none;
+  }
+
+  /* La raza puede ser larga: es la que se acomoda. */
+  .facts > :last-child {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  .facts dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-130);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+}

@@ -16,13 +16,13 @@
 
   .head {
     block-size: 5.75rem;
-    border-radius: 2.75rem;
+    border-radius: var(--radius-next);
   }
 
   .body,
   .group {
     block-size: 18rem;
-    border-radius: 2.75rem;
+    border-radius: var(--radius-next);
   }
 
   .button {
@@ -33,7 +33,7 @@
 
   .panel {
     block-size: 11rem;
-    border-radius: 2.5rem;
+    border-radius: var(--radius-next);
   }
 
   .title {
@@ -50,7 +50,7 @@
 
     .panel {
       block-size: 34rem;
-      border-radius: 3.25rem;
+      border-radius: var(--radius-next);
     }
 
     .title {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { FormField } from "@/design-system/patterns";
 import { Checkbox, Combobox, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { breedKind } from "@/domain/animals/breed";
@@ -31,6 +31,7 @@ export function KindFields({
   errors,
   catalog,
   remembered = false,
+  split,
 }: {
   /** Prefijo de los ids, único por formulario. */
   uid: string;
@@ -39,6 +40,8 @@ export function KindFields({
   catalog: SpeciesCatalog;
   /** Quien ya no está: se pregunta en pasado. */
   remembered?: boolean;
+  /** Quién es y cómo es, en dos grupos; el segundo espera a que haya especie. */
+  split?: (who: ReactNode, how: ReactNode | null) => ReactNode;
 }) {
   const t = getMessages().animalForm;
   const past = getMessages().farewell.remember;
@@ -74,12 +77,12 @@ export function KindFields({
     setBreedText(value === values.taxonChoice ? (values.breed ?? "") : "");
   };
 
-  return (
+  const who = (
     <>
       <FormField
         id={id("name")}
         label={t.name}
-        hint={remembered ? past.nameHint : t.nameHint}
+        hint={remembered ? past.nameHint : undefined}
         error={errors.name}
         required
       >
@@ -118,6 +121,10 @@ export function KindFields({
           )}
         </FormField>
       ) : null}
+    </>
+  );
+  const how = (
+    <>
       {breed === "none" ? (
         species ? null : (
           <FormField id={id("breed_wait")} label={<OptionalLabel>{t.breedLabels.breed}</OptionalLabel>}>
@@ -165,6 +172,14 @@ export function KindFields({
           looksLike={saved ? values.looksLike : undefined}
         />
       ) : null}
+    </>
+  );
+  return split ? (
+    split(who, species ? how : null)
+  ) : (
+    <>
+      {who}
+      {how}
     </>
   );
 }

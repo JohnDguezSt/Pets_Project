@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegir, elegirFecha, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { abrirTarjeta, elegir, elegirFecha, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Perfil y edición contra Supabase LOCAL. Crean cuentas con correo, así que
@@ -56,6 +56,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page.getByRole("heading", { level: 1, name: "Editar a Toto" })).toBeVisible();
   await expect(page.getByLabel("Nombre").filter({ visible: true })).toHaveValue("Toto");
   await expect(page.getByRole("radio", { name: "Perro", exact: true })).toBeChecked();
+  await abrirTarjeta(page, "Sexo");
   await expect(page.getByRole("group", { name: "¿Es hembra o macho?" }).getByRole("radio", { name: "No lo sé" })).not.toBeChecked();
   await sinViolaciones(page);
 
@@ -64,9 +65,10 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await page.getByRole("radio", { name: "Otra especie" }).check();
   await elegir(page, "Elige la especie", "Hurón");
   await page.getByRole("radio", { name: "Hembra" }).check();
+  await page.getByRole("group", { name: "¿Está esterilizada?" }).getByRole("radio", { name: "No", exact: true }).check();
+  await abrirTarjeta(page, "Nacimiento");
   await page.getByRole("radio", { name: "Fecha exacta", exact: true }).check();
   await elegirFecha(page, "Fecha", "2023-03-15");
-  await page.getByRole("group", { name: "¿Está esterilizada?" }).getByRole("radio", { name: "No", exact: true }).check();
   await page.getByRole("button", { name: "Guardar cambios" }).click();
 
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
@@ -84,8 +86,8 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   // Bajo el nombre ya no va «especie · edad» (la edad está en su bloque); la especie se comprueba al editar.
   await expect(page.getByText(/^Hurón · /)).toHaveCount(0);
   await expect(datos(page)).toContainText("Nacimiento15 mar 2023");
-  // El sexo va sobre la foto, junto a la edad; ya no se repite en sus datos.
-  await expect(page.getByText(/· Hembra$/)).toBeVisible();
+  // El sexo va en su gafete, junto a la edad; ya no se repite en sus datos.
+  await expect(page.getByRole("main").getByText("Hembra", { exact: true })).toBeVisible();
   await expect(datos(page)).not.toContainText("Sexo");
   await expect(datos(page)).toContainText("EsterilizadaNo");
   await sinViolaciones(page);
@@ -95,6 +97,7 @@ test("editar: el formulario llega con los datos y los cambios se ven en el perfi
   await expect(page.getByRole("radio", { name: "Otra especie" })).toBeChecked();
   await expect(page.getByLabel("Elige la especie").filter({ visible: true })).toHaveText("Hurón");
   await expect(page.locator('input[name="taxon_listed"]')).toHaveValue(/[0-9a-f-]{36}/);
+  await abrirTarjeta(page, "Nacimiento 15 mar 2023");
   await expect(page.getByLabel("Fecha", { exact: true }).filter({ visible: true })).toHaveText("15 mar 2023");
   await expect(page.locator('input[name="birth_day"]')).toHaveValue("2023-03-15");
 
@@ -118,6 +121,7 @@ test("editar: los errores se explican y conservan lo escrito", async ({ page }) 
   await page.goto(`/mis-mascotas/${id}/editar`);
 
   await page.getByLabel("Nombre").filter({ visible: true }).fill("");
+  await abrirTarjeta(page, "Nacimiento");
   await page.getByRole("radio", { name: "Año", exact: true }).check();
   await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("1850");
   await page.getByRole("button", { name: "Guardar cambios" }).click();

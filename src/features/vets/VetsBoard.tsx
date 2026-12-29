@@ -3,11 +3,9 @@
 import Link from "next/link";
 import { type ReactNode, ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
-import { Block, type BlockTone, Carved, CarvedBlob, Loading, Skeleton } from "@/design-system/patterns";
+import { Block, type BlockTone, Loading, Skeleton } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-// La misma banda de color que Mis mascotas.
-import band from "@/features/animals/PetsBoard.module.css";
 import { getMessages } from "@/i18n";
 import type { Veterinarian } from "@/server/veterinarians";
 import { useVetWindow } from "./useVetWindow";
@@ -23,34 +21,19 @@ function Board({ back, subtitle, onAdd, children }: { back: Back; subtitle: stri
   const t = getMessages().vets;
   return (
     <>
-      <Carved className={`${band.band} ${styles.band}`} aria-label={t.title}>
-        {/* Lugar de la ilustración 3D (un consultorio). */}
-        <CarvedBlob className={band.art}>
-          <Icon name="stethoscope" className={styles.artIcon} />
-        </CarvedBlob>
-        <div className={band.inner}>
-          <div className={`${band.head} ${styles.head}`}>
-            <Link href={back.href} className={styles.back} aria-label={back.label}>
-              <Icon name="arrowLeft" />
-            </Link>
-            <h1 className={band.title}>{t.title}</h1>
-            <p>{subtitle}</p>
-          </div>
-          <div className={band.tools}>
-            <button type="button" className={`${band.add} ${styles.add}`} disabled={!onAdd} onClick={onAdd}>
-              <Icon name="plus" />
-              {t.add}
-            </button>
-          </div>
+      <header className={styles.head}>
+        <Link href={back.href} className={styles.back} aria-label={back.label}>
+          <Icon name="arrowLeft" />
+        </Link>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{t.title}</h1>
+          <p>{subtitle}</p>
         </div>
-        <button type="button" data-cut="pill" className={`${band.corner} ${styles.add}`} disabled={!onAdd} onClick={onAdd}>
+        <Button variant="neutral" disabled={!onAdd} onClick={onAdd}>
           <Icon name="plus" />
-          <span>
-            {t.addShort}
-            <span className="visuallyHidden"> {t.addShortRest}</span>
-          </span>
-        </button>
-      </Carved>
+          {t.add}
+        </Button>
+      </header>
       {children}
     </>
   );

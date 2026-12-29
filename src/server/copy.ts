@@ -24,12 +24,12 @@ async function all<Row>(
  */
 export async function readMyData() {
   const db = await createSupabaseServerClient();
-  const [animals, records, treatments, doses, photos, documents, vets, visits, conditions] = await Promise.all([
+  const [animals, records, treatments, doses, photos, documents, vets, visits, conditions, contacts] = await Promise.all([
     all("tus mascotas", (from, to) =>
       db
         .from("animals")
         .select(
-          "id, name, status, sex, sterilized, breed, color, looks_like, distinguishing_marks, health_alerts, no_conditions_on, microchip, birth_date, birth_date_precision, arrived_on, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(common_name_es)",
+          "id, name, status, sex, sterilized, breed, color, looks_like, distinguishing_marks, handling_notes, health_alerts, no_conditions_on, microchip, birth_date, birth_date_precision, arrived_on, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(common_name_es)",
         )
         .order("created_at")
         .order("id")
@@ -107,12 +107,21 @@ export async function readMyData() {
         .order("id")
         .range(from, to),
     ),
+    all("los contactos de emergencia", (from, to) =>
+      db
+        .from("animal_emergency_contacts")
+        .select("animal_id, position, name, relation, phone")
+        .order("animal_id")
+        .order("position")
+        .range(from, to),
+    ),
   ]);
   return {
     animals,
     records,
     vets,
     conditions,
+    contacts,
     visits,
     treatments,
     doses,

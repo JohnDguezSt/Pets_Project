@@ -117,6 +117,7 @@ export function copyData(
           dateOf(animal.birth_date, animal.birth_date_precision),
           animal.arrived_on,
           animal.distinguishing_marks,
+          animal.handling_notes,
           animal.health_alerts,
           animal.no_conditions_on,
           animal.microchip,
@@ -125,6 +126,10 @@ export function copyData(
           animal.farewell_words,
           animal.archived_at && day(animal.archived_at),
         ]),
+      ),
+      sheet(
+        "contacts",
+        data.contacts.map((contact) => [nameOf(contact.animal_id), contact.position, contact.name, contact.relation, contact.phone]),
       ),
       sheet(
         "vaccines",

@@ -61,7 +61,7 @@ test("una toma atrasada avisa en el perfil, y al marcarla sigue lo demás", asyn
   // En el teléfono la foto va de orilla a orilla, también en pantallas bajas (con las barras del navegador).
   for (const [width, height] of [[360, 560], [411, 711], [430, 932], [690, 600]] as const) {
     await page.setViewportSize({ width, height });
-    const foto = page.getByRole("heading", { level: 1, name: "Thor" }).locator("xpath=../..");
+    const foto = page.getByRole("heading", { level: 1, name: "Thor" }).locator("xpath=../../*[1]");
     await expect.poll(async () => (await foto.boundingBox())!).toMatchObject({ x: 0, width });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }

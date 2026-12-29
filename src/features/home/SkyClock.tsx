@@ -15,9 +15,9 @@ export function SkyClock() {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const paintBar = () => {
-      const sky = document.querySelector<HTMLElement>("[data-sky-top]");
-      // Sin caja, no se ve: el perfil en celular no lleva cielo.
-      if (bar && sky?.getClientRects().length) bar.content = getComputedStyle(sky).backgroundColor;
+      // Sin caja, no se ve: el perfil en celular no lleva cielo, y Next conserva ocultas las páginas visitadas.
+      const sky = [...document.querySelectorAll<HTMLElement>("[data-sky-top]")].find((top) => top.getClientRects().length > 0);
+      if (bar && sky) bar.content = getComputedStyle(sky).backgroundColor;
     };
     const update = () => {
       clearTimeout(timer);

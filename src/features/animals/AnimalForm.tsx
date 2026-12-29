@@ -6,14 +6,17 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
 import { Checkbox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
 import { ageFrom, type DatePrecision, parseCivilDate } from "@/domain/animals/age";
+import { isPetColor } from "@/domain/animals/color";
 import { formatMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
+import { readyCharacter } from "@/features/characters/character";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { ActionBar, fieldNote, footLink, FormButton, FormGroup, FormLink, FormShell, fullField } from "@/features/forms/FormShell";
+import { ActionBar, Extras, fieldNote, footLink, FormButton, FormGroup, FormLink, FormShell, fullField } from "@/features/forms/FormShell";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
-import { type AnimalField, type AnimalFormState, type AnimalFormValues, MARKS_MAX, OTHER_SPECIES } from "./form-state";
+import { EmergencyFields, type ReusableContacts } from "./EmergencyFields";
+import { type AnimalField, type AnimalFormState, type AnimalFormValues, type Extra, HANDLING_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { formatAge } from "./format-age";
 import { KindFields, kindErrors, OptionalLabel } from "./KindFields";
 import { LiveCard, type LivePet, PhotoField } from "./LiveCard";
@@ -40,18 +43,27 @@ type AnimalFormProps = FieldsProps & {
   /** Datos guardados, al editar. */
   initialValues?: AnimalFormValues;
   /** Al editar: título, a dónde vuelve, foto guardada, el enlace a sus antecedentes y lo que va al final. */
-  page?: { title: string; back: string; photo?: { url: string; source: string }; conditions: ReactNode; foot: ReactNode };
+  page?: {
+    title: string;
+    back: string;
+    photo?: { url: string; source: string };
+    conditions: ReactNode;
+    foot: ReactNode;
+    /** La tarjeta que llega abierta desde el perfil. */
+    open?: Extra;
+    reuse: ReusableContacts;
+  };
 };
 
 /** Paso donde vive cada campo con error, para volver a él tras enviar. */
-const stepOf: Record<AnimalField, number> = { name: 1, taxon: 1, breed: 1, birth: 2, arrived: 2, marks: 4, microchip: 4 };
+const stepOf: Partial<Record<AnimalField, number>> = { name: 1, taxon: 1, breed: 2, birth: 3, arrived: 3, marks: 4, microchip: 4 };
 
 /** Señas y microchip. */
 const IDENTITY_STEP = 4;
 /** La foto: ahí se guarda todo. */
 const LAST_STEP = 5;
 /** Lugar de la ilustración de cada paso. */
-const STEP_ART: readonly IconName[] = ["pawPrint", "cake", "venusAndMars", "copy", "camera"];
+const STEP_ART: readonly (IconName | null)[] = [null, null, "cake", "copy", "camera"];
 
 export function AnimalForm({ catalog, today, action: submit, mode, initialValues, page }: AnimalFormProps) {
   const t = getMessages().animalForm;
@@ -78,7 +90,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
     setMoved(false);
     if (wizard) {
       const fields = Object.keys(state.fieldErrors ?? {}) as AnimalField[];
-      setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field])) : state.repeatedMicrochip ? IDENTITY_STEP : LAST_STEP);
+      setStep(fields.length > 0 ? Math.min(...fields.map((field) => stepOf[field] ?? 1)) : state.repeatedMicrochip ? IDENTITY_STEP : LAST_STEP);
     }
   }
 
@@ -111,7 +123,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
     go(step + 1);
   };
   const skip = () => {
-    if (step === 2) formRef.current?.querySelector<HTMLInputElement>('input[name="birth_precision"][value="unknown"]')?.click();
+    if (step === 3) formRef.current?.querySelector<HTMLInputElement>('input[name="birth_precision"][value="unknown"]')?.click();
     if (step === IDENTITY_STEP) setNoIdentity(true);
     go(step + 1);
   };
@@ -179,11 +191,14 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
         text={page ? t.page.editText : t.page.text}
         back={{ href: back, label: page ? t.backToProfile : t.back }}
         phone={{
-          title: wizard ? (t.stepTitles[step - 1] ?? title) : title,
+          title: wizard ? (t.stepTitles[step - 1]?.(live.name) ?? title) : title,
           back: wizard && step > 1 ? { onClick: () => go(step - 1), label: t.previous } : { href: back, label: page ? t.backToProfile : t.back },
-          art: STEP_ART[wizard ? step - 1 : 0] ?? "pawPrint",
+          // Mientras no haya personaje: su especie o de qué va el paso.
+          art: (wizard ? STEP_ART[step - 1] : null) ?? live.icon,
+          character: live.character,
           progress: wizard ? { step, of: LAST_STEP, label: t.step(step, t.stepNames[step - 1] ?? "") } : undefined,
         }}
+        scenic
         panelSplit
         panel={<LiveCard pet={live} url={photoUrl} later={Boolean(page?.photo && photo)} picker={picker} />}
         panelActions={
@@ -217,10 +232,13 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
           today={today}
           wizard={wizard}
           step={step}
+          live={live}
           conditions={page?.conditions}
+          startOpen={state.attempt === 0 ? page?.open : undefined}
+          reuse={page?.reuse}
         />
         {noIdentity ? <input type="hidden" name="skip_identity" value="1" /> : null}
-        <FormGroup icon="camera" title={t.page.photo} tone="tint" off={wizard && step !== LAST_STEP} phoneOnly>
+        <FormGroup icon="camera" title={t.page.photo} off={wizard && step !== LAST_STEP} phoneOnly>
           <PhotoField url={photoUrl} later={Boolean(page?.photo && photo)} canReframe={Boolean(page?.photo && !photo)} picker={picker} />
         </FormGroup>
       </FormShell>
@@ -275,13 +293,25 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   );
 }
 
+/** En qué tarjeta está el primer campo con error. */
+function extraWithError(errors: Partial<Record<AnimalField, string>>, repeatedMicrochip?: string): Extra | null {
+  if (errors.birth) return "birth";
+  if (errors.marks || errors.microchip || repeatedMicrochip) return "identity";
+  if (errors.handling) return "care";
+  if (Object.keys(errors).some((field) => field.startsWith("contact"))) return "contacts";
+  return errors.arrived ? "more" : null;
+}
+
 type FieldsState = {
   values: AnimalFormValues;
   errors: Partial<Record<AnimalField, string>>;
   repeatedMicrochip?: string;
   wizard: boolean;
   step: number;
+  live: LivePet;
   conditions?: ReactNode;
+  startOpen?: Extra;
+  reuse?: ReusableContacts;
 };
 
 /**
@@ -289,7 +319,7 @@ type FieldsState = {
  * formulario envía todo junto al final y lo escrito no se pierde al ir y
  * volver entre pasos.
  */
-function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step, conditions }: FieldsState & FieldsProps) {
+function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step, live, conditions, startOpen, reuse }: FieldsState & FieldsProps) {
   const t = getMessages().animalForm;
   // Ids únicos por formulario: Next conserva ocultas las páginas visitadas y
   // dos formularios con los mismos ids romperían la asociación de etiquetas.
@@ -303,13 +333,59 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
   const yearError = precision !== "day" && !monthError ? birthError : undefined;
   const off = (n: number) => wizard && step !== n;
 
+  // Lo opcional se abre de uno en uno; tras un error, el que lo tiene.
+  const [open, setOpen] = useState<Extra | null>(() => extraWithError(errors, repeatedMicrochip) ?? startOpen ?? null);
+  // Desde el perfil se llega al dato que se quería agregar.
+  const startPanel = startOpen && id(`extra-${startOpen}`);
+  useEffect(() => {
+    if (startPanel) document.getElementById(startPanel)?.scrollIntoView({ block: "center" });
+  }, [startPanel]);
+  const closed = (key: Extra) => (open === key ? false : wizard ? "wide" : "all");
+  const extras = [
+    { key: "birth", icon: "cake", value: live.birth },
+    { key: "sex", icon: "venusAndMars", value: live.sex },
+    { key: "identity", icon: "copy", value: live.identity ? t.page.added : null },
+    // Solo al editar, para no alargar el registro.
+    ...(wizard
+      ? []
+      : ([
+          { key: "care", icon: "heart", value: live.handling ? t.page.added : null },
+          { key: "contacts", icon: "phone", value: live.contact },
+          { key: "more", icon: "house", value: live.arrived },
+        ] as const)),
+  ] as const satisfies readonly { key: Extra; icon: IconName; value: string | null }[];
+
   return (
     <>
-      <FormGroup icon="pawPrint" title={t.page.who} tone="tint" off={off(1)}>
-        <KindFields uid={uid} values={values} errors={errors} catalog={catalog} />
-      </FormGroup>
+      <KindFields
+        uid={uid}
+        values={values}
+        errors={errors}
+        catalog={catalog}
+        split={(who, how) => (
+          <>
+            <FormGroup icon="pawPrint" title={t.page.who} off={off(1)}>
+              {who}
+            </FormGroup>
+            {how ? (
+              <FormGroup icon="palette" title={t.page.how} off={off(2)}>
+                {how}
+              </FormGroup>
+            ) : null}
+          </>
+        )}
+      />
 
-      <FormGroup icon="cake" title={t.page.birth} tone="accent" off={off(2)}>
+      <Extras
+        title={t.page.extrasTitle(live.name)}
+        text={wizard ? t.page.extrasNew : undefined}
+        items={extras.map((item) => ({ ...item, label: t.page.extras[item.key], panel: id(`extra-${item.key}`) }))}
+        open={open}
+        onOpen={setOpen}
+        wide={wizard}
+      />
+
+      <FormGroup id={id("extra-birth")} icon="cake" title={t.page.birth} off={off(3)} closed={closed("birth")}>
         <div className={fullField}>
           <RadioGroup
             id={id("birth_precision")}
@@ -369,7 +445,7 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
         ) : null}
       </FormGroup>
 
-      <FormGroup icon="venusAndMars" title={t.page.sex} tone="cool" off={off(3)}>
+      <FormGroup id={id("extra-sex")} icon="venusAndMars" title={t.page.sex} off={off(3)} closed={closed("sex")}>
         <RadioGroup
           id={id("sex")}
           name="sex"
@@ -397,7 +473,7 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
         />
       </FormGroup>
 
-      <FormGroup icon="copy" title={t.page.identity} tone="white" off={off(4)}>
+      <FormGroup id={id("extra-identity")} icon="copy" title={t.page.identity} off={off(4)} closed={closed("identity")}>
         <CountedField
           id={id("marks")}
           name="marks"
@@ -438,10 +514,30 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
         ) : null}
       </FormGroup>
 
-      {/* Solo al editar, para no alargar el registro. */}
       {wizard ? null : (
-        <FormGroup icon="firstAid" title={t.page.more} tone="accent">
-          {conditions}
+        <FormGroup id={id("extra-care")} icon="heart" title={t.page.care} closed={closed("care")}>
+          <div className={fullField}>
+            <CountedField
+              id={id("handling")}
+              name="handling"
+              label={t.handling}
+              placeholder={t.handlingExample}
+              hint={t.handlingHint}
+              max={HANDLING_MAX}
+              defaultValue={values.handling}
+              error={errors.handling}
+            />
+          </div>
+          <div className={`${styles.entry} ${fullField}`}>{conditions}</div>
+        </FormGroup>
+      )}
+      {wizard ? null : (
+        <FormGroup id={id("extra-contacts")} icon="phone" title={t.page.contacts} closed={closed("contacts")}>
+          <EmergencyFields uid={uid} values={values.contacts} errors={errors} reuse={reuse} />
+        </FormGroup>
+      )}
+      {wizard ? null : (
+        <FormGroup id={id("extra-more")} icon="house" title={t.page.more} closed={closed("more")}>
           <div className={styles.arrival}>
             <FormField id={id("arrived_on")} label={<OptionalLabel>{t.arrived}</OptionalLabel>} hint={t.arrivedHint} error={errors.arrived}>
               {(control) => (
@@ -490,6 +586,13 @@ function valuesOf(data: FormData): AnimalFormValues {
     birthYear: text(data, "birth_year"),
     sex: text(data, "sex"),
     sterilized: text(data, "sterilized"),
+    color: text(data, "color"),
+    looksLike: text(data, "looks_like"),
+    marks: text(data, "marks"),
+    microchip: text(data, "microchip"),
+    arrivedOn: text(data, "arrived_on"),
+    handling: text(data, "handling"),
+    contacts: [{ name: text(data, "contact1_name") }],
   };
 }
 
@@ -501,17 +604,25 @@ function describe(values: AnimalFormValues, catalog: SpeciesCatalog, today: stri
       ? catalog.groups.flatMap((group) => group.taxa).find((taxon) => taxon.id === values.taxonListed)
       : undefined;
   const species = quick ? (t.quickLabels[quick.slug] ?? quick.name) : listed?.name;
-  const age = ageOf(values, today);
-  const unknown = values.birthPrecision === "unknown" ? t.page.notKnown : null;
   return {
     name: values.name?.trim() ?? "",
     kind: values.breed?.trim() || species || "",
     icon: (quick && quickPickIcon(quick.slug)) ?? (listed ? "squirrel" : "pawPrint"),
-    age: age ?? unknown,
-    birth: birthOf(values, today) ?? unknown,
+    age: ageOf(values, today),
+    birth: birthOf(values, today),
     sex: t.sexOptions[values.sex as keyof typeof t.sexOptions] ?? null,
     sterilized: t.sterilizedOptions[values.sterilized as keyof typeof t.sterilizedOptions] ?? null,
     female: values.sex === "female",
+    identity: Boolean(values.marks?.trim() || values.microchip?.trim()),
+    handling: Boolean(values.handling?.trim()),
+    contact: values.contacts?.[0]?.name?.trim() || null,
+    arrived: values.arrivedOn ? formatRecordDate(values.arrivedOn, "day", "short") : null,
+    character: readyCharacter({
+      dog: quick?.slug === "perro",
+      breed: values.breed,
+      looksLike: values.looksLike,
+      color: isPetColor(values.color) ? values.color : null,
+    }),
   };
 }
 

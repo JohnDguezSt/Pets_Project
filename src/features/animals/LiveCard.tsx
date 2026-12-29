@@ -3,6 +3,7 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { FormButton, fullField } from "@/features/forms/FormShell";
 import { getMessages } from "@/i18n";
+import { PetBadge } from "./PetBadge";
 import styles from "./AnimalForm.module.css";
 import type { PhotoPicker } from "./useFormPhoto";
 
@@ -17,6 +18,15 @@ export type LivePet = {
   sex: string | null;
   sterilized: string | null;
   female: boolean;
+  /** Su personaje, si ya se sabe su tipo y su color. */
+  character: string | null;
+  /** Ya hay señas o microchip. */
+  identity: boolean;
+  /** Ya hay algo en «Lo que hay que saber». */
+  handling: boolean;
+  /** El nombre de su primer contacto de emergencia. */
+  contact: string | null;
+  arrived: string | null;
 };
 
 function Hero({ url, icon }: { url?: string; icon: IconName }) {
@@ -61,30 +71,32 @@ type PhotoProps = {
 export function LiveCard({ pet, url, later, picker }: PhotoProps & { pet: LivePet }) {
   const t = getMessages().animalForm.page;
   const words = getMessages().animalProfile;
-  const facts: [IconName, string, string | null][] = [
-    ["cake", words.age, pet.age],
-    ["calendar", words.birth, pet.birth],
-    ["venusAndMars", words.sex, pet.sex],
-    ["shieldCheck", pet.female ? words.sterilizedFemale : words.sterilized, pet.sterilized],
-  ];
+  /** Solo lo que ya se sabe: se va llenando. */
+  const facts = [
+    [words.age, pet.age],
+    [words.birth, pet.birth],
+    [words.sex, pet.sex],
+    [pet.female ? words.sterilizedFemale : words.sterilized, pet.sterilized],
+  ].filter(([, value]) => value);
   return (
     <>
-      <Hero url={url} icon={url ? pet.icon : "camera"} />
+      <div className={styles.card}>
+        <div className={styles.cover} data-empty={url ? undefined : ""}>
+          <Hero url={url} icon={url ? pet.icon : "camera"} />
+        </div>
+        <PetBadge name={pet.name || t.previewName} text={pet.kind || t.previewKind} />
+      </div>
       <div className={styles.info}>
-        <p className={styles.caption}>{t.previewHint}</p>
-        <p className={styles.name}>{pet.name || t.previewName}</p>
-        <p className={styles.kind}>{pet.kind || t.previewKind}</p>
-        <dl className={styles.facts}>
-          {facts.map(([icon, label, value]) => (
-            <div key={icon} className={styles.fact}>
-              <dt>
-                <Icon name={icon} />
-                {label}
-              </dt>
-              <dd>{value ?? t.noData}</dd>
-            </div>
-          ))}
-        </dl>
+        {facts.length > 0 ? (
+          <dl className={styles.facts}>
+            {facts.map(([label, value]) => (
+              <div key={label} className={`${styles.fact} enter`}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
         <FormButton look="outline" busy={picker.opening} pendingLabel={getMessages().animalPhoto.opening} onClick={picker.start}>
           <Icon name="camera" />
           {url ? t.changePhoto : t.addPhoto}

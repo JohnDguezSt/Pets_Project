@@ -51,10 +51,8 @@ export function lookOfBreed(breed: string | null | undefined): DogLook | null {
   return text ? (BREEDS.find(([, names]) => names.test(text))?.[0] ?? null) : null;
 }
 
-/** Los colores que un tipo no tiene usan el más parecido. «negroblanco» aún no tiene imagen: al llegar la de un tipo, se quita de aquí. */
+/** Los colores que un tipo no tiene usan el más parecido. «negroblanco» solo tiene imagen en paradas y caídas: al llegar la de otro tipo, se quita de aquí. */
 const NEAREST: Partial<Record<DogLook, Partial<Record<PetColor, string>>>> = {
-  paradas: { negroblanco: "negro" },
-  caidas: { negroblanco: "negro" },
   rizado: { negroblanco: "negro", fuego: "negro", manchado: "blanco" },
   barba: { negroblanco: "negro", chocolate: "negro", fuego: "negro", manchado: "gris" },
   largo: { negro: "fuego", negroblanco: "fuego", chocolate: "fuego", gris: "manchado" },
