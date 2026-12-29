@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { startTransition, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, Block, FormField, NoticeMotion, Skeleton, SkeletonMotion } from "@/design-system/patterns";
+import { Alert, Block, Chips, FormField, NoticeMotion, Skeleton, SkeletonMotion } from "@/design-system/patterns";
 import { Button, Input, Switch } from "@/design-system/primitives";
 import { DetailPage, detailHead, detailKicker, detailNote } from "@/features/animals/DetailPage";
 import { canSend, download, slug } from "@/features/documents/document-files";
 import { conditionsHref } from "@/features/conditions/ConditionsRow";
 import { FormButton } from "@/features/forms/FormShell";
 import { getMessages } from "@/i18n";
-import type { ReportData } from "./data";
+import type { DiaryPeriod, ReportData } from "./data";
 import type { ReportOptions } from "./layout";
 import { buildReport, type Report } from "./pdf";
 import styles from "./Report.module.css";
@@ -20,6 +20,7 @@ const noStore = () => () => {};
 const NAME_MAX = 80;
 /** Espera a que se deje de escribir el nombre antes de rehacer el PDF. */
 const TYPING_MS = 350;
+const DIARY_PERIODS: readonly DiaryPeriod[] = [7, 30, 90];
 
 type Built = Report & { url: string };
 
@@ -34,7 +35,10 @@ export function ReportMaker({
   pet: { id: string; name: string; photoUrl: string | null };
 }) {
   const t = getMessages().report;
-  const [included, setIncluded] = useState({ vaccines: true, treatments: true, weight: true, notes: data.notesChosen, visit: true, vet: true, owner: myName !== null });
+  const [included, setIncluded] = useState({ vaccines: true, treatments: true, weight: true, notes: data.notesChosen, diary: false, visit: true, vet: true, owner: myName !== null });
+  const [period, setPeriod] = useState<DiaryPeriod>(7);
+  /** Aparte del interruptor, para animarlo. */
+  const [asksPeriod, setAsksPeriod] = useState(false);
   /** Quien no tiene nombre en su cuenta lo escribe aquí; aparte de la casilla para animarlo. */
   const [asksName, setAsksName] = useState(false);
   const [owner, setOwner] = useState(myName ?? "");
@@ -47,7 +51,7 @@ export function ReportMaker({
   const sendable = useSyncExternalStore(noStore, canSend, () => false);
 
   const name = included.owner ? owner.replace(/\s+/g, " ").trim() : "";
-  const wanted = JSON.stringify([data, { ...included, owner: name } satisfies ReportOptions, attempt]);
+  const wanted = JSON.stringify([data, { ...included, diary: included.diary ? period : 0, owner: name } satisfies ReportOptions, attempt]);
   const ready = built !== null && builtFrom === wanted;
   const started = useRef(false);
 
@@ -97,6 +101,7 @@ export function ReportMaker({
     onCheckedChange: (checked: boolean) => {
       setIncluded((value) => ({ ...value, [key]: checked }));
       if (key === "owner" && !myName) startTransition(() => setAsksName(checked));
+      if (key === "diary") startTransition(() => setAsksPeriod(checked));
     },
   });
 
@@ -115,7 +120,20 @@ export function ReportMaker({
               <Switch {...toggle("vaccines")} />
               <Switch {...toggle("treatments")} />
               <Switch {...toggle("weight")} />
-              <Switch {...toggle("notes")} hint={data.notesChosen ? t.options.notesChosen : t.options.notesHint} />
+              {data.diary.length > 0 ? <Switch {...toggle("diary")} hint={t.options.notesHint} /> : null}
+              {asksPeriod ? (
+                <NoticeMotion>
+                  <Chips
+                    label={t.options.diaryDays}
+                    options={DIARY_PERIODS.map((days) => ({ value: String(days), label: t.diaryPeriods[days] }))}
+                    value={String(period)}
+                    onChange={(value) => setPeriod(Number(value) as DiaryPeriod)}
+                  />
+                </NoticeMotion>
+              ) : null}
+              {data.notes.length > 0 ? (
+                <Switch {...toggle("notes")} hint={data.notesChosen ? t.options.notesChosen : t.options.notesHint} />
+              ) : null}
               {data.visit ? <Switch {...toggle("visit")} /> : null}
               {data.vet ? <Switch {...toggle("vet")} /> : null}
               <Switch {...toggle("owner")} hint={t.options.ownerHint} />

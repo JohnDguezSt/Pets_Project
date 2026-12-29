@@ -1,0 +1,83 @@
+@layer components {
+  .scene {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-image: linear-gradient(to bottom, var(--color-sky), var(--color-sky-low));
+  }
+
+  .hills {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* El sol o la luna de la hora, sin moverse */
+  .light {
+    position: absolute;
+    inset-block-start: 26%;
+    inset-inline-end: 11%;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--radius-pill);
+    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-sky-light) 70%);
+  }
+
+  .light::before {
+    position: absolute;
+    inset: -110%;
+    border-radius: var(--radius-pill);
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-sky-light) 75%, transparent) 25%, transparent);
+    content: "";
+  }
+
+  .character,
+  .face {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    inline-size: auto;
+    translate: -50%;
+  }
+
+  /* El corte recto de abajo queda justo en la orilla: 0.119 de su ancho va fuera. */
+  .character {
+    inset-block-end: -9.2%;
+    block-size: 88%;
+    aspect-ratio: 640 / 728;
+  }
+
+  .face {
+    inset-block-end: 6%;
+    block-size: 62%;
+  }
+
+  /* En la ventana, el título va arriba: su cabeza no lo toca. */
+  .scene[data-shape="side"] > .character {
+    block-size: calc(110% - 5rem);
+  }
+
+  .scene[data-shape="side"] > .face {
+    block-size: calc(94% - 5.25rem);
+  }
+
+  @media (width >= 43.75rem) {
+    .scene[data-shape="side"] > .light {
+      inset-block-start: 12%;
+      inset-inline: 14% auto;
+      inline-size: 3.75rem;
+      block-size: 3.75rem;
+    }
+
+    .scene[data-shape="side"] > .character {
+      inset-block-end: -2.25rem;
+      inline-size: 88%;
+      block-size: auto;
+    }
+
+    .scene[data-shape="side"] > .face {
+      inset-block-end: 12%;
+      inline-size: 62%;
+      block-size: auto;
+    }
+  }
+}

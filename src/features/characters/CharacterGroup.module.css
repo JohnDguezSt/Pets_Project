@@ -14,7 +14,8 @@
     display: block;
   }
 
-  .image {
+  /* Sin peso: quien la acomoda decide su tamaño, en cualquier orden en que carguen los estilos. */
+  :where(.image) {
     display: block;
     inline-size: 100%;
     max-inline-size: none;

@@ -23,13 +23,13 @@ test("Inicio: las acciones rápidas llevan a cada formulario de la mascota elegi
     Vacuna: "registrar/vacuna",
     Tratamiento: "registrar/tratamiento",
     Peso: "registrar/peso",
-    Nota: "registrar/nota",
+    Diario: "diario",
     Documento: "documentos/nuevo",
   };
   for (const [nombre, ruta] of Object.entries(rutas)) {
     await page.goto("/");
     await tarjeta.getByRole("link", { name: nombre }).click();
-    await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${max}/${ruta}$`));
+    await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${max}/${ruta}(\\?anotar=1)?$`));
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true })).toBeVisible();
   }
 

@@ -1,0 +1,149 @@
+@layer components {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  /* Ocupa el cielo y la colina: lo demás empieza donde acaban. */
+  .head {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    block-size: 17.5rem;
+    color: var(--color-sky-text);
+  }
+
+  .top {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .back {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-round-button);
+    block-size: var(--size-round-button);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+  }
+
+  .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    letter-spacing: -0.02em;
+  }
+
+  .scene {
+    display: grid;
+    grid-template-columns: 9.25rem minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: end;
+  }
+
+  .pet[data-face] {
+    padding: var(--space-3);
+  }
+
+  .lead {
+    align-self: center;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    text-wrap: balance;
+  }
+
+  .side {
+    display: none;
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    min-inline-size: 0;
+  }
+
+  .add,
+  .older {
+    justify-self: center;
+  }
+
+  .empty {
+    display: grid;
+    gap: var(--space-4);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  .empty > section {
+    color: var(--color-text-primary);
+    text-align: start;
+  }
+
+  .headLoading {
+    block-size: 17.5rem;
+    visibility: hidden;
+  }
+
+  .pathLoading {
+    block-size: 24rem;
+    border-radius: var(--radius-next);
+  }
+
+  @media (width >= 43.75rem) {
+    .head {
+      block-size: 24rem;
+    }
+
+    .scene {
+      grid-template-columns: 15rem minmax(0, 20rem);
+      gap: var(--space-6);
+    }
+
+    .title {
+      font-size: var(--font-size-46);
+    }
+
+    .lead {
+      font-size: var(--font-size-20);
+    }
+
+    .days {
+      inline-size: 100%;
+      max-inline-size: 40rem;
+      margin-inline: auto;
+    }
+  }
+
+  /* Computadora: las caritas a la izquierda, fijas; el camino, a la derecha. */
+  @media (width >= 64rem) {
+    .page {
+      grid-template-columns: clamp(20rem, 31vw, 26rem) minmax(0, 1fr);
+      gap: var(--space-12);
+      align-items: start;
+    }
+
+    .head {
+      grid-column: 1 / -1;
+      block-size: 26rem;
+    }
+
+    .side {
+      position: sticky;
+      inset-block-start: 1.75rem;
+      display: block;
+    }
+
+    .side + .days > .add,
+    .side + .days > .empty > section {
+      display: none;
+    }
+
+    .days:only-of-type {
+      grid-column: 1 / -1;
+    }
+  }
+}

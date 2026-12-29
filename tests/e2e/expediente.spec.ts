@@ -28,7 +28,7 @@ async function comoPersona(correo: string) {
 const TELEFONO = { width: 390, height: 844 };
 
 /** Abre «Registro rápido» sobre el perfil y elige la pestaña. */
-async function abrirRegistro(page: Page, tipo: "Vacuna" | "Peso" | "Nota") {
+async function abrirRegistro(page: Page, tipo: "Vacuna" | "Peso") {
   await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("dialog", { name: "¿Qué quieres registrar?" }).getByRole("link", { name: tipo }).click();
   await expect(page.getByRole("dialog", { name: "Registrar para Max" })).toBeVisible();
@@ -73,8 +73,8 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   await page.getByRole("button", { name: "Guardar peso" }).click();
   await expect(page.locator("[data-toast]")).toHaveText(/Peso guardado\./);
 
-  // Nota con solo mes y año.
-  await abrirRegistro(page, "Nota");
+  // Nota con solo mes y año: lo nuevo va en el diario, pero su página sigue.
+  await page.goto(`/mis-mascotas/${maxId}/registrar/nota`);
   await page.getByLabel("¿Qué pasó?").fill("Le cortaron las uñas.\nSe portó muy bien.");
   await page.getByRole("button", { name: "¿No sabes el día? Usa solo mes o año" }).click();
   await elegir(page, /^Mes/, "Noviembre");

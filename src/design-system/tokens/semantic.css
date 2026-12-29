@@ -566,6 +566,7 @@
     --color-dusk: var(--theme-dusk);
     --opacity-dusk: calc(var(--sky-dusk) * var(--theme-dusk-on) * 0.6);
     --color-sun: color-mix(in srgb, var(--theme-dusk) calc(var(--sky-dusk) * 55%), var(--theme-sun));
+    --color-sky-light: color-mix(in srgb, var(--color-moon) calc(var(--sky-night) * 100%), var(--color-sun)); /* la luz de la hora, en una escena quieta */
     --color-moon-shade: color-mix(in srgb, var(--color-moon) 10%, color-mix(in srgb, var(--color-sky-low) 30%, var(--color-sky)));
   }
 

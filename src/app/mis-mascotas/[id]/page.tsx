@@ -17,6 +17,10 @@ import { AddedNotice } from "@/features/animals/AddedNotice";
 import { visitQuestions } from "@/features/care/visit-questions";
 import { ConditionsRow } from "@/features/conditions/ConditionsRow";
 import { factsOf } from "@/features/celebrations/model";
+import { DailyTab } from "@/features/diary/DailyTab";
+import { diaryPet } from "@/features/diary/diary-pet";
+import { DiaryWindow } from "@/features/diary/DiaryWindow";
+import { entryView } from "@/features/diary/entry-view";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { livedText } from "@/features/farewell/lived";
 import { Memory } from "@/features/farewell/Memory";
@@ -60,6 +64,7 @@ import { getMyAnimal, getMyPartyId, getMyTimeZone, listMyAnimals } from "@/serve
 import { requireUser } from "@/server/auth";
 import { getCareState } from "@/server/care";
 import { listConditions } from "@/server/conditions";
+import { listDiary } from "@/server/diary";
 import { getDocumentUsage, listDocuments } from "@/server/documents";
 import { listMyAppointments } from "@/server/appointments";
 import { listPhotos } from "@/server/gallery";
@@ -81,6 +86,9 @@ const saved = health.saved;
 const documentTexts = getMessages().documents;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
+
+/** Lo de hoy y los días pasados que caben en «Día a día». */
+const DIARY_DAYS = 4;
 
 /** Lo que viene, en el Resumen; con más, el resto está en la Agenda. */
 const ROWS = 5;
@@ -158,6 +166,7 @@ const stages = [
 ] as const satisfies readonly Stage[];
 
 const VIEWS: Record<string, View> = {
+  dia: "daily",
   salud: "health",
   // Direcciones de cuando eran dos pestañas.
   cuidados: "health",
@@ -173,7 +182,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -190,6 +199,7 @@ async function Profile({
     listConditions(id),
     loadReminders(user.id),
     listEmergencyContacts(id),
+    listDiary(id, { limit: DIARY_DAYS }),
   ]);
   if (!animal) notFound();
   const pets = vetPets(animals);
@@ -226,6 +236,7 @@ async function Profile({
   const documented = new Set(documents.flatMap((item) => item.recordId ?? []));
   const summary = summarize(records);
   const { lastWeight } = summary;
+  const entries = diary.map((entry) => entryView(entry, { timeZone, today: todayIso, sex: animal.sex }));
   const age = animal.birthDatePrecision
     ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today), { short: true })
     : null;
@@ -285,6 +296,9 @@ async function Profile({
         ) : (
           <p className={styles.note}>{documentTexts.readOnly}</p>
         )
+      }
+      daily={
+        animal.canEdit || entries.length > 0 ? <DailyTab pet={diaryPet(animal)} entries={entries} today={todayIso} hasNotes={records.some((record) => record.kind === "note")} /> : null
       }
       photos={
         <PhotosTab
@@ -496,7 +510,9 @@ async function Profile({
               questions={questions}
               saved={records.length + visits.length}
             >
-              {profile}
+              <DiaryWindow pet={diaryPet(animal)} today={todayIso}>
+                {profile}
+              </DiaryWindow>
             </RegisterWindow>
           ) : (
             profile

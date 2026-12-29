@@ -17,25 +17,26 @@ const FILTERS: readonly { value: HistoryFilter; icon?: IconName }[] = [
   { value: "tratamientos", icon: "pill" },
 ];
 
-export type View = "summary" | "health" | "photos" | "documents";
+export type View = "summary" | "daily" | "health" | "photos" | "documents";
 
-const ALL_VIEWS: readonly View[] = ["summary", "health", "photos", "documents"];
+const ALL_VIEWS: readonly View[] = ["summary", "daily", "health", "photos", "documents"];
 /** De línea, sin versión 3D (28 dic 2026). */
-const ICONS: Record<View, IconName> = { summary: "mosaic", health: "heart", photos: "images", documents: "fileText" };
-const SLUG: Record<View, string | null> = { summary: null, health: "salud", photos: "fotos", documents: "documentos" };
+const ICONS: Record<View, IconName> = { summary: "mosaic", daily: "repeat", health: "heart", photos: "images", documents: "fileText" };
+const SLUG: Record<View, string | null> = { summary: null, daily: "dia", health: "salud", photos: "fotos", documents: "documentos" };
 
 /**
- * Resumen / Salud / Fotos / Documentos dentro del perfil: cambian el contenido
+ * Resumen / Día a día / Salud / Fotos / Documentos dentro del perfil: cambian el contenido
  * ahí mismo, sin ir a otra página. Son tarjetas chicas con icono y nombre
  * (maqueta limpia, 28 dic 2026); el tono suave de la elegida, con su pico, se
  * desliza de una a otra. Para quien usa teclado son pestañas ARIA con flechas; la vista se
- * guarda en la dirección (?vista=salud|fotos|documentos) para que «volver»
+ * guarda en la dirección (?vista=dia|salud|fotos|documentos) para que «volver»
  * regrese a ella.
  */
 export function HealthTabs({
   initial,
   arrival,
   summary,
+  daily,
   care,
   history,
   emptyHistory,
@@ -47,6 +48,8 @@ export function HealthTabs({
   arrival: string;
   /** null: sin pestaña «Resumen». */
   summary: ReactNode | null;
+  /** Cómo está hoy y los días pasados; null: sin la pestaña. */
+  daily: ReactNode | null;
   /** Tratamientos activos; null si ya no puede haberlos: falleció o fue adoptada. */
   care: ReactNode | null;
   /** El Historial ya filtrado por cada tipo (lo arma el servidor); sin los que no aplican. */
@@ -60,7 +63,7 @@ export function HealthTabs({
 }) {
   const t = getMessages().health;
   const uid = useId();
-  const views = summary === null ? ALL_VIEWS.slice(1) : ALL_VIEWS;
+  const views = ALL_VIEWS.filter((item) => !(item === "summary" && summary === null) && !(item === "daily" && daily === null));
   const first = views.includes(initial) ? initial : "health";
   const [view, setView] = useState<View>(first);
   // Next conserva el perfil montado entre visitas; sin esto se quedaría en la pestaña anterior.
@@ -70,7 +73,7 @@ export function HealthTabs({
     setView(first);
   }
   const [filter, setFilter] = useState<HistoryFilter>("todo");
-  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, health: null, photos: null, documents: null });
+  const tabs = useRef<Record<View, HTMLButtonElement | null>>({ summary: null, daily: null, health: null, photos: null, documents: null });
 
   // El fondo de la elegida se coloca sobre ella; al cambiar, se desliza.
   const list = useRef<HTMLDivElement>(null);
@@ -151,12 +154,14 @@ export function HealthTabs({
     <div className={styles.sections} data-view={view}>
       <div ref={list} role="tablist" aria-label={t.sections} className={styles.tabs}>
         {summary === null ? null : tab("summary", t.summaryTab)}
+        {daily === null ? null : tab("daily", getMessages().diary.tab)}
         {tab("health", t.healthTab)}
         {tab("photos", getMessages().gallery.tab)}
         {tab("documents", getMessages().documents.tab)}
       </div>
 
         {summary === null ? null : panel("summary", summary)}
+        {daily === null ? null : panel("daily", daily)}
         {panel(
           "health",
           <>

@@ -429,4 +429,23 @@
       --moon-size: 3.75rem;
     }
   }
+
+  /* ---------- En el diario: a la derecha de la frase que acompaña a su mascota ---------- */
+  @media (width >= 43.75rem) {
+    .sky[data-place="diary"] {
+      --path-from: calc(0.78 * var(--sky-page));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="diary"] {
+      --path-from: calc(0.84 * var(--sky-page));
+    }
+  }
+
+  @media (width >= 80rem) {
+    .sky[data-place="diary"] {
+      --path-from: calc(0.68 * var(--sky-page));
+    }
+  }
 }

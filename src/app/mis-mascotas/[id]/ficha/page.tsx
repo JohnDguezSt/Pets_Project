@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { DetailLoading } from "@/features/animals/DetailPage";
-import { reportData } from "@/features/report/data";
+import { DIARY_PERIODS, reportData } from "@/features/report/data";
 import { ReportMaker } from "@/features/report/ReportMaker";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -11,6 +11,7 @@ import { getMyAnimal, getMyDisplayName, getMyTimeZone } from "@/server/animals";
 import { listMyAppointments } from "@/server/appointments";
 import { requireUser } from "@/server/auth";
 import { listConditions } from "@/server/conditions";
+import { listDiary } from "@/server/diary";
 import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
@@ -19,6 +20,9 @@ import { listMyVeterinarians } from "@/server/veterinarians";
 const t = getMessages().report;
 
 export const metadata: Metadata = { title: t.title, robots: { index: false } };
+
+/** Lo más reciente de su diario que cabe en la ficha. */
+const DIARY_ROWS = 200;
 
 /** Ficha para el veterinario: un PDF con lo importante, hecho en el dispositivo (maqueta aprobada el 26 dic 2026). */
 export default function ReportScreen(props: PageProps<"/mis-mascotas/[id]/ficha">) {
@@ -34,7 +38,7 @@ export default function ReportScreen(props: PageProps<"/mis-mascotas/[id]/ficha"
 async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ficha">) {
   const [{ id }, { cita }] = await Promise.all([params, searchParams]);
   const user = await requireUser(`/mis-mascotas/${id}/ficha`);
-  const [animal, timeZone, myName, records, treatments, documents, conditions, appointments, vets] = await Promise.all([
+  const [animal, timeZone, myName, records, treatments, documents, conditions, appointments, vets, diary] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     getMyDisplayName(user.id),
@@ -44,6 +48,7 @@ async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fic
     listConditions(id),
     listMyAppointments(),
     listMyVeterinarians(),
+    listDiary(id, { limit: DIARY_ROWS, days: DIARY_PERIODS.at(-1)! }),
   ]);
   if (!animal || !animal.canEdit) notFound();
 
@@ -58,6 +63,8 @@ async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fic
         records,
         treatments,
         documented: new Set(documents.flatMap((item) => item.recordId ?? [])),
+        diary,
+        timeZone,
         visit: upcoming.find((item) => item.id === cita) ?? upcoming[0] ?? null,
         vet: vets.find((item) => item.animalIds.includes(animal.id)) ?? null,
         today,
