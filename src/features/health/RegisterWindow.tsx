@@ -10,13 +10,14 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { openDiaryHere } from "@/features/diary/DiaryWindow";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { Sheet, sheetFace } from "@/features/documents/Sheet";
+import { openPlateHere } from "@/features/feeding/PlateWindow";
 import { VisitForm } from "@/features/visits/VisitForm";
 import { getMessages } from "@/i18n";
 import type { Veterinarian } from "@/server/veterinarians";
 import { recordHealth, recordVaccineHere } from "./actions";
 import { type HealthKind, kindBySlug } from "./form-state";
 import { HealthForm } from "./HealthForm";
-import { DIARY_PATH, registerOptions } from "./register-options";
+import { DIARY_PATH, FOOD_PATH, registerOptions } from "./register-options";
 import styles from "./RegisterWindow.module.css";
 import type { VaccineAid } from "./vaccine-aid";
 
@@ -43,10 +44,14 @@ function tabOf(path: string): Tab | null {
 const isPlainClick = (event: MouseEvent) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
+/** El diario y su plato tienen su propia ventana. */
+const ownWindows: Record<string, (animalId: string) => boolean> = { [DIARY_PATH]: openDiaryHere, [FOOD_PATH]: openPlateHere };
+
 /** Un enlace de fuera de la pantalla: si ahí está la ventana de esa mascota, la abre en lugar de cambiar de página. */
 export function openHere(event: MouseEvent, animalId: string, path: string) {
-  if (path === DIARY_PATH) {
-    if (isPlainClick(event) && openDiaryHere(animalId)) event.preventDefault();
+  const own = ownWindows[path];
+  if (own) {
+    if (isPlainClick(event) && own(animalId)) event.preventDefault();
     return;
   }
   const tab = tabOf(path);
@@ -54,13 +59,13 @@ export function openHere(event: MouseEvent, animalId: string, path: string) {
 }
 
 const TABS: readonly Tab[] = ["visit", "vaccine", "weight", "document"];
-/** Al final, lo que no se llena aquí: el diario tiene su ventana y el tratamiento, su página. */
-const LAST = ["diary", "treatment"];
+/** Al final, lo que no se llena aquí: la comida y el diario tienen su ventana y el tratamiento, su página. */
+const LAST = ["food", "diary", "treatment"];
 const options = [...registerOptions].sort((a, b) => LAST.indexOf(a.kind) - LAST.indexOf(b.kind));
 
 /**
  * Registrar sin salir del perfil: cita, vacuna, peso y documento en una
- * ventana con pestañas; «Diario» abre la suya. Los enlaces a esas pantallas siguen siendo enlaces
+ * ventana con pestañas; «Comida» y «Diario» abren la suya. Los enlaces a esas pantallas siguen siendo enlaces
  * (sirven en otra pestaña del navegador); al tocarlos aquí, abren la ventana.
  * El tratamiento conserva su página.
  */
@@ -142,8 +147,10 @@ export function RegisterWindow({
     if (!isPlainClick(event)) return;
     const href = event.target instanceof Element ? event.target.closest("a")?.getAttribute("href") : null;
     const base = `/mis-mascotas/${animalId}/`;
-    if (href === `${base}${DIARY_PATH}` && openDiaryHere(animalId)) return event.preventDefault();
-    const next = href?.startsWith(base) ? tabOf(href.slice(base.length)) : null;
+    if (!href?.startsWith(base)) return;
+    const path = href.slice(base.length);
+    if (ownWindows[path]?.(animalId)) return event.preventDefault();
+    const next = tabOf(path);
     if (next && openWindow(next)) event.preventDefault();
   };
 
@@ -203,7 +210,7 @@ export function RegisterWindow({
                   <span>{label}</span>
                 </>
               );
-              return kind === "diary" ? (
+              return kind === "diary" || kind === "food" ? (
                 <Link
                   key={kind}
                   href={`/mis-mascotas/${animalId}/${path}`}

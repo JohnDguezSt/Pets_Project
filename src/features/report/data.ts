@@ -7,12 +7,13 @@ import { type ConditionGroup, conditionGroups } from "@/features/conditions/form
 import { moodLabel } from "@/features/diary/mood";
 import { formatRecordDate, formatWeight, nextDueText } from "@/features/health/format";
 import { reasonText } from "@/features/consults/consult-view";
-import { formatDayMonthShort, formatRange, formatSchedule, formatTime, lastCivilDay, localParts } from "@/features/treatments/format";
+import { formatDayMonthShort, formatRange, formatSchedule, formatTime, joinList, lastCivilDay, localParts } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { AnimalDetail } from "@/server/animals";
 import type { Appointment } from "@/server/appointments";
 import type { Condition } from "@/server/conditions";
 import type { DiaryEntry } from "@/server/diary";
+import type { FeedingPlan } from "@/server/feeding";
 import type { HealthRecord } from "@/server/health";
 import type { Treatment } from "@/server/treatments";
 import type { Veterinarian } from "@/server/veterinarians";
@@ -31,6 +32,8 @@ export type ReportData = {
   age: string | null;
   microchip: string | null;
   marks: string | null;
+  /** «Croquetas de cordero. 1 taza y media. 8:00 y 19:00». */
+  food: string | null;
   /** Alergias, afecciones y lo que ya pasó; siempre dice algo. */
   conditions: ConditionGroup[];
   /** Nadie ha dicho si tiene alguna: la ficha dirá «Sin registrar». */
@@ -65,6 +68,7 @@ export function reportData({
   treatments,
   documented,
   diary,
+  feeding,
   timeZone,
   visit,
   vet,
@@ -79,6 +83,8 @@ export function reportData({
   documented: ReadonlySet<string>;
   /** Lo más reciente primero. */
   diary: readonly DiaryEntry[];
+  /** Lo que come ahora. */
+  feeding: FeedingPlan | null;
   timeZone: string;
   visit: Appointment | null;
   /** Su veterinario habitual. */
@@ -109,6 +115,7 @@ export function reportData({
       : null,
     microchip: animal.microchip && formatMicrochip(animal.microchip),
     marks: animal.marks && oneLine(animal.marks),
+    food: feeding && [feeding.food, feeding.portion, joinList(feeding.times.map(formatTime))].filter(Boolean).map((part) => oneLine(part!)).join(". "),
     conditions: conditionGroups(animal, conditions),
     conditionsMissing: conditions.length === 0 && !animal.alerts && !animal.noConditionsOn,
     weights: valid.flatMap((record) => (record.weight ? [{ value: formatWeight(record.weight), date: date(record) }] : [])).slice(0, 2),

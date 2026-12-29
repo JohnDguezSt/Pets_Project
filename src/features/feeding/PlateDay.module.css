@@ -1,0 +1,373 @@
+@layer components {
+  /* La colina va detrás de todo; su personaje, detrás de la tarjeta; su plato, delante. */
+  .plate {
+    --page-gutter: var(--space-4);
+
+    position: relative;
+    z-index: 0;
+    margin-block-end: var(--space-2);
+  }
+
+  /* El cielo nace del fondo, detrás de las pestañas, y llega de orilla a orilla. */
+  .land {
+    position: absolute;
+    inset: -7.5rem calc(-1 * var(--page-gutter)) 0;
+    z-index: var(--layer-behind);
+    min-block-size: 29rem;
+    pointer-events: none;
+    animation: var(--animation-fade-in) var(--motion-scene-in) var(--easing-standard) backwards;
+  }
+
+  .air {
+    position: absolute;
+    inset: 0 0 18%;
+    overflow: hidden;
+    background-image: linear-gradient(to bottom, var(--color-sky) 25%, var(--color-sky-low));
+    mask-image: linear-gradient(to bottom, transparent, currentcolor 26%);
+  }
+
+  .cloud {
+    position: absolute;
+    inset-block-start: 26%;
+    inset-inline-end: -1.5rem;
+    inline-size: 8rem;
+    fill: var(--color-sky-cloud);
+    opacity: 0.5;
+  }
+
+  .cloud:first-child {
+    inset-block-start: 38%;
+    inset-inline: 7% auto;
+    inline-size: 5rem;
+  }
+
+  /* ---------- El arco del día: su centro (--sun-y) y hasta dónde llega ---------- */
+  .stage {
+    --rx: 39.6%;
+    --cy: 77%;
+    --ry: 60%;
+
+    position: relative;
+    inline-size: min(100%, 22rem);
+    margin-inline: auto;
+    aspect-ratio: 328 / 280;
+  }
+
+  .arc {
+    position: absolute;
+    inset-block-start: calc(var(--cy) - var(--ry));
+    inset-inline-start: calc(50% - var(--rx));
+    inline-size: calc(2 * var(--rx));
+    max-inline-size: none;
+    block-size: var(--ry);
+    overflow: visible;
+    fill: none;
+    stroke: var(--color-sky-text);
+    stroke-dasharray: 0.1 9;
+    stroke-linecap: round;
+    stroke-width: 3;
+    opacity: 0.45;
+  }
+
+  .arc > path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .light,
+  .place {
+    position: absolute;
+    inset-block-start: calc(var(--cy) - sin(var(--angle)) * var(--ry));
+    inset-inline-start: calc(50% + cos(var(--angle)) * var(--rx));
+    translate: -50% -50%;
+  }
+
+  .light {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    animation: var(--animation-fade-in) var(--motion-scene-in) var(--easing-standard) backwards;
+    transition:
+      inset-block-start var(--motion-indicator) var(--easing-standard),
+      inset-inline-start var(--motion-indicator) var(--easing-standard);
+  }
+
+  .light > span {
+    display: block;
+    block-size: 100%;
+    border-radius: var(--radius-pill);
+    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-sky-light) 70%);
+  }
+
+  .light::before {
+    position: absolute;
+    inset: -110%;
+    border-radius: var(--radius-pill);
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-sky-light) 75%, transparent) 25%, transparent);
+    content: "";
+  }
+
+  .pet {
+    --part: 51%;
+
+    position: absolute;
+    inset-block-end: -7%;
+    inset-inline-start: calc(50% - var(--part) / 2);
+    inline-size: var(--part);
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .pet > svg {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  /* Sin personaje, su carita, que se asoma por encima del plato. */
+  .pet[data-face] {
+    --part: 46%;
+
+    inset-block-end: 7%;
+  }
+
+  .bowl {
+    position: absolute;
+    inset-block-end: -3.5%;
+    inset-inline-start: 34%;
+    z-index: var(--layer-sticky);
+    inline-size: 32%;
+    max-inline-size: none;
+  }
+
+  .meals {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* La hora cuelga: lo que va en el arco es el círculo. */
+  .place {
+    z-index: var(--layer-sticky);
+    inline-size: 4rem;
+    block-size: 3.75rem;
+  }
+
+  .meal {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-soft);
+    background: none;
+    color: var(--color-sky-text);
+    font-family: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+
+  button.meal {
+    cursor: pointer;
+  }
+
+  .round {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 3.75rem;
+    block-size: 3.75rem;
+    padding: 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    transition: background-color var(--motion-indicator);
+  }
+
+  .round > svg {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  /* Se lee también cuando el sol o la luna pasan por detrás. */
+  .hour {
+    padding-inline: var(--space-1-5);
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--color-sky-low) 75%, transparent);
+  }
+
+  .tick {
+    --icon-size: 0.875rem;
+
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset-block-end: -0.125rem;
+    inset-inline-end: -0.125rem;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+    scale: 0;
+    transition: scale var(--motion-indicator) var(--easing-standard);
+  }
+
+  .tick[data-done] {
+    scale: 1;
+  }
+
+  @media (hover: hover) {
+    button.meal:hover > .round,
+    .edit:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  /* ---------- Qué come ---------- */
+  .card {
+    position: relative;
+    display: grid;
+    gap: var(--space-3);
+    max-inline-size: 31.25rem;
+    padding: var(--space-5);
+    border-radius: 2rem;
+    margin-inline: auto;
+    background-color: var(--color-surface-card);
+  }
+
+  .card[data-empty] {
+    gap: var(--space-2);
+    padding-block-start: 1.75rem;
+    text-align: center;
+  }
+
+  .card[data-empty] > button {
+    margin-block-start: var(--space-3);
+  }
+
+  .ask {
+    font-size: var(--font-size-28);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    letter-spacing: -0.02em;
+  }
+
+  .head {
+    display: flex;
+    gap: var(--space-3);
+    align-items: start;
+    justify-content: space-between;
+  }
+
+  .what {
+    min-inline-size: 0;
+  }
+
+  .food {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  .soft {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    overflow-wrap: anywhere;
+  }
+
+  .edit {
+    --icon-size: 1.25rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .avoid,
+  .avoid > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    min-inline-size: 0;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .avoid li {
+    --icon-size: 1.125rem;
+
+    display: inline-flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    padding: var(--space-1-5) var(--space-3) var(--space-1-5) var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    overflow-wrap: anywhere;
+  }
+
+  @media (43.75rem <= width < 64rem) {
+    .plate {
+      --page-gutter: 1.75rem;
+    }
+  }
+
+  /* Computadora: el cielo y la colina son los del perfil. */
+  @media (width >= 64rem) {
+    .land {
+      display: none;
+    }
+
+    .plate {
+      container-type: inline-size;
+    }
+  }
+
+  @container (width >= 34rem) {
+    .stage {
+      --rx: 39.4%;
+      --cy: 88%;
+      --ry: 76%;
+
+      inline-size: min(100%, 41.25rem);
+      aspect-ratio: 660 / 330;
+    }
+
+    .light {
+      inline-size: 5rem;
+      block-size: 5rem;
+    }
+
+    .pet {
+      --part: 35.8%;
+
+      inset-block-end: -8.5%;
+    }
+
+    .pet[data-face] {
+      --part: 27%;
+    }
+
+    .bowl {
+      inset-block-end: -3.6%;
+      inset-inline-start: 38%;
+      inline-size: 24%;
+    }
+  }
+}

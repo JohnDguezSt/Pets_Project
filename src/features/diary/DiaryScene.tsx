@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { CharacterImage } from "@/features/characters/CharacterGroup";
 import { Wave, type WaveShape } from "@/features/shell/Wave";
 import styles from "./DiaryScene.module.css";
@@ -32,8 +33,18 @@ const shapes = {
   ],
 } as const satisfies Record<string, readonly WaveShape[]>;
 
-/** Un pedazo del cielo y la colina de Inicio, con su mascota al frente. */
-export function DiaryScene({ pet, shape = "low", className }: { pet: DiaryPet; shape?: keyof typeof shapes; className?: string }) {
+/** Un pedazo del cielo y la colina de Inicio, con su mascota al frente y, delante de ella, lo que se le ponga (su plato). */
+export function DiaryScene({
+  pet,
+  shape = "low",
+  className,
+  children,
+}: {
+  pet: DiaryPet;
+  shape?: keyof typeof shapes;
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
     <div className={className ? `${styles.scene} ${className}` : styles.scene} data-shape={shape} aria-hidden="true">
       <span className={`${styles.light} grain`} />
@@ -47,6 +58,7 @@ export function DiaryScene({ pet, shape = "low", className }: { pet: DiaryPet; s
       ) : (
         <Face look={pet.face} mood="usual" className={styles.face} />
       )}
+      {children}
     </div>
   );
 }
