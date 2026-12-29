@@ -200,7 +200,9 @@
     gap: var(--space-4);
   }
 
-  /* «Más detalles» entra con `enter` y se va con un fundido. */
+  /* Entran con `enter` y se van con un fundido. */
+  .note[hidden],
+  .changed[hidden],
   .fields[hidden] {
     display: none;
     opacity: 0;

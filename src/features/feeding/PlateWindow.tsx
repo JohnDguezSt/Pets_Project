@@ -188,12 +188,14 @@ function PlateSheet({
   const sameKinds = plan?.kinds.length === kinds.length && plan.kinds.every((kind) => kinds.includes(kind));
   const other = plan !== null && (!sameKinds || plan.food !== name);
 
-  // Lo que aparece o se quita según lo elegido va un paso atrás: así entra y sale animado sin frenar lo que se toca o escribe.
-  const askChange = useDeferredValue(other);
+  // Lo que aparece o se quita según lo elegido va un paso atrás: así entra y sale animado sin frenar lo que se toca.
   const askDate = useDeferredValue(changes);
   const listed = useDeferredValue(avoid);
   const shownKinds = useDeferredValue(kinds);
-  const harmful = harmfulIn(useDeferredValue(food), pet.careGroup);
+  // Lo que depende de lo que se escribe entra y sale con CSS: durante un ViewTransition se pierden letras.
+  const harmful = harmfulIn(food, pet.careGroup);
+  const [warned, setWarned] = useState(harmful);
+  if (harmful.length > 0 && harmful.join() !== warned.join()) setWarned(harmful);
   const notes = !shownKinds.includes("raw")
     ? []
     : [{ ...t.notes.raw, source: RAW_SOURCE }, ...(shownKinds.includes("kibble") ? [{ ...t.notes.mix, source: SWITCH_SOURCE }] : [])];
@@ -283,51 +285,47 @@ function PlateSheet({
           )}
         </FormField>
         <div role="status" className={styles.notes}>
-          {harmful.length > 0 ? (
-            <ViewTransition enter="rowIn" exit="rowOut" default="none">
-              <p className={styles.note}>
-                <FoodArt item={harmful[0]!} className={styles.noteArt} />
-                <span>
-                  <b>{t.notes.harmful(pet.name)}</b>
-                  {joinList(harmful.map((item) => t.harmful.items[item].name))}
-                  <Sources list={harmfulFor(pet.careGroup)?.sources ?? []} />
-                </span>
-              </p>
-            </ViewTransition>
+          {warned.length > 0 ? (
+            <p hidden={harmful.length === 0} className={`${styles.note} enter`}>
+              <FoodArt item={warned[0]!} className={styles.noteArt} />
+              <span>
+                <b>{t.notes.harmful(pet.name)}</b>
+                {joinList(warned.map((item) => t.harmful.items[item].name))}
+                <Sources list={harmfulFor(pet.careGroup)?.sources ?? []} />
+              </span>
+            </p>
           ) : null}
         </div>
 
-        {askChange ? (
-          <ViewTransition enter="rowIn" exit="rowOut" default="none">
-            <div className={styles.changed}>
-              <RadioGroup
-                id="plato-cambio"
-                name="plato-cambio"
-                legend={t.changed.title}
-                options={[
-                  { value: "yes", label: t.changed.yes },
-                  { value: "no", label: t.changed.no },
-                ]}
-                defaultValue="yes"
-                onValueChange={(value) => setChanges(value === "yes")}
-              />
-              {askDate ? (
-                <ViewTransition enter="rowIn" exit="rowOut" default="none">
-                  <div className={styles.fields}>
-                    <p className={styles.hint}>{t.changed.text}</p>
-                    <FormField id="plato-desde" label={t.changed.from}>
-                      {(control) => <DatePicker {...control} max={today} today={today} defaultValue={from} onValueChange={(day) => setFrom(day || today)} />}
-                    </FormField>
-                    <FormField id="plato-porque" label={t.changed.reason}>
-                      {(control) => (
-                        <Input {...control} maxLength={REASON_MAX} placeholder={t.changed.reasonPlaceholder} value={reason} onChange={(event) => setReason(event.currentTarget.value)} />
-                      )}
-                    </FormField>
-                  </div>
-                </ViewTransition>
-              ) : null}
-            </div>
-          </ViewTransition>
+        {plan ? (
+          <div hidden={!other} className={`${styles.changed} enter`}>
+            <RadioGroup
+              id="plato-cambio"
+              name="plato-cambio"
+              legend={t.changed.title}
+              options={[
+                { value: "yes", label: t.changed.yes },
+                { value: "no", label: t.changed.no },
+              ]}
+              defaultValue="yes"
+              onValueChange={(value) => setChanges(value === "yes")}
+            />
+            {askDate ? (
+              <ViewTransition enter="rowIn" exit="rowOut" default="none">
+                <div className={styles.fields}>
+                  <p className={styles.hint}>{t.changed.text}</p>
+                  <FormField id="plato-desde" label={t.changed.from}>
+                    {(control) => <DatePicker {...control} max={today} today={today} defaultValue={from} onValueChange={(day) => setFrom(day || today)} />}
+                  </FormField>
+                  <FormField id="plato-porque" label={t.changed.reason}>
+                    {(control) => (
+                      <Input {...control} maxLength={REASON_MAX} placeholder={t.changed.reasonPlaceholder} value={reason} onChange={(event) => setReason(event.currentTarget.value)} />
+                    )}
+                  </FormField>
+                </div>
+              </ViewTransition>
+            ) : null}
+          </div>
         ) : null}
 
         <h3 className={styles.question}>{t.when}</h3>
