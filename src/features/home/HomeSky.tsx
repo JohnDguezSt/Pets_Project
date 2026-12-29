@@ -56,11 +56,12 @@ const stars = [
  * El cielo y la colina de Inicio (28 dic 2026): el color de la onda llega hasta
  * arriba, con el tono y la escena de la hora (sol que sale, sol bajo con aves, luna
  * con estrellas) y nubes que cruzan muy despacio de orilla a orilla. `at` fija la hora en el catálogo.
+ * En el perfil (`place`) solo sale en tableta y computadora.
  */
-export function HomeSky({ at }: { at?: Sky }) {
+export function HomeSky({ at, place }: { at?: Sky; place?: "profile" }) {
   const id = useId();
   return (
-    <div className={styles.sky} data-sky={at} aria-hidden="true">
+    <div className={styles.sky} data-sky={at} data-place={place} aria-hidden="true">
       <div className={styles.air} data-sky-top="">
         <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMin slice" className={styles.stars} focusable="false">
           {stars.map((group, index) => (

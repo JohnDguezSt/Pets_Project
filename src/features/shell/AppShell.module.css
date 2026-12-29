@@ -105,12 +105,12 @@
   }
 
   /* Sobre la colina lo que se distingue es el blanco; en las demás pantallas, el tono. */
-  .shell[data-backdrop] {
+  .shell:has([data-sky-top]) {
     --next-surface: var(--gradient-surface);
     --next-icon: var(--color-hill-soft);
   }
 
-  .shell[data-backdrop] .logo {
+  .shell:has([data-sky-top]) .logo {
     --focus-ring-color: var(--color-sky-text);
   }
 

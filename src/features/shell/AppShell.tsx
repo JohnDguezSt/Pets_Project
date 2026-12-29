@@ -45,7 +45,7 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
   const soon = <span className={styles.soon}>{t.soon}</span>;
 
   return (
-    <div className={styles.shell} data-backdrop={backdrop ? true : undefined}>
+    <div className={styles.shell}>
       <Suspense>
         <AccountColors />
       </Suspense>

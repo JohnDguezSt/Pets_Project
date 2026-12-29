@@ -263,7 +263,9 @@ test("las opciones de un aviso: leer, posponer, archivar, restaurar, eliminar y 
   // Marcar lo que sigue: pasa a la toma de mañana y «Deshacer» sigue a la vista.
   await sigue(page).getByRole("button", { name: "Marcar como dada" }).click();
   await expect(sigue(page)).toContainText("Mañana");
-  await page.getByRole("button", { name: "Deshacer" }).click();
+  // Un aviso a la vez: el de «Después» ya no queda encima del «Deshacer» de «Lo que sigue».
+  await expect(page.locator("[data-toast]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Deshacer" }).click({ timeout: 2_000 });
   await expect(sigue(page)).toContainText("Ya es hora");
 
   // Archivado: sale de Inicio y se restaura en la Agenda.

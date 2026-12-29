@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { skyAt, untilNextSky } from "./sky";
 
 /**
- * Cambia el cielo a su hora mientras Inicio está abierto (también al volver a la
+ * Cambia el cielo a su hora mientras la pantalla está abierta (también al volver a la
  * app) y le da su color a la barra del navegador, que en las demás pantallas es neutra.
  */
 export function SkyClock() {
@@ -15,8 +15,9 @@ export function SkyClock() {
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const paintBar = () => {
-      const sky = document.querySelector("[data-sky-top]");
-      if (bar && sky) bar.content = getComputedStyle(sky).backgroundColor;
+      const sky = document.querySelector<HTMLElement>("[data-sky-top]");
+      // Sin caja, no se ve: el perfil en celular no lleva cielo.
+      if (bar && sky?.getClientRects().length) bar.content = getComputedStyle(sky).backgroundColor;
     };
     const update = () => {
       clearTimeout(timer);

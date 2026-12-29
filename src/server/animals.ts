@@ -162,7 +162,7 @@ export async function listMyPastAnimals(): Promise<PastAnimal[]> {
  * Un animal visible para la persona, esté activo o no, o null si no existe o no es suyo: las
  * dos situaciones se ven igual para no revelar qué identificadores existen.
  */
-export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
+export const getMyAnimal = cache(async (id: string): Promise<AnimalDetail | null> => {
   if (!z.uuid().safeParse(id).success) return null;
   const supabase = await createSupabaseServerClient();
   const [animal, bond] = await Promise.all([
@@ -218,7 +218,7 @@ export async function getMyAnimal(id: string): Promise<AnimalDetail | null> {
     canEdit: isTutor && row.status === "active",
     canKeep: isTutor && row.status !== "archived",
   };
-}
+});
 
 /**
  * Nombre de otro animal de la persona con ese microchip, o null. RLS limita la

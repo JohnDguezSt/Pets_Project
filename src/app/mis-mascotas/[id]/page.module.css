@@ -58,6 +58,32 @@
     order: 1;
   }
 
+  /* Asoma sobre «Lo que sigue». Sin personaje, su lugar deja ver el cielo. */
+  .character {
+    position: relative;
+    z-index: var(--layer-sticky);
+    justify-self: end;
+    margin-inline-end: var(--space-6);
+    pointer-events: none;
+    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  /* Entre el cielo y su personaje basta la colina: sin el medio círculo de detrás. */
+  .next .character svg {
+    display: none;
+  }
+
+  @media (width < 43.75rem) {
+    .next {
+      --next-surface: var(--gradient-next);
+      --next-icon: var(--color-surface-card);
+    }
+
+    .character {
+      display: none;
+    }
+  }
+
   .tabs {
     display: grid;
     order: 2;
@@ -113,6 +139,12 @@
       align-self: start;
     }
 
+    .character {
+      inline-size: 11.25rem;
+      block-size: 9.375rem;
+      margin-block-start: calc(-1 * var(--space-2));
+    }
+
     .tabs,
     .ad {
       grid-column: 1 / -1;
@@ -143,6 +175,17 @@
     .side {
       position: sticky;
       inset-block-start: min(1.75rem, calc(100dvh - var(--column-size, 0rem) - 1.75rem));
+    }
+
+    .character {
+      inline-size: 13.125rem;
+      block-size: 10.75rem;
+      margin-block-start: calc(-1 * var(--space-3));
+    }
+
+    /* Las pestañas empiezan donde acaba la colina. */
+    .next + .tabs {
+      margin-block-start: var(--space-12);
     }
 
     .ad {

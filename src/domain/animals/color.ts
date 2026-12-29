@@ -1,6 +1,7 @@
 /** Colores que se pueden elegir. La base guarda este identificador; el nombre visible está en i18n. */
 export type PetColor =
   | "negro"
+  | "negroblanco"
   | "fuego"
   | "miel"
   | "chocolate"
@@ -19,7 +20,7 @@ export type PetColor =
 
 /** Los que se ofrecen según la especie (`taxa.slug`), en el orden en que se ven. */
 const bySpecies: Record<string, readonly PetColor[]> = {
-  perro: ["negro", "fuego", "miel", "chocolate", "blanco", "gris", "manchado"],
+  perro: ["negro", "negroblanco", "fuego", "miel", "chocolate", "blanco", "gris", "manchado"],
   gato: ["negro", "atigrado", "naranja", "blanco", "gris", "esmoquin", "tricolor"],
   conejo: ["negro", "chocolate", "miel", "blanco", "gris", "manchado"],
 };

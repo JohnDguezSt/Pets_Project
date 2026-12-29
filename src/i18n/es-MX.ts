@@ -705,6 +705,7 @@ export const esMX = {
       manchado: "Manchado",
       atigrado: "Atigrado",
       naranja: "Naranja",
+      negroblanco: "Negro con blanco",
       esmoquin: "Blanco y negro",
       tricolor: "Tricolor",
       cafe: "Café",
@@ -722,6 +723,7 @@ export const esMX = {
       largo: "Pelo largo",
       husky: "Husky",
       pomerania: "Pomerania",
+      chato: "Cara chata",
     },
     preview: {
       ready: (name: string) => `Así saldrá ${name || "tu mascota"}`,

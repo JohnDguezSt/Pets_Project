@@ -7,15 +7,16 @@ import type { PetColor } from "./color";
  * raza o una que no está aquí), se pregunta a cuál se parece. Por ahora solo hay
  * perros; las demás especies conservan la huella.
  */
-export type DogLook = "paradas" | "caidas" | "rizado" | "barba" | "largo" | "husky" | "pomerania";
+export type DogLook = "paradas" | "caidas" | "rizado" | "barba" | "largo" | "husky" | "pomerania" | "chato";
 
 /** En el orden en que se ofrecen. */
-export const DOG_LOOKS: readonly DogLook[] = ["paradas", "caidas", "rizado", "barba", "largo", "husky", "pomerania"];
+export const DOG_LOOKS: readonly DogLook[] = ["paradas", "caidas", "rizado", "barba", "largo", "husky", "pomerania", "chato"];
 
 export const isDogLook = (value: unknown): value is DogLook => DOG_LOOKS.some((look) => look === value);
 
 /** Por raza, sin acentos. Gana la primera que coincide: lo particular va antes que lo general. */
 const BREEDS: readonly (readonly [DogLook, RegExp])[] = [
+  ["chato", /\bpug\b|bulldog|shar pei/],
   ["pomerania", /pomerania|\bspitz\b|samoyedo|keeshond|eurasier|esquimal americano|volpino|chow chow/],
   ["husky", /husky|malamute|\bakita\b|klee kai|groenlandia|esquimal canadiense|perro lobo|\blaika\b|pomsky|cazador de alces/],
   [
@@ -46,13 +47,16 @@ export function lookOfBreed(breed: string | null | undefined): DogLook | null {
   return text ? (BREEDS.find(([, names]) => names.test(text))?.[0] ?? null) : null;
 }
 
-/** Colores de cada tipo que no son los siete de siempre o que no tiene: usa el más parecido. */
+/** Los colores que un tipo no tiene usan el más parecido. «negroblanco» aún no tiene imagen: al llegar la de un tipo, se quita de aquí. */
 const NEAREST: Partial<Record<DogLook, Partial<Record<PetColor, string>>>> = {
-  rizado: { fuego: "negro", manchado: "blanco" },
-  barba: { chocolate: "negro", fuego: "negro", manchado: "gris" },
-  largo: { chocolate: "miel", fuego: "negro", manchado: "blanco" },
-  husky: { miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
-  pomerania: { miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
+  paradas: { negroblanco: "negro" },
+  caidas: { negroblanco: "negro" },
+  rizado: { negroblanco: "negro", fuego: "negro", manchado: "blanco" },
+  barba: { negroblanco: "negro", chocolate: "negro", fuego: "negro", manchado: "gris" },
+  largo: { negro: "fuego", negroblanco: "fuego", chocolate: "fuego", gris: "manchado" },
+  husky: { negroblanco: "negro", miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
+  pomerania: { negroblanco: "negro", miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
+  chato: { negroblanco: "negro", miel: "leonado", chocolate: "leonado", blanco: "manchado", gris: "negro", fuego: "negro" },
 };
 
 export type Looks = {

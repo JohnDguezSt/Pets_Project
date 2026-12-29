@@ -24,7 +24,10 @@ test("la raza dice el tipo, y si no lo dice no se inventa", () => {
     Samoyedo: "pomerania",
     "Yorkshire terrier": "largo",
     Mestizo: null,
-    Pug: null,
+    Pug: "chato",
+    "Bulldog francés": "chato",
+    "Shar pei": "chato",
+    Puggle: null,
     "": null,
   };
   for (const [raza, tipo] of Object.entries(casos)) expect(lookOfBreed(raza), raza).toBe(tipo);
@@ -32,13 +35,15 @@ test("la raza dice el tipo, y si no lo dice no se inventa", () => {
 
 test("cada color tiene nombre de personaje, muestra y archivo", () => {
   const perro = { dog: true, breed: null };
-  const existentes = { husky: ["negro", "gris", "cobrizo"], pomerania: ["naranja", "blanco", "negro"] } as Record<string, string[]>;
+  const existentes = { largo: ["miel", "fuego", "blanco", "manchado"], chato: ["leonado", "negro", "manchado"], husky: ["negro", "gris", "cobrizo"], pomerania: ["naranja", "blanco", "negro"] } as Record<string, string[]>;
   for (const looksLike of DOG_LOOKS)
     for (const color of colorsFor("perro")) {
       const name = characterName({ ...perro, looksLike, color });
       expect(name).not.toBeNull();
       if (existentes[looksLike]) expect(existentes[looksLike]).toContain(name!.split("-")[2]);
     }
+  // Negro con blanco siempre sale con algo, aunque su imagen no haya llegado.
+  for (const looksLike of DOG_LOOKS) expect(characterName({ ...perro, looksLike, color: "negroblanco" })! in characterImages, looksLike).toBe(true);
   expect(characterName({ dog: false, breed: null, looksLike: "caidas", color: "miel" })).toBeNull();
   const tokens = readFileSync("src/design-system/tokens/semantic.css", "utf8");
   for (const color of ["perro", "gato", "conejo", "pez"].flatMap(colorsFor)) expect(tokens).toContain(`--coat-${color}:`);
@@ -76,6 +81,17 @@ test("al frente va la de lo que sigue; las demás se turnan y quien no tiene no 
   expect(new Set(["2026-12-28", "2026-12-29", "2026-12-30"].map((dia) => orden(dia)[0])).size).toBe(3);
   expect(castOf([], "2026-12-28")).toEqual([]);
 });
+
+/** Una raza y un color cuya imagen todavía no llega, mientras quede alguno. */
+function sinImagen() {
+  const colores = { fuego: "Negro y café", chocolate: "Chocolate", manchado: "Manchado" } as const;
+  for (const raza of ["Labrador retriever", "Chihuahua", "Poodle (caniche)", "Pug"])
+    for (const [color, nombre] of Object.entries(colores)) {
+      const name = characterName({ dog: true, breed: raza, looksLike: null, color: color as keyof typeof colores });
+      if (name && !(name in characterImages)) return { raza, color: nombre };
+    }
+  return null;
+}
 
 /** El personaje que se ve en la página. */
 const personaje = (page: Page, nombre: string) => page.locator(`main img[src="/personajes/${nombre}.webp"]:visible`);
@@ -118,13 +134,28 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await expect(page.getByText("Así saldrá Thor")).toBeVisible();
   await expect(personaje(page, "perro-barba-gris")).toBeVisible();
   // Un tipo que aún no tiene imagen lo dice y deja la huella.
-  await page.getByRole("combobox", { name: /^Raza/ }).fill("Husky siberiano");
-  await expect(page.getByText("Su personaje viene en camino")).toBeVisible();
+  const falta = sinImagen();
+  if (falta) {
+    await page.getByRole("combobox", { name: /^Raza/ }).fill(falta.raza);
+    await page.getByRole("radio", { name: falta.color, exact: true }).check();
+    await expect(page.getByText("Su personaje viene en camino")).toBeVisible();
+    await page.getByRole("radio", { name: "Gris" }).check();
+  }
   await page.getByRole("combobox", { name: /^Raza/ }).fill("Schnauzer");
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar cambios" }).first().click();
   await page.waitForURL(/aviso=guardado/);
   await expect(page.locator("main dl").getByText("Gris", { exact: true })).toBeVisible();
+
+  // En su perfil, sobre el cielo de Inicio; en celular, ni cielo ni personaje.
+  const cielo = page.locator("[data-sky-top]");
+  for (const [width, height, sale] of [[1440, 900, true], [820, 1180, true], [390, 844, false]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(cielo).toBeVisible({ visible: sale });
+    await expect(personaje(page, "perro-barba-gris")).toHaveCount(sale ? 1 : 0);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sinViolaciones(page);
   await page.goto("/mis-mascotas");
   await expect(personaje(page, "perro-barba-gris").first()).toBeVisible();
 
