@@ -14,6 +14,11 @@
     font-weight: var(--font-weight-semibold);
   }
 
+  /* Sobre un grupo blanco, el renglón va en el tono de la página. */
+  .entry {
+    --color-surface-card: var(--color-surface-page);
+  }
+
   .arrival {
     display: grid;
     gap: var(--space-2-5);
@@ -30,14 +35,14 @@
     align-self: end;
   }
 
-  /* ---------- Cómo va quedando, en el panel ---------- */
+  /* ---------- Cómo va quedando, en el panel: como su perfil ---------- */
   .hero {
     display: grid;
     place-items: center;
     aspect-ratio: 1;
     overflow: hidden;
-    border-radius: 2.375rem;
-    background-color: var(--color-highlight-soft);
+    border-radius: var(--radius-next);
+    background-color: var(--color-hill-soft);
     color: var(--color-text-primary);
   }
 
@@ -51,68 +56,80 @@
     object-fit: cover;
   }
 
-  .info {
+  .card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     align-content: start;
   }
 
-  .caption {
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .name {
-    display: -webkit-box;
+  .cover {
+    position: relative;
     overflow: hidden;
-    font-family: var(--font-display);
-    font-size: 2.5rem;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
-    overflow-wrap: anywhere;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    border-radius: var(--radius-photo-hero);
+    isolation: isolate;
   }
 
-  .kind {
-    margin-block-start: calc(-1 * var(--space-2));
-    font-size: var(--font-size-17);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-130);
-    overflow-wrap: anywhere;
+  .cover .hero {
+    border-radius: 0;
+  }
+
+  .photoField .hero {
+    inline-size: min(100%, 16rem);
+  }
+
+  .cover[data-empty] .hero {
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+  }
+
+  .cover[data-empty] .hero svg {
+    --icon-size: 3rem;
+
+    box-sizing: content-box;
+    padding: var(--space-8);
+    border: var(--border-width-field) dashed var(--color-text-secondary);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+    translate: 0 -1.5rem;
+  }
+
+  .info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    align-content: center;
+    padding: var(--space-5) var(--space-6);
+    border-radius: var(--radius-next);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
   }
 
   .facts {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
+    gap: var(--space-4);
     margin: 0;
   }
 
   .fact {
-    padding: 0.6875rem var(--space-4) var(--space-3);
-    border-radius: 1.75rem;
-    background-color: var(--color-panel-deep);
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    justify-content: space-between;
   }
 
   .fact dt {
-    --icon-size: var(--size-4);
-
-    display: flex;
-    gap: var(--space-1-5);
-    align-items: center;
+    flex: none;
+    color: var(--color-text-secondary);
     font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
   }
 
   .fact dd {
-    margin: var(--space-0-5) 0 0;
-    font-family: var(--font-display);
-    font-size: var(--font-size-18);
+    min-inline-size: 0;
+    margin: 0;
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
+    line-height: var(--line-height-130);
+    text-align: end;
   }
 
   .photoNote {
@@ -127,10 +144,6 @@
     justify-items: center;
   }
 
-  .photoField .hero {
-    inline-size: min(100%, 20rem);
-  }
-
   .photoActions {
     display: flex;
     flex-wrap: wrap;
@@ -138,9 +151,46 @@
     justify-content: center;
   }
 
-  @media (64rem <= width < 72rem) {
-    .fact {
-      padding-inline: var(--space-3);
-    }
+  /* ---------- Contactos de emergencia ---------- */
+  .contacts {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+  }
+
+  .contactsText {
+    color: var(--color-text-secondary);
+  }
+
+  .contact {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr));
+    gap: var(--space-4) var(--space-5);
+    align-items: start;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  .contact > legend {
+    padding: 0;
+    margin-block-end: var(--space-2);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .contactRemove {
+    place-self: end start;
+    min-block-size: var(--size-target-touch);
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
   }
 }

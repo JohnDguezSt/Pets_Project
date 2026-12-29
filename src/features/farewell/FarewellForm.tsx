@@ -80,16 +80,16 @@ export function FarewellForm({
         }
         message={<FormMessage state={state} />}
       >
-        <FormGroup key={`date${state.attempt}`} icon="calendar" title={t.when} tone="accent">
+        <FormGroup key={`date${state.attempt}`} icon="calendar" title={t.when}>
           <DateFields uid={uid} legend={t.howMuch} values={values} errors={errors} today={today} />
         </FormGroup>
-        <FormGroup key={`words${state.attempt}`} icon="stickyNote" title={t.words(pet.them)} tone="white">
+        <FormGroup key={`words${state.attempt}`} icon="stickyNote" title={t.words(pet.them)}>
           <div className={fullField}>
             <WordsField id={`${uid}words`} label={t.wordsLabel} defaultValue={values.words} error={errors?.words} />
           </div>
         </FormGroup>
         {editing ? null : (
-          <FormGroup icon="heart" title={t.nextTitle} tone="tint">
+          <FormGroup icon="heart" title={t.nextTitle}>
             <Points items={t.next} icons={["bell", "house", "archive", "undo"]} />
           </FormGroup>
         )}

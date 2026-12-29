@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { omitir, registrarMascota, seguir, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { abrirTarjeta, omitir, registrarMascota, seguir, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Raza, señas particulares y microchip contra Supabase LOCAL. Crean cuentas con
@@ -25,12 +25,16 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   await campo(page, "Nombre").fill("Luna");
 
   // La pregunta depende de la especie.
-  await expect(campo(page, /^Raza/)).toBeDisabled();
   await page.getByRole("radio", { name: "Otro animal" }).check();
+  await seguir(page, 2);
   await expect(campo(page, /^(Raza|Variedad)/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Paso anterior" }).click();
   await page.getByRole("radio", { name: "Ave", exact: true }).check();
+  await seguir(page, 2);
   await campo(page, /^Variedad/).fill("Amarillo");
+  await page.getByRole("button", { name: "Paso anterior" }).click();
   await page.getByRole("radio", { name: "Perro", exact: true }).check();
+  await seguir(page, 2);
   await expect(raza(page)).toHaveValue("");
 
   // Todas las razas del catálogo se encuentran escribiendo una parte de su nombre.
@@ -42,12 +46,11 @@ test("alta con raza, señas y microchip: se ven en el perfil y se copian", async
   await raza(page).press("ArrowDown");
   await raza(page).press("Enter");
   await expect(raza(page)).toHaveValue("Labrador retriever");
-  await expect(page.getByText("Paso 1 de 5").filter({ visible: true })).toBeVisible();
+  await expect(page.getByText("Paso 2 de 5").filter({ visible: true })).toBeVisible();
   await sinViolaciones(page);
 
-  await seguir(page, 2);
-  await omitir(page, 3);
-  await seguir(page, 4);
+  await seguir(page, 3);
+  await omitir(page, 4);
   await expect(page.locator("p").filter({ hasText: "Paso 4 de 5", visible: true })).toBeFocused();
   await campo(page, /^Señas particulares/).fill("Mancha blanca\nOreja doblada");
   await expect(page.getByText("27/300").filter({ visible: true })).toBeVisible();
@@ -99,7 +102,7 @@ test("omitir el paso guarda sin señas ni microchip; después se agregan desde e
   await page.getByRole("radio", { name: "Gato", exact: true }).check();
   await seguir(page, 2);
   await omitir(page, 3);
-  await seguir(page, 4);
+  await omitir(page, 4);
   await microchip(page).fill("123");
   await omitir(page, 5);
   await page.getByRole("button", { name: "Por ahora no" }).click();
@@ -120,6 +123,7 @@ test("omitir el paso guarda sin señas ni microchip; después se agregan desde e
   // Vaciar los datos los quita.
   await page.goto(`/mis-mascotas/${id}/editar`);
   await expect(raza(page)).toHaveValue("Mezcla de casa");
+  await abrirTarjeta(page, "Señas");
   await raza(page).fill("");
   await microchip(page).fill("");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
@@ -142,6 +146,7 @@ test("microchip repetido: avisa entre mis mascotas y deja guardar; de otra cuent
 
   const otra = await registrarMascota(a, { nombre: "Nina", especie: "Perro" });
   await a.goto(`/mis-mascotas/${otra}/editar`);
+  await abrirTarjeta(a, "Señas");
   await conChip(a);
   await a.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(a.getByText(/Max ya tiene este número/)).toBeVisible();

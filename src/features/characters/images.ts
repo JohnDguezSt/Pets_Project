@@ -6,16 +6,16 @@
  */
 export const characterImages: Readonly<Record<string, readonly [number, number, number, number, number]>> = {
   "perro-paradas-miel": [0.127, 0.883, 0.056, 0.952, 0.977],
-  "perro-paradas-negro": [0.127, 0.883, 0.056, 0.952, 0.995],
-  "perro-paradas-fuego": [0.127, 0.883, 0.056, 0.952, 0.984],
-  "perro-paradas-chocolate": [0.127, 0.881, 0.056, 0.952, 0.983],
+  "perro-paradas-negro": [0.123, 0.883, 0.056, 0.953, 0.988],
+  "perro-paradas-fuego": [0.128, 0.883, 0.056, 0.952, 0.998],
+  "perro-paradas-chocolate": [0.105, 0.895, 0.056, 0.952, 1.012],
   "perro-paradas-blanco": [0.127, 0.881, 0.056, 0.952, 0.981],
   "perro-paradas-gris": [0.103, 0.881, 0.056, 0.952, 1.0],
   "perro-paradas-manchado": [0.127, 0.881, 0.056, 0.952, 0.991],
   "perro-caidas-miel": [0.016, 0.988, 0.056, 0.952, 0.883],
-  "perro-caidas-negro": [0.017, 0.986, 0.056, 0.952, 0.883],
+  "perro-caidas-negro": [0.017, 0.988, 0.056, 0.953, 0.883],
   "perro-caidas-fuego": [0.017, 0.988, 0.056, 0.952, 0.883],
-  "perro-caidas-chocolate": [0.016, 0.988, 0.056, 0.952, 0.883],
+  "perro-caidas-chocolate": [0.03, 0.969, 0.056, 0.952, 0.888],
   "perro-caidas-blanco": [0.016, 0.988, 0.056, 0.952, 0.883],
   "perro-caidas-gris": [0.016, 0.988, 0.056, 0.952, 0.883],
   "perro-caidas-manchado": [0.016, 0.988, 0.056, 0.952, 0.883],
@@ -41,6 +41,8 @@ export const characterImages: Readonly<Record<string, readonly [number, number, 
   "perro-chato-leonado": [0.056, 0.944, 0.055, 0.953, 0.872],
   "perro-chato-negro": [0.067, 0.933, 0.05, 0.955, 0.87],
   "perro-chato-manchado": [0.055, 0.945, 0.055, 0.953, 0.877],
+  "perro-caidas-negroblanco": [0.017, 0.988, 0.056, 0.953, 0.883],
+  "perro-paradas-negroblanco": [0.128, 0.883, 0.056, 0.953, 1.003],
 };
 
 /** Lo que va debajo del corte (las patas que cuelgan), en partes del ancho. */

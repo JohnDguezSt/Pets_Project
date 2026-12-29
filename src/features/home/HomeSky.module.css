@@ -388,4 +388,29 @@
       --start: 0.72;
     }
   }
+
+  /* ---------- En los formularios: la luz va arriba, entre el título y el personaje ---------- */
+  .sky[data-place="form"] {
+    --hello-end: 62%;
+    --hello-top: 1rem;
+    --hello-bottom: 9.5rem;
+  }
+
+  .sky[data-place="form"] .light {
+    --light-x: 48%;
+    --light-y: 27%;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="form"] {
+      --hello-end: 78%;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="form"] .light {
+      --light-x: 75%;
+      --light-y: 6%;
+    }
+  }
 }

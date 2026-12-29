@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { createAnimal } from "@/features/animals/actions";
 import { AnimalForm } from "@/features/animals/AnimalForm";
+import { HomeSky } from "@/features/home/HomeSky";
+import { SkyClock } from "@/features/home/SkyClock";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { getMyTimeZone, getSpeciesCatalog } from "@/server/animals";
@@ -20,7 +22,16 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
  */
 export default function NewAnimalPage() {
   return (
-    <AppShell current="pets" form>
+    <AppShell
+      current="pets"
+      form
+      backdrop={
+        <>
+          <HomeSky place="form" />
+          <SkyClock />
+        </>
+      }
+    >
       <Suspense fallback={<PageFormLoading />}>
         <Form />
       </Suspense>

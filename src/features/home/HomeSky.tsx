@@ -56,9 +56,9 @@ const stars = [
  * El cielo y la colina de Inicio (28 dic 2026): el color de la onda llega hasta
  * arriba, con el tono y la escena de la hora (sol que sale, sol bajo con aves, luna
  * con estrellas) y nubes que cruzan muy despacio de orilla a orilla. `at` fija la hora en el catálogo.
- * En el perfil (`place`) solo sale en tableta y computadora.
+ * En el perfil (`place`) solo sale en tableta y computadora; en los formularios la luz va detrás del personaje.
  */
-export function HomeSky({ at, place }: { at?: Sky; place?: "profile" }) {
+export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "form" }) {
   const id = useId();
   return (
     <div className={styles.sky} data-sky={at} data-place={place} aria-hidden="true">

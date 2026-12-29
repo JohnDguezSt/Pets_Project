@@ -326,7 +326,7 @@ export function CareBoard({
               <div>
                 <h2>{t.noAge.title}</h2>
                 <p>
-                  {t.noAge.text} <Link href={`/mis-mascotas/${animal.id}/editar`}>{t.noAge.action}</Link>
+                  {t.noAge.text} <Link href={`/mis-mascotas/${animal.id}/editar?dato=birth`}>{t.noAge.action}</Link>
                 </p>
               </div>
             </div>
