@@ -1,0 +1,37 @@
+@layer components {
+  /* Next conserva ocultas (`display`) las pantallas ya visitadas: en los `:has` no cuentan. */
+  .frame {
+    position: relative;
+    min-block-size: 100dvh;
+    overflow-x: clip;
+    isolation: isolate;
+  }
+
+  /* Con menú al lado (AppShell), solo en computadora */
+  @media (width >= 64rem) {
+    .frame:has(> [data-menu-column]:not([style*="display"])) {
+      display: grid;
+      grid-template-columns: 15rem minmax(0, 1fr);
+      padding-inline: max(0rem, calc((100% - var(--size-page)) / 2));
+    }
+  }
+
+  /* Sobre la colina lo que se distingue es el blanco; en las demás pantallas, el tono. */
+  .frame:has(> :not([style*="display"]) [data-sky-top]) {
+    --next-surface: var(--gradient-surface);
+    --next-icon: var(--color-hill-soft);
+    --logo-ring: var(--color-sky-text);
+  }
+
+  /* Su plato trae su propio sol, en el arco del día; en computadora la colina baja hasta él. */
+  .frame:has(> :not([style*="display"]) [data-view="daily"] [data-plate]) {
+    --page-light: hidden;
+    --page-wave: 37rem;
+    --page-air: 28rem;
+  }
+
+  /* Al volver con el navegador (BackMotion), el cielo que llega también aparece. */
+  .frame[data-back] > :not(main, nav, [data-menu-column], [inert]) {
+    animation: var(--animation-fade-in) var(--motion-screen-in) var(--easing-standard) backwards;
+  }
+}

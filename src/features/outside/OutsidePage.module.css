@@ -41,18 +41,6 @@
     animation: var(--animation-rise-in) var(--motion-turn-in) var(--easing-standard) var(--motion-screen-out) backwards;
   }
 
-  .ghost {
-    position: absolute;
-    inset: 0 0 auto;
-    pointer-events: none;
-    animation: var(--animation-fade-out) var(--motion-screen-out) var(--easing-exit) forwards;
-  }
-
-  /* La copia ya estaba puesta: sus piezas no vuelven a entrar. */
-  .ghost * {
-    animation: none;
-  }
-
   /* ---------- Sobre el cielo ---------- */
   .head {
     --focus-ring-color: var(--color-sky-text);

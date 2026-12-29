@@ -18,7 +18,7 @@
     background-image: var(--gradient-surface);
     text-align: center;
     text-wrap: balance;
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .title {

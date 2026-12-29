@@ -65,7 +65,7 @@
     justify-self: end;
     margin-inline-end: var(--space-6);
     pointer-events: none;
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   /* Entre el cielo y su personaje basta la colina: sin el medio círculo de detrás. */
@@ -210,7 +210,7 @@
 
     .profile:has([data-view="daily"] [data-plate]) .next {
       order: 1;
-      animation: motion-fade-in var(--motion-card-in) var(--easing-standard) backwards;
+      animation: var(--animation-fade-in) var(--motion-card-in) var(--easing-standard) backwards;
     }
 
     .profile:has([data-view="daily"] [data-plate]) .side > :last-child {

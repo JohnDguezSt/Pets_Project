@@ -7,7 +7,6 @@ import type { CastMember } from "@/features/characters/cast";
 import { HomeSky } from "@/features/home/HomeSky";
 import { SkyClock } from "@/features/home/SkyClock";
 import { getMessages } from "@/i18n";
-import { BackMotion } from "./BackMotion";
 import styles from "./OutsidePage.module.css";
 
 type Kind = "welcome" | "notice" | "entry";
@@ -44,7 +43,6 @@ export function OutsideFrame({ children }: { children: ReactNode }) {
     <div className={styles.outside}>
       <HomeSky place="outside" />
       <SkyClock />
-      <BackMotion />
       {children}
     </div>
   );

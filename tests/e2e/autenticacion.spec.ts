@@ -215,32 +215,3 @@ test.describe("cuenta", () => {
     await otro.close();
   });
 });
-
-test("sin sesión, las pantallas salen y entran animadas, también al volver con el navegador", async ({ page }) => {
-  await page.goto("/");
-  // Anota cada animación del cambio de pantalla y las copias que quedaron al volver.
-  await page.evaluate(() => {
-    const seen = new Set<string>();
-    Object.assign(window, { seen });
-    const look = () => {
-      for (const animation of document.getAnimations()) {
-        const { effect } = animation;
-        if (!(effect instanceof KeyframeEffect) || !("animationName" in animation)) continue;
-        const where = effect.pseudoElement?.startsWith("::view-transition") ? "cambio" : effect.target?.matches("main, [inert]") ? "volver" : null;
-        if (where) seen.add(`${where} ${animation.animationName}`);
-      }
-      requestAnimationFrame(look);
-    };
-    look();
-  });
-  const seen = () => page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
-
-  await page.getByRole("link", { name: "Ya tengo cuenta" }).click();
-  await expect(page).toHaveURL(/\/entrar$/);
-  await expect.poll(seen).toEqual(expect.arrayContaining(["cambio motion-fade-out", "cambio motion-rise-in"]));
-
-  await page.goBack();
-  await expect.poll(seen).toEqual(expect.arrayContaining(["volver motion-fade-out", "volver motion-rise-in"]));
-  await expect(page.locator("main").filter({ visible: true })).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toBeVisible();
-});

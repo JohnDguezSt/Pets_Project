@@ -8,10 +8,9 @@
   .sceneBowl {
     position: absolute;
     inset-block-end: -0.25rem;
-    inset-inline-start: 50%;
+    inset-inline-start: calc(50% - 7.75rem / 2); /* sin `translate`: lo usa su entrada */
     inline-size: 7.75rem;
-    translate: -50%;
-    animation: motion-rise-in var(--motion-indicator) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-indicator) var(--easing-standard) backwards;
   }
 
   .sceneBowl > svg {
@@ -201,8 +200,15 @@
     gap: var(--space-4);
   }
 
+  /* Entran con `enter` y se van con un fundido. */
+  .note[hidden],
+  .changed[hidden],
   .fields[hidden] {
     display: none;
+    opacity: 0;
+    transition:
+      opacity var(--motion-card-out) var(--easing-exit),
+      display var(--motion-card-out) allow-discrete;
   }
 
   .hint {

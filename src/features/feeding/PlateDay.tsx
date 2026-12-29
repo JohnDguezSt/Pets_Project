@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, startTransition, useOptimistic, useSyncExternalStore } from "react";
+import { type CSSProperties, startTransition, useOptimistic, useSyncExternalStore, ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { angleOf, mealAngles } from "@/domain/feeding/feeding";
@@ -109,62 +109,66 @@ export function PlateDay({ pet, plan, marks, avoid, now }: { pet: DiaryPet; plan
                 </>
               );
               return (
-                <li key={meal} className={styles.place} style={at(angles[index]!)}>
-                  {plate ? (
-                    <button type="button" className={styles.meal} aria-label={t.mealAt(formatTime(meal))} aria-pressed={done} onClick={() => toggle(meal)}>
-                      {content}
-                    </button>
-                  ) : (
-                    <span className={styles.meal}>
-                      {content}
-                      {done ? <span className="visuallyHidden">, {t.given}</span> : null}
-                    </span>
-                  )}
-                </li>
+                <ViewTransition key={meal} enter="rowIn" exit="rowOut" default="none">
+                  <li className={styles.place} style={at(angles[index]!)}>
+                    {plate ? (
+                      <button type="button" className={styles.meal} aria-label={t.mealAt(formatTime(meal))} aria-pressed={done} onClick={() => toggle(meal)}>
+                        {content}
+                      </button>
+                    ) : (
+                      <span className={styles.meal}>
+                        {content}
+                        {done ? <span className="visuallyHidden">, {t.given}</span> : null}
+                      </span>
+                    )}
+                  </li>
+                </ViewTransition>
               );
             })}
           </ul>
         ) : null}
       </div>
 
-      {plan ? (
-        <div className={styles.card}>
-          <div className={styles.head}>
-            <div className={styles.what}>
-              <h2 className={styles.food}>{plan.food}</h2>
-              {plan.portion ? <p className={styles.soft}>{plan.portion}</p> : null}
+      <ViewTransition key={plan ? "plan" : "ask"} enter="rowIn" exit="rowOut" default="none">
+        {plan ? (
+          <div className={styles.card}>
+            <div className={styles.head}>
+              <div className={styles.what}>
+                <h2 className={styles.food}>{plan.food}</h2>
+                {plan.portion ? <p className={styles.soft}>{plan.portion}</p> : null}
+              </div>
+              {plate ? (
+                <button type="button" className={styles.edit} aria-label={t.edit} aria-haspopup="dialog" onClick={plate.open}>
+                  <Icon name="pencil" />
+                </button>
+              ) : null}
             </div>
-            {plate ? (
-              <button type="button" className={styles.edit} aria-label={t.edit} aria-haspopup="dialog" onClick={plate.open}>
-                <Icon name="pencil" />
-              </button>
+            {avoid.length > 0 ? (
+              <div className={styles.avoid}>
+                <span className={styles.soft}>{t.avoid}</span>
+                <ul role="list" aria-label={t.avoid}>
+                  {avoid.map((item) => (
+                    <li key={item}>
+                      <Icon name="ban" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
+            <HarmfulFoods pet={pet} />
           </div>
-          {avoid.length > 0 ? (
-            <div className={styles.avoid}>
-              <span className={styles.soft}>{t.avoid}</span>
-              <ul role="list" aria-label={t.avoid}>
-                {avoid.map((item) => (
-                  <li key={item}>
-                    <Icon name="ban" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          <HarmfulFoods pet={pet} />
-        </div>
-      ) : (
-        <div className={styles.card} data-empty="">
-          <h2 className={styles.ask}>{t.ask(pet.name)}</h2>
-          <p>{t.askText}</p>
-          <Button block aria-haspopup="dialog" onClick={plate?.open}>
-            {t.start}
-          </Button>
-          <HarmfulFoods pet={pet} />
-        </div>
-      )}
+        ) : (
+          <div className={styles.card} data-empty="">
+            <h2 className={styles.ask}>{t.ask(pet.name)}</h2>
+            <p>{t.askText}</p>
+            <Button block aria-haspopup="dialog" onClick={plate?.open}>
+              {t.start}
+            </Button>
+            <HarmfulFoods pet={pet} />
+          </div>
+        )}
+      </ViewTransition>
     </section>
   );
 }
