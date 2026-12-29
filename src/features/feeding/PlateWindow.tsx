@@ -18,14 +18,17 @@ import {
   REASON_MAX,
   timesOf,
 } from "@/domain/feeding/feeding";
+import { harmfulFor, harmfulIn, RAW_SOURCE, SWITCH_SOURCE } from "@/domain/feeding/harmful";
 import { type DiaryPet, DiaryScene } from "@/features/diary/DiaryScene";
 import { Sheet } from "@/features/documents/Sheet";
-import { formatTime } from "@/features/treatments/format";
+import { formatTime, joinList } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import type { FeedingPlan } from "@/server/feeding";
 import { removePlate, restorePlate, savePlate } from "./actions";
 import { Bowl } from "./Bowl";
-import { foodExample, foodKind } from "./labels";
+import { FoodArt } from "./FoodArt";
+import { foodExample, foodHint, foodKind, foodKinds } from "./labels";
+import { Sources } from "./Sources";
 import styles from "./Plate.module.css";
 
 const t = getMessages().feeding;
@@ -157,8 +160,9 @@ function PlateSheet({
   onSaved: () => void;
   onRemoved: (id: string) => void;
 }) {
-  const kinds = kindsFor(pet.careGroup);
-  const [kind, setKind] = useState<FoodKind>(plan?.kind ?? kinds[0]!);
+  // Lo que ya llevaba se sigue ofreciendo, aunque hoy no sea de los suyos.
+  const offered = [...new Set([...kindsFor(pet.careGroup), ...(plan?.kinds ?? [])])];
+  const [kinds, setKinds] = useState<readonly FoodKind[]>(plan?.kinds ?? offered.slice(0, 1));
   const [food, setFood] = useState(plan?.food ?? "");
   const [times, setTimes] = useState<Partial<Record<Meal, string>>>(() =>
     plan ? Object.fromEntries(plan.times.map((time) => [mealOf(time), time])) : { morning: MEAL_HOURS.morning.usual, night: MEAL_HOURS.night.usual },
@@ -175,9 +179,17 @@ function PlateSheet({
   const [saving, startSaving] = useTransition();
   const [removing, startRemoving] = useTransition();
 
+  /** Uno o varios, en el orden en que se eligen; el último que queda no se quita. */
+  const toggle = (kind: FoodKind) =>
+    setKinds((list) => (!list.includes(kind) ? [...list, kind] : list.length > 1 ? list.filter((one) => one !== kind) : list));
+
   // Sin nombre, basta con el tipo.
-  const name = food.trim() || foodKind(kind, pet.careGroup);
-  const other = plan !== null && (plan.kind !== kind || plan.food !== name);
+  const name = food.trim() || foodKinds(kinds, pet.careGroup);
+  const sameKinds = plan?.kinds.length === kinds.length && plan.kinds.every((kind) => kinds.includes(kind));
+  const other = plan !== null && (!sameKinds || plan.food !== name);
+
+  const harmful = harmfulIn(food, pet.careGroup);
+  const raw = !kinds.includes("raw") ? null : kinds.includes("kibble") ? { ...t.notes.mix, sources: [SWITCH_SOURCE, RAW_SOURCE] } : { ...t.notes.raw, sources: [RAW_SOURCE] };
 
   const withItem = () => {
     const next = item.trim();
@@ -193,7 +205,7 @@ function PlateSheet({
     startSaving(async () => {
       const problem = await savePlate({
         animalId: pet.id,
-        kind,
+        kinds: [...kinds],
         food: name,
         portion,
         times: MEALS.flatMap((meal) => times[meal] ?? []),
@@ -212,8 +224,8 @@ function PlateSheet({
       title={t.title(pet.name)}
       scene={
         <DiaryScene pet={pet} shape="side" className={styles.sceneFill}>
-          <span key={kind} className={styles.sceneBowl}>
-            <Bowl kind={kind} careGroup={pet.careGroup} />
+          <span key={kinds.join()} className={styles.sceneBowl}>
+            <Bowl kinds={kinds} careGroup={pet.careGroup} />
           </span>
         </DiaryScene>
       }
@@ -221,13 +233,33 @@ function PlateSheet({
       onClose={onClose}
     >
       <div className={styles.form}>
-        <div role="group" aria-label={t.ask(pet.name)} className={styles.trio}>
-          {kinds.map((value) => (
-            <button key={value} type="button" className={styles.pick} aria-pressed={kind === value} onClick={() => setKind(value)}>
-              <Bowl kind={value} careGroup={pet.careGroup} className={styles.pickBowl} />
-              {foodKind(value, pet.careGroup)}
+        <p className={styles.hint}>{t.pickHint}</p>
+        <div role="group" aria-label={t.ask(pet.name)} className={styles.foods}>
+          {offered.map((kind) => (
+            <button key={kind} type="button" className={styles.foodPick} aria-pressed={kinds.includes(kind)} onClick={() => toggle(kind)}>
+              <span className={styles.tick}>
+                <Icon name="check" />
+              </span>
+              <Bowl kinds={[kind]} careGroup={pet.careGroup} className={styles.pickBowl} />
+              <span>
+                {foodKind(kind, pet.careGroup)}
+                {foodHint(kind, pet.careGroup) ? <small>{foodHint(kind, pet.careGroup)}</small> : null}
+              </span>
             </button>
           ))}
+        </div>
+        {/* Siempre presente: así se lee en voz alta lo que aparece. */}
+        <div role="status" className={styles.notes}>
+          {raw ? (
+            <p key={raw.title} className={`${styles.note} enter`}>
+              <Icon name="info" />
+              <span>
+                <b>{raw.title}</b>
+                {raw.text}
+                <Sources list={raw.sources} />
+              </span>
+            </p>
+          ) : null}
         </div>
         <FormField id="plato-alimento" label={t.foodLabel}>
           {(control) => (
@@ -235,12 +267,24 @@ function PlateSheet({
               {...control}
               maxLength={FOOD_MAX}
               autoComplete="off"
-              placeholder={foodExample(kind, pet.careGroup)}
+              placeholder={foodExample(kinds, pet.careGroup)}
               value={food}
               onChange={(event) => setFood(event.currentTarget.value)}
             />
           )}
         </FormField>
+        <div role="status" className={styles.notes}>
+          {harmful.length > 0 ? (
+            <p className={`${styles.note} enter`}>
+              <FoodArt item={harmful[0]!} className={styles.noteArt} />
+              <span>
+                <b>{t.notes.harmful(pet.name)}</b>
+                {joinList(harmful.map((item) => t.harmful.items[item].name))}
+                <Sources list={harmfulFor(pet.careGroup)?.sources ?? []} />
+              </span>
+            </p>
+          ) : null}
+        </div>
 
         {other ? (
           <div className={`${styles.changed} enter`}>

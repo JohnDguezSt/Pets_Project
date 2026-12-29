@@ -1,5 +1,5 @@
 /** Qué come: el tipo lo reconoce el dibujo del plato; el nombre lo escribe la persona. */
-export const FOOD_KINDS = ["kibble", "wet", "homemade", "other"] as const;
+export const FOOD_KINDS = ["kibble", "wet", "homemade", "raw", "other"] as const;
 export type FoodKind = (typeof FOOD_KINDS)[number];
 
 export const FOOD_MAX = 120;
@@ -8,9 +8,9 @@ export const AVOID_MAX = 60;
 export const AVOID_ITEMS = 20;
 export const REASON_MAX = 200;
 
-/** Los tres que se ofrecen: a un conejo o a un ave no se le pregunta por latas. */
+/** Los que se ofrecen: a un conejo o a un ave no se le pregunta por latas. */
 export const kindsFor = (careGroup: string): readonly FoodKind[] =>
-  careGroup === "perros" || careGroup === "gatos" ? ["kibble", "wet", "homemade"] : ["kibble", "homemade", "other"];
+  careGroup === "perros" || careGroup === "gatos" ? ["kibble", "wet", "homemade", "raw"] : ["kibble", "homemade", "other"];
 
 /** Las comidas del día, cada una con sus horas: así quedan siempre en orden y ninguna se repite. */
 export const MEALS = ["morning", "afternoon", "night"] as const;

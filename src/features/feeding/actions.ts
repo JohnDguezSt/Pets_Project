@@ -14,7 +14,7 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 const input = z.object({
   animalId: z.uuid(),
-  kind: z.enum(FOOD_KINDS),
+  kinds: z.array(z.enum(FOOD_KINDS)).min(1).max(FOOD_KINDS.length),
   food: z.string().trim().min(1).max(FOOD_MAX),
   portion: z.string().trim().max(PORTION_MAX),
   times: z.array(time).max(8),

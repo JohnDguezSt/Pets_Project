@@ -13,6 +13,7 @@ import { getMessages } from "@/i18n";
 import type { FeedingPlan, MealMark } from "@/server/feeding";
 import { markMeal } from "./actions";
 import { Bowl } from "./Bowl";
+import { HarmfulFoods } from "./HarmfulFoods";
 import { usePlate } from "./PlateWindow";
 import styles from "./PlateDay.module.css";
 
@@ -91,7 +92,7 @@ export function PlateDay({ pet, plan, marks, avoid, now }: { pet: DiaryPet; plan
         <div className={styles.pet} data-face={pet.character ? undefined : ""} aria-hidden="true">
           {pet.character ? <CharacterImage character={pet.character} /> : <Face look={pet.face} mood="usual" />}
         </div>
-        <Bowl kind={plan?.kind ?? null} careGroup={pet.careGroup} className={styles.bowl} />
+        <Bowl kinds={plan?.kinds ?? []} careGroup={pet.careGroup} className={styles.bowl} />
         {plan && times.length > 0 ? (
           <ul role="list" aria-label={t.meals} className={styles.meals}>
             {times.map((meal, index) => {
@@ -99,7 +100,7 @@ export function PlateDay({ pet, plan, marks, avoid, now }: { pet: DiaryPet; plan
               const content = (
                 <>
                   <span className={styles.round}>
-                    <Bowl kind={plan.kind} careGroup={pet.careGroup} />
+                    <Bowl kinds={plan.kinds} careGroup={pet.careGroup} />
                     <span className={styles.tick} data-done={done || undefined}>
                       <Icon name="check" />
                     </span>
@@ -152,6 +153,7 @@ export function PlateDay({ pet, plan, marks, avoid, now }: { pet: DiaryPet; plan
               </ul>
             </div>
           ) : null}
+          <HarmfulFoods pet={pet} />
         </div>
       ) : (
         <div className={styles.card} data-empty="">
@@ -160,6 +162,7 @@ export function PlateDay({ pet, plan, marks, avoid, now }: { pet: DiaryPet; plan
           <Button block aria-haspopup="dialog" onClick={plate?.open}>
             {t.start}
           </Button>
+          <HarmfulFoods pet={pet} />
         </div>
       )}
     </section>

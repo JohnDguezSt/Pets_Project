@@ -84,7 +84,11 @@ test("armar su plato, marcar, corregir, cambiar de alimento, quitar y deshacer",
 
   // Cambiar de alimento: el anterior queda en su historial y lo marcado hoy sigue marcado.
   await plato(page).getByRole("button", { name: "Cambiar su plato" }).click();
-  await ventana(page).getByRole("button", { name: "Húmedo" }).click();
+  // Se suma lo húmedo y se quita la croqueta; siempre queda al menos uno.
+  await ventana(page).getByRole("button", { name: /^Húmedo/ }).click();
+  await ventana(page).getByRole("button", { name: /^Croquetas/ }).click();
+  await ventana(page).getByRole("button", { name: /^Húmedo/ }).click();
+  await expect(ventana(page).getByRole("button", { name: /^Húmedo/ })).toHaveAttribute("aria-pressed", "true");
   await ventana(page).getByLabel("¿Cuál es?").fill("Lata de salmón");
   await ventana(page).getByLabel("¿Por qué? (opcional)").fill("Le caía pesado");
   await sinViolaciones(page);
@@ -135,6 +139,61 @@ test("armar su plato, marcar, corregir, cambiar de alimento, quitar y deshacer",
   await expect(page.getByRole("img", { name: /Vista previa/ })).toContainText("Lata de salmón");
 });
 
+test("BARF y varios alimentos en el mismo plato", async ({ page }, info) => {
+  await page.setViewportSize(TELEFONO);
+  await crearCuentaConfirmada(page, correoDePrueba("combinado"));
+  const id = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
+  const tipo = (nombre: string) => ventana(page).getByRole("group", { name: "¿Qué come Thor?" }).getByRole("button", { name: new RegExp(`^${nombre}`) });
+
+  // Croquetas con sobre, sin escribir nada.
+  await page.goto(`/mis-mascotas/${id}?vista=dia`);
+  await plato(page).getByRole("button", { name: "Armar su plato" }).click();
+  await tipo("Húmedo").click();
+  await sinViolaciones(page);
+  await page.screenshot({ path: info.outputPath("combinado.png") });
+  await ventana(page).getByRole("button", { name: "Listo" }).click();
+  await expect(plato(page).getByRole("heading", { name: "Croquetas con húmedo" })).toBeVisible();
+
+  // Se conserva al volver a abrir; ahora, solo BARF.
+  await plato(page).getByRole("button", { name: "Cambiar su plato" }).click();
+  await expect(tipo("Croquetas")).toHaveAttribute("aria-pressed", "true");
+  await expect(tipo("Húmedo")).toHaveAttribute("aria-pressed", "true");
+  await tipo("BARF").click();
+  await expect(ventana(page).getByText("Crudo con croquetas")).toBeVisible();
+  await expect(ventana(page).getByRole("link", { name: /^WSAVA/ })).toBeVisible();
+  await tipo("Croquetas").click();
+  await expect(ventana(page).getByText("Crudo con croquetas")).toBeHidden();
+  await expect(ventana(page).getByText("lava su plato y tus manos")).toBeVisible();
+  await ventana(page).getByLabel("¿Cuál es?").fill("Pollo sin cebolla, con chocolate");
+  await expect(ventana(page).getByText("Ojo: le hace daño a Thor")).toBeVisible();
+  await expect(ventana(page).getByText("Cebolla y ajo")).toBeHidden();
+  await tipo("Húmedo").click();
+  await ventana(page).getByLabel("¿Cuál es?").fill("BARF de pollo");
+  await ventana(page).getByRole("button", { name: "Listo" }).click();
+  await expect(plato(page).getByRole("heading", { name: "BARF de pollo" })).toBeVisible();
+  await page.reload();
+  await plato(page).getByRole("button", { name: "Cambiar su plato" }).click();
+  await expect(tipo("BARF")).toHaveAttribute("aria-pressed", "true");
+  await expect(tipo("Croquetas")).toHaveAttribute("aria-pressed", "false");
+});
+
+test("Qué le hace daño depende de la especie", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("dano"));
+  const perro = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
+  await page.goto(`/mis-mascotas/${perro}?vista=dia`);
+  await plato(page).getByRole("button", { name: "Qué le hace daño" }).click();
+  const lista = page.getByRole("dialog", { name: "Qué le hace daño a Thor" });
+  await expect(lista.getByRole("region", { name: "Nunca" }).getByText("Uvas y pasas")).toBeVisible();
+  await expect(lista.getByText("Aguacate")).toHaveCount(0);
+  await expect(lista.getByRole("link", { name: /^Manual Veterinario Merck/ })).toBeVisible();
+  await sinViolaciones(page);
+
+  const conejo = await registrarMascota(page, { nombre: "Copo", especie: "Conejo" });
+  await page.goto(`/mis-mascotas/${conejo}?vista=dia`);
+  await plato(page).getByRole("button", { name: "Qué le hace daño" }).click();
+  await expect(page.getByRole("region", { name: "Nunca" }).getByText("Aguacate")).toBeVisible();
+});
+
 test("Registrar abre su plato donde se esté; nadie más lo ve", async ({ page, browser }, info) => {
   await crearCuentaConfirmada(page, correoDePrueba("comida-registrar"));
   const id = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
@@ -149,7 +208,7 @@ test("Registrar abre su plato donde se esté; nadie más lo ve", async ({ page, 
   await registrar.getByRole("link", { name: "Comida" }).click();
   await expect(ventana(page)).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?vista=dia$`));
-  await ventana(page).getByRole("button", { name: "Casera" }).click();
+  await ventana(page).getByRole("button", { name: /^Casera/ }).click();
   await ventana(page).getByLabel("¿Cuál es?").fill("Pollo con arroz");
   await ventana(page).getByRole("button", { name: "Listo" }).click();
   await expect(plato(page).getByRole("heading", { name: "Pollo con arroz" })).toBeVisible();

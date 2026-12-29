@@ -6,7 +6,8 @@ import { createSupabaseServerClient } from "./supabase";
 
 export type FeedingPlan = {
   id: string;
-  kind: FoodKind;
+  /** Uno o varios en el mismo plato: croquetas con sobre. */
+  kinds: FoodKind[];
   food: string;
   portion: string | null;
   /** «HH:MM», en el orden del día. */
@@ -27,7 +28,7 @@ export const listFeeding = cache(async (animalId: string): Promise<FeedingPlan[]
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("feeding_plans")
-    .select("id, kind, food, portion, times, by_vet, avoid, remind, started_on, ended_on, change_reason")
+    .select("id, kind, mixed_with, food, portion, times, by_vet, avoid, remind, started_on, ended_on, change_reason")
     .eq("animal_id", animalId)
     .eq("status", "active")
     .order("ended_on", { ascending: false, nullsFirst: true })
@@ -35,7 +36,7 @@ export const listFeeding = cache(async (animalId: string): Promise<FeedingPlan[]
   if (error) throw new Error(`No se pudo leer lo que come: ${error.code}`);
   return data.map((row) => ({
     id: row.id,
-    kind: row.kind,
+    kinds: [row.kind, ...row.mixed_with],
     food: row.food,
     portion: row.portion,
     times: row.times.map((time) => time.slice(0, 5)).sort(byMeal),
@@ -64,7 +65,7 @@ export async function listMealMarks(animalId: string, day: string): Promise<Meal
   return data.map((row) => ({ planId: row.plan_id, time: row.at_time.slice(0, 5) }));
 }
 
-export type PlateInput = Pick<FeedingPlan, "kind" | "food" | "portion" | "times" | "byVet" | "avoid" | "remind"> & {
+export type PlateInput = Pick<FeedingPlan, "kinds" | "food" | "portion" | "times" | "byVet" | "avoid" | "remind"> & {
   /** Sin él, al corregir se queda como estaba. */
   startedOn?: string | null;
   reason?: string | null;
@@ -76,7 +77,8 @@ export async function savePlateRow(animalId: string, input: PlateInput, { change
   const { error } = await supabase.rpc(change ? "change_feeding" : "save_feeding", {
     p_animal_id: animalId,
     p_input: {
-      kind: input.kind,
+      kind: input.kinds[0],
+      mixed_with: input.kinds.slice(1),
       food: input.food,
       portion: input.portion,
       times: input.times,
@@ -95,13 +97,13 @@ export async function restorePlateRow(animalId: string, id: string): Promise<boo
   const supabase = await createSupabaseServerClient();
   const { data: row } = await supabase
     .from("feeding_plans")
-    .select("kind, food, portion, times, by_vet, avoid, remind, started_on, change_reason")
+    .select("kind, mixed_with, food, portion, times, by_vet, avoid, remind, started_on, change_reason")
     .eq("animal_id", animalId)
     .eq("id", id)
     .maybeSingle();
   if (!row) return false;
-  const { by_vet: byVet, started_on: startedOn, change_reason: reason, ...plate } = row;
-  return savePlateRow(animalId, { ...plate, byVet, startedOn, reason }, { change: false });
+  const { kind, mixed_with: mixed, by_vet: byVet, started_on: startedOn, change_reason: reason, ...plate } = row;
+  return savePlateRow(animalId, { ...plate, kinds: [kind, ...mixed], byVet, startedOn, reason }, { change: false });
 }
 
 /** Quita un alimento, el actual o uno anterior: deja de verse, pero no se borra. */

@@ -126,7 +126,7 @@ export async function readMyData() {
     all("lo que comen", (from, to) =>
       db
         .from("feeding_plans")
-        .select("animal_id, kind, food, portion, times, by_vet, avoid, started_on, ended_on, change_reason, status")
+        .select("animal_id, kind, mixed_with, food, portion, times, by_vet, avoid, started_on, ended_on, change_reason, status")
         .order("created_at", { ascending: false })
         .order("id")
         .range(from, to),

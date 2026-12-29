@@ -8,7 +8,7 @@ import { slug } from "@/features/documents/document-files";
 import { defaultTitle } from "@/features/documents/views";
 import { formatDose, formatSchedule, lastCivilDay, localParts } from "@/features/treatments/format";
 import { isSign } from "@/domain/diary/diary";
-import { foodKind } from "@/features/feeding/labels";
+import { foodKinds } from "@/features/feeding/labels";
 import { moodLabel } from "@/features/diary/mood";
 import { getMessages } from "@/i18n";
 import type { MyData } from "@/server/copy";
@@ -288,7 +288,7 @@ export function copyData(
         "feeding",
         data.feeding.map((plan) => [
           nameOf(plan.animal_id),
-          foodKind(plan.kind, data.animals.find((animal) => animal.id === plan.animal_id)?.taxon.care_group ?? ""),
+          foodKinds([plan.kind, ...plan.mixed_with], data.animals.find((animal) => animal.id === plan.animal_id)?.taxon.care_group ?? ""),
           plan.food,
           plan.portion,
           plan.times.map((time) => time.slice(0, 5)).join(", ") || null,

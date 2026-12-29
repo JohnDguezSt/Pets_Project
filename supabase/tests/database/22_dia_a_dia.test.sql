@@ -106,6 +106,13 @@ select throws_ok($$ select public.mark_meals(array[pg_temp.id('comida')], curren
 select lives_ok($$ select public.mark_meals(array[pg_temp.id('comida')], current_date, '07:30', false) $$, 'Se deshace');
 select is_empty($$ select 1 from public.feeding_marks $$, 'y no queda marca');
 
+-- Plato combinado
+select lives_ok($$ select public.save_feeding(pg_temp.id('luna'), '{"kind": "raw", "mixed_with": ["wet", "kibble", "wet", "raw"], "food": "BARF con sobre", "portion": "2 tazas", "times": ["19:00", "07:30"], "remind": true}') $$, 'Un plato lleva varios alimentos');
+select results_eq($$ select kind::text, mixed_with::text[] from public.feeding_plans where id = pg_temp.id('comida') $$, $$ values ('raw', array['wet', 'kibble']) $$, 'en su orden y sin repetir');
+select throws_ok($$ select public.save_feeding(pg_temp.id('luna'), '{"kind": "raw", "mixed_with": ["sopa"], "food": "Algo"}') $$, '22P02', null, 'Solo los tipos que existen');
+select public.save_feeding(pg_temp.id('luna'), '{"kind": "kibble", "food": "Croquetas", "portion": "2 tazas", "times": ["19:00", "07:30"], "remind": true}');
+select results_eq($$ select mixed_with::text[] from public.feeding_plans where id = pg_temp.id('comida') $$, $$ values (array[]::text[]) $$, 'y vuelve a ser uno solo');
+
 select throws_ok($$ select public.change_feeding(pg_temp.id('luna'), '{"kind": "wet", "food": "Lata"}') $$, '22023', null, 'Cambiar pide desde cuándo');
 select throws_ok($$ select public.change_feeding(pg_temp.id('sol'), jsonb_build_object('kind', 'wet', 'food', 'Lata', 'started_on', current_date)) $$, '55000', null, 'No hay qué cambiar si no hay nada');
 select throws_ok($$ select public.change_feeding(pg_temp.id('rocco'), jsonb_build_object('kind', 'wet', 'food', 'Lata', 'started_on', current_date)) $$, '42501', null, 'Ni en un animal ajeno');
