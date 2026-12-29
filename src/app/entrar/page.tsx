@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Alert } from "@/design-system/patterns";
 import { Stack } from "@/design-system/layout";
 import { safeNextPath } from "@/domain/auth/safe-next-path";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { AuthPage } from "@/features/auth/AuthPage";
 import { SignInForm } from "@/features/auth/SignInForm";
 import { getMessages } from "@/i18n";
@@ -28,9 +28,6 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
       }
     >
       <Stack gap="md">
-        <Suspense fallback={null}>
-          <PasswordUpdatedNotice searchParams={searchParams} />
-        </Suspense>
         <SignInForm
           extra={
             <Suspense fallback={null}>
@@ -42,6 +39,9 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
       <Link href="/recuperar" className={styles.link}>
         {t.forgot}
       </Link>
+      <Suspense fallback={null}>
+        <PasswordUpdatedNotice searchParams={searchParams} />
+      </Suspense>
     </AuthPage>
   );
 }
@@ -50,12 +50,7 @@ type Params = Pick<PageProps<"/entrar">, "searchParams">;
 
 async function PasswordUpdatedNotice({ searchParams }: Params) {
   const params = await searchParams;
-  if (params.aviso !== "contrasena-actualizada") return null;
-  return (
-    <Alert tone="success" announce="polite">
-      {t.passwordUpdated}
-    </Alert>
-  );
+  return <ArrivalToast message={params.aviso === "contrasena-actualizada" ? t.passwordUpdated : null} value={params.aviso} />;
 }
 
 /** Ruta a la que volver después de entrar; solo rutas internas. */

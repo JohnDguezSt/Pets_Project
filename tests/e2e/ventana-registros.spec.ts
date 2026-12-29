@@ -51,15 +51,15 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
   await expect(nombre).toHaveValue("Rabia");
   await ventana(page).getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(ventana(page)).toBeHidden();
-  await expect(page.getByRole("status").filter({ hasText: "Vacuna guardada." })).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}\\?aviso=vacuna$`));
+  await expect(page.locator("[data-toast]").filter({ hasText: "Vacuna guardada." })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}$`));
   await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText("Rabia");
 
   // Las invitaciones del Resumen abren la misma ventana.
   await page.getByRole("link", { name: /Su peso.*Agregar/ }).click();
   await ventana(page).getByRole("textbox", { name: "Peso", exact: true }).fill("12.1");
   await ventana(page).getByRole("button", { name: "Guardar peso" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Peso guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Peso guardado." })).toBeVisible();
   await expect(ventana(page)).toBeHidden();
 
   // Después de guardar empieza vacía, y recuerda el peso anterior.
@@ -111,7 +111,7 @@ test("documento: se sueltan o eligen las hojas y queda en su pestaña", async ({
   await ventana(page).getByRole("button", { name: "Guardar documento" }).click();
   await expect(ventana(page)).toBeHidden();
   await expect(page).toHaveURL(new RegExp(`${id}\\?vista=documentos&documento=`));
-  await expect(page.getByRole("status").filter({ hasText: "Documento guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
   await expect(page.getByRole("button", { name: /Receta de Nala/ })).toBeVisible();
 });
 

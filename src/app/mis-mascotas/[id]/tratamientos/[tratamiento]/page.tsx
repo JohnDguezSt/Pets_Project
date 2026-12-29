@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Alert, Block, Facts } from "@/design-system/patterns";
+import { Block, Facts } from "@/design-system/patterns";
 import { daysBetween, todayIn, toIsoDate } from "@/domain/animals/age";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { toDoseView } from "@/features/agenda/model";
 import { BigNumber, DetailLoading, DetailPage, detailKicker, detailPair, detailText, detailTitle } from "@/features/animals/DetailPage";
 import { LinkedDocuments } from "@/features/documents/LinkedDocuments";
@@ -152,13 +153,6 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
           ) : null}
         </>
       }
-      message={
-        notice ? (
-          <Alert tone="success" announce="polite">
-            {notice}
-          </Alert>
-        ) : null
-      }
     >
       <Block>
         <DoseBoard doses={views} animalName={animal.name} today={today} />
@@ -189,6 +183,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
           </LinkedDocuments>
         ) : null}
       </div>
+      <ArrivalToast message={notice} value={query.aviso} />
     </DetailPage>
   );
 }

@@ -99,7 +99,7 @@ async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
         cast={castOf(reminders.animals, reminders.today, nextUp(reminders.reminders).next?.animalId)}
         asked={asked}
       />
-      <ArrivalToast message={back ? getMessages().farewell.past.restored(back.name) : null} />
+      <ArrivalToast message={back ? getMessages().farewell.past.restored(back.name) : null} param="volvio" value={query.volvio} />
     </>
   );
 }

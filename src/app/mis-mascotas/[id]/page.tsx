@@ -9,6 +9,7 @@ import {
   todayIn,
   toIsoDate,
 } from "@/domain/animals/age";
+import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { SHOW_HOUSE_AD } from "@/features/ads/campaigns";
 import { loadReminders } from "@/features/agenda/load";
@@ -197,7 +198,6 @@ async function Profile({
 
   const notice = {
     guardado: t.saved,
-    "guardado-sin-foto": t.savedNoPhoto,
     foto: t.photoSaved,
     fotos: t.photosSaved,
     "sin-foto": t.photoRemoved,
@@ -208,6 +208,8 @@ async function Profile({
     "documento-cambios": documentTexts.updated,
     cartilla: documentTexts.sheetsSaved,
   }[String(query.aviso)];
+  // Falta algo por hacer: se queda a la vista.
+  const pending = query.aviso === "guardado-sin-foto" ? t.savedNoPhoto : null;
   const today = todayIn(timeZone);
   const todayIso = toIsoDate(today);
   const facts = factsOf(animal);
@@ -328,9 +330,9 @@ async function Profile({
         vaccineHref={animal.canEdit ? `/mis-mascotas/${animal.id}/registrar/vacuna` : undefined}
       />
     ) : null}
-    {notice ? (
-      <Alert tone={query.aviso === "guardado-sin-foto" ? "warning" : "success"} announce="polite">
-        {notice}
+    {pending ? (
+      <Alert tone="warning" announce="polite">
+        {pending}
       </Alert>
     ) : null}
     {gone ? (
@@ -458,7 +460,7 @@ async function Profile({
               conditions={conditions}
               altar={altar}
               photos={views}
-              notice={notice}
+              pending={pending}
               lived={livedText(animal)}
               startEditing={query.altar === "1"}
               tabs={
@@ -498,6 +500,7 @@ async function Profile({
           )}
         </RecordWindow>
       </GalleryProvider>
+      <ArrivalToast message={notice} value={query.aviso} />
     </VetNames>
   );
 }

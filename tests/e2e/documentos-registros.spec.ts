@@ -84,7 +84,7 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page).toHaveURL(new RegExp(`/registros/${rabia}\\?documento=`));
-  await expect(page.getByRole("status").filter({ hasText: "Documento guardado." })).toBeVisible();
+  await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
   await expect(page.getByText("Tiene un documento")).toBeVisible();
   await expect(page.getByRole("button", { name: /Certificado de rabia/ })).toBeVisible();
   await sinViolaciones(page);

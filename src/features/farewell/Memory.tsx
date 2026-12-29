@@ -35,7 +35,7 @@ export function Memory({
   altar,
   photos,
   lived,
-  notice,
+  pending,
   startEditing,
   tabs,
 }: {
@@ -45,7 +45,8 @@ export function Memory({
   photos: PhotoView[];
   /** «Vivió 13 años», si se saben las dos fechas. */
   lived: string | null;
-  notice?: string;
+  /** Lo que falta por hacer tras guardar. */
+  pending: string | null;
   /** Llega para arreglar su altar. */
   startEditing: boolean;
   /** Salud, Fotos y Documentos. */
@@ -93,9 +94,9 @@ export function Memory({
           <h1 className={styles.name}>{animal.name}</h1>
           {years ? <p className={styles.years}>{years}</p> : null}
           {animal.farewellWords ? <blockquote className={styles.words}>«{animal.farewellWords}»</blockquote> : null}
-          {notice ? (
-            <Alert tone="success" announce="polite">
-              {notice}
+          {pending ? (
+            <Alert tone="warning" announce="polite">
+              {pending}
             </Alert>
           ) : null}
         </>

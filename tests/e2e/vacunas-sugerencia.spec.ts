@@ -59,7 +59,7 @@ test("se acepta la fecha sugerida y se marca así en el perfil, el registro y la
   await usar(page).click();
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
 
-  await expect(page).toHaveURL(/aviso=vacuna$/);
+  await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
   await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText(/Rabia.*Fecha sugerida/);
   await page.goto(`/mis-mascotas/${id}?vista=salud`);
   await expect(page.getByText(`Próxima: ${texto(enAnios(1))} (sugerida)`)).toBeVisible();
@@ -150,7 +150,7 @@ test("en la Agenda avisa que falta confirmarla", async ({ page }) => {
   await elegirFecha(page, "¿Cuándo se la pusieron?", dia(3, -1));
   await usar(page).click();
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
-  await expect(page).toHaveURL(/aviso=vacuna$/);
+  await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
   await page.goto("/agenda");
   await page.getByRole("button", { name: /Rabia/ }).first().click();
   await expect(page.getByText("Fecha sugerida. Confírmala con tu veterinario.")).toBeVisible();
@@ -174,7 +174,7 @@ test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de 
   await sinViolaciones(page);
   await usar(page).click();
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
-  await expect(page).toHaveURL(/aviso=vacuna$/);
+  await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
 
   // Sin saberlo, se sigue sugiriendo, con el enlace para marcarlo.
   await page.goto(`/mis-mascotas/${id}/preguntar`);

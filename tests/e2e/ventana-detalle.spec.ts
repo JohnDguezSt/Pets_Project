@@ -68,7 +68,7 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   await page.keyboard.press("Tab");
   await corregir.getByRole("combobox", { name: /Clínica o veterinario/ }).fill("Clínica Patitas");
   await corregir.getByRole("button", { name: "Guardar corrección" }).click();
-  await expect(ventana.getByRole("status")).toHaveText(/Corrección guardada/);
+  await expect(ventana.locator("[data-toast]")).toHaveText(/Corrección guardada/);
   await expect(ventana.getByText("Clínica Patitas")).toBeVisible();
   await expect(ventana.getByText("Corregido 1 vez")).toBeVisible();
 
@@ -83,7 +83,7 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   await expect(adjuntar.getByRole("button", { name: "Guardar documento" })).toBeEnabled();
   await sinViolaciones(page);
   await adjuntar.getByRole("button", { name: "Guardar documento" }).click();
-  await expect(ventana.getByRole("status")).toHaveText(/Documento guardado\./);
+  await expect(ventana.locator("[data-toast]")).toHaveText(/Documento guardado\./);
   await expect(ventana.getByRole("button", { name: /Certificado de rabia/ })).toBeVisible();
   await sinViolaciones(page);
 

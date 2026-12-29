@@ -216,6 +216,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/co
           { guardada: t.saved, vacuna: getMessages().health.saved.vaccine, tratamiento: t.treatmentSaved }[String(query.aviso)] ??
           (query.documento ? getMessages().documents.saved : null)
         }
+        value={query.aviso}
       />
     </>
   );

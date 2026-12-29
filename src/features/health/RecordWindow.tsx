@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import type { DocumentKind } from "@/domain/documents/documents";
+import { ToastArea, useToast } from "@/design-system/patterns";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { Sheet } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
@@ -60,6 +61,12 @@ export function RecordWindow({
     setMode({ name: "view", notice: t.notices.corrected });
   }
 
+  const { toast, notify } = useToast();
+  const notice = mode.name === "view" ? mode.notice : undefined;
+  useEffect(() => {
+    if (notice) notify(notice);
+  }, [notice, notify]);
+
   // Al cambiar de contenido, el botón que tenía el foco ya no está.
   const panel = useRef<HTMLDivElement>(null);
   const shown = `${mode.name}${record?.voided ? "voided" : ""}`;
@@ -81,6 +88,12 @@ export function RecordWindow({
     setOpen(true);
   };
 
+  const close = () => {
+    setOpen(false);
+    // Sin esto, el aviso volvería a salir al regresar a esta pantalla, que Next conserva.
+    if (mode.name === "view") setMode(VIEW);
+  };
+
   const heading = (item: RecordView) => {
     const kind = t.detail.kinds[item.kind];
     if (mode.name === "correct") return { kicker: t.detail.correct, title: item.kind === "note" ? kind : item.title, icon: "pencil" as const };
@@ -93,7 +106,7 @@ export function RecordWindow({
       <div className={styles.around} onClickCapture={onClickCapture}>
         {children}
       </div>
-      <Sheet open={open} wide {...(record ? heading(record) : { title: "" })} onClose={() => setOpen(false)}>
+      <Sheet open={open} wide {...(record ? heading(record) : { title: "" })} onClose={close}>
         {record ? (
           <div ref={panel} key={`${record.id}${mode.name}`} tabIndex={-1} className={`${styles.panel} enter`}>
             {mode.name === "correct" && isHealthKind(record.kind) ? (
@@ -129,7 +142,6 @@ export function RecordWindow({
                 animalId={animalId}
                 petName={name}
                 record={record}
-                notice={mode.name === "view" ? mode.notice : undefined}
                 documents={documents}
                 onAttach={() => setMode({ name: "attach" })}
                 onVoid={canEdit ? voidHealthHere.bind(null, record.id) : undefined}
@@ -145,6 +157,8 @@ export function RecordWindow({
             )}
           </div>
         ) : null}
+        {/* Dentro de la ventana: lo de fuera queda debajo de ella. */}
+        <ToastArea toast={toast} />
       </Sheet>
     </>
   );

@@ -112,7 +112,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ci
         </div>
         {pending && visit.date >= today ? <VisitNotes visit={visit} petName={animal.name} today={today} notes={notes} /> : null}
       </DetailPage>
-      <ArrivalToast message={{ agendada: t.scheduled, nota: getMessages().health.saved.note }[String(query.aviso)] ?? null} />
+      <ArrivalToast message={{ agendada: t.scheduled, nota: getMessages().health.saved.note }[String(query.aviso)]} value={query.aviso} />
     </>
   );
 }
