@@ -79,6 +79,7 @@ select bag_eq(
             ('save_diary_entry'), ('void_diary_entry'),
             ('save_feeding'), ('change_feeding'), ('void_feeding'), ('mark_meals'),
             ('save_routine'), ('mark_routine'), ('void_routine'),
+            ('save_walk'), ('void_walk'),
             ('my_storage_files'), ('check_my_account_deletion'), ('delete_my_account') $$,
   'authenticated solo ejecuta las funciones de escritura previstas en public'
 );

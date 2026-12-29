@@ -1,4 +1,4 @@
--- Diario, alimentación y rutinas: solo el tutor escribe; nadie ve ni toca lo ajeno;
+-- Diario, alimentación, rutinas y paseos: solo el tutor escribe; nadie ve ni toca lo ajeno;
 -- lo quitado no se borra; una rutina de varias mascotas exige ser tutor de todas.
 begin;
 select no_plan();
@@ -25,6 +25,9 @@ select public.mark_meals(array[pg_temp.id('comida_b')], current_date, '08:00');
 select set_config('tests.foto_b', 'f0000000-0000-4000-8000-00000000000b', true);
 select public.add_animal_photo(pg_temp.id('rocco'), pg_temp.id('foto_b'));
 
+select public.save_walk('c0000000-0000-4000-8000-00000000000b', array[pg_temp.id('rocco')],
+  jsonb_build_object('started_at', now() - interval '1 hour', 'duration_seconds', 1200));
+
 select pg_temp.soy('ana');
 select set_config('tests.luna', public.create_animal('Luna', (select id from public.taxa where slug = 'gato'))::text, true);
 select set_config('tests.sol', public.create_animal('Sol', (select id from public.taxa where slug = 'perro'))::text, true);
@@ -40,6 +43,9 @@ select is_empty($$ select 1 from public.feeding_marks $$, 'Ni sus comidas marcad
 select is_empty($$ select 1 from public.routines $$, 'Ni sus rutinas');
 select is_empty($$ select 1 from public.routine_animals $$, 'Ni de quién son');
 select is_empty($$ select 1 from public.routine_marks $$, 'Ni cuándo se hicieron');
+
+select is_empty($$ select 1 from public.walks $$, 'Ni sus paseos');
+select is_empty($$ select 1 from public.walk_animals $$, 'Ni quién fue');
 
 -- ---------------------------------------------------------------------------
 -- Diario
@@ -144,6 +150,28 @@ select lives_ok($$ select public.mark_routine(pg_temp.id('rutina'), current_date
 select is((select last_done_on from public.routines where id = pg_temp.id('rutina')), current_date - 2, 'y vuelve al anterior');
 select throws_ok($$ select public.mark_routine(pg_temp.id('rutina'), current_date + 3) $$, '22008', null, 'No se marca a futuro');
 
+-- ---------------------------------------------------------------------------
+-- Paseos
+-- ---------------------------------------------------------------------------
+select set_config('tests.salida', 'c0000000-0000-4000-8000-000000000001', true);
+select lives_ok($$ select public.save_walk(pg_temp.id('salida'), array[pg_temp.id('sol'), pg_temp.id('luna')],
+  jsonb_build_object('started_at', now() - interval '1 hour', 'duration_seconds', 1680)) $$, 'Guarda un paseo de dos');
+select lives_ok($$ select public.save_walk(pg_temp.id('salida'), array[pg_temp.id('sol')],
+  jsonb_build_object('started_at', now() - interval '1 hour', 'duration_seconds', 1700)) $$, 'Enviarlo otra vez lo corrige');
+select results_eq($$ select duration_seconds, distance_meters, (select count(*)::int from public.walk_animals) from public.walks $$,
+  $$ values (1700, null::integer, 1) $$, 'y no lo duplica');
+select throws_ok($$ select public.save_walk('c0000000-0000-4000-8000-00000000000b', array[pg_temp.id('sol')],
+  jsonb_build_object('started_at', now() - interval '1 hour', 'duration_seconds', 60)) $$, '42501', null, 'No corrige un paseo ajeno');
+select throws_ok($$ select public.void_walk('c0000000-0000-4000-8000-00000000000b') $$, '42501', null, 'Ni lo quita');
+select throws_ok($$ select public.save_walk(gen_random_uuid(), array[pg_temp.id('sol'), pg_temp.id('rocco')],
+  jsonb_build_object('started_at', now() - interval '1 hour', 'duration_seconds', 60)) $$, '42501', null, 'No pasea una mascota ajena');
+select throws_ok($$ select public.save_walk(gen_random_uuid(), array[pg_temp.id('sol')],
+  jsonb_build_object('started_at', now(), 'duration_seconds', 3600)) $$, '22008', null, 'No termina en el futuro');
+select throws_ok($$ select public.save_walk(gen_random_uuid(), array[pg_temp.id('sol')],
+  jsonb_build_object('started_at', now() - interval '3 days', 'duration_seconds', 90000)) $$, '23514', null, 'Ni dura más de un día');
+select throws_ok($$ select public.save_walk(gen_random_uuid(), array[pg_temp.id('vieja')],
+  jsonb_build_object('started_at', now() - interval '1 hour', 'duration_seconds', 60)) $$, '55000', null, 'Ni con un animal archivado');
+
 -- Un cuidador de una sola de las dos: ve la rutina y solo a esa mascota; no escribe.
 reset role;
 insert into public.bonds (animal_id, party_id, kind, status, origin, created_by)
@@ -154,7 +182,10 @@ select results_eq($$ select animal_id from public.routine_animals where routine_
 select is((select count(*)::int from public.routine_marks where routine_id = pg_temp.id('rutina')), 1, 'y si ya se hizo');
 select throws_ok($$ select public.mark_routine(pg_temp.id('rutina'), current_date) $$, '42501', null, 'pero no la marca');
 select throws_ok($$ select public.save_diary_entry(pg_temp.id('sol'), null, '{"mood": "usual"}') $$, '42501', null, 'ni escribe en su diario');
+select is((select count(*)::int from public.walks where id = pg_temp.id('salida')), 1, 've su paseo');
+select throws_ok($$ select public.void_walk(pg_temp.id('salida')) $$, '42501', null, 'y no lo quita');
 select pg_temp.soy('ana');
+select lives_ok($$ select public.void_walk(pg_temp.id('salida')) $$, 'Quien paseó sí lo quita');
 
 select lives_ok($$ select public.save_routine(pg_temp.id('rutina'), array[pg_temp.id('sol')],
   jsonb_build_object('kind', 'bath', 'schedule', 'daily', 'starts_on', current_date)) $$, 'Cambia para quién es');
@@ -170,6 +201,7 @@ select lives_ok($$ select private.delete_animal(pg_temp.id('luna')) $$, 'Se elim
 select is((select count(*)::int from public.routines where id = pg_temp.id('rutina')), 1, 'La rutina sigue con la otra');
 select lives_ok($$ select private.delete_animal(pg_temp.id('sol')) $$, 'Se elimina la otra');
 select is_empty($$ select 1 from public.routines where id in (pg_temp.id('rutina'), pg_temp.id('paseo')) $$, 'y con ella sus rutinas');
+select is_empty($$ select 1 from public.walks where id = pg_temp.id('salida') $$, 'y sus paseos');
 
 select * from finish();
 rollback;

@@ -12,6 +12,9 @@
 --     alimento ni cantidades.
 --   * Rutinas: una puede ser de varias mascotas y se marca una sola vez. No hay
 --     «atrasada» ni rachas: solo se guarda qué días se hizo.
+--   * Paseos: quién fue, cuándo y cuánto duró. El reloj corre en el teléfono y el
+--     paseo se guarda al terminar; por eso trae su propio identificador y volver a
+--     enviarlo no lo duplica. No se guarda ninguna ubicación.
 --   * Marcar una comida o una rutina es opcional y se puede deshacer.
 --   * Las personas solo leen. Escribir exige ser tutor vigente; en una rutina, de
 --     todas sus mascotas.
@@ -743,10 +746,169 @@ comment on function public.void_routine is
   'Quita una rutina: deja de verse, pero no se borra.';
 
 -- -----------------------------------------------------------------------------
--- 5. Lectura: privilegios de tabla y RLS. Nadie escribe directamente.
+-- 5. Paseos
+-- -----------------------------------------------------------------------------
+create table public.walks (
+  -- Lo pone el teléfono, para poder reintentar sin duplicar.
+  id uuid primary key,
+  started_at timestamptz not null,
+  -- Tiempo caminado, sin contar las pausas.
+  duration_seconds integer not null,
+  -- Nulo: solo se midió el tiempo.
+  distance_meters integer,
+  status public.record_status not null default 'active',
+  -- Quien paseó.
+  created_by uuid not null references public.parties (id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint walks_start_floor check (started_at >= timestamptz '2000-01-01 00:00+00'),
+  constraint walks_duration_valid check (duration_seconds between 1 and 86400),
+  constraint walks_distance_valid check (distance_meters between 0 and 200000)
+);
+
+create index walks_created_by_idx on public.walks (created_by, started_at desc);
+
+comment on table public.walks is
+  'Paseos de una o varias mascotas, sin ubicación. Se escriben solo con save_walk() y void_walk().';
+
+create table public.walk_animals (
+  walk_id uuid not null references public.walks (id) on delete cascade,
+  animal_id uuid not null references public.animals (id) on delete cascade,
+  primary key (walk_id, animal_id)
+);
+
+create index walk_animals_animal_idx on public.walk_animals (animal_id);
+
+comment on table public.walk_animals is
+  'Mascotas de un paseo. Cada quien ve solo aquellas con las que tiene vínculo.';
+
+-- Un paseo se va con la última de sus mascotas.
+create function private.drop_empty_walk()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from public.walks w
+  where w.id = old.walk_id
+    and not exists (select 1 from public.walk_animals a where a.walk_id = w.id);
+  return null;
+end;
+$$;
+
+revoke all on function private.drop_empty_walk() from public;
+
+create constraint trigger walk_animals_drop_empty
+  after delete on public.walk_animals
+  deferrable initially immediate
+  for each row execute function private.drop_empty_walk();
+
+-- Bloquea el paseo y exige ser quien paseó y seguir siendo tutor de todas.
+create function private.lock_own_walk(p_id uuid)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+begin
+  perform 1 from public.walks w
+  where w.id = p_id and w.status = 'active' and w.created_by = private.current_party_id()
+  for update;
+  if not found or exists (
+    select 1 from public.walk_animals a
+    where a.walk_id = p_id
+      and not private.has_active_bond(a.animal_id, array['tutor']::public.bond_kind[])
+  ) then
+    raise exception 'No encontramos este paseo' using errcode = '42501';
+  end if;
+end;
+$$;
+
+revoke all on function private.lock_own_walk(uuid) from public;
+
+-- Guarda un paseo terminado, o corrige uno propio con el mismo identificador.
+create function public.save_walk(p_id uuid, p_animal_ids uuid[], p_input jsonb)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_new boolean := not exists (select 1 from public.walks w where w.id = p_id);
+  v_animal uuid;
+  v_started timestamptz;
+  v_seconds integer;
+  v_meters integer;
+begin
+  if private.current_party_id() is null then
+    raise exception 'Se requiere una sesión válida' using errcode = '42501';
+  end if;
+  if p_id is null or coalesce(pg_catalog.cardinality(p_animal_ids), 0) not between 1 and 20 then
+    raise exception 'Elige quién paseó' using errcode = '22023';
+  end if;
+  if not v_new then
+    perform private.lock_own_walk(p_id);
+  end if;
+  for v_animal in select distinct wanted.id from pg_catalog.unnest(p_animal_ids) as wanted (id) order by 1 loop
+    if v_new or not exists (
+      select 1 from public.walk_animals a where a.walk_id = p_id and a.animal_id = v_animal
+    ) then
+      perform private.lock_own_active_animal(v_animal);
+    end if;
+  end loop;
+
+  perform private.check_object(p_input);
+  v_started := (p_input ->> 'started_at')::timestamptz;
+  v_seconds := (p_input ->> 'duration_seconds')::integer;
+  v_meters := (p_input ->> 'distance_meters')::integer;
+  if v_started is null or v_seconds is null then
+    raise exception 'Faltan datos del paseo' using errcode = '22023';
+  end if;
+  if v_started + pg_catalog.make_interval(secs => v_seconds) > now() + interval '5 minutes' then
+    raise exception 'El paseo no puede terminar en el futuro' using errcode = '22008';
+  end if;
+
+  if v_new then
+    insert into public.walks (id, started_at, duration_seconds, distance_meters, created_by)
+    values (p_id, v_started, v_seconds, v_meters, private.current_party_id());
+  else
+    update public.walks set
+      started_at = v_started, duration_seconds = v_seconds, distance_meters = v_meters, updated_at = now()
+    where id = p_id;
+  end if;
+  insert into public.walk_animals (walk_id, animal_id)
+  select distinct p_id, wanted.id from pg_catalog.unnest(p_animal_ids) as wanted (id)
+  on conflict do nothing;
+  delete from public.walk_animals a where a.walk_id = p_id and a.animal_id <> all (p_animal_ids);
+end;
+$$;
+
+comment on function public.save_walk is
+  'Guarda un paseo terminado de una o varias mascotas propias, o corrige el suyo.';
+
+create function public.void_walk(p_id uuid)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  perform private.lock_own_walk(p_id);
+  update public.walks set status = 'voided', updated_at = now() where id = p_id;
+end;
+$$;
+
+comment on function public.void_walk is
+  'Quita un paseo: deja de verse, pero no se borra.';
+
+-- -----------------------------------------------------------------------------
+-- 6. Lectura: privilegios de tabla y RLS. Nadie escribe directamente.
 -- -----------------------------------------------------------------------------
 revoke all on public.diary_entries, public.feeding_plans, public.feeding_marks,
-  public.routines, public.routine_animals, public.routine_marks
+  public.routines, public.routine_animals, public.routine_marks,
+  public.walks, public.walk_animals
   from public, anon, authenticated;
 
 alter table public.diary_entries enable row level security;
@@ -755,9 +917,12 @@ alter table public.feeding_marks enable row level security;
 alter table public.routines enable row level security;
 alter table public.routine_animals enable row level security;
 alter table public.routine_marks enable row level security;
+alter table public.walks enable row level security;
+alter table public.walk_animals enable row level security;
 
 grant select on public.diary_entries, public.feeding_plans, public.feeding_marks,
-  public.routines, public.routine_animals, public.routine_marks
+  public.routines, public.routine_animals, public.routine_marks,
+  public.walks, public.walk_animals
   to authenticated;
 
 create policy diary_entries_select_bonded on public.diary_entries
@@ -785,6 +950,18 @@ create policy routine_marks_select on public.routine_marks
   for select to authenticated
   using (exists (select 1 from public.routine_animals a where a.routine_id = routine_marks.routine_id));
 
+create policy walk_animals_select_bonded on public.walk_animals
+  for select to authenticated
+  using (private.has_active_bond(animal_id));
+
+create policy walks_select on public.walks
+  for select to authenticated
+  using (exists (select 1 from public.walk_animals a where a.walk_id = walks.id));
+
+revoke all on function public.save_walk(uuid, uuid[], jsonb) from public, anon, authenticated;
+revoke all on function public.void_walk(uuid) from public, anon, authenticated;
+grant execute on function public.save_walk(uuid, uuid[], jsonb) to authenticated;
+grant execute on function public.void_walk(uuid) to authenticated;
 revoke all on function public.save_diary_entry(uuid, uuid, jsonb) from public, anon, authenticated;
 revoke all on function public.void_diary_entry(uuid) from public, anon, authenticated;
 revoke all on function public.save_feeding(uuid, jsonb) from public, anon, authenticated;

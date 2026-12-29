@@ -815,6 +815,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"walk_animals": {
+                  Row: {
+                    "animal_id": string,"walk_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"walk_id": string
+                  }
+                  Update: {
+                    "animal_id"?: string,"walk_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "walk_animals_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "walk_animals_walk_id_fkey"
+      columns: ["walk_id"]
+isOneToOne: false
+      referencedRelation: "walks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"walks": {
+                  Row: {
+                    "created_at": string,"created_by": string,"distance_meters": number | null,"duration_seconds": number,"id": string,"started_at": string,"status": Database["public"]['Enums']["record_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"distance_meters"?: number | null,"duration_seconds": number,"id": string,"started_at": string,"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"distance_meters"?: number | null,"duration_seconds"?: number,"id"?: string,"started_at"?: string,"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "walks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -944,6 +990,9 @@ isOneToOne: false
 "save_veterinarian":
 { Args: { "p_animal_ids"?: (string)[],"p_id": string,"p_input": Json }; Returns: string
                            },
+"save_walk":
+{ Args: { "p_animal_ids": (string)[],"p_id": string,"p_input": Json }; Returns: undefined
+                           },
 "schedule_appointment":
 { Args: { "p_animal_id": string,"p_input": Json }; Returns: string
                            },
@@ -988,6 +1037,9 @@ isOneToOne: false
                            },
 "void_treatment":
 { Args: { "p_note"?: string,"p_reason": Database["public"]['Enums']["void_reason"],"p_treatment_id": string }; Returns: undefined
+                           },
+"void_walk":
+{ Args: { "p_id": string }; Returns: undefined
                            }
           }
           Enums: {
