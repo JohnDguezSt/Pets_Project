@@ -120,11 +120,14 @@
     }
   }
 
-  @media (width < 21.875rem) {
+  /* En un teléfono angosto «mascotas» no cabe junto a los personajes y se partía. */
+  @media (width < 24rem) {
     .title {
       font-size: var(--font-size-26);
     }
+  }
 
+  @media (width < 21.875rem) {
     .option {
       padding-inline: var(--space-2);
     }

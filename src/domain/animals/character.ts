@@ -47,14 +47,16 @@ export function lookOfBreed(breed: string | null | undefined): DogLook | null {
   return text ? (BREEDS.find(([, names]) => names.test(text))?.[0] ?? null) : null;
 }
 
-/** Colores de cada tipo que no son los siete de siempre o que no tiene: usa el más parecido. */
+/** Los colores que un tipo no tiene usan el más parecido. «negroblanco» aún no tiene imagen: al llegar la de un tipo, se quita de aquí. */
 const NEAREST: Partial<Record<DogLook, Partial<Record<PetColor, string>>>> = {
-  rizado: { fuego: "negro", manchado: "blanco" },
-  barba: { chocolate: "negro", fuego: "negro", manchado: "gris" },
-  largo: { negro: "fuego", chocolate: "fuego", gris: "manchado" },
-  husky: { miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
-  pomerania: { miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
-  chato: { miel: "leonado", chocolate: "leonado", blanco: "manchado", gris: "negro", fuego: "negro" },
+  paradas: { negroblanco: "negro" },
+  caidas: { negroblanco: "negro" },
+  rizado: { negroblanco: "negro", fuego: "negro", manchado: "blanco" },
+  barba: { negroblanco: "negro", chocolate: "negro", fuego: "negro", manchado: "gris" },
+  largo: { negro: "fuego", negroblanco: "fuego", chocolate: "fuego", gris: "manchado" },
+  husky: { negroblanco: "negro", miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
+  pomerania: { negroblanco: "negro", miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
+  chato: { negroblanco: "negro", miel: "leonado", chocolate: "leonado", blanco: "manchado", gris: "negro", fuego: "negro" },
 };
 
 export type Looks = {

@@ -42,6 +42,8 @@ test("cada color tiene nombre de personaje, muestra y archivo", () => {
       expect(name).not.toBeNull();
       if (existentes[looksLike]) expect(existentes[looksLike]).toContain(name!.split("-")[2]);
     }
+  // Negro con blanco siempre sale con algo, aunque su imagen no haya llegado.
+  for (const looksLike of DOG_LOOKS) expect(characterName({ ...perro, looksLike, color: "negroblanco" })! in characterImages, looksLike).toBe(true);
   expect(characterName({ dog: false, breed: null, looksLike: "caidas", color: "miel" })).toBeNull();
   const tokens = readFileSync("src/design-system/tokens/semantic.css", "utf8");
   for (const color of ["perro", "gato", "conejo", "pez"].flatMap(colorsFor)) expect(tokens).toContain(`--coat-${color}:`);

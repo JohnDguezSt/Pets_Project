@@ -27,10 +27,16 @@
     max-inline-size: 24rem;
   }
 
+  /* Los ocho de perro caben en un renglón. */
+  .swatches:has(> :nth-child(8):last-child) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    max-inline-size: 27.5rem;
+  }
+
   .swatch {
     position: relative;
-    inline-size: 2.125rem;
-    block-size: 2.125rem;
+    inline-size: min(2.125rem, 100% - 0.5rem);
+    aspect-ratio: 1;
     margin: 0.4375rem 0;
     border: var(--border-width-thin) solid var(--coat-edge);
     border-radius: var(--radius-pill);

@@ -705,6 +705,7 @@ export const esMX = {
       manchado: "Manchado",
       atigrado: "Atigrado",
       naranja: "Naranja",
+      negroblanco: "Negro con blanco",
       esmoquin: "Blanco y negro",
       tricolor: "Tricolor",
       cafe: "Café",
