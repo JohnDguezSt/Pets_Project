@@ -5,9 +5,14 @@
     --air-height: 16.5rem; /* termina detrás de la onda */
 
     /* Dónde va el saludo (Home.module.css .greeting), hasta dos renglones */
-    --hello-end: 80%;
+    --hello-end: 0.8;
     --hello-top: 1rem;
     --hello-bottom: 6.5rem;
+
+    /* El cielo va de orilla a orilla; lo que hay en él se acomoda según la página. */
+    --sky-page: min(100%, var(--size-page));
+    --sky-edge: calc((100% - var(--sky-page)) / 2);
+    --hello-stop: calc(var(--sky-edge) + var(--hello-end) * var(--sky-page));
 
     position: absolute;
     inset: 0 0 auto;
@@ -28,12 +33,12 @@
   /* ---------- La escena de cada momento ---------- */
   .light {
     --disc: 3.5rem;
-    --light-x: 6%;
+    --light-x: 0.06;
     --light-y: 47%;
 
     position: absolute;
     inset-block-start: var(--light-y);
-    inset-inline-start: var(--light-x);
+    inset-inline-start: calc(var(--sky-edge) + var(--light-x) * var(--sky-page));
     inline-size: var(--disc);
     block-size: var(--disc);
     animation: appear var(--motion-scene-in) var(--easing-standard);
@@ -67,7 +72,7 @@
   /* Tarde: el sol, grande, va bajando del otro lado */
   .sunset {
     --disc: 4.25rem;
-    --light-x: 80%;
+    --light-x: 0.8;
     --light-y: 47%;
 
     display: var(--display-afternoon);
@@ -76,7 +81,7 @@
   /* Noche: luna creciente */
   .moon {
     --disc: 2.75rem;
-    --light-x: 10%;
+    --light-x: 0.1;
     --light-y: 40%;
 
     display: var(--display-night);
@@ -104,7 +109,7 @@
 
     /* Ninguna pasa detrás del saludo: se borran de ese renglón, solo en su ancho. */
     mask-image:
-      linear-gradient(to right, transparent var(--hello-end), currentcolor calc(var(--hello-end) + 2rem)),
+      linear-gradient(to right, transparent var(--hello-stop), currentcolor calc(var(--hello-stop) + 2rem)),
       linear-gradient(
         to bottom,
         currentcolor calc(var(--hello-top) - 0.5rem),
@@ -236,7 +241,7 @@
     .sky {
       --wave-height: 28.75rem;
       --air-height: 22.5rem;
-      --hello-end: 50%;
+      --hello-end: 0.5;
       --hello-bottom: 7.25rem;
     }
 
@@ -265,19 +270,19 @@
     }
 
     .sunrise {
-      --light-x: 49%;
+      --light-x: 0.49;
       --light-y: 50%;
     }
 
     .sunset {
       --disc: 5.5rem;
-      --light-x: 47%;
+      --light-x: 0.47;
       --light-y: 28%;
     }
 
     .moon {
       --disc: 3.5rem;
-      --light-x: 50%;
+      --light-x: 0.5;
       --light-y: 22%;
     }
   }
@@ -286,7 +291,7 @@
     .sky {
       --wave-height: 32.5rem;
       --air-height: 24rem;
-      --hello-end: 63%;
+      --hello-end: 0.63;
       --hello-top: 1.75rem;
       --hello-bottom: 8.75rem;
     }
@@ -331,7 +336,7 @@
 
     .light {
       --disc: 6rem;
-      --light-x: 62%;
+      --light-x: 0.62;
     }
 
     .sunrise {
@@ -345,18 +350,18 @@
 
     .moon {
       --disc: 4.5rem;
-      --light-x: 63%;
+      --light-x: 0.63;
       --light-y: 17%;
     }
   }
 
   @media (width >= 80rem) {
     .light {
-      --light-x: 53%;
+      --light-x: 0.53;
     }
 
     .moon {
-      --light-x: 54%;
+      --light-x: 0.54;
     }
   }
 
@@ -373,14 +378,14 @@
 
   @media (width >= 43.75rem) {
     .sky[data-place="profile"] .light {
-      --light-x: 55%;
+      --light-x: 0.55;
       --light-y: 9%;
     }
   }
 
   @media (width >= 64rem) {
     .sky[data-place="profile"] .light {
-      --light-x: 59%;
+      --light-x: 0.59;
       --light-y: 14%;
     }
 
@@ -391,25 +396,25 @@
 
   /* ---------- En los formularios: la luz va arriba, entre el título y el personaje ---------- */
   .sky[data-place="form"] {
-    --hello-end: 62%;
+    --hello-end: 0.62;
     --hello-top: 1rem;
     --hello-bottom: 9.5rem;
   }
 
   .sky[data-place="form"] .light {
-    --light-x: 48%;
+    --light-x: 0.48;
     --light-y: 27%;
   }
 
   @media (width >= 43.75rem) {
     .sky[data-place="form"] {
-      --hello-end: 78%;
+      --hello-end: 0.78;
     }
   }
 
   @media (width >= 64rem) {
     .sky[data-place="form"] .light {
-      --light-x: 75%;
+      --light-x: 0.75;
       --light-y: 6%;
     }
   }

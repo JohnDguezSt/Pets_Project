@@ -86,45 +86,4 @@
       aspect-ratio: 1;
     }
   }
-
-  /* Una columna más en cuanto caben fotos de 14.75rem junto al menú. */
-  @media (width >= 97.25rem) {
-    .grid {
-      --columns: 5;
-      --add-span: var(--add-span-5);
-      --add-tall: var(--add-tall-5);
-      --memories-span: var(--memories-span-5);
-      --memories-tall: var(--memories-tall-5);
-    }
-  }
-
-  @media (width >= 113.125rem) {
-    .grid {
-      --columns: 6;
-      --add-span: var(--add-span-6);
-      --add-tall: var(--add-tall-6);
-      --memories-span: var(--memories-span-6);
-      --memories-tall: var(--memories-tall-6);
-    }
-  }
-
-  @media (width >= 129rem) {
-    .grid {
-      --columns: 7;
-      --add-span: var(--add-span-7);
-      --add-tall: var(--add-tall-7);
-      --memories-span: var(--memories-span-7);
-      --memories-tall: var(--memories-tall-7);
-    }
-  }
-
-  @media (width >= 144.875rem) {
-    .grid {
-      --columns: 8;
-      --add-span: var(--add-span-8);
-      --add-tall: var(--add-tall-8);
-      --memories-span: var(--memories-span-8);
-      --memories-tall: var(--memories-tall-8);
-    }
-  }
 }

@@ -6,7 +6,7 @@
  */
 
 /** Columnas posibles; cuál toca según el ancho lo decide el CSS. */
-export const WIDE_COLUMNS = [4, 5, 6, 7, 8] as const;
+export const WIDE_COLUMNS = [4] as const;
 
 /** Columnas que ocupa y si es tan alta como una foto (si no, es una banda baja). */
 export type Filler = { span: number; tall: boolean };

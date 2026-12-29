@@ -409,7 +409,7 @@
     }
 
     .greeting {
-      max-inline-size: calc(63vw - 18.5rem);
+      max-inline-size: calc(min(63vw, 0.63 * var(--size-page)) - 18.5rem);
       font-size: 2.75rem;
     }
 
@@ -472,7 +472,7 @@
   }
 
   /* Cabe debajo del menú (AppShell .sideNote): no se repite aquí. */
-  @media (width >= 64rem) and (height >= 46rem) {
+  @media (64rem <= width < 90rem) and (height >= 46rem), (width >= 90rem) and (height >= 55rem) {
     .ad {
       display: none;
     }
@@ -480,7 +480,7 @@
 
   @media (width >= 80rem) {
     .greeting {
-      max-inline-size: calc(54vw - 18.5rem);
+      max-inline-size: calc(min(54vw, 0.54 * var(--size-page)) - 18.5rem);
     }
 
     .home {
