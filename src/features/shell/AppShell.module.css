@@ -38,6 +38,7 @@
     .shell {
       display: grid;
       grid-template-columns: 15rem minmax(0, 1fr);
+      padding-inline: max(0rem, calc((100% - var(--size-page)) / 2));
     }
 
     .side {
@@ -69,19 +70,19 @@
     gap: var(--space-6);
   }
 
-  /* 46rem: el menú completo más el anuncio. Con menos, el anuncio va en la página. */
+  /* 46rem: el menú completo más el anuncio (55rem donde todo crece, ver base.css). Con menos, el anuncio va en la página. */
   .sideNote {
     display: none;
   }
 
-  @media (width >= 64rem) and (height >= 46rem) {
+  @media (64rem <= width < 90rem) and (height >= 46rem), (width >= 90rem) and (height >= 55rem) {
     .sideNote {
       display: block;
     }
   }
 
   /* En ventanas muy bajas se desplaza con la página, para que no se corte. */
-  @media (width >= 64rem) and (height < 36rem) {
+  @media (width >= 64rem) and (height < 36rem), (width >= 90rem) and (height < 43rem) {
     .side {
       position: relative;
     }

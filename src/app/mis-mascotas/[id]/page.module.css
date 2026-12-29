@@ -159,7 +159,7 @@
   /* Computadora: la foto y sus datos a la izquierda, fijos; a la derecha, lo demás. */
   @media (width >= 64rem) {
     .profile {
-      grid-template-columns: clamp(18.125rem, 31vw, 28.125rem) minmax(0, 1fr);
+      grid-template-columns: clamp(18.125rem, 28vw, 28.125rem) minmax(0, 1fr);
       gap: clamp(1.625rem, 3vw, 3.5rem);
       align-items: start;
     }
@@ -194,7 +194,7 @@
   }
 
   /* Cabe debajo del menú (AppShell .sideNote): no se repite aquí. */
-  @media (width >= 64rem) and (height >= 46rem) {
+  @media (64rem <= width < 90rem) and (height >= 46rem), (width >= 90rem) and (height >= 55rem) {
     .ad {
       display: none;
     }
