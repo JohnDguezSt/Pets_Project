@@ -1206,10 +1206,10 @@ export const esMX = {
     and: " con ",
     /** Avisos al armar el plato: solo lo que tiene respaldo; ver harmful.ts. */
     notes: {
-      raw: { title: "Carne cruda", text: "Puede traer bacterias: lava su plato y tus manos." },
+      raw: { title: "Carne cruda", text: "Confirma con tu veterinario y con quien te la vende que su dieta esté balanceada. Lava su plato y tus manos: puede traer bacterias." },
       mix: {
         title: "Crudo con croquetas",
-        text: "No está comprobado que juntos caigan mal. Un cambio de golpe sí puede soltarle la panza: ve de a poco. Y lava su plato y tus manos, por las bacterias.",
+        text: "No está comprobado que juntos caigan mal. Un cambio de golpe sí puede soltarle la panza: ve de a poco.",
       },
       sources: "Fuente: ",
       harmful: (name: string) => `Ojo: le hace daño a ${name}`,
@@ -1219,7 +1219,8 @@ export const esMX = {
       title: (name: string) => `Qué le hace daño a ${name}`,
       never: "Nunca",
       avoid: "Mejor evitar",
-      ate: "¿Ya se lo comió?",
+      care: "Con cuidado",
+      ate: "¿Comió algo de «Nunca»?",
       call: "Llama a tu veterinario, aunque se vea bien.",
       partial: "No son todos: si dudas de algún alimento, mejor pregunta antes.",
       items: {
@@ -1232,7 +1233,9 @@ export const esMX = {
         dough: { name: "Masa cruda", why: "Se infla en su panza" },
         avocado: { name: "Aguacate", why: "Afecta su corazón" },
         potato: { name: "Papa y frijol crudos", why: "Son tóxicos" },
-        bones: { name: "Huesos", why: "Pueden atorarse" },
+        cookedBones: { name: "Huesos cocidos", why: "También horneados: se astillan" },
+        rawBones: { name: "Huesos crudos", why: "Pueden atorarse o romperle un diente" },
+        driedFeet: { name: "Patas deshidratadas", why: "No lo dejes solo: pueden atorarse" },
         milk: { name: "Leche y quesos", why: "Le sueltan la panza" },
         citrus: { name: "Cítricos", why: "Irritan su boca y panza" },
         nuts: { name: "Nueces y semillas", why: "Demasiada grasa" },

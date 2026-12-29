@@ -89,6 +89,11 @@
     scale: 1;
   }
 
+  .notes {
+    display: grid;
+    gap: var(--space-2);
+  }
+
   .notes:empty {
     display: none;
   }

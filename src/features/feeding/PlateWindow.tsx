@@ -189,7 +189,9 @@ function PlateSheet({
   const other = plan !== null && (!sameKinds || plan.food !== name);
 
   const harmful = harmfulIn(food, pet.careGroup);
-  const raw = !kinds.includes("raw") ? null : kinds.includes("kibble") ? { ...t.notes.mix, sources: [SWITCH_SOURCE, RAW_SOURCE] } : { ...t.notes.raw, sources: [RAW_SOURCE] };
+  const notes = !kinds.includes("raw")
+    ? []
+    : [{ ...t.notes.raw, source: RAW_SOURCE }, ...(kinds.includes("kibble") ? [{ ...t.notes.mix, source: SWITCH_SOURCE }] : [])];
 
   const withItem = () => {
     const next = item.trim();
@@ -250,16 +252,16 @@ function PlateSheet({
         </div>
         {/* Siempre presente: así se lee en voz alta lo que aparece. */}
         <div role="status" className={styles.notes}>
-          {raw ? (
-            <p key={raw.title} className={`${styles.note} enter`}>
+          {notes.map((note) => (
+            <p key={note.title} className={`${styles.note} enter`}>
               <Icon name="info" />
               <span>
-                <b>{raw.title}</b>
-                {raw.text}
-                <Sources list={raw.sources} />
+                <b>{note.title}</b>
+                {note.text}
+                <Sources list={[note.source]} />
               </span>
             </p>
-          ) : null}
+          ))}
         </div>
         <FormField id="plato-alimento" label={t.foodLabel}>
           {(control) => (

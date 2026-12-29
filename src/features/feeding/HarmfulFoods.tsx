@@ -47,6 +47,7 @@ export function HarmfulFoods({ pet }: { pet: DiaryPet }) {
         <div className={styles.lists}>
           {group(t.never, list.never)}
           {group(t.avoid, list.avoid)}
+          {group(t.care, list.care)}
           <p className={styles.help}>
             <Icon name="stethoscope" />
             <span>

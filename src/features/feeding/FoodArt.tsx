@@ -1,5 +1,7 @@
 import type { Harmful } from "@/domain/feeding/harmful";
 
+const bone = "M18 26C12 18 2 26 9 32C2 38 12 46 18 38H46C52 46 62 38 55 32C62 26 52 18 46 26Z";
+
 /** Dibujos provisionales de alimentos: se cambian uno por uno por sus imágenes 3D. */
 const art: Record<Harmful, React.ReactNode> = {
   chocolate: (
@@ -73,15 +75,25 @@ const art: Record<Harmful, React.ReactNode> = {
       ))}
     </>
   ),
-  bones: (
-    <path
-      transform="rotate(-35 32 32)"
-      d="M18 26C12 18 2 26 9 32C2 38 12 46 18 38H46C52 46 62 38 55 32C62 26 52 18 46 26Z"
-      fill="#f3e6cb"
-      stroke="#cdb588"
-      strokeWidth="2"
-      strokeLinejoin="round"
-    />
+  cookedBones: (
+    <>
+      <path transform="rotate(-35 32 32)" d={bone} fill="#c98f55" stroke="#8f5d30" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M27 27L32 31L30 35L37 38" stroke="#7a4c25" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </>
+  ),
+  rawBones: (
+    <>
+      <path transform="rotate(-35 32 32)" d={bone} fill="#f3e6cb" stroke="#cdb588" strokeWidth="2" strokeLinejoin="round" />
+      <path transform="rotate(-35 32 32)" d="M23 25C28 21 36 21 41 25C44 29 44 35 41 39C36 43 28 43 23 39C20 35 20 29 23 25Z" fill="#cf7a72" />
+      <path transform="rotate(-35 32 32)" d="M27 29Q32 33 37 29" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.5" />
+    </>
+  ),
+  driedFeet: (
+    <>
+      <path d="M33 8V34M33 34L16 48M33 34L32 55M33 34L49 47M33 32L45 28" stroke="#c98a35" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M30 15H36M30 21H36M30 27H36" stroke="#94601d" strokeWidth="2" strokeLinecap="round" />
+      <path d="M15 49L12 53M32 57V61M50 48L54 52M47 27L51 25" stroke="#5f4426" strokeWidth="4" strokeLinecap="round" />
+    </>
   ),
   milk: (
     <>

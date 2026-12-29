@@ -163,7 +163,7 @@ test("BARF y varios alimentos en el mismo plato", async ({ page }, info) => {
   await expect(ventana(page).getByRole("link", { name: /^WSAVA/ })).toBeVisible();
   await tipo("Croquetas").click();
   await expect(ventana(page).getByText("Crudo con croquetas")).toBeHidden();
-  await expect(ventana(page).getByText("lava su plato y tus manos")).toBeVisible();
+  await expect(ventana(page).getByText("su dieta esté balanceada")).toBeVisible();
   await ventana(page).getByLabel("¿Cuál es?").fill("Pollo sin cebolla, con chocolate");
   await expect(ventana(page).getByText("Ojo: le hace daño a Thor")).toBeVisible();
   await expect(ventana(page).getByText("Cebolla y ajo")).toBeHidden();
@@ -184,6 +184,8 @@ test("Qué le hace daño depende de la especie", async ({ page }) => {
   await plato(page).getByRole("button", { name: "Qué le hace daño" }).click();
   const lista = page.getByRole("dialog", { name: "Qué le hace daño a Thor" });
   await expect(lista.getByRole("region", { name: "Nunca" }).getByText("Uvas y pasas")).toBeVisible();
+  await expect(lista.getByRole("region", { name: "Nunca" }).getByText("Huesos cocidos")).toBeVisible();
+  await expect(lista.getByRole("region", { name: "Con cuidado" }).getByText("Patas deshidratadas")).toBeVisible();
   await expect(lista.getByText("Aguacate")).toHaveCount(0);
   await expect(lista.getByRole("link", { name: /^Manual Veterinario Merck/ })).toBeVisible();
   await sinViolaciones(page);
