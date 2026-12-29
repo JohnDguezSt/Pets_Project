@@ -80,6 +80,11 @@
     overflow-wrap: anywhere;
   }
 
+  /* Un dato que se toca (InfoName): cómodo para el dedo sin hacer más alto el renglón. */
+  .facts dd > button {
+    margin-block: -0.6875rem;
+  }
+
   @media (width >= 43.75rem) {
     .block {
       padding: 1.625rem;

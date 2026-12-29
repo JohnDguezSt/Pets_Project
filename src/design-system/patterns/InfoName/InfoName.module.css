@@ -1,0 +1,57 @@
+@layer components {
+  /* El nombre y su icono son un solo botón: cuesta menos atinarle. */
+  .name {
+    --icon-size: var(--size-5);
+
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: var(--size-target-touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-4);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .name > svg {
+    flex: none;
+    color: var(--color-text-secondary);
+    transition: color var(--motion-popover-in) var(--easing-standard);
+  }
+
+  .name[aria-expanded="true"] > svg {
+    color: var(--color-text-primary);
+  }
+
+  @media (hover: hover) {
+    .name:hover > svg {
+      color: var(--color-text-primary);
+    }
+  }
+
+  /* Sus propias letras: puede ir dentro de un título. */
+  .balloon {
+    inline-size: max-content;
+    max-inline-size: min(18rem, calc(100vw - var(--space-4)));
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-140);
+    letter-spacing: 0;
+    text-align: start;
+    text-wrap: pretty;
+  }
+}

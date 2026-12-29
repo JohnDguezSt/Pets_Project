@@ -13,6 +13,8 @@ export type RecordView = {
   kind: HealthRecord["kind"];
   title: string;
   version: number;
+  /** De qué protege la vacuna, si se conoce; se explica al tocar su nombre. */
+  about: { name: string; text: string } | null;
   /** Lo que se anotó; una nota se muestra completa, no en renglones. */
   rows: { label: string; value: string }[];
   words: string | null;
@@ -41,6 +43,7 @@ export function recordViews(
 
   return records.map((record) => {
     const { kind } = record;
+    const purpose = record.vaccine && species ? vaccinePurpose(species, record.vaccine.name) : null;
     const created = instant(record.createdAt);
     const reason = record.voidReason && t.voidReasons[record.voidReason];
     return {
@@ -49,7 +52,9 @@ export function recordViews(
       title:
         kind === "note" ? t.detail.noteTitle(formatRecordDate(record.occurredOn, record.precision, "short")) : recordTitle(record),
       version: record.version,
-      rows: recordRows(record, species),
+      // Sin repetir lo que incluye: ya va en su renglón.
+      about: purpose && record.vaccine ? { name: record.vaccine.name, text: purpose } : null,
+      rows: recordRows(record),
       words: kind === "note" ? record.note : null,
       origin: record.createdBy && record.createdBy === partyId ? t.detail.createdByYou(created) : t.detail.createdByOther(created),
       voided:
@@ -71,15 +76,12 @@ export function recordRows({
   weight,
   visit,
   note,
-}: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight" | "visit">, species?: string) {
+}: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight" | "visit">) {
   const t = getMessages().health;
   const { visits: tv, consults: tc } = getMessages();
   const next = vaccine ? nextDueText(vaccine) : null;
-  // Sin repetir lo que incluye: ya va en su renglón.
-  const purpose = vaccine && species ? vaccinePurpose(species, vaccine.name) : null;
   return [
     { label: kind === "vaccine" ? t.detail.applied : t.detail.date, value: formatRecordDate(occurredOn, precision, "short") },
-    purpose ? { label: t.detail.purpose, value: purpose } : null,
     vaccine?.parts ? { label: t.detail.includes, value: listParts(vaccine.parts) } : null,
     next ? { label: t.detail.next, value: next } : null,
     vaccine ? { label: t.detail.clinic, value: vaccine.administeredBy ?? t.detail.notRecorded } : null,

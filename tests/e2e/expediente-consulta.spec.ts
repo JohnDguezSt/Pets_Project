@@ -234,7 +234,36 @@ test("Inicio: lo que sigue y lo de después, con las vacunas indicadas, de todas
 
   await page.reload();
   await expect(tarjeta.getByRole("heading", { name: "Lo que sigue" })).toBeVisible();
-  await expect(tarjeta.getByRole("button", { name: /Vacuna de Luna.*En \d+ años.*Triple felina.*Protege contra/ })).toBeVisible();
+  await expect(tarjeta.getByRole("button", { name: /Vacuna de Luna.*En \d+ años/ })).toBeVisible();
+  // Para qué sirve no está a la vista: sale al tocar el nombre o su icono, sin abrir las opciones.
+  const explica = tarjeta.getByRole("button", { name: "Triple felina: para qué sirve" });
+  const globo = page.getByText(/^Protege contra/).filter({ visible: true });
+  const opciones = page.getByRole("dialog").filter({ visible: true });
+  await expect(globo).toHaveCount(0);
+  await explica.getByText("Triple felina").click();
+  await expect(globo).toHaveCount(1);
+  await expect(opciones).toHaveCount(0);
+  await sinViolaciones(page);
+  await tarjeta.getByRole("heading", { name: "Lo que sigue" }).click();
+  await expect(globo).toHaveCount(0);
+  await explica.locator("svg").click();
+  await expect(globo).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(globo).toHaveCount(0);
+  await expect(explica).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(globo).toHaveCount(1);
+  await page.mouse.wheel(0, 200);
+  await expect(globo).toHaveCount(0);
+  // En las opciones, Escape cierra primero el globo y luego la ventana.
+  await tarjeta.getByRole("button", { name: /Vacuna de Luna/ }).click();
+  await opciones.getByRole("button", { name: "Triple felina: para qué sirve" }).click();
+  await expect(globo).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(globo).toHaveCount(0);
+  await expect(opciones).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(opciones).toHaveCount(0);
   const cuidados = page.getByRole("region", { name: "Después" }).getByRole("listitem").getByRole("button");
   await expect(cuidados).toHaveCount(1);
   await expect(cuidados).toHaveAccessibleName(/Rabia.*Vacuna · Max · 12 mar 2099/);

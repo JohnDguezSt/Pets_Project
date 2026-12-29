@@ -87,10 +87,9 @@
     overflow-wrap: anywhere;
   }
 
-  .purpose {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-14);
-    line-height: var(--line-height-140);
+  /* El nombre con su explicación: pegado al dato grande, como el renglón que sustituye. */
+  .named {
+    margin-block: calc(-1 * var(--space-4)) var(--space-1);
   }
 
   .big {

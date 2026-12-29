@@ -8,7 +8,7 @@ import { getMessages } from "@/i18n";
 import styles from "./Sheet.module.css";
 
 type Heading = {
-  title: string;
+  title: ReactNode;
   /** Línea chica sobre el título: «Registrar para». */
   kicker?: string;
   icon?: IconName;

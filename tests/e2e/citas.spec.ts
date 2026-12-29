@@ -236,7 +236,7 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await expect(pasaron).toHaveCount(0);
 
   // El refuerzo de una vacuna ya pasó: sus opciones llevan a agendar, con el motivo escrito.
-  await page.getByRole("region", { name: "Lo que sigue" }).getByRole("button", { name: /Rabia/ }).click();
+  await page.getByRole("region", { name: "Lo que sigue" }).getByRole("button", { name: /^Vacuna/ }).click();
   hoja = page.getByRole("dialog", { name: "Rabia" });
   await hoja.getByRole("link", { name: "Agendar cita" }).click();
   await expect(page.getByRole("radio", { name: "Vacunas" }).filter({ visible: true })).toBeChecked();

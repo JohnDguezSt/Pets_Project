@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, startTransition, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { ToastArea, useToast } from "@/design-system/patterns";
+import { InfoName, ToastArea, useToast } from "@/design-system/patterns";
 import { Button, Popover } from "@/design-system/primitives";
 import { Sheet } from "@/features/documents/Sheet";
 import { formatTime } from "@/features/treatments/format";
@@ -339,6 +339,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
       : reminderMeta(item, petName(item.animalId), data.today)
     : "";
   const purpose = item?.kind === "vaccine" && step === "main" ? item.purpose : null;
+  const title = purpose ? <InfoName name={heading} label={getMessages().health.detail.purpose(heading)} text={purpose} /> : heading;
   const visitVet = item?.kind === "visit" ? (vetOf(item.visit, data.vets)?.name ?? item.visit.veterinarian) : null;
   const options = item ? (
     <div ref={list} key={`${item.key}-${step}`} className={`${styles.options} enter`}>
@@ -365,7 +366,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
       >
         <div className={styles.menuHead}>
           <b id={`${uid}menu-title`} className={styles.menuTitle}>
-            {heading}
+            {surface === "popover" ? title : heading}
           </b>
           {detail}
           {visitVet ? (
@@ -374,13 +375,11 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
               {visitVet}
             </>
           ) : null}
-          {purpose ? <p className={styles.purpose}>{purpose}</p> : null}
         </div>
         {surface === "popover" ? options : null}
       </Popover>
-      <Sheet open={open && surface === "sheet"} title={heading} icon={step === "snooze" ? "clock" : reminderIcons[item?.kind ?? "dose"]} onClose={close}>
+      <Sheet open={open && surface === "sheet"} title={surface === "sheet" ? title : heading} icon={step === "snooze" ? "clock" : reminderIcons[item?.kind ?? "dose"]} onClose={close}>
         {step === "delete" ? null : <p className={styles.removeText}>{[detail, visitVet].filter(Boolean).join(" · ")}</p>}
-        {purpose ? <p className={styles.removeText}>{purpose}</p> : null}
         {surface === "sheet" ? options : null}
       </Sheet>
       <DoseSheet sheet={doseSheet} what={what} onClose={() => setDoseSheet(null)} onDone={(text, id) => notify(text, id ? () => unmark(id) : undefined)} onSheet={setDoseSheet} />

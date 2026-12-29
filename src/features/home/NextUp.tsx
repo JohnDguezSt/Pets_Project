@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Icon } from "@/design-system/icons";
+import { InfoName } from "@/design-system/patterns";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { kindOf, type Reminder, reminderData, type RemindersData } from "@/features/agenda/reminders";
@@ -75,6 +76,8 @@ export function NextCard({
   const { big, size, status, due } = describe(item, data.today);
   const more = detail(item, data.today);
   const today = item.days <= 0 && !item.snoozed;
+  // Su nombre se toca aparte: explica qué es, no abre las opciones.
+  const purpose = item.kind === "vaccine" ? item.purpose : null;
   const waits = item.kind === "dose" && item.tutor && !item.view.canMark;
 
   const action =
@@ -123,11 +126,12 @@ export function NextCard({
           <span className={styles.big} data-size={size}>
             {big}
           </span>{" "}
-          <span className={styles.line}>
-            <b>{item.title}</b>
-            {more ? ` · ${more}` : null}
-          </span>
-          {item.kind === "vaccine" && item.purpose ? <span className={styles.purpose}> {item.purpose}</span> : null}
+          {purpose ? null : (
+            <span className={styles.line}>
+              <b>{item.title}</b>
+              {more ? ` · ${more}` : null}
+            </span>
+          )}
         </span>
         {own ? (
           <span className={`${styles.icon} grain`} aria-hidden="true">
@@ -137,6 +141,11 @@ export function NextCard({
           <PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={styles.face} />
         ) : null}
       </button>
+      {purpose ? (
+        <div className={styles.named}>
+          <InfoName name={item.title} label={getMessages().health.detail.purpose(item.title)} text={purpose} />
+        </div>
+      ) : null}
       {waits ? <p className={styles.hint}>{markableFrom(item)}</p> : null}
       {item.kind === "vaccine" && item.suggested ? <p className={styles.hint}>{getMessages().agenda.menu.suggestedDate}</p> : null}
       {action}

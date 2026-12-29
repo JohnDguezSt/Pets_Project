@@ -8,3 +8,4 @@ export { ToastArea, useToast } from "./Toast/Toast";
 export { Carved, CarvedBlob } from "./Carved/Carved";
 export { Chips } from "./Chips/Chips";
 export { Block, Facts, type BlockTone } from "./Block/Block";
+export { InfoName } from "./InfoName/InfoName";
