@@ -7,6 +7,7 @@ import type { CastMember } from "@/features/characters/cast";
 import { HomeSky } from "@/features/home/HomeSky";
 import { SkyClock } from "@/features/home/SkyClock";
 import { getMessages } from "@/i18n";
+import { BackMotion } from "./BackMotion";
 import styles from "./OutsidePage.module.css";
 
 type Kind = "welcome" | "notice" | "entry";
@@ -35,9 +36,26 @@ const stages = {
 } as const satisfies Record<Kind, readonly Stage[]>;
 
 /**
+ * El cielo de las pantallas sin sesión. Lo pone la plantilla de `(fuera)`: así no
+ * vuelve a empezar al pasar de una a otra, y solo cambia lo que va encima.
+ */
+export function OutsideFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className={styles.outside}>
+      <HomeSky place="outside" />
+      <SkyClock />
+      <BackMotion />
+      {children}
+    </div>
+  );
+}
+
+/**
  * Pantallas sin menú, con el cielo de Inicio de orilla a orilla: el título
  * sobre el cielo y los personajes asomados a la tarjeta con el formulario o las
- * acciones. En computadora, el título va a un lado.
+ * acciones. En computadora, el título va a un lado. Va dentro de `OutsideFrame`,
+ * y `ScreenMotion` por fuera de todo: React solo anima la entrada y la salida
+ * de lo primero que cambia.
  */
 export function OutsidePage({
   kind,
@@ -61,40 +79,36 @@ export function OutsidePage({
   children: ReactNode;
 }) {
   return (
-    <div className={styles.outside} data-kind={kind}>
-      <HomeSky place="outside" />
-      <SkyClock />
-      <ScreenMotion>
-        <main className={styles.page} data-kind={kind}>
-          <header className={styles.head}>
-            {back ? (
-              <Link href={back.href} className={styles.back} aria-label={back.label}>
-                <Icon name="arrowLeft" />
-              </Link>
-            ) : null}
-            <Link href="/" className={styles.brand} data-with-back={back ? "" : undefined}>
-              <span className={styles.logo} aria-hidden="true">
-                <Icon name="pawPrintFill" />
-              </span>
-              {getMessages().app.brand}
+    <ScreenMotion turn>
+      <main className={styles.page} data-kind={kind}>
+        <header className={styles.head}>
+          {back ? (
+            <Link href={back.href} className={styles.back} aria-label={back.label}>
+              <Icon name="arrowLeft" />
             </Link>
-            <div className={styles.words}>
-              <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className={styles.title}>
-                {title}
-              </h1>
-              {text ? <p className={styles.text}>{text}</p> : null}
-            </div>
-          </header>
-          <div className={styles.desk}>
-            <div className={styles.cast}>
-              <CharacterGroup cast={family} stages={stages[kind]} />
-            </div>
-            <div className={styles.card}>{children}</div>
+          ) : null}
+          <Link href="/" className={styles.brand} data-with-back={back ? "" : undefined}>
+            <span className={styles.logo} aria-hidden="true">
+              <Icon name="pawPrintFill" />
+            </span>
+            {getMessages().app.brand}
+          </Link>
+          <div className={styles.words}>
+            <h1 ref={titleRef} tabIndex={titleRef ? -1 : undefined} className={styles.title}>
+              {title}
+            </h1>
+            {text ? <p className={styles.text}>{text}</p> : null}
           </div>
-          {after}
-        </main>
-      </ScreenMotion>
-    </div>
+        </header>
+        <div className={styles.desk}>
+          <div className={styles.cast}>
+            <CharacterGroup cast={family} stages={stages[kind]} />
+          </div>
+          <div className={styles.card}>{children}</div>
+        </div>
+        {after}
+      </main>
+    </ScreenMotion>
   );
 }
 

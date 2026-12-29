@@ -473,6 +473,16 @@
     --path-top: 3.5rem;
   }
 
+  /* La colina sube o baja al pasar de una pantalla a otra. */
+  .sky[data-place="outside"],
+  .sky[data-place="outside"] > .air {
+    transition: block-size var(--motion-hill) var(--easing-standard);
+  }
+
+  .sky[data-place="outside"] .light {
+    transition: inset-block-start var(--motion-hill) var(--easing-standard);
+  }
+
   /* En angosto el título va de lado a lado: las aves pasarían detrás. */
   @media (width < 64rem) {
     .sky[data-place="outside"] .birds {

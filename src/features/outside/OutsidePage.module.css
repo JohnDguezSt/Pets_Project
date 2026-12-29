@@ -9,8 +9,9 @@
     --color-panel-inverse-text: var(--color-surface-card);
   }
 
-  /* Hasta dónde baja la colina en celular (HomeSky): que los personajes queden sobre ella. */
-  .outside[data-kind="welcome"] {
+  /* Hasta dónde baja la colina en celular (HomeSky): que los personajes queden sobre ella.
+     Next conserva ocultas (`display`) las pantallas ya visitadas: esas no cuentan. */
+  .outside:has(> [data-kind="welcome"]:not([style*="display"])) {
     --phone-wave: 33rem;
     --tablet-wave: 42rem;
   }
@@ -33,6 +34,23 @@
 
   .page[data-kind="notice"] {
     --cast: 360 / 190;
+  }
+
+  /* ---------- Al volver con el navegador (BackMotion) ---------- */
+  .outside[data-back] > .page {
+    animation: var(--animation-rise-in) var(--motion-turn-in) var(--easing-standard) var(--motion-screen-out) backwards;
+  }
+
+  .ghost {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+    animation: var(--animation-fade-out) var(--motion-screen-out) var(--easing-exit) forwards;
+  }
+
+  /* La copia ya estaba puesta: sus piezas no vuelven a entrar. */
+  .ghost * {
+    animation: none;
   }
 
   /* ---------- Sobre el cielo ---------- */
@@ -111,7 +129,6 @@
     z-index: var(--layer-sticky);
     aspect-ratio: var(--cast);
     pointer-events: none;
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   .card {

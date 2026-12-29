@@ -35,7 +35,7 @@ import { requireUser } from "@/server/auth";
 
 /**
  * Inicio con sesión (maqueta limpia, 28 dic 2026). Sin sesión, el proxy
- * sirve la bienvenida (src/app/bienvenida) en esta misma dirección. La
+ * sirve la bienvenida (src/app/(fuera)/bienvenida) en esta misma dirección. La
  * estructura se ve al instante y lo de la cuenta llega después.
  */
 export default function HomePage() {
