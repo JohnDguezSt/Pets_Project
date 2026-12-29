@@ -73,7 +73,7 @@ test("la fecha del veterinario manda, y al corregir deja de ser sugerencia", asy
   await usar(page).click();
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
   const sigue = page.getByRole("region", { name: "Lo que sigue" });
-  await sigue.getByRole("button", { name: /Rabia/ }).click();
+  await sigue.getByRole("button", { name: /^Vacuna/ }).click();
   const enlace = page.getByRole("link", { name: "Ver el registro" });
   const registro = (await enlace.getAttribute("href"))!;
   await enlace.click();

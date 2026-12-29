@@ -2,7 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, Block, Facts } from "@/design-system/patterns";
+import { Alert, Block, Facts, InfoName } from "@/design-system/patterns";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { LinkedDocuments } from "@/features/documents/LinkedDocuments";
 import { SheetFoot, sheetColumns } from "@/features/documents/Sheet";
@@ -53,7 +53,12 @@ export function RecordDetail({
     <div className={styles.column}>
       <Block tone="tint">
         {record.words ? <p className={styles.words}>{record.words}</p> : null}
-        <Facts rows={record.rows} />
+        <Facts
+          rows={[
+            ...(record.about ? [{ label: t.vaccine, value: <InfoName {...record.about} label={t.purpose(record.about.name)} /> }] : []),
+            ...record.rows,
+          ]}
+        />
       </Block>
       <Block title={t.provenance} id="provenance-title">
         <Points

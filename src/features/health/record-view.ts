@@ -1,4 +1,5 @@
 import type { DocumentView } from "@/features/documents/views";
+import { vaccinePurpose } from "@/domain/vaccines/purpose";
 import { listParts } from "@/domain/vaccines/suggest";
 import { getMessages } from "@/i18n";
 import type { HealthRecord, HealthRecordVersion } from "@/server/health";
@@ -12,6 +13,8 @@ export type RecordView = {
   kind: HealthRecord["kind"];
   title: string;
   version: number;
+  /** De qué protege la vacuna, si se conoce; se explica al tocar su nombre. */
+  about: { name: string; text: string } | null;
   /** Lo que se anotó; una nota se muestra completa, no en renglones. */
   rows: { label: string; value: string }[];
   words: string | null;
@@ -31,7 +34,8 @@ export function recordViews(
     partyId,
     timeZone,
     documentsOf,
-  }: { partyId: string | null; timeZone: string; documentsOf: (recordId: string) => DocumentView[] },
+    species,
+  }: { partyId: string | null; timeZone: string; documentsOf: (recordId: string) => DocumentView[]; /** `taxa.slug`, para decir de qué protege cada vacuna. */ species?: string },
 ): RecordView[] {
   const t = getMessages().health;
   const instant = (iso: string) =>
@@ -39,6 +43,7 @@ export function recordViews(
 
   return records.map((record) => {
     const { kind } = record;
+    const purpose = record.vaccine && species ? vaccinePurpose(species, record.vaccine.name) : null;
     const created = instant(record.createdAt);
     const reason = record.voidReason && t.voidReasons[record.voidReason];
     return {
@@ -47,6 +52,8 @@ export function recordViews(
       title:
         kind === "note" ? t.detail.noteTitle(formatRecordDate(record.occurredOn, record.precision, "short")) : recordTitle(record),
       version: record.version,
+      // Sin repetir lo que incluye: ya va en su renglón.
+      about: purpose && record.vaccine ? { name: record.vaccine.name, text: purpose } : null,
       rows: recordRows(record),
       words: kind === "note" ? record.note : null,
       origin: record.createdBy && record.createdBy === partyId ? t.detail.createdByYou(created) : t.detail.createdByOther(created),

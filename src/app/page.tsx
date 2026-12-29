@@ -141,7 +141,8 @@ async function Dashboard() {
             </NextEmpty>
           ) : last ? (
             <NextEmpty title={t.next.allDone} icon="check" action={<RegisterButton look="neutral" animals={registerAnimals} />}>
-              {t.next.last} <b>{last.title}</b>
+              {t.next.last} {last.kind ? `${last.kind} · ` : null}
+              <b>{last.title}</b>
               {last.sentence}
             </NextEmpty>
           ) : (

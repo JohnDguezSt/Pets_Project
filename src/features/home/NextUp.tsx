@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import { Icon } from "@/design-system/icons";
+import { InfoName } from "@/design-system/patterns";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-import { type Reminder, reminderMeta, type RemindersData } from "@/features/agenda/reminders";
+import { kindOf, type Reminder, reminderData, type RemindersData } from "@/features/agenda/reminders";
 import { markableFrom, reminderIcons, useReminderMenu, vaccineHref } from "@/features/agenda/useReminderMenu";
 import { formatDayMonth, formatDayShort, formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
@@ -34,7 +35,7 @@ function describe(item: Reminder, today: string): { big: string; size: "time" | 
 /** El segundo renglón: la dosis, o la fecha y la hora si lo grande no las dice. */
 function detail(item: Reminder, today: string): string {
   if (item.kind === "dose") return [item.dose, item.days > 0 ? item.times.map(formatTime).join(", ") : null].filter(Boolean).join(" · ");
-  if (item.kind === "visit") return item.days === 0 ? "" : reminderMeta(item, "", today);
+  if (item.kind === "visit") return item.days === 0 ? "" : reminderData(item, "", today);
   return "";
 }
 
@@ -75,6 +76,8 @@ export function NextCard({
   const { big, size, status, due } = describe(item, data.today);
   const more = detail(item, data.today);
   const today = item.days <= 0 && !item.snoozed;
+  // Su nombre se toca aparte: explica qué es, no abre las opciones.
+  const purpose = item.kind === "vaccine" ? item.purpose : null;
   const waits = item.kind === "dose" && item.tutor && !item.view.canMark;
 
   const action =
@@ -101,7 +104,6 @@ export function NextCard({
       <div className={styles.head}>
         <h2 className={styles.kicker}>
           {t.title}
-          {pet && !own ? t.for(pet.name) : null}
         </h2>
         {status ? (
           <span className={styles.status} data-due={due || undefined}>
@@ -117,13 +119,19 @@ export function NextCard({
         onClick={(event) => menu.openMenu(item, event.currentTarget)}
       >
         <span className={styles.data}>
+          <span className={styles.kind}>
+            <Icon name={reminderIcons[item.kind]} />
+            {kindOf(item, own ? undefined : pet?.name)}
+          </span>{" "}
           <span className={styles.big} data-size={size}>
             {big}
           </span>{" "}
-          <span className={styles.line}>
-            <b>{item.title}</b>
-            {more ? ` · ${more}` : null}
-          </span>
+          {purpose ? null : (
+            <span className={styles.line}>
+              <b>{item.title}</b>
+              {more ? ` · ${more}` : null}
+            </span>
+          )}
         </span>
         {own ? (
           <span className={`${styles.icon} grain`} aria-hidden="true">
@@ -133,6 +141,11 @@ export function NextCard({
           <PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={styles.face} />
         ) : null}
       </button>
+      {purpose ? (
+        <div className={styles.named}>
+          <InfoName name={item.title} label={getMessages().health.detail.purpose(item.title)} text={purpose} />
+        </div>
+      ) : null}
       {waits ? <p className={styles.hint}>{markableFrom(item)}</p> : null}
       {item.kind === "vaccine" && item.suggested ? <p className={styles.hint}>{getMessages().agenda.menu.suggestedDate}</p> : null}
       {action}

@@ -7,7 +7,7 @@ import { AgendaLoading } from "@/features/agenda/AgendaLoading";
 import { AgendaView } from "@/features/agenda/AgendaView";
 import { nextNow } from "@/features/agenda/next-now";
 import { loadReminders } from "@/features/agenda/load";
-import type { RemindersData } from "@/features/agenda/reminders";
+import { kindName, type RemindersData } from "@/features/agenda/reminders";
 import { formatDayMonth } from "@/features/treatments/format";
 import { NextEmpty } from "@/features/home/NextEmpty";
 import { loadRecentCare } from "@/features/home/recent";
@@ -75,12 +75,13 @@ async function restOf(data: RemindersData) {
     <NextEmpty title={t.home.next.allDone} icon="check" action={<RegisterButton look="neutral" animals={animals} />}>
       {last ? (
         <>
-          {t.home.next.last} <b>{last.title}</b>
+          {t.home.next.last} {last.kind ? `${last.kind} · ` : null}
+              <b>{last.title}</b>
           {last.sentence}
         </>
       ) : soon ? (
         <>
-          {t.home.next.soon} <b>{soon.title}</b>, {formatDayMonth(soon.day)}
+          {t.home.next.soon} {kindName(soon)} · <b>{soon.title}</b>, {formatDayMonth(soon.day)}
         </>
       ) : null}
     </NextEmpty>

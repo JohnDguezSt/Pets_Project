@@ -78,7 +78,7 @@ export type PastAnimal = Pick<
 };
 
 /** Animal de la lista: su foto en miniatura y también en grande, para las tarjetas grandes. */
-export type AnimalListItem = AnimalSummary & { photoLargeUrl: string | null };
+export type AnimalListItem = AnimalSummary & { photoLargeUrl: string | null; speciesSlug: string };
 
 export type TaxonOption = { id: string; slug: string; name: string };
 
@@ -98,7 +98,7 @@ export const listMyAnimals = cache(async (): Promise<AnimalListItem[]> => {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, birth_date, birth_date_precision, arrived_on, celebrate_months, taxon_certainty, sex, breed, color, looks_like, photo_path, taxon:taxa(common_name_es, care_group)")
+    .select("id, name, birth_date, birth_date_precision, arrived_on, celebrate_months, taxon_certainty, sex, breed, color, looks_like, photo_path, taxon:taxa(slug, common_name_es, care_group)")
     .eq("status", "active")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`No se pudieron leer los animales: ${error.code}`);
@@ -107,6 +107,7 @@ export const listMyAnimals = cache(async (): Promise<AnimalListItem[]> => {
     name: row.name,
     speciesName: row.taxon.common_name_es,
     careGroup: row.taxon.care_group,
+    speciesSlug: row.taxon.slug,
     speciesUncertain: row.taxon_certainty === "uncertain",
     birthDate: row.birth_date,
     birthDatePrecision: row.birth_date_precision,
