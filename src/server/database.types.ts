@@ -157,14 +157,14 @@ isOneToOne: false
                   ]
                 },"animal_photos": {
                   Row: {
-                    "animal_id": string,"created_at": string,"created_by": string | null,"id": string,"milestone": Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover": boolean,"milestone_number": number | null,"taken_on": string | null
+                    "animal_id": string,"created_at": string,"created_by": string | null,"diary_only": boolean,"id": string,"milestone": Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover": boolean,"milestone_number": number | null,"taken_on": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "animal_id": string,"created_at"?: string,"created_by"?: string | null,"id": string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover"?: boolean,"milestone_number"?: number | null,"taken_on"?: string | null
+                    "animal_id": string,"created_at"?: string,"created_by"?: string | null,"diary_only"?: boolean,"id": string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover"?: boolean,"milestone_number"?: number | null,"taken_on"?: string | null
                   }
                   Update: {
-                    "animal_id"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover"?: boolean,"milestone_number"?: number | null,"taken_on"?: string | null
+                    "animal_id"?: string,"created_at"?: string,"created_by"?: string | null,"diary_only"?: boolean,"id"?: string,"milestone"?: Database["public"]['Enums']["photo_milestone"] | null,"milestone_cover"?: boolean,"milestone_number"?: number | null,"taken_on"?: string | null
                   }
                   Relationships: [
                     {
@@ -328,6 +328,90 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"diary_entries": {
+                  Row: {
+                    "animal_id": string,"created_at": string,"created_by": string,"id": string,"mood": Database["public"]['Enums']["diary_mood"] | null,"note": string | null,"occurred_at": string,"photo_id": string | null,"signs": (string)[],"status": Database["public"]['Enums']["record_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"created_at"?: string,"created_by": string,"id"?: string,"mood"?: Database["public"]['Enums']["diary_mood"] | null,"note"?: string | null,"occurred_at": string,"photo_id"?: string | null,"signs"?: (string)[],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "animal_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"mood"?: Database["public"]['Enums']["diary_mood"] | null,"note"?: string | null,"occurred_at"?: string,"photo_id"?: string | null,"signs"?: (string)[],"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "diary_entries_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "diary_entries_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "diary_entries_photo_id_fkey"
+      columns: ["photo_id"]
+isOneToOne: false
+      referencedRelation: "animal_photos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"feeding_marks": {
+                  Row: {
+                    "at_time": string,"day": string,"marked_at": string,"marked_by": string,"plan_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at_time": string,"day": string,"marked_at"?: string,"marked_by": string,"plan_id": string
+                  }
+                  Update: {
+                    "at_time"?: string,"day"?: string,"marked_at"?: string,"marked_by"?: string,"plan_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feeding_marks_marked_by_fkey"
+      columns: ["marked_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feeding_marks_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "feeding_plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"feeding_plans": {
+                  Row: {
+                    "animal_id": string,"avoid": (string)[],"by_vet": boolean,"change_reason": string | null,"created_at": string,"created_by": string,"ended_on": string | null,"food": string,"id": string,"kind": Database["public"]['Enums']["food_kind"],"portion": string | null,"remind": boolean,"started_on": string | null,"status": Database["public"]['Enums']["record_status"],"times": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"avoid"?: (string)[],"by_vet"?: boolean,"change_reason"?: string | null,"created_at"?: string,"created_by": string,"ended_on"?: string | null,"food": string,"id"?: string,"kind": Database["public"]['Enums']["food_kind"],"portion"?: string | null,"remind"?: boolean,"started_on"?: string | null,"status"?: Database["public"]['Enums']["record_status"],"times"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "animal_id"?: string,"avoid"?: (string)[],"by_vet"?: boolean,"change_reason"?: string | null,"created_at"?: string,"created_by"?: string,"ended_on"?: string | null,"food"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["food_kind"],"portion"?: string | null,"remind"?: boolean,"started_on"?: string | null,"status"?: Database["public"]['Enums']["record_status"],"times"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feeding_plans_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "feeding_plans_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"health_record_vaccines": {
                   Row: {
@@ -511,6 +595,78 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"routine_animals": {
+                  Row: {
+                    "animal_id": string,"routine_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "animal_id": string,"routine_id": string
+                  }
+                  Update: {
+                    "animal_id"?: string,"routine_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_animals_animal_id_fkey"
+      columns: ["animal_id"]
+isOneToOne: false
+      referencedRelation: "animals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_animals_routine_id_fkey"
+      columns: ["routine_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"routine_marks": {
+                  Row: {
+                    "day": string,"marked_at": string,"marked_by": string,"routine_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"marked_at"?: string,"marked_by": string,"routine_id": string
+                  }
+                  Update: {
+                    "day"?: string,"marked_at"?: string,"marked_by"?: string,"routine_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routine_marks_marked_by_fkey"
+      columns: ["marked_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "routine_marks_routine_id_fkey"
+      columns: ["routine_id"]
+isOneToOne: false
+      referencedRelation: "routines"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"routines": {
+                  Row: {
+                    "at_time": string | null,"created_at": string,"created_by": string,"every_count": number | null,"every_unit": Database["public"]['Enums']["routine_unit"] | null,"id": string,"kind": string,"last_done_on": string | null,"name": string | null,"remind": boolean,"schedule": Database["public"]['Enums']["routine_schedule"],"starts_on": string,"status": Database["public"]['Enums']["record_status"],"updated_at": string,"weekdays": (number)[] | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "at_time"?: string | null,"created_at"?: string,"created_by": string,"every_count"?: number | null,"every_unit"?: Database["public"]['Enums']["routine_unit"] | null,"id"?: string,"kind": string,"last_done_on"?: string | null,"name"?: string | null,"remind"?: boolean,"schedule": Database["public"]['Enums']["routine_schedule"],"starts_on": string,"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"weekdays"?: (number)[] | null
+                  }
+                  Update: {
+                    "at_time"?: string | null,"created_at"?: string,"created_by"?: string,"every_count"?: number | null,"every_unit"?: Database["public"]['Enums']["routine_unit"] | null,"id"?: string,"kind"?: string,"last_done_on"?: string | null,"name"?: string | null,"remind"?: boolean,"schedule"?: Database["public"]['Enums']["routine_schedule"],"starts_on"?: string,"status"?: Database["public"]['Enums']["record_status"],"updated_at"?: string,"weekdays"?: (number)[] | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "routines_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "parties"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"taxa": {
                   Row: {
                     "care_group": string,"catalog_version": number,"common_name_es": string,"id": string,"is_quick_pick": boolean,"parent_id": string | null,"rank": Database["public"]['Enums']["taxon_rank"],"scientific_name": string | null,"slug": string,"sort_order": number
@@ -683,6 +839,9 @@ isOneToOne: false
 "cancel_appointment":
 { Args: { "p_appointment_id": string,"p_missed"?: boolean }; Returns: undefined
                            },
+"change_feeding":
+{ Args: { "p_animal_id": string,"p_input": Json }; Returns: string
+                           },
 "check_my_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -739,6 +898,12 @@ isOneToOne: false
 "mark_dose":
 { Args: { "p_dose_id": string,"p_extra"?: boolean,"p_given_at"?: string,"p_note"?: string,"p_skip_reason"?: Database["public"]['Enums']["dose_skip_reason"],"p_status": Database["public"]['Enums']["dose_status"] }; Returns: string
                            },
+"mark_meals":
+{ Args: { "p_day": string,"p_done"?: boolean,"p_plan_ids": (string)[],"p_time": string }; Returns: undefined
+                           },
+"mark_routine":
+{ Args: { "p_day": string,"p_done"?: boolean,"p_id": string }; Returns: undefined
+                           },
 "my_storage_files":
 { Args: Record<PropertyKey, never>; Returns: {
               "bucket": string,"bytes": number,"path": string
@@ -766,6 +931,15 @@ isOneToOne: false
                            },
 "save_condition":
 { Args: { "p_animal_id": string,"p_id": string,"p_input": Json }; Returns: string
+                           },
+"save_diary_entry":
+{ Args: { "p_animal_id": string,"p_id": string,"p_input": Json }; Returns: string
+                           },
+"save_feeding":
+{ Args: { "p_animal_id": string,"p_input": Json }; Returns: string
+                           },
+"save_routine":
+{ Args: { "p_animal_ids": (string)[],"p_id": string,"p_input": Json }; Returns: string
                            },
 "save_veterinarian":
 { Args: { "p_animal_ids"?: (string)[],"p_id": string,"p_input": Json }; Returns: string
@@ -800,15 +974,24 @@ isOneToOne: false
 "void_condition":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"void_diary_entry":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"void_feeding":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "void_health":
 { Args: { "p_note"?: string,"p_reason": Database["public"]['Enums']["void_reason"],"p_record_id": string }; Returns: undefined
+                           },
+"void_routine":
+{ Args: { "p_id": string }; Returns: undefined
                            },
 "void_treatment":
 { Args: { "p_note"?: string,"p_reason": Database["public"]['Enums']["void_reason"],"p_treatment_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","appointment_status": "scheduled"|"completed"|"cancelled"|"missed","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","care_answer": "ask"|"done"|"declined","condition_kind": "condition"|"allergy"|"reaction"|"surgery","date_precision": "day"|"month"|"year","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","health_record_kind": "vaccine"|"weight"|"note"|"visit","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","visit_reason": "checkup"|"vaccines"|"sick"|"follow_up"|"studies"|"surgery"|"other","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
+            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","appointment_status": "scheduled"|"completed"|"cancelled"|"missed","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","care_answer": "ask"|"done"|"declined","condition_kind": "condition"|"allergy"|"reaction"|"surgery","date_precision": "day"|"month"|"year","diary_mood": "usual"|"lively"|"low"|"off","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","food_kind": "kibble"|"wet"|"homemade"|"other","health_record_kind": "vaccine"|"weight"|"note"|"visit","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","routine_schedule": "daily"|"weekdays"|"every","routine_unit": "day"|"week"|"month","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","visit_reason": "checkup"|"vaccines"|"sick"|"follow_up"|"studies"|"surgery"|"other","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -924,7 +1107,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"appointment_status": ["scheduled", "completed", "cancelled", "missed"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"care_answer": ["ask", "done", "declined"],"condition_kind": ["condition", "allergy", "reaction", "surgery"],"date_precision": ["day", "month", "year"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"health_record_kind": ["vaccine", "weight", "note", "visit"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"visit_reason": ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
+            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"appointment_status": ["scheduled", "completed", "cancelled", "missed"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"care_answer": ["ask", "done", "declined"],"condition_kind": ["condition", "allergy", "reaction", "surgery"],"date_precision": ["day", "month", "year"],"diary_mood": ["usual", "lively", "low", "off"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"food_kind": ["kibble", "wet", "homemade", "other"],"health_record_kind": ["vaccine", "weight", "note", "visit"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"routine_schedule": ["daily", "weekdays", "every"],"routine_unit": ["day", "week", "month"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"visit_reason": ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
           }
         }
 } as const
