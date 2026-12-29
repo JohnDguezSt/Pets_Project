@@ -9,7 +9,7 @@ import { FirstPetPanel } from "@/features/animals/FirstPetPanel";
 import { countCares, petNotices } from "@/features/animals/pet-notices";
 import { MemoriesCard } from "@/features/animals/PetFillers";
 import { PetsBoard, PetsBoardLoading } from "@/features/animals/PetsBoard";
-import { parsePetsView, PETS_VIEW_COOKIE, type PetsView } from "@/features/animals/pets-view";
+import { parsePetsView, PETS_VIEW_COOKIE } from "@/features/animals/pets-view";
 import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
 import { castOf } from "@/features/characters/cast";
@@ -30,26 +30,16 @@ export const metadata: Metadata = { title: t.title, robots: { index: false } };
 export default function MyPetsPage({ searchParams }: PageProps<"/mis-mascotas">) {
   return (
     <AppShell current="pets" tabBar>
-      <Suspense fallback={<PetsBoardLoading initial="mosaic" />}>
-        <MyPetsInChosenView searchParams={searchParams} />
+      <Suspense fallback={<PetsBoardLoading />}>
+        <MyPets searchParams={searchParams} />
       </Suspense>
     </AppShell>
   );
 }
 
-/** Lee la vista elegida antes que los datos, para que el esqueleto ya sea el de esa vista. */
-type Props = Pick<PageProps<"/mis-mascotas">, "searchParams">;
-
-async function MyPetsInChosenView({ searchParams }: Props) {
+/** Con un solo esqueleto: React deja cada uno a la vista al menos un tercio de segundo, y dos seguidos se notaban. */
+async function MyPets({ searchParams }: Pick<PageProps<"/mis-mascotas">, "searchParams">) {
   const view = parsePetsView((await cookies()).get(PETS_VIEW_COOKIE)?.value);
-  return (
-    <Suspense fallback={<PetsBoardLoading initial={view} />}>
-      <MyPets view={view} searchParams={searchParams} />
-    </Suspense>
-  );
-}
-
-async function MyPets({ view, searchParams }: Props & { view: PetsView }) {
   const user = await requireUser("/mis-mascotas");
   const [animals, timeZone, past, reminders, query] = await Promise.all([
     listMyAnimals(),

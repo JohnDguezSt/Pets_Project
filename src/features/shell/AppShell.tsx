@@ -47,9 +47,6 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
 
   return (
     <>
-      <Suspense>
-        <AccountColors />
-      </Suspense>
       {backdrop ? <SkyMotion>{backdrop}</SkyMotion> : null}
 
       <div className={styles.side} data-menu-column="">
@@ -92,6 +89,8 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
             ]}
           >
             <Suspense fallback={<RegisterPlaceholder look="side" />}>
+              {/* Junto con lo que ya se espera: si apareciera antes por su cuenta, React retrasaría 300 ms lo demás. */}
+              <AccountColors />
               <AccountRegister look="side" />
             </Suspense>
           </NavBar>
