@@ -185,7 +185,7 @@ test("rutina: abrir una parte de la frase no cuenta; cambiarla sí", async ({ pa
   await ventana.getByRole("group", { name: "¿Cada cuándo?" }).getByRole("button").nth(1).click();
   await ventana.getByRole("button", { name: "Cerrar" }).click();
   await seguir(page);
-  await ventana.getByRole("button", { name: "Guardar" }).click();
+  await ventana.getByRole("button", { name: "Listo" }).click();
   await expect(ventana).toBeHidden();
   await expect(aviso(page)).toBeHidden();
 });
