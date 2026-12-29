@@ -14,6 +14,16 @@
     --sky-edge: calc((100% - var(--sky-page)) / 2);
     --hello-stop: calc(var(--sky-edge) + var(--hello-end) * var(--sky-page));
 
+    /* El camino del sol y la luna: de un lado a otro, entre --path-low (detrás de la
+       colina) y --path-top (por debajo del saludo). */
+    --path-from: calc(0.05 * var(--sky-page));
+    --path-to: calc(0.95 * var(--sky-page));
+    --path-low: 13.25rem;
+    --path-top: 5.6875rem;
+    --sun-size: 3.25rem;
+    --moon-size: 2.75rem;
+    --sun-x: calc(var(--sky-edge) + var(--path-from) + (var(--path-to) - var(--path-from)) * var(--sun-along));
+
     position: absolute;
     inset: 0 0 auto;
     z-index: var(--layer-behind);
@@ -26,21 +36,32 @@
     position: absolute;
     inset: 0 0 auto;
     block-size: var(--air-height);
+    overflow: hidden; /* el sol y la luna ya ocultos no asoman por debajo de la onda */
     background-color: var(--color-sky);
     background-image: linear-gradient(to bottom, var(--color-sky) 15%, var(--color-sky-low));
   }
 
-  /* ---------- La escena de cada momento ---------- */
+  /* El toque del atardecer: junto al sol y a lo largo del horizonte */
+  .dusk {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(70% 62% at var(--sun-x) 88%, var(--color-dusk), transparent),
+      linear-gradient(to top, var(--color-dusk), transparent 58%);
+    opacity: var(--opacity-dusk);
+  }
+
+  /* ---------- Sol y luna: dónde van, en --sun-* y --moon-* (sky.ts) ---------- */
   .light {
-    --disc: 3.5rem;
-    --light-x: 0.06;
-    --light-y: 47%;
+    --size: var(--sun-size);
+    --x: var(--sun-x);
+    --height: var(--sun-height);
 
     position: absolute;
-    inset-block-start: var(--light-y);
-    inset-inline-start: calc(var(--sky-edge) + var(--light-x) * var(--sky-page));
-    inline-size: var(--disc);
-    block-size: var(--disc);
+    inset-block-start: calc(var(--path-low) - (var(--path-low) - var(--path-top) - var(--sky-drop)) * var(--height) - var(--size) / 2);
+    inset-inline-start: calc(var(--x) - var(--size) / 2);
+    inline-size: var(--size);
+    block-size: var(--size);
     visibility: var(--page-light, visible);
     animation: appear var(--motion-scene-in) var(--easing-standard);
   }
@@ -48,9 +69,9 @@
   /* El resplandor, tres veces más ancho que el disco */
   .light::before {
     position: absolute;
-    inset: -110%;
+    inset: -120%;
     border-radius: var(--radius-pill);
-    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-sun) 75%, transparent) 25%, transparent);
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-sun) 72%, transparent) 22%, transparent);
     content: "";
   }
 
@@ -58,55 +79,78 @@
     display: block;
     block-size: 100%;
     border-radius: var(--radius-pill);
-    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-sun) 70%);
+    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-sun) 72%);
   }
 
   .light > .disc::after {
     opacity: 0.16;
   }
 
-  /* Mañana: el sol sale detrás de la colina */
-  .sunrise {
-    display: var(--display-morning);
-  }
-
-  /* Tarde: el sol, grande, va bajando del otro lado */
-  .sunset {
-    --disc: 4.25rem;
-    --light-x: 0.8;
-    --light-y: 47%;
-
-    display: var(--display-afternoon);
-  }
-
-  /* Noche: luna creciente */
   .moon {
-    --disc: 2.75rem;
-    --light-x: 0.1;
-    --light-y: 40%;
+    --size: var(--moon-size);
+    --x: calc(var(--sky-edge) + var(--path-from) + (var(--path-to) - var(--path-from)) * var(--moon-along));
+    --height: var(--moon-height);
 
-    display: var(--display-night);
+    opacity: calc(0.45 + 0.55 * var(--sky-night));
   }
 
   .moon::before {
-    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-moon) 22%, transparent) 20%, transparent);
+    background-image: radial-gradient(closest-side, color-mix(in srgb, var(--color-moon) 26%, transparent) 18%, transparent);
+    opacity: calc(var(--sky-night) * var(--moon-lit));
   }
 
-  .moon > .disc {
-    background-image: linear-gradient(to bottom, var(--color-ink-0), var(--color-moon));
-    mask-image: radial-gradient(circle at 72% 32%, transparent 44%, currentcolor 46%);
+  /* Se inclina al cruzar, como en el cielo de verdad */
+  .moonFace {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    rotate: calc((var(--moon-along) - 0.5) * 70deg);
+    scale: var(--moon-side) 1;
+  }
+
+  /* La fase: medio disco con luz, más o menos una elipse */
+  .lit {
+    fill: var(--color-ink-0);
+  }
+
+  .bulge {
+    fill: color-mix(in srgb, var(--color-ink-0) calc(var(--moon-bulge-light) * 100%), var(--color-ink-900));
+    transform: scaleX(var(--moon-bulge));
+    transform-box: view-box;
+    transform-origin: center;
+  }
+
+  .moonTop {
+    stop-color: var(--color-ink-0);
+  }
+
+  .moonEnd {
+    stop-color: var(--color-moon);
+  }
+
+  /* La parte sin luz, apenas más clara que el cielo; tapa las estrellas. */
+  .moonShade {
+    fill: var(--color-moon-shade);
+    opacity: var(--sky-night);
+  }
+
+  .sea {
+    fill: var(--color-moon-shade);
+    opacity: 0.13;
   }
 
   .stars {
     position: absolute;
     inset: 0;
-    display: var(--display-night);
+    display: var(--display-stars);
     max-inline-size: none;
     inline-size: 100%;
     block-size: 100%;
     fill: var(--color-moon);
     stroke: var(--color-moon);
     stroke-width: 0.7;
+    opacity: var(--sky-night);
 
     /* Ninguna pasa detrás del saludo: se borran de ese renglón, solo en su ancho. */
     mask-image:
@@ -121,7 +165,8 @@
 
   .twinkle {
     opacity: 0.75;
-    animation: twinkle var(--motion-star) ease-in-out infinite alternate;
+    animation: twinkle var(--motion-star) ease-in-out calc(-0.6 * var(--motion-star)) infinite alternate;
+    animation-play-state: var(--motion-ambient);
   }
 
   .twinkle + .twinkle {
@@ -129,7 +174,7 @@
     animation-direction: alternate-reverse;
   }
 
-  /* ---------- Nubes: cruzan de orilla a orilla, cada una a su paso ---------- */
+  /* ---------- Nubes: cruzan de orilla a orilla, cada una a su paso y por debajo del saludo ---------- */
   .cloud,
   .birds {
     --pace: 1;
@@ -140,6 +185,7 @@
     inset-inline-start: 0;
     max-inline-size: none;
     animation: cross var(--crossing) linear calc(-1 * var(--start) * var(--crossing)) infinite;
+    animation-play-state: var(--motion-ambient);
   }
 
   .cloud {
@@ -155,7 +201,7 @@
     --start: 0.55;
     --cloud: 6rem;
 
-    inset-block-start: 6%;
+    inset-block-start: 28%;
     opacity: 0.38;
   }
 
@@ -181,13 +227,13 @@
     --start: 0.16;
 
     inset-block-start: 30%;
-    display: var(--display-afternoon);
+    display: var(--display-birds);
     inline-size: 3.25rem;
     fill: none;
     stroke: var(--color-sky-text);
     stroke-linecap: round;
     stroke-width: 2.5;
-    opacity: 0.45;
+    opacity: calc(0.45 * var(--sky-birds));
   }
 
   .cloudTop {
@@ -226,24 +272,20 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .cloud,
-    .birds {
-      translate: calc(var(--start) * 100vw);
-      animation: none;
-    }
-
-    .twinkle {
-      animation: none;
-    }
-  }
-
   @media (width >= 43.75rem) {
     .sky {
       --wave-height: 28.75rem;
       --air-height: 22.5rem;
       --hello-end: 0.5;
       --hello-bottom: 7.25rem;
+
+      /* Entre «lo que sigue» y la orilla: el saludo termina antes (Home.module.css .greeting). */
+      --path-from: calc(0.53 * var(--sky-page));
+      --path-to: calc(0.985 * var(--sky-page));
+      --path-low: 16.75rem;
+      --path-top: 4.5rem;
+      --sun-size: 5rem;
+      --moon-size: 3.625rem;
     }
 
     .cloud {
@@ -267,24 +309,7 @@
     .birds {
       --start: 0.36;
 
-      inset-block-start: 20%;
-    }
-
-    .sunrise {
-      --light-x: 0.49;
-      --light-y: 50%;
-    }
-
-    .sunset {
-      --disc: 5.5rem;
-      --light-x: 0.47;
-      --light-y: 28%;
-    }
-
-    .moon {
-      --disc: 3.5rem;
-      --light-x: 0.5;
-      --light-y: 22%;
+      inset-block-start: 28%;
     }
   }
 
@@ -295,6 +320,11 @@
       --hello-end: 0.63;
       --hello-top: 1.75rem;
       --hello-bottom: 8.75rem;
+      --path-from: calc(0.68 * var(--sky-page));
+      --path-low: 18.75rem;
+      --path-top: 5rem;
+      --sun-size: 6.25rem;
+      --moon-size: 4.625rem;
     }
 
     .cloud,
@@ -306,7 +336,7 @@
       --cloud: 14rem;
       --start: 0.42;
 
-      inset-block-start: 14%;
+      inset-block-start: 26%;
     }
 
     .cloud[data-lane="2"] {
@@ -334,39 +364,16 @@
       inline-size: 4.5rem;
       inset-block-start: 24%;
     }
-
-    .light {
-      --disc: 6rem;
-      --light-x: 0.62;
-    }
-
-    .sunrise {
-      --light-y: 48%;
-    }
-
-    .sunset {
-      --disc: 7rem;
-      --light-y: 24%;
-    }
-
-    .moon {
-      --disc: 4.5rem;
-      --light-x: 0.63;
-      --light-y: 17%;
-    }
   }
 
+  /* Desde aquí «lo que sigue» ya no crece: el camino empieza justo a su derecha. */
   @media (width >= 80rem) {
-    .light {
-      --light-x: 0.53;
-    }
-
-    .moon {
-      --light-x: 0.54;
+    .sky {
+      --path-from: 47.5rem;
     }
   }
 
-  /* ---------- En el perfil: la luz va entre la foto y su personaje ---------- */
+  /* ---------- En el perfil: salen y se ocultan detrás de «lo que sigue», a la derecha de la foto ---------- */
   .sky[data-place="profile"] {
     animation: motion-fade-in var(--motion-scene-in) var(--easing-standard) backwards;
   }
@@ -378,16 +385,20 @@
   }
 
   @media (width >= 43.75rem) {
-    .sky[data-place="profile"] .light {
-      --light-x: 0.55;
-      --light-y: 9%;
+    .sky[data-place="profile"] {
+      --path-from: calc(0.55 * var(--sky-page));
+      --path-to: calc(0.95 * var(--sky-page));
+      --path-low: 14.5rem;
+      --path-top: 4.25rem;
     }
   }
 
   @media (width >= 64rem) {
-    .sky[data-place="profile"] .light {
-      --light-x: 0.59;
-      --light-y: 14%;
+    .sky[data-place="profile"] {
+      --path-from: calc(0.57 * var(--sky-page));
+      --path-to: calc(0.97 * var(--sky-page));
+      --path-low: 16rem;
+      --path-top: 5rem;
     }
 
     .sky[data-place="profile"] .birds {
@@ -395,16 +406,14 @@
     }
   }
 
-  /* ---------- En los formularios: la luz va arriba, entre el título y el personaje ---------- */
+  /* ---------- En los formularios: suben y bajan junto al personaje, sin pasar detrás del título ---------- */
   .sky[data-place="form"] {
     --hello-end: 0.62;
     --hello-top: 1rem;
     --hello-bottom: 9.5rem;
-  }
-
-  .sky[data-place="form"] .light {
-    --light-x: 0.48;
-    --light-y: 27%;
+    --path-from: calc(0.58 * var(--sky-page));
+    --path-to: calc(0.97 * var(--sky-page));
+    --path-top: 5rem;
   }
 
   @media (width >= 43.75rem) {
@@ -414,9 +423,30 @@
   }
 
   @media (width >= 64rem) {
-    .sky[data-place="form"] .light {
-      --light-x: 0.75;
-      --light-y: 6%;
+    .sky[data-place="form"] {
+      --path-from: calc(0.825 * var(--sky-page));
+      --path-to: calc(0.845 * var(--sky-page));
+      --path-top: 3.75rem;
+      --moon-size: 3.75rem;
+    }
+  }
+
+  /* ---------- En el diario: a la derecha de la frase que acompaña a su mascota ---------- */
+  @media (width >= 43.75rem) {
+    .sky[data-place="diary"] {
+      --path-from: calc(0.78 * var(--sky-page));
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="diary"] {
+      --path-from: calc(0.84 * var(--sky-page));
+    }
+  }
+
+  @media (width >= 80rem) {
+    .sky[data-place="diary"] {
+      --path-from: calc(0.68 * var(--sky-page));
     }
   }
 }

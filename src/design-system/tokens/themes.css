@@ -11,6 +11,12 @@
  * colina, y --theme-next el único acento, solo para «lo que sigue» y el botón
  * principal. En Cereza la colina es durazno y el acento, cereza. Los demás
  * tonos son de las pantallas que aún no pasan a esta dirección.
+ *
+ * --theme-dusk: el toque del atardecer (29 dic 2026), elegido para cada tono; Cereza y
+ * Arena no llevan (--theme-dusk-on: 0) porque su cielo ya es de ese color.
+ * --theme-ink-until: qué tan de noche va el cielo (0 a 1) cuando el saludo pasa de
+ * tinta a blanco, justo donde los dos se leen igual (4.1:1, letra grande). Al amanecer
+ * (-morning) el cielo es más claro y cambia en otro punto.
  */
 @layer tokens {
   :root,
@@ -36,6 +42,10 @@
     --theme-next: #ffad32;
     --theme-next-hover: #e0982c;
     --theme-on-next: #1a1a1e;
+    --theme-dusk: #ffbf94;
+    --theme-dusk-on: 1;
+    --theme-ink-until: 0.38;
+    --theme-ink-until-morning: 0.52;
   }
 
   [data-colors="uva"] {
@@ -60,6 +70,10 @@
     --theme-next: #ffc24a;
     --theme-next-hover: #e0ab41;
     --theme-on-next: #1a1a1e;
+    --theme-dusk: #ffb0c4;
+    --theme-dusk-on: 1;
+    --theme-ink-until: 0.38;
+    --theme-ink-until-morning: 0.52;
   }
 
   [data-colors="mar"] {
@@ -84,6 +98,10 @@
     --theme-next: #f9c846;
     --theme-next-hover: #dbb03e;
     --theme-on-next: #1a1a1e;
+    --theme-dusk: #ffbfa8;
+    --theme-dusk-on: 1;
+    --theme-ink-until: 0.42;
+    --theme-ink-until-morning: 0.55;
   }
 
   [data-colors="bosque"] {
@@ -108,6 +126,10 @@
     --theme-next: #f2a65a;
     --theme-next-hover: #d5924f;
     --theme-on-next: #1a1a1e;
+    --theme-dusk: #ffc685;
+    --theme-dusk-on: 1;
+    --theme-ink-until: 0.44;
+    --theme-ink-until-morning: 0.57;
   }
 
   [data-colors="cereza"] {
@@ -132,6 +154,10 @@
     --theme-next: #9c2f4b;
     --theme-next-hover: #892942;
     --theme-on-next: #fff;
+    --theme-dusk: var(--theme-sun);
+    --theme-dusk-on: 0;
+    --theme-ink-until: 0.52;
+    --theme-ink-until-morning: 0.57;
   }
 
   [data-colors="arena"] {
@@ -156,6 +182,10 @@
     --theme-next: #2b7a70;
     --theme-next-hover: #266b63;
     --theme-on-next: #fff;
+    --theme-dusk: var(--theme-sun);
+    --theme-dusk-on: 0;
+    --theme-ink-until: 0.60;
+    --theme-ink-until-morning: 0.64;
   }
 
   [data-colors="rosa"] {
@@ -180,6 +210,10 @@
     --theme-next: #6b4cc0;
     --theme-next-hover: #5e43a9;
     --theme-on-next: #fff;
+    --theme-dusk: #c3a4ec;
+    --theme-dusk-on: 1;
+    --theme-ink-until: 0.55;
+    --theme-ink-until-morning: 0.60;
   }
 
   [data-colors="menta"] {
@@ -204,5 +238,9 @@
     --theme-next: #ff8f6b;
     --theme-next-hover: #e07e5e;
     --theme-on-next: #1a1a1e;
+    --theme-dusk: #ffb79f;
+    --theme-dusk-on: 1;
+    --theme-ink-until: 0.56;
+    --theme-ink-until-morning: 0.59;
   }
 }
