@@ -233,11 +233,11 @@ test("Inicio: lo que sigue y lo de después, con las vacunas indicadas, de todas
   expect((await supabase.rpc("void_health", { p_record_id: anulada, p_reason: "mistake" })).error).toBeNull();
 
   await page.reload();
-  await expect(tarjeta.getByRole("heading", { name: "Lo que sigue · Luna" })).toBeVisible();
-  await expect(tarjeta.getByRole("button", { name: /En \d+ años.*Triple felina/ })).toBeVisible();
+  await expect(tarjeta.getByRole("heading", { name: "Lo que sigue" })).toBeVisible();
+  await expect(tarjeta.getByRole("button", { name: /Vacuna de Luna.*En \d+ años.*Triple felina.*Protege contra/ })).toBeVisible();
   const cuidados = page.getByRole("region", { name: "Después" }).getByRole("listitem").getByRole("button");
   await expect(cuidados).toHaveCount(1);
-  await expect(cuidados).toHaveAccessibleName(/Rabia.*Max · 12 mar 2099/);
+  await expect(cuidados).toHaveAccessibleName(/Rabia.*Vacuna · Max · 12 mar 2099/);
   await sinViolaciones(page);
   await cuidados.click();
   await page.getByRole("dialog", { name: "Rabia" }).getByRole("link", { name: "Ver el registro" }).click();

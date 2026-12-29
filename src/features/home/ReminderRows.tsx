@@ -2,7 +2,7 @@
 
 import { ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
-import { isPassedVisit, type Reminder, reminderMeta, type RemindersData } from "@/features/agenda/reminders";
+import { isPassedVisit, kindName, type Reminder, reminderMeta, type RemindersData } from "@/features/agenda/reminders";
 import { reminderIcons, type useReminderMenu } from "@/features/agenda/useReminderMenu";
 import { formatDayMonthShort, formatTime } from "@/features/treatments/format";
 import { vetOf } from "@/features/visits/visit-view";
@@ -46,7 +46,7 @@ export function ReminderRows({
         const pet = own ? "" : menu.petName(item.animalId);
         const when = rowWhen(item, data.today);
         // La hora de hoy ya está a la derecha.
-        const meta = item.kind === "dose" && item.days === 0 ? [pet, item.dose].filter(Boolean).join(" · ") : reminderMeta(item, pet, data.today);
+        const meta = item.kind === "dose" && item.days === 0 ? [kindName(item), pet, item.dose].filter(Boolean).join(" · ") : reminderMeta(item, pet, data.today);
         const more = !own
           ? null
           : item.kind === "visit"

@@ -95,9 +95,7 @@
     --gradient-photo-label-big: linear-gradient(to top, rgb(20 20 24 / 72%) 0% 12%, rgb(20 20 24 / 0%) 40%);
 
     /* Portada del perfil: solo la parte baja de la foto, para no taparle la cara */
-    --gradient-photo-hero: linear-gradient(to top, rgb(20 20 24 / 82%) 0% 35%, rgb(20 20 24 / 0%));
-    --mask-photo-hero: linear-gradient(to top, #000 50%, transparent);
-    --blur-photo: 8px;
+    --gradient-photo-hero: linear-gradient(to top, rgb(20 20 24 / 80%), rgb(20 20 24 / 72%) 36%, rgb(20 20 24 / 54%) 66%, rgb(20 20 24 / 0%));
     --color-on-photo-name: var(--color-ink-0);
     --radius-photo-hero: 2.5rem;
 

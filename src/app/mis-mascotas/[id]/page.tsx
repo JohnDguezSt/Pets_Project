@@ -363,7 +363,8 @@ async function Profile({
             <NextUp own item={next} data={own}>
               {last ? (
                 <NextEmpty title={home.allDone} icon="check" action={animal.canEdit ? <RegisterButton look="neutral" animals={registerAnimals} /> : null}>
-                  {home.last} <b>{last.title}</b>
+                  {home.last} {last.kind ? `${last.kind} · ` : null}
+              <b>{last.title}</b>
                   {last.sentence}
                 </NextEmpty>
               ) : (
@@ -440,7 +441,7 @@ async function Profile({
         <RecordWindow
           animalId={animal.id}
           name={animal.name}
-          records={recordViews(records, {
+          records={recordViews(records, { species: animal.speciesSlug,
             partyId,
             timeZone,
             documentsOf: (recordId) =>

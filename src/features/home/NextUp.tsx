@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-import { type Reminder, reminderMeta, type RemindersData } from "@/features/agenda/reminders";
+import { kindOf, type Reminder, reminderData, type RemindersData } from "@/features/agenda/reminders";
 import { markableFrom, reminderIcons, useReminderMenu, vaccineHref } from "@/features/agenda/useReminderMenu";
 import { formatDayMonth, formatDayShort, formatTime } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
@@ -34,7 +34,7 @@ function describe(item: Reminder, today: string): { big: string; size: "time" | 
 /** El segundo renglón: la dosis, o la fecha y la hora si lo grande no las dice. */
 function detail(item: Reminder, today: string): string {
   if (item.kind === "dose") return [item.dose, item.days > 0 ? item.times.map(formatTime).join(", ") : null].filter(Boolean).join(" · ");
-  if (item.kind === "visit") return item.days === 0 ? "" : reminderMeta(item, "", today);
+  if (item.kind === "visit") return item.days === 0 ? "" : reminderData(item, "", today);
   return "";
 }
 
@@ -101,7 +101,6 @@ export function NextCard({
       <div className={styles.head}>
         <h2 className={styles.kicker}>
           {t.title}
-          {pet && !own ? t.for(pet.name) : null}
         </h2>
         {status ? (
           <span className={styles.status} data-due={due || undefined}>
@@ -117,6 +116,10 @@ export function NextCard({
         onClick={(event) => menu.openMenu(item, event.currentTarget)}
       >
         <span className={styles.data}>
+          <span className={styles.kind}>
+            <Icon name={reminderIcons[item.kind]} />
+            {kindOf(item, own ? undefined : pet?.name)}
+          </span>{" "}
           <span className={styles.big} data-size={size}>
             {big}
           </span>{" "}
@@ -124,6 +127,7 @@ export function NextCard({
             <b>{item.title}</b>
             {more ? ` · ${more}` : null}
           </span>
+          {item.kind === "vaccine" && item.purpose ? <span className={styles.purpose}> {item.purpose}</span> : null}
         </span>
         {own ? (
           <span className={`${styles.icon} grain`} aria-hidden="true">

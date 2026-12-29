@@ -49,7 +49,6 @@ export function PetHero({ animal, age, back }: { animal: AnimalDetail; age: stri
           ) : null
         }
       >
-        <span className={styles.veil} aria-hidden="true" />
         <div className={styles.data}>
           <h1 className={styles.name} data-fit={fit}>
             {animal.name}

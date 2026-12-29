@@ -170,7 +170,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
       <RecordWindow
         animalId={animal.id}
         name={animal.name}
-        records={recordViews(vaccines, {
+        records={recordViews(vaccines, { species: animal.speciesSlug,
           partyId,
           timeZone,
           documentsOf: (recordId) =>

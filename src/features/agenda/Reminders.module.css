@@ -98,6 +98,11 @@
     background-color: var(--color-block-line);
   }
 
+  .purpose {
+    margin-block-start: var(--space-1);
+    font-weight: var(--font-weight-medium);
+  }
+
   .removeText {
     padding-inline: var(--space-2-5);
     color: var(--color-text-secondary);

@@ -338,6 +338,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
         : t.menu.snoozeVaccineText
       : reminderMeta(item, petName(item.animalId), data.today)
     : "";
+  const purpose = item?.kind === "vaccine" && step === "main" ? item.purpose : null;
   const visitVet = item?.kind === "visit" ? (vetOf(item.visit, data.vets)?.name ?? item.visit.veterinarian) : null;
   const options = item ? (
     <div ref={list} key={`${item.key}-${step}`} className={`${styles.options} enter`}>
@@ -373,11 +374,13 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
               {visitVet}
             </>
           ) : null}
+          {purpose ? <p className={styles.purpose}>{purpose}</p> : null}
         </div>
         {surface === "popover" ? options : null}
       </Popover>
       <Sheet open={open && surface === "sheet"} title={heading} icon={step === "snooze" ? "clock" : reminderIcons[item?.kind ?? "dose"]} onClose={close}>
         {step === "delete" ? null : <p className={styles.removeText}>{[detail, visitVet].filter(Boolean).join(" · ")}</p>}
+        {purpose ? <p className={styles.removeText}>{purpose}</p> : null}
         {surface === "sheet" ? options : null}
       </Sheet>
       <DoseSheet sheet={doseSheet} what={what} onClose={() => setDoseSheet(null)} onDone={(text, id) => notify(text, id ? () => unmark(id) : undefined)} onSheet={setDoseSheet} />

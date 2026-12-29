@@ -12,6 +12,8 @@ export type RecentCare = {
   key: string;
   icon: IconName;
   href: `/mis-mascotas/${string}`;
+  /** «Vacuna» o «Tratamiento», si el nombre solo no lo dice. */
+  kind: string | null;
   title: string;
   detail: string;
   /** «Hoy», «Ayer», «20 dic». */
@@ -33,6 +35,7 @@ export async function loadRecentCare(input: {
 }): Promise<RecentCare[]> {
   const { today, timeZone, limit, animalId } = input;
   const t = getMessages().home;
+  const { kinds } = getMessages().health.detail;
   const [doses, records] = await Promise.all([listMyLatestDoses(limit, animalId), listMyLatestCare(limit, animalId)]);
   const petName = (id: string) => input.animals.find((animal) => animal.id === id)?.name ?? "";
   const relative = (date: string) => {
@@ -49,8 +52,9 @@ export async function loadRecentCare(input: {
         key: dose.id,
         icon: "pill" as const,
         href: `/mis-mascotas/${dose.animalId}/tratamientos/${dose.treatmentId}` as const,
+        kind: kinds.treatment,
         title: dose.medication,
-        detail: `${petName(dose.animalId)} · ${formatDose(dose.doseAmount, dose.doseUnit, dose.doseUnitOther)}`,
+        detail: `${kinds.treatment} · ${petName(dose.animalId)} · ${formatDose(dose.doseAmount, dose.doseUnit, dose.doseUnitOther)}`,
         when,
         sentence: t.next.lastAt(when.toLocaleLowerCase("es-MX"), formatTime(time)),
       };
@@ -66,8 +70,9 @@ export async function loadRecentCare(input: {
         key: record.id,
         icon: kindIcons[record.kind],
         href: `/mis-mascotas/${record.animalId}/${record.kind === "visit" ? "consultas" : "registros"}/${record.id}` as const,
+        kind: record.kind === "vaccine" ? kinds.vaccine : null,
         title: weight ? getMessages().health.detail.kinds.weight : recordTitle(record),
-        detail: weight ? `${petName(record.animalId)} · ${recordTitle(record)}` : petName(record.animalId),
+        detail: weight ? `${petName(record.animalId)} · ${recordTitle(record)}` : record.kind === "vaccine" ? `${kinds.vaccine} · ${petName(record.animalId)}` : petName(record.animalId),
         when,
         sentence: t.next.lastAt(when.toLocaleLowerCase("es-MX"), null),
       };

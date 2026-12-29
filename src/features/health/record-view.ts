@@ -1,4 +1,5 @@
 import type { DocumentView } from "@/features/documents/views";
+import { vaccinePurpose } from "@/domain/vaccines/purpose";
 import { listParts } from "@/domain/vaccines/suggest";
 import { getMessages } from "@/i18n";
 import type { HealthRecord, HealthRecordVersion } from "@/server/health";
@@ -31,7 +32,8 @@ export function recordViews(
     partyId,
     timeZone,
     documentsOf,
-  }: { partyId: string | null; timeZone: string; documentsOf: (recordId: string) => DocumentView[] },
+    species,
+  }: { partyId: string | null; timeZone: string; documentsOf: (recordId: string) => DocumentView[]; /** `taxa.slug`, para decir de qué protege cada vacuna. */ species?: string },
 ): RecordView[] {
   const t = getMessages().health;
   const instant = (iso: string) =>
@@ -47,7 +49,7 @@ export function recordViews(
       title:
         kind === "note" ? t.detail.noteTitle(formatRecordDate(record.occurredOn, record.precision, "short")) : recordTitle(record),
       version: record.version,
-      rows: recordRows(record),
+      rows: recordRows(record, species),
       words: kind === "note" ? record.note : null,
       origin: record.createdBy && record.createdBy === partyId ? t.detail.createdByYou(created) : t.detail.createdByOther(created),
       voided:
@@ -69,12 +71,15 @@ export function recordRows({
   weight,
   visit,
   note,
-}: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight" | "visit">) {
+}: Pick<HealthRecord, "kind" | "occurredOn" | "precision" | "note"> & Pick<HealthRecordVersion, "vaccine" | "weight" | "visit">, species?: string) {
   const t = getMessages().health;
   const { visits: tv, consults: tc } = getMessages();
   const next = vaccine ? nextDueText(vaccine) : null;
+  // Sin repetir lo que incluye: ya va en su renglón.
+  const purpose = vaccine && species ? vaccinePurpose(species, vaccine.name) : null;
   return [
     { label: kind === "vaccine" ? t.detail.applied : t.detail.date, value: formatRecordDate(occurredOn, precision, "short") },
+    purpose ? { label: t.detail.purpose, value: purpose } : null,
     vaccine?.parts ? { label: t.detail.includes, value: listParts(vaccine.parts) } : null,
     next ? { label: t.detail.next, value: next } : null,
     vaccine ? { label: t.detail.clinic, value: vaccine.administeredBy ?? t.detail.notRecorded } : null,

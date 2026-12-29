@@ -79,7 +79,6 @@ export const esMX = {
     /** «Lo que sigue»: lo primero que le toca a alguna mascota. Nunca desaparece. */
     next: {
       title: "Lo que sigue",
-      for: (pet: string) => ` · ${pet}`,
       give: "Marcar como dada",
       vaccine: "Registrar como aplicada",
       visit: "Contar cómo les fue",
@@ -1335,6 +1334,7 @@ export const esMX = {
       void: "Anular",
       applied: "Aplicada",
       includes: "Incluye",
+      purpose: "Para qué sirve",
       next: "Próxima",
       clinic: "Clínica",
       noteTitle: (date: string) => `Nota del ${date}`,
@@ -1974,7 +1974,7 @@ export const esMX = {
     scheduled: "Cita agendada. La verás en Inicio y en la Agenda",
     summary: { next: "Próxima cita" },
     calendar: {
-      title: (title: string, pet: string) => `${title}: ${pet}`,
+      title: (title: string, pet: string) => `Cita de ${pet}: ${title.replace(/^Cita (con el |para |de )?/, "")}`,
       questions: "Preguntas:",
     },
     errors: {
@@ -2125,6 +2125,9 @@ export const esMX = {
     /** Botón de solo icono, en celular. */
     filterType: "Filtrar por tipo",
     types: { all: "Todos", dose: "Tratamientos", vaccine: "Vacunas", visit: "Citas" },
+    /** Cada recordatorio dice qué es: el nombre solo («Leptospirosis») no lo explica. */
+    kinds: { dose: "Tratamiento", vaccine: "Vacuna", visit: "Cita" },
+    kindOf: (kind: string, pet: string) => `${kind} de ${pet}`,
     stateLabel: "Estado",
     states: { pending: "Pendientes", done: "Hechos", archived: "Archivados" },
     groups: { late: "Atrasados", passed: "Ya pasaron", today: "Hoy", week: "Próximos 7 días", later: "Más adelante", yesterday: "Ayer", before: "Días anteriores" },
@@ -2435,7 +2438,7 @@ export const esMX = {
       download: "Descargar archivo de calendario",
       later: "Ahora no",
       none: "Ya no quedan tomas por delante.",
-      eventTitle: (medication: string, animal: string) => `${medication} · ${animal}`,
+      eventTitle: (medication: string, animal: string) => `Tratamiento de ${animal}: ${medication}`,
       eventDescription: (dose: string) => `${dose}. Marca la toma en la app cuando la des.`,
     },
   },
