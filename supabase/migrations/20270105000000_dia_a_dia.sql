@@ -192,8 +192,8 @@ begin
   end if;
 
   if v_photo is not null then
-    insert into public.animal_photos (id, animal_id, taken_on, diary_only, created_by)
-    values (v_photo, p_animal_id, (v_at at time zone 'UTC')::date, true, v_party)
+    insert into public.animal_photos (id, animal_id, diary_only, created_by)
+    values (v_photo, p_animal_id, true, v_party)
     on conflict (id) do nothing;
     select f.animal_id into v_photo_animal from public.animal_photos f where f.id = v_photo;
     if v_photo_animal <> p_animal_id then

@@ -7,6 +7,8 @@ import { milestoneLabel } from "@/features/celebrations/labels";
 import { slug } from "@/features/documents/document-files";
 import { defaultTitle } from "@/features/documents/views";
 import { formatDose, formatSchedule, lastCivilDay, localParts } from "@/features/treatments/format";
+import { isSign } from "@/domain/diary/diary";
+import { moodLabel } from "@/features/diary/mood";
 import { getMessages } from "@/i18n";
 import type { MyData } from "@/server/copy";
 import { sheetUrl } from "@/server/documents";
@@ -68,6 +70,7 @@ export function copyData(
     const name = `${uniquePhoto(`${t.folders.photos}/${folderOf(photo.animal_id)}/${taken}`)}.webp`;
     return {
       src: photoUrl(path, hasOriginal(path) ? "original" : "grande"),
+      id: photo.id,
       name,
       row: [
         nameOf(photo.animal_id),
@@ -262,6 +265,18 @@ export function copyData(
             t.recordStatus[item.status],
           ];
         }),
+      ),
+      sheet(
+        "diary",
+        data.diary.map((entry) => [
+          nameOf(entry.animal_id),
+          moment(entry.occurred_at),
+          entry.mood && moodLabel(entry.mood, data.animals.find((animal) => animal.id === entry.animal_id)?.sex ?? null),
+          entry.signs.map((sign) => (isSign(sign) ? getMessages().diary.signs[sign] : sign)).join(", "),
+          entry.note,
+          photos.find((photo) => photo.id === entry.photo_id)?.name ?? null,
+          t.recordStatus[entry.status],
+        ]),
       ),
       sheet("photos", photos.map((photo) => photo.row)),
       sheet("documents", papers.map((paper) => paper.row)),

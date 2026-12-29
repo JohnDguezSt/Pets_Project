@@ -25,7 +25,7 @@ async function perfil(page: Page, prefijo: string) {
   return id;
 }
 
-test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) => {
+test("vacuna, peso y diario se registran sin salir del perfil", async ({ page }) => {
   const id = await perfil(page, "ventana");
   await abrir(page);
   await sinViolaciones(page);
@@ -67,19 +67,19 @@ test("vacuna, peso y nota se registran sin salir del perfil", async ({ page }) =
   await expect(nombre).toHaveValue("");
   await ventana(page).getByRole("button", { name: "Peso", exact: true }).click();
   await expect(ventana(page).getByText(/^El anterior fue 12\.1 kg, el /)).toBeVisible();
-  await ventana(page).getByRole("button", { name: "Nota", exact: true }).click();
-  await ventana(page).getByLabel("¿Qué pasó?").fill("Comió menos.");
-  await ventana(page).getByRole("button", { name: "¿No sabes el día? Usa solo mes o año" }).click();
-  await expect(ventana(page).getByRole("combobox", { name: "Mes" })).toBeVisible();
-  await sinViolaciones(page);
   await ventana(page).getByRole("button", { name: "Cancelar" }).click();
   await expect(ventana(page)).toBeHidden();
+
+  // El diario abre su propia ventana.
   await abrir(page);
-  await ventana(page).getByRole("button", { name: "Nota", exact: true }).click();
-  await expect(ventana(page).getByLabel("¿Qué pasó?")).toHaveValue("");
-  await ventana(page).getByLabel("¿Qué pasó?").fill("Comió menos.");
-  await ventana(page).getByRole("button", { name: "Guardar nota" }).click();
-  await expect(page.getByRole("link", { name: /Última nota.*Comió menos/ })).toBeVisible();
+  await expect(ventana(page).getByText("Nota", { exact: true })).toHaveCount(0);
+  await ventana(page).getByRole("link", { name: "Diario", exact: true }).click();
+  const diario = page.getByRole("dialog", { name: /^¿Cómo está / });
+  await expect(diario).toBeVisible();
+  await expect(ventana(page)).toBeHidden();
+  await sinViolaciones(page);
+  await page.keyboard.press("Escape");
+  await expect(diario).toBeHidden();
 
   // El tratamiento conserva su página.
   await abrir(page);

@@ -24,6 +24,10 @@ type SheetProps = Heading & {
   locked?: boolean;
   /** Ventana ancha en tableta y computadora. */
   wide?: boolean;
+  /** Una ilustración con el título encima; en la ventana ancha va a un lado, de arriba a abajo. */
+  scene?: ReactNode;
+  /** En celular la ilustración se encoge, para dejar lugar a lo demás. */
+  sceneSmall?: boolean;
   children: ReactNode;
 };
 
@@ -71,7 +75,7 @@ function Frame({
  * celular y va al centro en tableta y computadora. Es un `<dialog>` modal: el
  * navegador atrapa el foco y Esc la cierra.
  */
-export function Sheet({ open, onClose, locked = false, wide = false, children, ...heading }: SheetProps) {
+export function Sheet({ open, onClose, locked = false, wide = false, scene, sceneSmall = false, children, ...heading }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [foot, setFoot] = useState<HTMLElement | null>(null);
@@ -100,7 +104,8 @@ export function Sheet({ open, onClose, locked = false, wide = false, children, .
       }}
       // React también avisa aquí cuando se cierra una ventana abierta desde esta.
       onClose={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        // Si ya se volvió a abrir, este aviso llegó tarde.
+        if (event.target === event.currentTarget && !event.currentTarget.open) onClose();
       }}
       // Tocar fuera de la hoja (el fondo) la cierra. Un enlace también, antes de salir: si no,
       // al volver a esta pantalla (que Next conserva) podría reabrirse.
@@ -109,7 +114,8 @@ export function Sheet({ open, onClose, locked = false, wide = false, children, .
         if (event.target === event.currentTarget && !locked) ref.current?.close();
       }}
     >
-      <div className={styles.content}>
+      <div className={styles.content} data-scene={scene ? (sceneSmall ? "small" : "full") : undefined}>
+        {scene ? <div className={styles.scene}>{scene}</div> : null}
         <Frame
           {...heading}
           titleId={titleId}

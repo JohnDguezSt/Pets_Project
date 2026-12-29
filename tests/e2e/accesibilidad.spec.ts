@@ -1,5 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { sinViolaciones } from "./helpers/mascotas";
 
 const pages = [
   { name: "Inicio", path: "/" },
@@ -11,14 +11,11 @@ const pages = [
   { name: "Confirmar enlace", path: "/auth/confirmar?token_hash=x&type=email" },
 ];
 
-/** WCAG 2.2 AA es la referencia del proyecto (doc. 16). */
-const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
+/* WCAG 2.2 AA es la referencia del proyecto (doc. 16). */
 for (const { name, path } of pages) {
   test(`${name} cumple WCAG 2.2 AA`, async ({ page }) => {
     await page.goto(path);
-    const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
-    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+    await sinViolaciones(page);
   });
 
   test(`${name} no desborda horizontalmente`, async ({ page }) => {

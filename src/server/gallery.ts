@@ -31,7 +31,7 @@ type Row = Pick<
 const milestoneOf = (row: Pick<Row, "milestone" | "milestone_number">): Milestone | null =>
   row.milestone && row.milestone_number ? { kind: row.milestone, number: row.milestone_number } : null;
 
-/** Fotos de un animal, la más reciente primero. RLS: solo si hay un vínculo activo con él. */
+/** Fotos de un animal, la más reciente primero; las de su diario se ven allá. RLS: solo si hay un vínculo activo con él. */
 export async function listPhotos(animalId: string, timeZone: string): Promise<GalleryPhoto[]> {
   // Un identificador mal escrito no es un error: la página dirá que no existe.
   if (!z.uuid().safeParse(animalId).success) return [];
@@ -40,6 +40,7 @@ export async function listPhotos(animalId: string, timeZone: string): Promise<Ga
     .from("animal_photos")
     .select("id, animal_id, milestone, milestone_number, milestone_cover, taken_on, created_at")
     .eq("animal_id", animalId)
+    .eq("diary_only", false)
     .order("created_at", { ascending: false })
     .order("id");
   if (error) throw new Error(`No se pudieron leer las fotos: ${error.code}`);

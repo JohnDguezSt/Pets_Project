@@ -1,5 +1,6 @@
+import { daysBetween } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
-import type { ReportData } from "./data";
+import type { DiaryPeriod, ReportData } from "./data";
 
 /*
  * La ficha (maqueta del hito 4) en hojas tamaño carta. Aquí solo se decide qué
@@ -21,6 +22,8 @@ export type ReportOptions = {
   treatments: boolean;
   weight: boolean;
   notes: boolean;
+  /** Los últimos días de su diario; 0, sin él. */
+  diary: 0 | DiaryPeriod;
   /** Motivo y preguntas de su próxima cita. */
   visit: boolean;
   /** Su veterinario habitual. */
@@ -235,6 +238,15 @@ export function layoutReport(data: ReportData, options: ReportOptions, measure: 
   if (options.treatments) table(t.treatments, [22, 38, 24, 16], data.treatments);
   if (options.vaccines) table(t.vaccines, [23, 19, 19, 22, 17], data.vaccines);
   if (options.notes) table(data.notesChosen ? { ...t.notes, title: t.chosenNotes } : t.notes, [16, 84], data.notes);
+  if (options.diary) {
+    const since = options.diary;
+    const { title, ...section } = t.diary;
+    table(
+      { ...section, title: title(getMessages().report.diaryPeriods[since]) },
+      [16, 22, 62],
+      data.diary.filter(({ day }) => daysBetween(day, data.today) < since).map(({ row }) => row),
+    );
+  }
   if (options.vet && data.vet) note(t.vet, [data.vet], "#f7f5f0");
 
   /* ---------- Pie ---------- */
