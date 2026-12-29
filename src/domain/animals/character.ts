@@ -7,15 +7,16 @@ import type { PetColor } from "./color";
  * raza o una que no está aquí), se pregunta a cuál se parece. Por ahora solo hay
  * perros; las demás especies conservan la huella.
  */
-export type DogLook = "paradas" | "caidas" | "rizado" | "barba" | "largo" | "husky" | "pomerania";
+export type DogLook = "paradas" | "caidas" | "rizado" | "barba" | "largo" | "husky" | "pomerania" | "chato";
 
 /** En el orden en que se ofrecen. */
-export const DOG_LOOKS: readonly DogLook[] = ["paradas", "caidas", "rizado", "barba", "largo", "husky", "pomerania"];
+export const DOG_LOOKS: readonly DogLook[] = ["paradas", "caidas", "rizado", "barba", "largo", "husky", "pomerania", "chato"];
 
 export const isDogLook = (value: unknown): value is DogLook => DOG_LOOKS.some((look) => look === value);
 
 /** Por raza, sin acentos. Gana la primera que coincide: lo particular va antes que lo general. */
 const BREEDS: readonly (readonly [DogLook, RegExp])[] = [
+  ["chato", /\bpug\b|bulldog|shar pei/],
   ["pomerania", /pomerania|\bspitz\b|samoyedo|keeshond|eurasier|esquimal americano|volpino|chow chow/],
   ["husky", /husky|malamute|\bakita\b|klee kai|groenlandia|esquimal canadiense|perro lobo|\blaika\b|pomsky|cazador de alces/],
   [
@@ -50,9 +51,10 @@ export function lookOfBreed(breed: string | null | undefined): DogLook | null {
 const NEAREST: Partial<Record<DogLook, Partial<Record<PetColor, string>>>> = {
   rizado: { fuego: "negro", manchado: "blanco" },
   barba: { chocolate: "negro", fuego: "negro", manchado: "gris" },
-  largo: { chocolate: "miel", fuego: "negro", manchado: "blanco" },
+  largo: { negro: "fuego", chocolate: "fuego", gris: "manchado" },
   husky: { miel: "cobrizo", chocolate: "cobrizo", fuego: "negro", blanco: "gris", manchado: "negro" },
   pomerania: { miel: "naranja", chocolate: "naranja", gris: "blanco", fuego: "negro", manchado: "blanco" },
+  chato: { miel: "leonado", chocolate: "leonado", blanco: "leonado", gris: "negro", fuego: "negro" },
 };
 
 export type Looks = {

@@ -23,6 +23,18 @@ export const characterImages: Readonly<Record<string, readonly [number, number, 
   "perro-barba-negro": [0.098, 0.898, 0.056, 0.952, 0.917],
   "perro-barba-blanco": [0.111, 0.886, 0.047, 0.953, 0.92],
   "perro-barba-gris": [0.103, 0.895, 0.069, 0.933, 0.92],
+  "perro-largo-miel": [0.009, 0.992, 0.058, 0.948, 0.917],
+  "perro-largo-fuego": [0.013, 0.992, 0.056, 0.947, 0.912],
+  "perro-largo-blanco": [0.011, 0.992, 0.048, 0.953, 0.908],
+  "perro-largo-manchado": [0.014, 0.991, 0.055, 0.952, 0.914],
+  "perro-husky-negro": [0.113, 0.889, 0.056, 0.953, 0.984],
+  "perro-husky-gris": [0.106, 0.895, 0.062, 0.948, 0.984],
+  "perro-husky-cobrizo": [0.091, 0.909, 0.058, 0.952, 0.992],
+  "perro-pomerania-naranja": [0.023, 0.98, 0.027, 0.972, 0.83],
+  "perro-pomerania-blanco": [0.023, 0.984, 0.042, 0.969, 0.856],
+  "perro-pomerania-negro": [0.027, 0.975, 0.042, 0.963, 0.848],
+  "perro-chato-leonado": [0.056, 0.944, 0.055, 0.953, 0.872],
+  "perro-chato-negro": [0.067, 0.933, 0.05, 0.955, 0.87],
 };
 
 /** Lo que va debajo del corte (las patas que cuelgan), en partes del ancho. */

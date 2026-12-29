@@ -722,6 +722,7 @@ export const esMX = {
       largo: "Pelo largo",
       husky: "Husky",
       pomerania: "Pomerania",
+      chato: "Cara chata",
     },
     preview: {
       ready: (name: string) => `Así saldrá ${name || "tu mascota"}`,
