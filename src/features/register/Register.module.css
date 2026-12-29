@@ -96,6 +96,17 @@
     }
   }
 
+  .visit.report {
+    background-color: var(--color-tint);
+    color: var(--color-text-primary);
+  }
+
+  @media (hover: hover) {
+    .visit.report:hover {
+      background-color: var(--color-tint-strong);
+    }
+  }
+
   .actions {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

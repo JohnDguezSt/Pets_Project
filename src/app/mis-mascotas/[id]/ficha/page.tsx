@@ -12,6 +12,7 @@ import { listMyAppointments } from "@/server/appointments";
 import { requireUser } from "@/server/auth";
 import { listConditions } from "@/server/conditions";
 import { listDiary } from "@/server/diary";
+import { listFeeding } from "@/server/feeding";
 import { listDocuments } from "@/server/documents";
 import { listHealthRecords } from "@/server/health";
 import { listTreatments } from "@/server/treatments";
@@ -38,7 +39,7 @@ export default function ReportScreen(props: PageProps<"/mis-mascotas/[id]/ficha"
 async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/ficha">) {
   const [{ id }, { cita }] = await Promise.all([params, searchParams]);
   const user = await requireUser(`/mis-mascotas/${id}/ficha`);
-  const [animal, timeZone, myName, records, treatments, documents, conditions, appointments, vets, diary] = await Promise.all([
+  const [animal, timeZone, myName, records, treatments, documents, conditions, appointments, vets, diary, foods] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     getMyDisplayName(user.id),
@@ -49,6 +50,7 @@ async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fic
     listMyAppointments(),
     listMyVeterinarians(),
     listDiary(id, { limit: DIARY_ROWS, days: DIARY_PERIODS.at(-1)! }),
+    listFeeding(id),
   ]);
   if (!animal || !animal.canEdit) notFound();
 
@@ -64,6 +66,7 @@ async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fic
         treatments,
         documented: new Set(documents.flatMap((item) => item.recordId ?? [])),
         diary,
+        feeding: foods.find((food) => !food.endedOn) ?? null,
         timeZone,
         visit: upcoming.find((item) => item.id === cita) ?? upcoming[0] ?? null,
         vet: vets.find((item) => item.animalIds.includes(animal.id)) ?? null,

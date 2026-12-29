@@ -96,6 +96,11 @@
     order: 4;
   }
 
+  /* Donde está su plato, su personaje ya sale con él: aquí no se repite. */
+  .profile:has([data-view="daily"] [data-plate]) .character {
+    display: none;
+  }
+
   /* En Salud, Fotos y Documentos sobran sus datos. */
   @media (width < 43.75rem) {
     .profile:has([data-view]:not([data-view="summary"])) > .side > :last-child {
@@ -190,6 +195,32 @@
 
     .ad {
       grid-column: 2;
+    }
+
+    /* «Día a día»: lo que sigue baja junto a la foto y su plato toma todo el alto de la derecha. */
+    .profile:has([data-view="daily"] [data-plate]) {
+      grid-template-rows: repeat(3, auto) 1fr;
+      row-gap: var(--space-5);
+    }
+
+    .profile:has([data-view="daily"] [data-plate]) > .side,
+    .profile:has([data-view="daily"] [data-plate]) > .content {
+      display: contents;
+    }
+
+    .profile:has([data-view="daily"] [data-plate]) .next {
+      order: 1;
+      animation: motion-fade-in var(--motion-card-in) var(--easing-standard) backwards;
+    }
+
+    .profile:has([data-view="daily"] [data-plate]) .side > :last-child {
+      grid-column: 1;
+      order: 2;
+    }
+
+    .profile:has([data-view="daily"] [data-plate]) .tabs {
+      grid-area: 1 / 2 / span 4;
+      margin-block-start: 0;
     }
   }
 

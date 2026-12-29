@@ -26,9 +26,11 @@ const actions: readonly Action[] = [...registerOptions, { path: "ficha", kind: "
 
 /** Agendar no es registrar algo que ya pasó: va aparte, en un botón ancho. */
 const visitAction = actions.find((action) => action.kind === "visit")!;
-const gridActions = actions.filter((action) => action !== visitAction);
-/** En Inicio, seis tarjetas iguales; la ficha PDF está en «Registrar» y en el perfil. */
-const tileActions = actions.filter((action) => action.kind !== "report");
+/** La ficha tampoco registra nada: va al final, a lo ancho. */
+const reportAction = actions.find((action) => action.kind === "report")!;
+const gridActions = actions.filter((action) => action !== visitAction && action !== reportAction);
+/** En Inicio, seis tarjetas iguales; la comida y la ficha PDF están en «Registrar» y en el perfil. */
+const tileActions = actions.filter((action) => action.kind !== "report" && action.kind !== "food");
 
 /** Lugar de la imagen 3D de cada acción; mientras llega, su icono. */
 function Art({ action }: { action: Action }) {
@@ -74,6 +76,10 @@ function ActionGrid(props: PickProps) {
           </li>
         ))}
       </ul>
+      <ActionButton {...props} action={reportAction} className={`${styles.visit} ${styles.report}`}>
+        <Icon name={reportAction.icon} />
+        {t.labels.report}
+      </ActionButton>
     </>
   );
 }

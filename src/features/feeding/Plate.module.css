@@ -1,0 +1,236 @@
+/* La ventana «El plato de…». */
+@layer components {
+  .sceneFill {
+    block-size: 100%;
+  }
+
+  /* Delante de su mascota, apoyado en la orilla de la hoja. */
+  .sceneBowl {
+    position: absolute;
+    inset-block-end: -0.25rem;
+    inset-inline-start: 50%;
+    inline-size: 7.75rem;
+    translate: -50%;
+    animation: motion-rise-in var(--motion-indicator) var(--easing-standard) backwards;
+  }
+
+  .sceneBowl > svg {
+    display: block;
+    inline-size: 100%;
+    overflow: visible;
+  }
+
+  .form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-inline: var(--space-1);
+  }
+
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    align-items: start;
+  }
+
+  .slot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1-5);
+  }
+
+  .pick {
+    --icon-size: 1.625rem;
+
+    display: grid;
+    gap: var(--space-1);
+    align-content: center;
+    justify-items: center;
+    inline-size: 100%;
+    min-block-size: 5.75rem;
+    padding: var(--space-3) var(--space-1);
+    border: 0;
+    border-radius: 1.375rem;
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-130);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .pick > small {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .pick[aria-pressed="true"] {
+    background-color: var(--color-hill-soft);
+  }
+
+  .pickBowl {
+    display: block;
+    inline-size: min(4.5rem, 100%);
+    overflow: visible;
+  }
+
+  @media (hover: hover) {
+    .pick:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .question {
+    margin-block: var(--space-2) calc(-1 * var(--space-1));
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    letter-spacing: -0.01em;
+  }
+
+  .changed {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: 1.75rem;
+    background-color: var(--color-surface-sunken);
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .fields[hidden] {
+    display: none;
+  }
+
+  .hint {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .more {
+    --icon-size: 1.25rem;
+
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--size-target-touch);
+    padding: 0 var(--space-1);
+    border: 0;
+    border-radius: var(--radius-soft);
+    background: none;
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .more > svg {
+    transition: rotate var(--motion-indicator) var(--easing-standard);
+  }
+
+  .more[aria-expanded="true"] > svg {
+    rotate: 180deg;
+  }
+
+  .avoid {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .adder {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .items > li {
+    --icon-size: 1.125rem;
+
+    display: inline-flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding: 0 var(--space-3) 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .drop {
+    --icon-size: 0.875rem;
+
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    margin-inline: calc(-1 * var(--space-1)) calc(-1 * var(--space-2-5));
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .undo {
+    min-block-size: var(--size-target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  /* ---------- Un alimento de antes ---------- */
+  .past {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .past dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .past dd {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  @media (width >= 43.75rem) {
+    .sceneBowl {
+      inset-block-end: 0.75rem;
+      inline-size: 9.5rem;
+    }
+  }
+}

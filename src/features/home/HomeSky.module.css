@@ -41,6 +41,7 @@
     inset-inline-start: calc(var(--sky-edge) + var(--light-x) * var(--sky-page));
     inline-size: var(--disc);
     block-size: var(--disc);
+    visibility: var(--page-light, visible);
     animation: appear var(--motion-scene-in) var(--easing-standard);
   }
 
@@ -289,8 +290,8 @@
 
   @media (width >= 64rem) {
     .sky {
-      --wave-height: 32.5rem;
-      --air-height: 24rem;
+      --wave-height: var(--page-wave, 32.5rem);
+      --air-height: var(--page-air, 24rem);
       --hello-end: 0.63;
       --hello-top: 1.75rem;
       --hello-bottom: 8.75rem;

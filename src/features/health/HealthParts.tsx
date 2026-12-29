@@ -5,6 +5,8 @@ import { getMessages } from "@/i18n";
 import { TreatmentDot, treatmentHref } from "@/features/treatments/CareList";
 import { lastCivilDay, localParts, progressText } from "@/features/treatments/format";
 import type { HealthRecord } from "@/server/health";
+import { FoodRow } from "@/features/feeding/FoodRow";
+import type { FeedingPlan } from "@/server/feeding";
 import type { Treatment } from "@/server/treatments";
 import { ArtDot, EntryRow } from "./EntryRow";
 import {
@@ -205,24 +207,30 @@ export function describe(record: HealthRecord): {
 /** El día en que terminó un tratamiento. */
 const endOf = (item: Treatment) => (item.finishedAt ? localParts(item.finishedAt, item.timeZone).date : lastCivilDay(item));
 
-/** Historial por mes, lo más reciente arriba: registros y tratamientos terminados. */
+/** Historial por mes, lo más reciente arriba: registros, tratamientos terminados y lo que comía. */
 export function HistoryList({
   records,
   treatments,
+  foods = [],
+  canEdit = false,
   documented,
   today,
 }: {
   records: readonly HealthRecord[];
   /** Los terminados; van en el mes en que terminaron. */
   treatments: readonly Treatment[];
+  /** Los alimentos de antes; van en el mes en que los dejó. */
+  foods?: readonly FeedingPlan[];
+  canEdit?: boolean;
   /** Registros con algún documento adjunto. */
   documented: ReadonlySet<string>;
   today: string;
 }) {
   const t = getMessages().health;
   const entries = [
-    ...records.map((record) => ({ on: record.occurredOn, precision: record.precision, record, treatment: null })),
-    ...treatments.map((treatment) => ({ on: endOf(treatment), precision: "day" as const, record: null, treatment })),
+    ...records.map((record) => ({ on: record.occurredOn, precision: record.precision, record, treatment: null, food: null })),
+    ...treatments.map((treatment) => ({ on: endOf(treatment), precision: "day" as const, record: null, treatment, food: null })),
+    ...foods.map((food) => ({ on: food.endedOn ?? food.startedOn ?? today, precision: "day" as const, record: null, treatment: null, food })),
   ].sort((a, b) => b.on.localeCompare(a.on));
   const groups: { key: string; label: string; entries: typeof entries }[] = [];
   for (const entry of entries) {
@@ -270,10 +278,12 @@ export function HistoryList({
             {group.label}
           </h4>
           <ul role="list" className={styles.month}>
-            {group.entries.map(({ record, treatment }) => (
-              <li key={(record ?? treatment).id}>
+            {group.entries.map(({ record, treatment, food }) => (
+              <li key={(record ?? treatment ?? food).id}>
                 {record ? (
                   row(record)
+                ) : food ? (
+                  <FoodRow plan={food} canEdit={canEdit} />
                 ) : (
                   <EntryRow
                     href={treatmentHref(treatment)}
