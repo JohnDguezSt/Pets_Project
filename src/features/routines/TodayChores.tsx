@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, startTransition, useOptimistic } from "react";
+import { type ReactNode, startTransition, useOptimistic, ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import { Bowl } from "@/features/feeding/Bowl";
@@ -44,15 +44,17 @@ export function TodayChores({ chores }: { chores: readonly Chore[] }) {
             </>
           );
           return (
-            <li key={chore.key} className={styles.item}>
-              {chore.canMark ? (
-                <button type="button" className={styles.choice} aria-pressed={chore.done} onClick={() => toggle(chore)}>
-                  {content}
-                </button>
-              ) : (
-                content
-              )}
-            </li>
+            <ViewTransition key={chore.key} enter="rowIn" exit="rowOut" default="none">
+              <li className={styles.item}>
+                {chore.canMark ? (
+                  <button type="button" className={styles.choice} aria-pressed={chore.done} onClick={() => toggle(chore)}>
+                    {content}
+                  </button>
+                ) : (
+                  content
+                )}
+              </li>
+            </ViewTransition>
           );
         })}
       </ul>
@@ -89,18 +91,22 @@ export function HomeChore({ chore, more, className }: { chore: Chore | null; /**
   return (
     <>
       {chore ? (
-        <HomeSection title={t.homeTitle} link={more ? { href: "/agenda", label: t.homeAll } : undefined} className={className}>
-          <div key={chore.key} className={`${styles.card} enter`}>
-            <RoutineRing done={done}>{art(chore)}</RoutineRing>
-            <span className={styles.cardText}>
-              <b>{chore.title}</b>
-              {chore.detail}
-            </span>
-            <button type="button" className={styles.check} aria-label={t.markDone(chore.title)} disabled={done} onClick={() => mark(chore)}>
-              <Icon name="check" />
-            </button>
-          </div>
-        </HomeSection>
+        <ViewTransition enter="rowIn" exit="rowOut" default="none">
+          <HomeSection title={t.homeTitle} link={more ? { href: "/agenda", label: t.homeAll } : undefined} className={className}>
+            <ViewTransition key={chore.key} enter="rowIn" exit="rowOut" default="none">
+              <div className={styles.card}>
+                <RoutineRing done={done}>{art(chore)}</RoutineRing>
+                <span className={styles.cardText}>
+                  <b>{chore.title}</b>
+                  {chore.detail}
+                </span>
+                <button type="button" className={styles.check} aria-label={t.markDone(chore.title)} disabled={done} onClick={() => mark(chore)}>
+                  <Icon name="check" />
+                </button>
+              </div>
+            </ViewTransition>
+          </HomeSection>
+        </ViewTransition>
       ) : null}
       <div className={styles.overlays}>
         <ToastArea toast={toast} />

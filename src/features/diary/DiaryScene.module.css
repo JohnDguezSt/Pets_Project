@@ -71,7 +71,7 @@
 
   .scene[data-pair] > :is(.character, .face) + :is(.character, .face) {
     inset-inline-start: calc(50% + var(--aside));
-    animation: motion-rise-in var(--motion-card-in) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
   }
 
   @media (width < 43.75rem) {

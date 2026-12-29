@@ -203,6 +203,7 @@
   /* Entran con `enter` y se van con un fundido. */
   .note[hidden],
   .changed[hidden],
+  .remind[hidden],
   .fields[hidden] {
     display: none;
     opacity: 0;

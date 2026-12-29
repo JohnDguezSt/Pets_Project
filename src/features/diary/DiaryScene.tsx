@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, ViewTransition } from "react";
 import { CharacterImage } from "@/features/characters/CharacterGroup";
 import { Wave, type WaveShape } from "@/features/shell/Wave";
 import styles from "./DiaryScene.module.css";
@@ -58,7 +58,11 @@ export function DiaryScene({
         <Wave shapes={shapes[shape]} />
       </div>
       <Someone pet={pet} />
-      {friend ? <Someone key={friend.id} pet={friend} /> : null}
+      {friend ? (
+        <ViewTransition key={friend.id} exit="rowOut" default="none">
+          <Someone pet={friend} />
+        </ViewTransition>
+      ) : null}
       {children}
     </div>
   );

@@ -361,11 +361,9 @@ function PlateSheet({
           })}
         </div>
 
-        {MEALS.some((meal) => times[meal]) ? (
-          <div className="enter">
-            <Switch label={t.remind} hint={t.remindHint} checked={remind} onCheckedChange={setRemind} />
-          </div>
-        ) : null}
+        <div hidden={!MEALS.some((meal) => times[meal])} className={`${styles.remind} enter`}>
+          <Switch label={t.remind} hint={t.remindHint} checked={remind} onCheckedChange={setRemind} />
+        </div>
 
         <button type="button" className={styles.more} aria-expanded={more} aria-controls="plato-detalles" onClick={() => setMore(!more)}>
           <span>

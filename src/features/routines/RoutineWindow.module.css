@@ -15,7 +15,7 @@
     inset-block-end: 0;
     inset-inline-start: 50%;
     translate: -50%;
-    animation: motion-rise-in var(--motion-indicator) var(--easing-standard) backwards;
+    animation: var(--animation-rise-in) var(--motion-indicator) var(--easing-standard) backwards;
   }
 
   .thing {
@@ -97,8 +97,20 @@
     scale: none;
   }
 
-  .place:empty {
-    display: none;
+  /* Lo que se va y lo que llega comparten lugar. */
+  .place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .place > * {
+    grid-area: 1 / 1;
+  }
+
+  /* Sin nada abierto, no deja hueco. */
+  .place:not(:has(> :not([hidden]))) {
+    margin-block-end: calc(-1 * var(--space-4));
   }
 
   .panel {
@@ -108,6 +120,16 @@
     padding: var(--space-4);
     border-radius: 1.75rem;
     background-color: var(--color-surface-sunken);
+  }
+
+  /* Entran con `enter` y se van con un fundido. */
+  .panel[hidden],
+  .error[hidden] {
+    display: none;
+    opacity: 0;
+    transition:
+      opacity var(--motion-card-out) var(--easing-exit),
+      display var(--motion-card-out) allow-discrete;
   }
 
   .question {

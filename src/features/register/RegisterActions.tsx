@@ -29,6 +29,8 @@ const actions: readonly Action[] = [...registerOptions, { path: "ficha", kind: "
 const visitAction = actions.find((action) => action.kind === "visit")!;
 /** La ficha tampoco registra nada: va al final, plana. */
 const reportAction = actions.find((action) => action.kind === "report")!;
+/** En Inicio van las que registran o agendan; la ficha se queda en «Registrar» y en el perfil. */
+const homeActions = actions.filter((action) => action !== reportAction);
 const gridActions = actions.filter((action) => action !== visitAction && action !== reportAction);
 
 /** Lo que va dentro de un botón con volumen: la cara que baja, con su icono y su nombre. */
@@ -149,8 +151,8 @@ export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }
   const { onPick, sheet } = usePetPicker(animals);
   return (
     <>
-      <ul role="list" className={`${styles.tiles} enterList`}>
-        {actions.map((action) => (
+      <ul role="list" className={`${styles.tiles} ${styles.home} enterList`}>
+        {homeActions.map((action) => (
           <li key={action.kind}>
             <ActionButton action={action} animals={animals} onPick={onPick} className={styles.push}>
               <Face action={action} label={action.kind === "visit" ? t.visitShort : t.labels[action.kind]} />

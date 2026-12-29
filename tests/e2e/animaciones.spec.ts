@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
+import { registrarMascota } from "./helpers/mascotas";
 
 /*
  * Todo elemento entra y sale animado (regla de Johnatan, 2026-12-18): aquí, el
@@ -62,4 +63,19 @@ test("con sesión, las pantallas salen y entran animadas, también al volver", a
   await expect.poll(vistas).toEqual(expect.arrayContaining(["volver motion-fade-out", "volver motion-fade-in"]));
   await expect(visibles(page)).toHaveCount(1);
   await expect(page.getByRole("heading", { level: 1, name: "Hola" })).toBeVisible();
+});
+
+test("en la ventana de una rutina, cada parte de la frase entra y sale animada", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("animaciones-rutina"));
+  const id = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
+  await page.goto(`/mis-mascotas/${id}?vista=dia&rutina=1`);
+  const ventana = page.getByRole("dialog");
+  await ventana.getByRole("button", { name: "Paseo" }).click();
+  await ventana.getByRole("button", { name: "todos los días" }).click();
+  await expect(ventana.getByRole("group", { name: "¿Cada cuándo?" })).toBeVisible();
+
+  const vistas = await anotar(page);
+  await ventana.getByRole("button", { name: "a cualquier hora" }).click();
+  await expect(ventana.getByRole("combobox", { name: "¿A qué hora?" })).toBeVisible();
+  await expect.poll(vistas).toEqual(expect.arrayContaining(["cambio motion-fade-out", "cambio motion-shift-in"]));
 });

@@ -50,18 +50,20 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
         ) : null}
       </div>
       {routines.length === 0 ? (
-        <ul role="list" className={`${styles.row} enterList`}>
-          {ideas.map((kind) => (
-            <li key={kind} className={styles.item}>
-              <button type="button" className={styles.choice} aria-haspopup="dialog" onClick={() => window?.open({ kind })}>
-                <RoutineRing>
-                  <RoutineArt kind={kind} />
-                </RoutineRing>
-                <b>{t.kinds[kind]}</b>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ViewTransition key="ideas" enter="rowIn" exit="rowOut" default="none">
+          <ul role="list" className={`${styles.row} enterList`}>
+            {ideas.map((kind) => (
+              <li key={kind} className={styles.item}>
+                <button type="button" className={styles.choice} aria-haspopup="dialog" onClick={() => window?.open({ kind })}>
+                  <RoutineRing>
+                    <RoutineArt kind={kind} />
+                  </RoutineRing>
+                  <b>{t.kinds[kind]}</b>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </ViewTransition>
       ) : (
         <ul role="list" className={`${styles.row} enterList`}>
           {order.map((id) => {
