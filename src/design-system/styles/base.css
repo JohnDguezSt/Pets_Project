@@ -11,6 +11,28 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /*
+   * Pantallas grandes: todo crece parejo (letra, menú, fotos y espacios), en
+   * vez de estirarse. Con --size-page, la página llega a 1620 y 1710 px.
+   */
+  @media (width >= 90rem) {
+    html {
+      font-size: 106.25%;
+    }
+  }
+
+  @media (width >= 112.5rem) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+
+  @media (width >= 144rem) {
+    html {
+      font-size: 118.75%;
+    }
+  }
+
   body {
     font-size: var(--text-body-size);
     font-weight: var(--text-body-weight);

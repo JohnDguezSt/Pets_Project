@@ -361,6 +361,7 @@
     --size-choice-row: 4.5rem;
     --size-button: var(--size-13-5);
     --size-avatar-edit: var(--size-33);
+    --size-page: 90rem; /* ancho máximo de la página: el menú y el contenido, centrados */
     --size-target-min: var(--size-6);
     --size-target-touch: var(--size-11);
     --size-content-max: 72rem;
