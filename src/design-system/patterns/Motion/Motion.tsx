@@ -5,11 +5,11 @@ import { type ReactNode, ViewTransition } from "react";
  * sección 15): al navegar, la anterior se desvanece (150 ms) y la nueva sube y
  * aparece (250 ms). Los estilos están en styles/motion.css. Sin soporte del
  * navegador, simplemente no se anima. Con `calm` (despedida y recuerdo) la nueva
- * solo se funde, más despacio.
+ * solo se funde, más despacio; con `turn` (sin sesión) espera a que la anterior se vaya.
  */
-export function ScreenMotion({ calm = false, children }: { calm?: boolean; children: ReactNode }) {
+export function ScreenMotion({ calm = false, turn = false, children }: { calm?: boolean; turn?: boolean; children: ReactNode }) {
   return (
-    <ViewTransition enter={calm ? "calmIn" : "screenIn"} exit="screenOut" default="none">
+    <ViewTransition enter={calm ? "calmIn" : turn ? "turnIn" : "screenIn"} exit="screenOut" default="none">
       {children}
     </ViewTransition>
   );

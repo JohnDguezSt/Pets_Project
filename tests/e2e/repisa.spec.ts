@@ -14,7 +14,7 @@ import { sinViolaciones } from "./helpers/mascotas";
 const TELEFONO = { width: 390, height: 844 };
 const ESCRITORIO = { width: 1440, height: 900 };
 
-type Alta = { nombre: string; nacio?: string; fallecio?: string; palabras?: string; velas?: number; encendidas?: boolean; adoptada?: boolean };
+type Alta = { nombre: string; nacio?: string; fallecio?: string; palabras?: string; velas?: number; flores?: string; encendidas?: boolean; adoptada?: boolean };
 
 async function sembrar(correo: string, altas: readonly Alta[]) {
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
@@ -43,7 +43,7 @@ async function sembrar(correo: string, altas: readonly Alta[]) {
       }),
     );
     if (alta.velas === undefined) continue;
-    bien(await supabase.rpc("set_altar", { p_animal_id: id, p_candles: alta.velas, p_flowers: null, p_toys: [], p_details: [] }));
+    bien(await supabase.rpc("set_altar", { p_animal_id: id, p_candles: alta.velas, p_flowers: alta.flores ?? null, p_toys: [], p_details: [] }));
     if (alta.encendidas) bien(await supabase.rpc("light_altar_candles", { p_animal_id: id }));
   }
 }
@@ -51,6 +51,7 @@ async function sembrar(correo: string, altas: readonly Alta[]) {
 const sinDesborde = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
 const velas = (page: Page) => page.locator("main svg[viewBox^='-29']").filter({ visible: true });
+const floreros = (page: Page) => page.locator("main svg[viewBox^='-56']").filter({ visible: true });
 const enlace = (page: Page, nombre: string) => page.getByRole("link", { name: nombre, exact: true }).filter({ visible: true });
 const boton = (page: Page, nombre: string) => page.getByRole("button", { name: nombre, exact: true }).filter({ visible: true });
 
@@ -83,7 +84,7 @@ test.describe("con cuenta", () => {
     await sinViolaciones(page);
 
     await sembrar(correo, [
-      { nombre: "Rocky", nacio: "2012-01-01", fallecio: "2025-01-01", palabras: "El mejor compañero de caminatas.", velas: 2, encendidas: true },
+      { nombre: "Rocky", nacio: "2012-01-01", fallecio: "2025-01-01", palabras: "El mejor compañero de caminatas.", velas: 4, flores: "girasol", encendidas: true },
       { nombre: "Toby", nacio: "2009-01-01", fallecio: "2022-01-01" },
       { nombre: "Kiwi", adoptada: true },
     ]);
@@ -91,16 +92,18 @@ test.describe("con cuenta", () => {
     const repisa = page.getByRole("list", { name: "En tu recuerdo" });
     await expect(repisa.getByRole("link")).toHaveText(["Rocky", "Toby", "Agregar a alguien más"]);
     await expect(page.getByText("El mejor compañero de caminatas.").filter({ visible: true })).toBeVisible();
-    await expect(velas(page)).toHaveCount(2);
+    await expect(velas(page)).toHaveCount(4);
+    await expect(floreros(page)).toHaveCount(2);
     // Quien fue adoptado va en su propia pared, no entre los recuerdos.
     await expect(boton(page, "Adoptados · 1")).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByText("Kiwi").filter({ visible: true })).toHaveCount(0);
     await sinViolaciones(page);
     await sinDesborde(page);
 
-    // En el teléfono, dos por repisa: sin velas ni palabras.
+    // En el teléfono, cada quien en su repisa, también con todas sus velas y sus flores.
     await page.setViewportSize(TELEFONO);
-    await expect(velas(page)).toHaveCount(0);
+    await expect(velas(page)).toHaveCount(4);
+    await expect(floreros(page)).toHaveCount(2);
     await sinViolaciones(page);
     await sinDesborde(page);
     // Tocar el marco, no solo el nombre, abre su recuerdo.

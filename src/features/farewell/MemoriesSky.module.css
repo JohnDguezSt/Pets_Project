@@ -1,0 +1,45 @@
+@layer components {
+  .skies {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--layer-behind);
+    pointer-events: none;
+  }
+
+  /* En celular, dos o tres van una debajo de otra: la noche las cubre a todas. */
+  @media (width < 43.75rem) {
+    .skies:has(~ main [data-big="2"]) .night {
+      --phone-wave: 46rem;
+    }
+
+    .skies:has(~ main [data-big="3"]) .night {
+      --phone-wave: 67rem;
+    }
+  }
+
+  .night,
+  .day {
+    transition:
+      opacity var(--motion-card-in),
+      display var(--motion-card-in) allow-discrete;
+  }
+
+  .day {
+    display: none;
+    opacity: 0;
+  }
+
+  .skies:has(~ main [data-room="adopted"]) .day {
+    display: block;
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .skies:has(~ main [data-room="adopted"]) .night {
+    display: none;
+    opacity: 0;
+  }
+}

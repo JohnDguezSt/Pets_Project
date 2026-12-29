@@ -59,6 +59,7 @@ test.describe("recorridos", () => {
   });
 
   test("despedir: guarda su recuerdo, sale de la lista, se corrige y se deshace", async ({ page, browser }) => {
+    test.slow(); // recorrido largo: solo, ya toma 20 s de los 30
     await crearCuentaConfirmada(page, correoDePrueba("despedir"));
     const id = await registrarMascota(page, { nombre: "Max", especie: "Perro", nacimiento: nacio2015 });
 

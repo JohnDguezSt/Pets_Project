@@ -65,9 +65,9 @@ const seas = [
  * hasta arriba y cambia con la hora; el sol y la luna salen detrás de la colina,
  * cruzan y se ocultan (sky.ts), y las nubes pasan muy despacio de orilla a orilla.
  * `at` fija una escena en el catálogo. En el perfil (`place`) solo sale en tableta y computadora;
- * en los formularios y el diario, el sol y la luna no pasan detrás del texto.
+ * en los demás lugares, el sol y la luna no pasan detrás del texto.
  */
-export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "form" | "diary" }) {
+export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "form" | "diary" | "outside" | "memories" }) {
   const id = useId();
   return (
     <div className={styles.sky} data-sky={at} data-place={place} aria-hidden="true">

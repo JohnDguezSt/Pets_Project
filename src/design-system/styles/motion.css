@@ -55,6 +55,11 @@
     animation: motion-rise-in var(--motion-screen-in) var(--easing-standard) both;
   }
 
+  /* Sin sesión: primero se va la anterior y luego entra la nueva, para no ver dos veces a los personajes. */
+  ::view-transition-new(.turnIn) {
+    animation: motion-rise-in var(--motion-turn-in) var(--easing-standard) var(--motion-screen-out) both;
+  }
+
   /* Despedida y recuerdo: solo se funden, sin moverse. */
   ::view-transition-new(.calmIn) {
     animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) both;

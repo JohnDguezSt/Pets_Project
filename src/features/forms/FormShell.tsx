@@ -36,7 +36,7 @@ type FormShellProps = {
   text?: string;
   back: Back;
   phone: Phone;
-  /** Cómo va quedando: a la izquierda en computadora, arriba en tableta. En celular no se ve. */
+  /** Cómo va quedando: a la izquierda en computadora, bajo el título en tableta. En celular no se ve. */
   panel: ReactNode;
   /** En tableta el panel reparte la foto y los datos en dos columnas. */
   panelSplit?: boolean;
@@ -52,7 +52,7 @@ type FormShellProps = {
 /**
  * Armazón de un formulario (estructura del 25 dic 2026, dirección limpia del
  * 28). Computadora: el panel fijo a la izquierda y los grupos a la derecha.
- * Tableta: el panel arriba. Celular: el título con su paisaje y, si va por
+ * Tableta: el título, el panel y los grupos. Celular: el título con su paisaje y, si va por
  * pasos, un grupo a la vez. Las acciones de celular y tableta van en `ActionBar`. Lo que cambia
  * lo decide el CSS: así no parpadea al cargar.
  */
@@ -79,6 +79,14 @@ export function FormShell({ progressRef, scenic = false, tone = "panel", title, 
         </div>
         <StepScene icon={phone.art} character={phone.character} big={scenic} />
       </div>
+      <div className={styles.head}>
+        <BackButton back={back} />
+        <div className={styles.headText}>
+          <h1 className={styles.title}>{title}</h1>
+          {text ? <p className={styles.text}>{text}</p> : null}
+        </div>
+        {scenic ? <StepScene icon={phone.art} character={phone.character} big /> : null}
+      </div>
       <StickyColumn className={styles.side}>
         <div className={styles.panel} data-split={panelSplit || undefined}>
           {panel}
@@ -86,14 +94,6 @@ export function FormShell({ progressRef, scenic = false, tone = "panel", title, 
         </div>
       </StickyColumn>
       <div className={styles.main}>
-        <div className={styles.head}>
-          <BackButton back={back} />
-          <div>
-            <h1 className={styles.title}>{title}</h1>
-            {text ? <p className={styles.text}>{text}</p> : null}
-          </div>
-          {scenic ? <StepScene icon={phone.art} character={phone.character} big /> : null}
-        </div>
         {message}
         <div className={styles.pile} data-steps={progress ? "" : undefined}>
           {children}

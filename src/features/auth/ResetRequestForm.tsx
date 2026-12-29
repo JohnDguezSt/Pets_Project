@@ -32,9 +32,7 @@ export function ResetRequestForm() {
     <AuthPage
       title={t.title}
       intro={t.intro}
-      art={["lock", "mail"]}
       back={{ href: "/entrar", label: t.back }}
-      form={{ icon: "lock", title: t.submit }}
       footer={<Link href="/entrar">{t.back}</Link>}
     >
       <form ref={formRef} action={action} noValidate>
