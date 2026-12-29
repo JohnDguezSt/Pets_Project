@@ -33,6 +33,25 @@
     }
   }
 
+  /*
+   * Con una ventana abierta, lo de atrás no se mueve: ni con la rueda, ni con
+   * el dedo, ni al llegar al final de la ventana. Vale para todo <dialog>
+   * modal, también los que se agreguen después. La página sigue en su sitio.
+   */
+  html:has(dialog:modal) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* Si tenía barra de scroll, su hueco se queda: nada brinca (design-system/scrollbar.ts). */
+  html[data-scrollbar]:has(dialog:modal) {
+    scrollbar-gutter: stable;
+  }
+
+  dialog {
+    overscroll-behavior: contain;
+  }
+
   body {
     font-size: var(--text-body-size);
     font-weight: var(--text-body-weight);
