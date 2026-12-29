@@ -1197,7 +1197,8 @@ export const esMX = {
     add: "Agregar",
     suggest: "¿Le sumas una rutina?",
     choose: (name: string) => `¿Qué le toca a ${name}?`,
-    chooseOther: "¿Qué rutina es?",
+    seeMore: "Ver más",
+    seeLess: "Ver menos",
     sentence: "Su rutina",
     back: "Elegir otra rutina",
     kinds: {

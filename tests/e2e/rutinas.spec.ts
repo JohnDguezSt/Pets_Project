@@ -65,8 +65,8 @@ test("agregar, marcar, cambiar, quitar y deshacer; Agenda e Inicio", async ({ pa
   await sinViolaciones(page);
   await ideas.getByRole("button", { name: "Baño" }).click();
   await ventana(page).getByRole("button", { name: "Thor", exact: true }).click();
-  // A Michi no se le ofrece el baño.
-  await expect(ventana(page).getByRole("group", { name: "¿Para quién?" }).getByRole("button")).toHaveText([/Thor$/, /Nala$/]);
+  // A Michi no suele tocarle baño: está en «Ver más».
+  await expect(ventana(page).getByRole("group", { name: "¿Para quién?" }).getByRole("button")).toHaveText([/Thor$/, /Nala$/, "Ver más"]);
   await ventana(page).getByRole("button", { name: "Nala", exact: true }).click();
   await ventana(page).getByRole("button", { name: "cada 4 semanas" }).click();
   await ventana(page).getByRole("button", { name: "Más", exact: true }).click();
@@ -227,6 +227,39 @@ test("varias veces al día: cada momento se marca aparte", async ({ page }) => {
   await aviso(page, "Se quitó su rutina").getByRole("button", { name: "Deshacer" }).click();
   await expect(paseo).toHaveAccessibleName("Paseo, 1 de 2");
   await expect(manana).toHaveAttribute("aria-pressed", "true");
+});
+
+test("«Ver más»: un gato que pasea, junto con el perro", async ({ page }) => {
+  await page.setViewportSize(TELEFONO);
+  await crearCuentaConfirmada(page, correoDePrueba("rutina-ver-mas"));
+  const michi = await registrarMascota(page, { nombre: "Michi", especie: "Gato" });
+  const thor = await registrarMascota(page, { nombre: "Thor", especie: "Perro" });
+
+  await page.goto(`/mis-mascotas/${michi}?vista=dia&rutina=1`);
+  const elegir = page.getByRole("dialog", { name: "¿Qué le toca a Michi?" });
+  await expect(elegir.getByRole("button", { name: "Arenero" })).toBeVisible();
+  await expect(elegir.getByRole("button", { name: "Paseo" })).toHaveCount(0);
+  await elegir.getByRole("button", { name: "Ver más" }).click();
+  await sinViolaciones(page);
+  await elegir.getByRole("button", { name: "Paseo" }).click();
+  await ventana(page).getByRole("button", { name: "Michi", exact: true }).click();
+  await ventana(page).getByRole("group", { name: "¿Para quién?" }).getByRole("button", { name: "Thor" }).click();
+  await ventana(page).getByRole("button", { name: "Listo" }).click();
+  await expect(rutinas(page).getByRole("button", { name: /^Paseo,/ })).toBeVisible();
+
+  // Y al revés: desde el paseo del perro se suma al gato.
+  await page.goto(`/mis-mascotas/${thor}?vista=dia`);
+  await rutinas(page).getByRole("button", { name: "Cambiar Paseo" }).click();
+  await ventana(page).getByRole("button", { name: /Michi y Thor|Thor y Michi/ }).click();
+  await ventana(page).getByRole("group", { name: "¿Para quién?" }).getByRole("button", { name: "Michi" }).click();
+  await ventana(page).getByRole("button", { name: "Listo" }).click();
+  await expect(ventana(page)).toBeHidden();
+  await rutinas(page).getByRole("button", { name: "Cambiar Paseo" }).click();
+  await ventana(page).getByRole("button", { name: "Thor", exact: true }).click();
+  const quienes = ventana(page).getByRole("group", { name: "¿Para quién?" });
+  await quienes.getByRole("button", { name: "Ver más" }).click();
+  await quienes.getByRole("button", { name: "Michi" }).click();
+  await expect(quienes.getByRole("button", { name: "Michi" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("«Rutina» en Registrar abre la ventana en «Día a día»", async ({ page }) => {

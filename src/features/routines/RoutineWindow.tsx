@@ -4,7 +4,7 @@ import { createContext, type ReactNode, startTransition, use, useCallback, useEf
 import { Icon } from "@/design-system/icons";
 import { Alert, FormField, SwapMotion, ToastArea, useToast } from "@/design-system/patterns";
 import { Button, DatePicker, Input, Switch } from "@/design-system/primitives";
-import { addRhythm, EVERY_MAX, type Rhythm, ROUTINE_NAME_MAX, ROUTINE_UNITS, type RoutineKind, type RoutineUnit, routinesFor, usualRhythm } from "@/domain/routines/routines";
+import { addRhythm, EVERY_MAX, moreRoutinesFor, type Rhythm, ROUTINE_NAME_MAX, ROUTINE_UNITS, type RoutineKind, type RoutineUnit, routinesFor, usualRhythm } from "@/domain/routines/routines";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { Face } from "@/features/diary/Face";
 import { type DiaryPet, DiaryScene } from "@/features/diary/DiaryScene";
@@ -173,6 +173,8 @@ function RoutineSheet({
   const [times, setTimes] = useState<Partial<Record<Meal, string>>>(() => Object.fromEntries((routine?.times ?? []).map((time) => [mealOf(time), time])));
   const moments = MEALS.filter((meal) => times[meal]);
   const [remind, setRemind] = useState(routine?.remind ?? true);
+  const [morePets, setMorePets] = useState(false);
+  const [moreKinds, setMoreKinds] = useState(false);
   const [part, setPart] = useState<Part | null>(null);
   // Al irse conserva su texto, para que el aviso se desvanezca con él.
   const [error, setError] = useState({ text: "", shown: false });
@@ -197,11 +199,11 @@ function RoutineSheet({
     startTransition(() => setPart(part === next ? null : next));
   };
 
-  // A quien no se le hace, no se le ofrece; quien ya estaba, sigue.
-  const offered = pets
-    .filter((one) => !kind || ids.includes(one.id) || routinesFor(one.careGroup).includes(kind))
-    .sort((a, b) => Number(b.id === pet.id) - Number(a.id === pet.id));
-  const chosen = offered.filter((one) => ids.includes(one.id));
+  // Primero a quienes se les suele hacer y quien ya estaba; las demás, en «Ver más».
+  const sorted = pets.toSorted((a, b) => Number(b.id === pet.id) - Number(a.id === pet.id));
+  const usual = (one: RoutinePet) => !kind || one.id === pet.id || ids.includes(one.id) || routinesFor(one.careGroup).includes(kind);
+  const offered = [...sorted.filter(usual), ...(morePets ? sorted.filter((one) => !usual(one)) : [])];
+  const chosen = sorted.filter((one) => ids.includes(one.id));
 
   const save = () => {
     if (!kind) return;
@@ -286,25 +288,24 @@ function RoutineSheet({
     >
       {!kind ? (
         <SwapMotion key="choose">
-          <ul role="list" className={`${styles.choices} enterList`}>
-            {routinesFor(pet.careGroup).map((one) => (
-              <li key={one}>
-                <button type="button" className={row.choice} onClick={() => choose(one)}>
-                  <RoutineRing>
-                    <RoutineArt kind={one} />
-                  </RoutineRing>
-                  <b>{t.kinds[one]}</b>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.kinds}>
+            <Kinds kinds={routinesFor(pet.careGroup)} onChoose={choose} />
+            {moreKinds ? (
+              <SwapMotion>
+                <Kinds kinds={moreRoutinesFor(pet.careGroup)} onChoose={choose} />
+              </SwapMotion>
+            ) : null}
+            <Button variant="neutral" aria-expanded={moreKinds} onClick={() => startTransition(() => setMoreKinds(!moreKinds))}>
+              {moreKinds ? t.seeLess : t.seeMore}
+            </Button>
+          </div>
         </SwapMotion>
       ) : (
         <SwapMotion key="sentence">
           <div className={styles.form}>
             <p className={styles.sentence}>
               {kind === "other" ? phrase("name", name.trim() || t.kinds.other) : <span>{routineTitle({ kind, name: null })}</span>} <span>{t.for}</span>{" "}
-              {offered.length > 1 ? phrase("pets", names) : <span>{pet.name}</span>} {phrase("rhythm", rhythmText(rhythm))} {phrase(when, whenSaid)}
+              {pets.length > 1 ? phrase("pets", names) : <span>{pet.name}</span>} {phrase("rhythm", rhythmText(rhythm))} {phrase(when, whenSaid)}
             </p>
 
             <div id="rutina-parte" className={styles.place}>
@@ -336,6 +337,11 @@ function RoutineSheet({
                           {one.name}
                         </button>
                       ))}
+                      {offered.length < pets.length ? (
+                        <button type="button" className={styles.chip} onClick={() => startTransition(() => setMorePets(true))}>
+                          {t.seeMore}
+                        </button>
+                      ) : null}
                     </div>
                   </div>
                 </SwapMotion>
@@ -391,6 +397,24 @@ function RoutineSheet({
         </SwapMotion>
       )}
     </Sheet>
+  );
+}
+
+/** Los dibujos para elegir. */
+function Kinds({ kinds, onChoose }: { kinds: readonly RoutineKind[]; onChoose: (kind: RoutineKind) => void }) {
+  return (
+    <ul role="list" className={`${styles.choices} enterList`}>
+      {kinds.map((one) => (
+        <li key={one}>
+          <button type="button" className={row.choice} onClick={() => onChoose(one)}>
+            <RoutineRing>
+              <RoutineArt kind={one} />
+            </RoutineRing>
+            <b>{t.kinds[one]}</b>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

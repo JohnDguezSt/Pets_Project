@@ -10,7 +10,7 @@ export const ROUTINE_NAME_MAX = 60;
 export const ROUTINE_PETS_MAX = 20;
 export const EVERY_MAX = 365;
 
-/** Por grupo de cuidado, en el orden en que se ofrecen: a un pez no se le saca a pasear. */
+/** Lo típico de cada grupo de cuidado, en el orden en que se ofrece: a un pez no se le saca a pasear. */
 const byGroup: Record<string, readonly RoutineKind[]> = {
   perros: ["walk", "bath", "brush", "nails", "teeth", "other"],
   gatos: ["litter", "play", "brush", "nails", "teeth", "other"],
@@ -23,6 +23,8 @@ const byGroup: Record<string, readonly RoutineKind[]> = {
   granja: ["home", "water", "brush", "hooves", "other"],
 };
 export const routinesFor = (careGroup: string): readonly RoutineKind[] => byGroup[careGroup] ?? ["home", "water", "brush", "other"];
+/** Lo demás, en «Ver más»: también hay gatos y conejos que pasean. */
+export const moreRoutinesFor = (careGroup: string): readonly RoutineKind[] => ROUTINE_KINDS.filter((kind) => !routinesFor(careGroup).includes(kind));
 
 export type RoutineUnit = "day" | "week" | "month";
 export const ROUTINE_UNITS: readonly RoutineUnit[] = ["day", "week", "month"];
