@@ -608,4 +608,11 @@
       align-items: center;
     }
   }
+
+  /* Termina antes de la luna o el sol (HomeSky). */
+  @media (43.75rem <= width < 80rem) {
+    .words {
+      max-inline-size: 20rem;
+    }
+  }
 }

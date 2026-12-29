@@ -14,6 +14,7 @@ Lista breve de decisiones técnicas, trabajo terminado y pendientes. Se actualiz
 | Idioma `es-MX`; zona horaria por persona; instantes en UTC | Aprobada | Precisión 3 |
 | Server Components por defecto; Client Components cuando la interacción lo justifique | Aprobada | Precisión 2 |
 | Color y tipografía: neutro, una combinación de tres colores y un acento; DM Sans en títulos y Quicksand en texto. Degradados sutiles permitidos (reemplaza «todo color sólido») | Aprobada 28 dic 2026 | Maqueta limpia |
+| Cielo de Inicio y del perfil en tiempo real: el sol a su hora (por zona horaria, sin ubicación) y la luna toda la noche con su fase; el tono de la combinación solo se aclara u oscurece, con un toque de color al atardecer. Un ajuste por minuto, solo a la vista. `--motion-ambient` detiene nubes, aves y estrellas | Aprobada 29 dic 2026 | `src/features/home/sky.ts` |
 | Repositorio público: nunca secretos ni datos reales | Decisión del 17 nov 2026 | — |
 | Supabase "Pets Platform" (us-west-2) = desarrollo; producción será otro proyecto | Aprobada | Precisión 7 |
 | Migraciones nunca automáticas: integración GitHub de Supabase sin despliegue automático | Aplicada | — |
