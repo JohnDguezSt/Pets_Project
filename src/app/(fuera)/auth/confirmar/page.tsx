@@ -21,9 +21,7 @@ export default function ConfirmPage({ searchParams }: PageProps<"/auth/confirmar
     <AuthPage
       title={t.title}
       intro={t.intro}
-      art={["mail", "circleCheck"]}
       back={{ href: "/", label: getMessages().auth.signIn.back }}
-      form={{ icon: "mail", title: t.cardTitle }}
     >
       <Suspense fallback={<FormLoading />}>
         <ConfirmWithParams searchParams={searchParams} />

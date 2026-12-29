@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { z } from "zod";
+import { FLOWERS, type Flower } from "@/domain/animals/altar";
 import type { DatePrecision } from "@/domain/animals/age";
 import { getMyAccount } from "./account";
 import type { Database } from "./database.types";
@@ -77,6 +78,8 @@ export type PastAnimal = Pick<
   farewellWords: string | null;
   /** Las velas de su altar; null si no se le puso (es opcional) o si el altar no lleva. */
   candles: { count: number; litAt: string | null } | null;
+  /** Las flores de su altar. */
+  flowers: Flower | null;
 };
 
 /** Animal de la lista: su foto en miniatura y también en grande, para las tarjetas grandes. */
@@ -137,7 +140,7 @@ export async function listMyPastAnimals(): Promise<PastAnimal[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("animals")
-    .select("id, name, sex, status, photo_path, birth_date, birth_date_precision, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(care_group), altar:animal_altars(candles, candles_lit_at)")
+    .select("id, name, sex, status, photo_path, birth_date, birth_date_precision, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(care_group), altar:animal_altars(candles, candles_lit_at, flowers)")
     .neq("status", "active")
     .order("archived_at", { ascending: false, nullsFirst: false })
     .order("deceased_on", { ascending: false, nullsFirst: false })
@@ -158,6 +161,7 @@ export async function listMyPastAnimals(): Promise<PastAnimal[]> {
     photoLargeUrl: row.photo_path ? photoUrl(row.photo_path, "grande") : null,
     farewellWords: row.farewell_words,
     candles: row.altar && row.altar.candles > 0 ? { count: row.altar.candles, litAt: row.altar.candles_lit_at } : null,
+    flowers: FLOWERS.find((flower) => flower === row.altar?.flowers) ?? null,
   }));
 }
 

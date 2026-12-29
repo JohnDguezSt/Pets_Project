@@ -18,9 +18,7 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
     <AuthPage
       title={t.welcome}
       intro={t.welcomeIntro}
-      art={["cat", "dog"]}
       back={{ href: "/", label: t.back }}
-      form={{ icon: "user", title: t.title }}
       footer={
         <>
           {t.noAccount} <Link href="/crear-cuenta">{t.createAccount}</Link>

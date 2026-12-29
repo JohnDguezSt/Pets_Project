@@ -84,6 +84,7 @@
     --coat-rojo: #c8503f;
     --coat-verde: #6fa562;
     --coat-azul: #5f93c4;
+    --color-press-edge: color-mix(in oklab, var(--color-hill) 80%, var(--color-menu-bg)); /* orilla de los botones con volumen */
     --color-placeholder-line: var(--color-ink-400); /* contorno del lugar de una ilustración 3D */
     --color-nav-text: var(--color-ink-300);
     --gradient-photo-label: linear-gradient(
@@ -409,6 +410,12 @@
      */
     --motion-screen-in: var(--duration-250);
     --motion-screen-out: var(--duration-150);
+
+    /* Animaciones de motion.css para los módulos: escrito directo, el nombre se compila con prefijo y no corre */
+    --animation-rise-in: motion-rise-in;
+    --animation-fade-out: motion-fade-out;
+    --motion-turn-in: var(--duration-300);
+    --motion-hill: var(--duration-450); /* la colina que sube o baja entre pantallas */
     --motion-calm-in: var(--duration-450); /* despedida y recuerdo: solo un fundido lento */
     --motion-glow: var(--duration-1200); /* luz de las velas */
     --motion-flame: var(--duration-1900); /* llama de las velas del altar */
@@ -450,6 +457,13 @@
     --motion-sheet-from: 100%;
     --motion-scale-from: 0.96;
     --motion-press-scale: 0.97;
+
+    /* Botones con volumen (solo los de icono 3D): se hunden y se aplastan */
+    --motion-release: var(--duration-300);
+    --motion-press-drop: calc(var(--size-press-depth) - 0.0625rem);
+    --motion-squash: 1.015, 0.95;
+    --motion-squash-art: 1.05, 0.92;
+    --size-press-depth: 0.4375rem;
 
     /* Capas (z-index con nombre; prohibidos los números sueltos) */
     --layer-behind: -1; /* fondo propio de un bloque con `isolation: isolate` */
@@ -645,6 +659,7 @@
       --duration-base: var(--duration-0);
       --duration-slow: var(--duration-0);
       --motion-indicator: var(--duration-0);
+      --motion-hill: var(--duration-0);
       --motion-ambient: paused;
       --motion-rise: 0;
       --motion-drop: 0;
@@ -652,6 +667,9 @@
       --motion-sheet-from: 0;
       --motion-scale-from: 1;
       --motion-press-scale: 1;
+      --motion-press-drop: 0;
+      --motion-squash: 1;
+      --motion-squash-art: 1;
       --motion-pop-from: 1;
       --motion-party-leave: 1;
     }

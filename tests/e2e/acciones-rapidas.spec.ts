@@ -39,6 +39,14 @@ test("Inicio: las acciones rápidas llevan a cada formulario de la mascota elegi
   const peso = tarjeta.getByRole("button", { name: "Peso" });
   await expect(peso).toBeVisible();
   await sinViolaciones(page);
+  // Al presionarlo se aplasta solo su cara: el botón mide lo mismo y vuelve al soltar.
+  await peso.scrollIntoViewIfNeeded();
+  const antes = await peso.boundingBox();
+  await peso.dispatchEvent("pointerdown");
+  await expect(peso).toHaveAttribute("data-down", "");
+  expect(await peso.boundingBox()).toEqual(antes);
+  await peso.dispatchEvent("pointerup");
+  await expect(peso).not.toHaveAttribute("data-down");
   await peso.click();
   const hoja = page.getByRole("dialog", { name: "¿Para qué mascota?" });
   await expect(hoja).toContainText("Registrar peso");

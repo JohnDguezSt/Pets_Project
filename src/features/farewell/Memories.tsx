@@ -1,12 +1,13 @@
 "use client";
 
 import { type ReactNode, startTransition, useState } from "react";
-import { Carved, Chips, ScreenMotion } from "@/design-system/patterns";
+import { Icon, type IconName } from "@/design-system/icons";
+import { Chips, ScreenMotion } from "@/design-system/patterns";
 import { getMessages } from "@/i18n";
-import { HungPhotos, NoAdopted, OneAdopted, Skirting } from "./AdoptedWall";
+import { HungPhotos, NoAdopted, OneAdopted } from "./AdoptedWall";
 import { NameSearch } from "./NameSearch";
-import { type Adopted, byName, byYear, MANY_FROM, type Remembered, type Room, SHELF_MAX } from "./past";
-import { EmptyShelf, MemoriesBand, OneShelf, Shelves } from "./Shelf";
+import { type Adopted, byName, byYear, MANY_FROM, type Remembered, type Room } from "./past";
+import { EmptyShelf, MemoriesHead, OneShelf, Shelves } from "./Shelf";
 import styles from "./Shelf.module.css";
 
 const ALL = "*";
@@ -15,8 +16,7 @@ const UNDATED = "sin-fecha";
 
 /**
  * «Recuerdos»: la repisa grande de quienes fallecieron y las fotos colgadas de
- * quienes fueron adoptados (la vista del 24 dic 2026, con los bloques del
- * diseño nuevo), cada una en su pestaña.
+ * quienes fueron adoptados, cada una en su pestaña y bajo su propio cielo.
  * Con muchos (refugios, hogares temporales) van por año, con buscador.
  */
 export function Memories({ remembered, adopted, start }: { remembered: readonly Remembered[]; adopted: readonly Adopted[]; start: Room }) {
@@ -28,8 +28,9 @@ export function Memories({ remembered, adopted, start }: { remembered: readonly 
     // Para que «volver» desde una ficha regrese al mismo espacio.
     window.history.replaceState(null, "", next === "adopted" ? "?ver=adoptados" : window.location.pathname);
   };
-  const tab = (value: Room, label: string, count: number) => (
+  const tab = (value: Room, icon: IconName, label: string, count: number) => (
     <button type="button" className={styles.tab} aria-pressed={room === value} onClick={() => choose(value)}>
+      <Icon name={icon} />
       {t.tab(label, count)}
     </button>
   );
@@ -43,36 +44,26 @@ export function Memories({ remembered, adopted, start }: { remembered: readonly 
     <ByYear items={remembered} label={t.remembered} show={(pets, label, small) => <Shelves pets={pets} label={label} small={small} />} />
   );
   const [gone] = adopted;
-  const wall = (
-    <>
-      {!gone ? (
+  const wall = !gone ? (
         <NoAdopted />
       ) : adopted.length === 1 ? (
         <OneAdopted pet={gone} />
       ) : (
         <ByYear items={adopted} label={t.adopted} show={(pets, label, small) => <HungPhotos pets={pets} label={label} small={small} />} />
-      )}
-      <Skirting />
-    </>
-  );
-  // La luz de las velas sobre la pared, cuando es una sola repisa.
-  const glow = room === "remembered" && remembered.length <= SHELF_MAX;
+      );
 
   return (
-    <>
-      <MemoriesBand />
-      <Carved className={styles.fold} data-room={room}>
-        <div role="group" aria-label={t.tabs} data-tabs="" className={styles.tabs}>
-          {tab("remembered", t.remembered, remembered.length)}
-          {tab("adopted", t.adopted, adopted.length)}
-        </div>
-        <ScreenMotion key={room} calm>
-          <div className={styles.body} data-glow={glow || undefined}>
-            {room === "adopted" ? wall : shelf}
-          </div>
-        </ScreenMotion>
-      </Carved>
-    </>
+    // El cielo de cada espacio: de noche, sus estrellas; de día, el nuevo hogar (ver MemoriesSky).
+    <div className={styles.page} data-room={room} data-sky={room === "adopted" ? "morning" : "night"}>
+      <MemoriesHead adopted={room === "adopted"} />
+      <div role="group" aria-label={t.tabs} className={styles.tabs}>
+        {tab("remembered", "flame", t.remembered, remembered.length)}
+        {tab("adopted", "heartHouse", t.adopted, adopted.length)}
+      </div>
+      <ScreenMotion key={room} calm>
+        <div className={styles.body}>{room === "adopted" ? wall : shelf}</div>
+      </ScreenMotion>
+    </div>
   );
 }
 
@@ -94,7 +85,7 @@ function ByYear<T extends { name: string; year: string | null }>({
   const found = byName(items, query);
   const groups = byYear(found).filter((group) => year === ALL || (group.year ?? UNDATED) === year);
   return (
-    <>
+    <div className={styles.box} data-many="">
       <div className={styles.tools}>
         <NameSearch
           value={query}
@@ -126,6 +117,6 @@ function ByYear<T extends { name: string; year: string | null }>({
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }

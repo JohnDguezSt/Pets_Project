@@ -43,9 +43,7 @@ export function SignUpForm() {
     <AuthPage
       title={t.panelTitle}
       intro={t.intro}
-      art={["notebook", "pawPrint"]}
       back={{ href: "/", label: t.back }}
-      form={{ icon: "pawPrint", title: t.title }}
       footer={
         <>
           {t.haveAccount} <Link href="/entrar">{t.signIn}</Link>

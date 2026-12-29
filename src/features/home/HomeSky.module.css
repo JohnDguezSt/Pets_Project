@@ -419,15 +419,26 @@
   @media (width >= 43.75rem) {
     .sky[data-place="form"] {
       --hello-end: 0.78;
+      --path-from: calc(0.68 * var(--sky-page));
+      --path-to: calc(0.7 * var(--sky-page));
+      --path-top: 3.75rem;
     }
   }
 
   @media (width >= 64rem) {
     .sky[data-place="form"] {
+      --hello-bottom: 16rem; /* a 1024 el texto va en varios renglones, a un lado del personaje */
       --path-from: calc(0.825 * var(--sky-page));
       --path-to: calc(0.845 * var(--sky-page));
       --path-top: 3.75rem;
       --moon-size: 3.75rem;
+    }
+  }
+
+  /* En tableta el título ocupa el paso de las aves. */
+  @media (43.75rem <= width < 64rem) {
+    .sky[data-place="form"] .birds {
+      display: none;
     }
   }
 
@@ -447,6 +458,101 @@
   @media (width >= 80rem) {
     .sky[data-place="diary"] {
       --path-from: calc(0.68 * var(--sky-page));
+    }
+  }
+
+  /* ---------- Sin sesión: el paisaje es más alto; suben a la derecha del título y se ocultan tras los personajes ---------- */
+  .sky[data-place="outside"] {
+    --wave-height: var(--phone-wave, 27rem);
+    --air-height: calc(0.8 * var(--wave-height));
+    --hello-end: 0.9;
+    --hello-top: 1rem;
+    --hello-bottom: 19rem;
+    --path-from: calc(0.87 * var(--sky-page));
+    --path-to: calc(0.89 * var(--sky-page));
+    --path-low: calc(0.85 * var(--air-height));
+    --path-top: 3.5rem;
+  }
+
+  /* La colina sube o baja al pasar de una pantalla a otra. */
+  .sky[data-place="outside"],
+  .sky[data-place="outside"] > .air {
+    transition: block-size var(--motion-hill) var(--easing-standard);
+  }
+
+  .sky[data-place="outside"] .light {
+    transition: inset-block-start var(--motion-hill) var(--easing-standard);
+  }
+
+  /* En angosto el título va de lado a lado: las aves pasarían detrás. */
+  @media (width < 64rem) {
+    .sky[data-place="outside"] .birds {
+      display: none;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="outside"] {
+      --wave-height: var(--tablet-wave, 36rem);
+      --path-from: calc(0.81 * var(--sky-page));
+      --path-to: calc(0.88 * var(--sky-page));
+      --path-top: 4.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="outside"] {
+      --wave-height: min(48rem, 92vh);
+      --air-height: min(36rem, 69vh);
+      --hello-end: 0.52;
+      --hello-bottom: 28rem;
+      --path-from: calc(0.5 * var(--sky-page));
+      --path-to: calc(0.54 * var(--sky-page));
+      --path-top: 5.5rem;
+    }
+  }
+
+  /* ---------- Recuerdos: el paisaje llega hasta donde se apoyan los marcos ---------- */
+  .sky[data-place="memories"] {
+    --wave-height: var(--phone-wave, 32rem);
+    --air-height: calc(0.8 * var(--wave-height));
+    --hello-end: 1;
+    --hello-top: 4.5rem;
+    --hello-bottom: 13rem;
+
+    /* Quieta, entre el título y el botón, sin tocar las pestañas */
+    --path-from: calc(0.5 * var(--sky-page));
+    --path-to: calc(0.5 * var(--sky-page));
+    --path-low: 2.375rem;
+    --path-top: 2.375rem;
+  }
+
+  /* Cada escena, solo su astro: aquí no salen ni se ocultan. */
+  .sky[data-place="memories"][data-sky="night"] [data-sun],
+  .sky[data-place="memories"][data-sky="morning"] .moon {
+    display: none;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="memories"] {
+      --wave-height: 38rem;
+      --air-height: 29rem;
+      --hello-end: 0.55;
+      --hello-top: 1rem;
+      --hello-bottom: 12rem;
+      --path-from: calc(0.64 * var(--sky-page));
+      --path-to: calc(0.64 * var(--sky-page));
+      --path-low: 3.5rem;
+      --path-top: 3.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="memories"] {
+      --sun-size: 4rem;
+      --moon-size: 4rem;
+      --path-from: calc(0.68 * var(--sky-page));
+      --path-to: calc(0.68 * var(--sky-page));
     }
   }
 }

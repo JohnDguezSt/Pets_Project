@@ -14,6 +14,7 @@ import sheetStyles from "@/features/health/RegisterMenu.module.css";
 import { getMessages } from "@/i18n";
 import rows from "@/features/home/Rows.module.css";
 import styles from "./Register.module.css";
+import { usePress } from "./use-press";
 
 type Action = {
   path: string;
@@ -32,11 +33,14 @@ const gridActions = actions.filter((action) => action !== visitAction && action 
 /** En Inicio, seis tarjetas iguales; la comida y la ficha PDF están en «Registrar» y en el perfil. */
 const tileActions = actions.filter((action) => action.kind !== "report" && action.kind !== "food");
 
-/** Lugar de la imagen 3D de cada acción; mientras llega, su icono. */
-function Art({ action }: { action: Action }) {
+/** Lo que va dentro de un botón con volumen: la cara que baja, con su icono y su nombre. */
+function Face({ action, label }: { action: Action; label: string }) {
   return (
-    <span className={styles.art} aria-hidden="true">
-      <Icon name={action.icon} />
+    <span className={styles.face}>
+      <span className={styles.art} aria-hidden="true">
+        <Icon name={action.icon} />
+      </span>
+      {label}
     </span>
   );
 }
@@ -46,12 +50,13 @@ type PickProps = { animals: readonly RegisterAnimal[]; onPick: (action: Action) 
 /** Una acción: con una sola mascota abre directo su pantalla; con varias (o ninguna) avisa con `onPick` para seguir en la hoja. */
 function ActionButton({ action, animals, onPick, className, children }: PickProps & { action: Action; className?: string; children: ReactNode }) {
   const only = animals.length === 1 ? animals[0] : undefined;
+  const press = usePress();
   return only ? (
-    <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={className} onClick={(event) => openHere(event, only.id, action.path)}>
+    <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={className} onClick={(event) => openHere(event, only.id, action.path)} {...press}>
       {children}
     </Link>
   ) : (
-    <button type="button" className={className} aria-haspopup="dialog" onClick={() => onPick(action)}>
+    <button type="button" className={className} aria-haspopup="dialog" onClick={() => onPick(action)} {...press}>
       {children}
     </button>
   );
@@ -66,12 +71,11 @@ function ActionGrid(props: PickProps) {
         <Icon name={visitAction.icon} />
         {t.labels.visit}
       </ActionButton>
-      <ul role="list" className={`${styles.actions} enterList`}>
+      <ul role="list" className={`${styles.tiles} enterList`}>
         {gridActions.map((action) => (
           <li key={action.kind}>
-            <ActionButton {...props} action={action} className={styles.action}>
-              <Art action={action} />
-              {t.labels[action.kind]}
+            <ActionButton {...props} action={action} className={styles.push}>
+              <Face action={action} label={t.labels[action.kind]} />
             </ActionButton>
           </li>
         ))}
@@ -148,11 +152,8 @@ export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }
       <ul role="list" className={`${styles.tiles} enterList`}>
         {tileActions.map((action) => (
           <li key={action.kind}>
-            <ActionButton action={action} animals={animals} onPick={onPick} className={styles.tile}>
-              <span className={`${styles.tileArt} grain`} aria-hidden="true">
-                <Icon name={action.icon} />
-              </span>
-              {action.kind === "visit" ? t.visitShort : t.labels[action.kind]}
+            <ActionButton action={action} animals={animals} onPick={onPick} className={styles.push}>
+              <Face action={action} label={action.kind === "visit" ? t.visitShort : t.labels[action.kind]} />
             </ActionButton>
           </li>
         ))}
