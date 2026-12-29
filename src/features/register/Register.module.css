@@ -149,21 +149,18 @@
     }
   }
 
-  .visit.report {
-    background-color: var(--color-tint);
-    color: var(--color-text-primary);
+  /* En la hoja, la ficha llena la última fila. */
+  .last {
+    grid-column: 1 / -1;
   }
 
-  @media (hover: hover) {
-    .visit.report:hover {
-      background-color: var(--color-tint-strong);
-    }
-  }
-
-  /* La hoja, con espacio: una sola fila. */
   @container (width >= 35rem) {
     .tiles {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .last {
+      grid-column: span 2;
     }
   }
 
