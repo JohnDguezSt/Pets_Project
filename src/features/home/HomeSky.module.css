@@ -374,7 +374,7 @@
 
   /* ---------- En el perfil: salen y se ocultan detrás de «lo que sigue», a la derecha de la foto ---------- */
   .sky[data-place="profile"] {
-    animation: motion-fade-in var(--motion-scene-in) var(--easing-standard) backwards;
+    animation: var(--animation-fade-in) var(--motion-scene-in) var(--easing-standard) backwards;
   }
 
   @media (width < 43.75rem) {

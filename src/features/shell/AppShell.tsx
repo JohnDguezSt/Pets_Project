@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 import { Icon } from "@/design-system/icons";
-import { ScreenMotion } from "@/design-system/patterns";
+import { ScreenMotion, SkyMotion } from "@/design-system/patterns";
 import { AccountRegister, RegisterPlaceholder } from "@/features/register/QuickCard";
 import { AccountColors } from "@/features/theme/AccountColors";
 import { getMessages } from "@/i18n";
@@ -35,6 +35,7 @@ type AppShellProps = {
  * vertical con «Registrar» en computadora y flotante con «+» en celular y
  * tableta. Comunidad está siempre a la vista con su etiqueta «Pronto» y, al
  * tocarla, explica qué habrá; los avisos aún no existen y no llevan a nada.
+ * Sus piezas van sueltas dentro de `AppFrame`, para que la pantalla se anime al entrar y salir.
  */
 export function AppShell({ current, tabBar = false, form = false, bleed = false, calm = false, backdrop, sideNote, children }: AppShellProps) {
   const t = getMessages().nav;
@@ -45,13 +46,13 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
   const soon = <span className={styles.soon}>{t.soon}</span>;
 
   return (
-    <div className={styles.shell}>
+    <>
       <Suspense>
         <AccountColors />
       </Suspense>
-      {backdrop}
+      {backdrop ? <SkyMotion>{backdrop}</SkyMotion> : null}
 
-      <div className={styles.side}>
+      <div className={styles.side} data-menu-column="">
         <nav className={styles.sideMenu} aria-label={t.label}>
           <Link href="/" className={styles.logo} aria-label={getMessages().app.brand}>
             <Icon name="pawPrintFill" />
@@ -139,6 +140,6 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
           ]}
         />
       ) : null}
-    </div>
+    </>
   );
 }

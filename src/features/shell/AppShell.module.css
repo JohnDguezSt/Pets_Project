@@ -1,11 +1,4 @@
 @layer components {
-  .shell {
-    position: relative;
-    min-block-size: 100dvh;
-    overflow-x: clip;
-    isolation: isolate;
-  }
-
   /* ---------- Barra lateral (solo computadora) ---------- */
   .side {
     display: none;
@@ -35,12 +28,6 @@
   }
 
   @media (width >= 64rem) {
-    .shell {
-      display: grid;
-      grid-template-columns: 15rem minmax(0, 1fr);
-      padding-inline: max(0rem, calc((100% - var(--size-page)) / 2));
-    }
-
     .side {
       position: sticky;
       inset-block-start: 0;
@@ -91,7 +78,7 @@
   /* Lugar del logotipo, que aún no existe. */
   .logo {
     --icon-size: 2rem;
-    --focus-ring-color: var(--color-text-primary);
+    --focus-ring-color: var(--logo-ring, var(--color-text-primary));
 
     display: grid;
     flex: none;
@@ -103,16 +90,6 @@
     margin-inline-start: var(--space-2);
     background-color: var(--color-surface-card);
     color: var(--color-text-primary);
-  }
-
-  /* Sobre la colina lo que se distingue es el blanco; en las demás pantallas, el tono. */
-  .shell:has([data-sky-top]) {
-    --next-surface: var(--gradient-surface);
-    --next-icon: var(--color-hill-soft);
-  }
-
-  .shell:has([data-sky-top]) .logo {
-    --focus-ring-color: var(--color-sky-text);
   }
 
   .soon {

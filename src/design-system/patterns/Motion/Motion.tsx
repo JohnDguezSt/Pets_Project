@@ -6,10 +6,21 @@ import { type ReactNode, ViewTransition } from "react";
  * aparece (250 ms). Los estilos están en styles/motion.css. Sin soporte del
  * navegador, simplemente no se anima. Con `calm` (despedida y recuerdo) la nueva
  * solo se funde, más despacio; con `turn` (sin sesión) espera a que la anterior se vaya.
+ * Va por fuera de cualquier etiqueta: dentro de un `<div>` que entra o sale con la
+ * pantalla, React no la anima.
  */
 export function ScreenMotion({ calm = false, turn = false, children }: { calm?: boolean; turn?: boolean; children: ReactNode }) {
   return (
     <ViewTransition enter={calm ? "calmIn" : turn ? "turnIn" : "screenIn"} exit="screenOut" default="none">
+      {children}
+    </ViewTransition>
+  );
+}
+
+/** El cielo de una pantalla: aparece y se va en su lugar; si las dos tienen, uno se funde con el otro. */
+export function SkyMotion({ children }: { children: ReactNode }) {
+  return (
+    <ViewTransition name="sky" enter="skyIn" exit="skyOut" share="skyChange" default="none">
       {children}
     </ViewTransition>
   );

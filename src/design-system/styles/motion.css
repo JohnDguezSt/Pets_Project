@@ -44,7 +44,7 @@
     }
   }
 
-  /* Pantallas: la nueva sube y aparece; la anterior se desvanece (<ViewTransition> en AppShell). */
+  /* Pantallas: la nueva sube y aparece; la anterior se desvanece (ScreenMotion). */
 
   /* Mientras algo entra o sale, un toque en el resto de la pantalla sigue contando */
   ::view-transition {
@@ -67,6 +67,26 @@
 
   ::view-transition-old(.screenOut) {
     animation: motion-fade-out var(--motion-screen-out) var(--easing-exit) both;
+  }
+
+  /* Al volver con el navegador (BackMotion): aparece sin moverse, para que sus barras fijas no salten. */
+  [data-back] > main {
+    animation: motion-fade-in var(--motion-screen-in) var(--easing-standard) backwards;
+  }
+
+  /* El cielo cambia en su lugar, debajo de lo que entra y sale. */
+  ::view-transition-new(.skyIn) {
+    animation: motion-fade-in var(--motion-screen-in) var(--easing-standard) both;
+  }
+
+  ::view-transition-old(.skyOut) {
+    animation: motion-fade-out var(--motion-screen-in) var(--easing-exit) both;
+  }
+
+  ::view-transition-group(.screenIn),
+  ::view-transition-group(.calmIn),
+  ::view-transition-group(.screenOut) {
+    z-index: var(--layer-raised);
   }
 
   /* Pestañas y filtros: el contenido nuevo entra desde el lado; el anterior se desvanece. */
@@ -111,7 +131,15 @@
     view-transition-name: menu;
   }
 
-  ::view-transition-group(menu) {
+  /* En computadora, la columna del menú: igual, no se va con la pantalla. */
+  @media (width >= 64rem) {
+    :root:not(:has(dialog[open], :popover-open)) [data-menu-column] {
+      view-transition-name: column;
+    }
+  }
+
+  ::view-transition-group(menu),
+  ::view-transition-group(column) {
     z-index: var(--layer-sticky);
   }
 
@@ -121,11 +149,14 @@
   }
 
   ::view-transition-group(menu),
-  ::view-transition-new(menu) {
+  ::view-transition-new(menu),
+  ::view-transition-group(column),
+  ::view-transition-new(column) {
     animation: none;
   }
 
-  ::view-transition-old(menu):not(:only-child) {
+  ::view-transition-old(menu):not(:only-child),
+  ::view-transition-old(column):not(:only-child) {
     display: none;
   }
 

@@ -29,6 +29,11 @@ const config = {
   },
   overrides: [
     {
+      // El nombre se compila con prefijo y la animación nunca corre: van con --animation-* (semantic.css).
+      files: ["src/**/*.module.css"],
+      rules: { "declaration-property-value-disallowed-list": { "/^animation/": ["/(^|[\\s,])motion-/"] } },
+    },
+    {
       files: ["src/design-system/tokens/**/*.css"],
       rules: {
         "color-no-hex": null,

@@ -138,7 +138,7 @@
   }
 
   .flameIn {
-    animation: motion-fade-in var(--motion-calm-in) var(--easing-standard) both;
+    animation: var(--animation-fade-in) var(--motion-calm-in) var(--easing-standard) backwards;
   }
 
   .flame {
