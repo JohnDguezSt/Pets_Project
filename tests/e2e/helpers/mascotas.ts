@@ -8,9 +8,15 @@ export async function sinViolaciones(page: Page) {
   // Next transmite el <title> después del contenido: se espera a que llegue para no revisar una página a medias.
   await expect(page).toHaveTitle(/\S/);
   // Lo que llega del servidor entra con un fundido corto: a media animación los colores aún no son los finales.
-  await page.waitForFunction(() =>
-    document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
-  );
+  // Lo que se transmite después puede empezar su fundido más tarde: debe quedar quieta un momento, no solo un instante.
+  await page.waitForFunction((quiet) => {
+    const page = window as unknown as { movedAt?: number };
+    const moving = document.getAnimations().some((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity);
+    if (moving || page.movedAt === undefined) page.movedAt = performance.now();
+    if (performance.now() - page.movedAt < quiet) return false;
+    delete page.movedAt;
+    return true;
+  }, 250);
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 }

@@ -11,6 +11,7 @@ import { kindName, type RemindersData } from "@/features/agenda/reminders";
 import { formatDayMonth } from "@/features/treatments/format";
 import { NextEmpty } from "@/features/home/NextEmpty";
 import { loadRecentCare } from "@/features/home/recent";
+import { loadChores } from "@/features/routines/load";
 import { RegisterButton } from "@/features/register/RegisterActions";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { AppShell } from "@/features/shell/AppShell";
@@ -34,9 +35,10 @@ async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const user = await requireUser("/agenda");
   const [data, query] = await Promise.all([loadReminders(user.id, { history: true }), searchParams]);
   const pet = data.animals.find((animal) => animal.id === query.mascota)?.id ?? "all";
+  const chores = await loadChores(data);
   return (
     <div className={appear}>
-      <AgendaView data={data} initialPet={pet} rest={nextNow(data.reminders) ? null : await restOf(data)} />
+      <AgendaView data={data} chores={chores} initialPet={pet} rest={nextNow(data.reminders) ? null : await restOf(data)} />
       {/* Fuera de su página, porque la cita ya no está. */}
       <ArrivalToast message={query.aviso === "cita" ? getMessages().visits.cancelWindow.done : null} value={query.aviso} />
     </div>

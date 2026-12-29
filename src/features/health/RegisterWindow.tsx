@@ -11,13 +11,14 @@ import { openDiaryHere } from "@/features/diary/DiaryWindow";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { Sheet, sheetFace } from "@/features/documents/Sheet";
 import { openPlateHere } from "@/features/feeding/PlateWindow";
+import { openRoutineHere } from "@/features/routines/RoutineWindow";
 import { VisitForm } from "@/features/visits/VisitForm";
 import { getMessages } from "@/i18n";
 import type { Veterinarian } from "@/server/veterinarians";
 import { recordHealth, recordVaccineHere } from "./actions";
 import { type HealthKind, kindBySlug } from "./form-state";
 import { HealthForm } from "./HealthForm";
-import { DIARY_PATH, FOOD_PATH, registerOptions } from "./register-options";
+import { DIARY_PATH, FOOD_PATH, ROUTINE_PATH, registerOptions } from "./register-options";
 import styles from "./RegisterWindow.module.css";
 import type { VaccineAid } from "./vaccine-aid";
 
@@ -44,8 +45,8 @@ function tabOf(path: string): Tab | null {
 const isPlainClick = (event: MouseEvent) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
-/** El diario y su plato tienen su propia ventana. */
-const ownWindows: Record<string, (animalId: string) => boolean> = { [DIARY_PATH]: openDiaryHere, [FOOD_PATH]: openPlateHere };
+/** El diario, su plato y sus rutinas tienen su propia ventana. */
+const ownWindows: Record<string, (animalId: string) => boolean> = { [DIARY_PATH]: openDiaryHere, [FOOD_PATH]: openPlateHere, [ROUTINE_PATH]: openRoutineHere };
 
 /** Un enlace de fuera de la pantalla: si ahí está la ventana de esa mascota, la abre en lugar de cambiar de página. */
 export function openHere(event: MouseEvent, animalId: string, path: string) {
@@ -59,13 +60,13 @@ export function openHere(event: MouseEvent, animalId: string, path: string) {
 }
 
 const TABS: readonly Tab[] = ["visit", "vaccine", "weight", "document"];
-/** Al final, lo que no se llena aquí: la comida y el diario tienen su ventana y el tratamiento, su página. */
-const LAST = ["food", "diary", "treatment"];
+/** Al final, lo que no se llena aquí: la comida, las rutinas y el diario tienen su ventana y el tratamiento, su página. */
+const LAST = ["food", "routine", "diary", "treatment"];
 const options = [...registerOptions].sort((a, b) => LAST.indexOf(a.kind) - LAST.indexOf(b.kind));
 
 /**
  * Registrar sin salir del perfil: cita, vacuna, peso y documento en una
- * ventana con pestañas; «Comida» y «Diario» abren la suya. Los enlaces a esas pantallas siguen siendo enlaces
+ * ventana con pestañas; «Comida», «Rutina» y «Diario» abren la suya. Los enlaces a esas pantallas siguen siendo enlaces
  * (sirven en otra pestaña del navegador); al tocarlos aquí, abren la ventana.
  * El tratamiento conserva su página.
  */
@@ -210,7 +211,7 @@ export function RegisterWindow({
                   <span>{label}</span>
                 </>
               );
-              return kind === "diary" || kind === "food" ? (
+              return kind === "diary" || kind === "food" || kind === "routine" ? (
                 <Link
                   key={kind}
                   href={`/mis-mascotas/${animalId}/${path}`}

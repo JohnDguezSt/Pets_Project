@@ -31,6 +31,8 @@ function contentOf(one: HTMLElement): string {
       if (!name.startsWith("$ACTION")) values.push([name, typeof value === "string" ? value : `${value.name} ${value.size}`]);
     }
   }
+  // Lo que dice `data-draft` basta: sus campos aparecen y se van sin que nada cambie.
+  if (one.dataset.draft) return JSON.stringify(values);
   // Lo escrito en un campo que no viaja solo, como «Agregar otra pregunta».
   for (const field of one.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input:not([name], [type=file]), textarea:not([name])")) {
     values.push(field.value);

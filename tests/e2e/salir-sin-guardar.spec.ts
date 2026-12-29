@@ -165,3 +165,27 @@ test("en el teléfono, una ventana pregunta al tocar fuera, con la X, «Cancelar
   await page.getByRole("link", { name: /Su peso.*Agregar/ }).click();
   await expect(peso).toHaveValue("");
 });
+
+test("rutina: abrir una parte de la frase no cuenta; cambiarla sí", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("rutina-sin-guardar"));
+  const id = await registrarMascota(page, { nombre: "Hela", especie: "Perro" });
+  const abrir = async () => {
+    await page.goto(`/mis-mascotas/${id}?vista=dia&rutina=1`);
+    await ventana.getByRole("button", { name: "Paseo" }).click();
+  };
+  const ventana = page.getByRole("dialog").filter({ hasNotText: "¿Salir sin guardar?" });
+  await abrir();
+  await ventana.getByRole("button", { name: "todos los días" }).click();
+  await page.keyboard.press("Escape");
+  await expect(ventana).toBeHidden();
+  await expect(aviso(page)).toBeHidden();
+
+  await abrir();
+  await ventana.getByRole("button", { name: "todos los días" }).click();
+  await ventana.getByRole("group", { name: "¿Cada cuándo?" }).getByRole("button").nth(1).click();
+  await ventana.getByRole("button", { name: "Cerrar" }).click();
+  await seguir(page);
+  await ventana.getByRole("button", { name: "Guardar" }).click();
+  await expect(ventana).toBeHidden();
+  await expect(aviso(page)).toBeHidden();
+});
