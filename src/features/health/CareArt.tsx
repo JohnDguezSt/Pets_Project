@@ -4,19 +4,42 @@ import styles from "./CareArt.module.css";
 const drawn = ["visit", "vaccine", "treatment", "weight", "food", "diary", "document", "report"] as const;
 export type CareArtKind = (typeof drawn)[number];
 
+/** Lo demás que tiene imagen: rutinas, altar, momentos, correo y contraseñas. */
+export type ThingArtKind =
+  | "leash"
+  | "bathtub"
+  | "brush"
+  | "clippers"
+  | "toothbrush"
+  | "litter"
+  | "ball"
+  | "bone"
+  | "yarn"
+  | "mouse"
+  | "rope"
+  | "cake"
+  | "candle"
+  | "house"
+  | "envelope"
+  | "key"
+  | "lock";
+export type ArtKind = CareArtKind | ThingArtKind;
+
+export const artSrc = (kind: ArtKind) => `/iconos-3d/${kind}.webp`;
+
 export const hasCareArt = (kind: string): kind is CareArtKind => (drawn as readonly string[]).includes(kind);
 
-/** El icono 3D de un cuidado, asomado sobre su fondo de color. Quien lo usa pone el fondo. */
-export function CareArt({ kind }: { kind: CareArtKind }) {
+/** Un icono 3D, asomado sobre su fondo de color. Quien lo usa pone el fondo. */
+export function CareArt({ kind }: { kind: ArtKind }) {
   return (
     // Ya viene en WebP y a su medida.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/iconos-3d/${kind}.webp`} alt="" width={320} height={320} fetchPriority="low" draggable={false} className={styles.image} />
+    <img src={artSrc(kind)} alt="" width={320} height={320} fetchPriority="low" draggable={false} className={styles.image} />
   );
 }
 
-/** El icono 3D en grande, para una pantalla o sección sin nada todavía. */
-export function CareSpot({ kind }: { kind: CareArtKind }) {
+/** El icono 3D en grande, para una sección sin nada todavía o una opción. */
+export function CareSpot({ kind }: { kind: ArtKind }) {
   return (
     <span className={styles.spot} aria-hidden="true">
       <CareArt kind={kind} />

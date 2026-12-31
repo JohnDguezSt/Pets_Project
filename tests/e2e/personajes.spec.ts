@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { characterName, DOG_LOOKS, lookOfBreed } from "../../src/domain/animals/character";
+import { characterName, LOOKS, lookOfBreed } from "../../src/domain/animals/character";
 import { colorsFor } from "../../src/domain/animals/color";
 import { arrange, castOf, lineUp } from "../../src/features/characters/cast";
 import { readyCharacter } from "../../src/features/characters/character";
@@ -40,24 +40,62 @@ test("la raza dice el tipo, y si no lo dice no se inventa", () => {
     Puggle: null,
     "": null,
   };
-  for (const [raza, tipo] of Object.entries(casos)) expect(lookOfBreed(raza), raza).toBe(tipo);
+  for (const [raza, tipo] of Object.entries(casos)) expect(lookOfBreed("perro", raza), raza).toBe(tipo);
 });
 
-test("cada color tiene nombre de personaje, muestra y archivo", () => {
-  const perro = { dog: true, breed: null };
-  const existentes = { largo: ["miel", "fuego", "blanco", "manchado"], chato: ["leonado", "negro", "manchado"], husky: ["negro", "gris", "cobrizo"], pomerania: ["naranja", "blanco", "negro"], golden: ["miel", "blanco", "cobrizo"], collie: ["negroblanco", "chocolate", "gris"], xolo: ["negro", "chocolate"], dalmata: ["manchado"] } as Record<string, string[]>;
-  for (const looksLike of DOG_LOOKS)
-    for (const color of colorsFor("perro")) {
-      const name = characterName({ ...perro, looksLike, color });
-      expect(name).not.toBeNull();
-      if (existentes[looksLike]) expect(existentes[looksLike]).toContain(name!.split("-")[2]);
-    }
-  // Ningún perro se queda sin personaje, aunque la imagen de su tipo no haya llegado.
-  for (const looksLike of DOG_LOOKS)
-    for (const color of colorsFor("perro")) expect(readyCharacter({ ...perro, looksLike, color }), `${looksLike} ${color}`).not.toBeNull();
-  expect(characterName({ dog: false, breed: null, looksLike: "caidas", color: "miel" })).toBeNull();
+test("en las demás especies lo dice la especie, la raza o la variedad", () => {
+  const casos = [
+    ["gato", "Siamés", "corto"],
+    ["gato", "Doméstico de pelo largo", "largo"],
+    ["gato", "British longhair", "largo"],
+    ["gato", "British shorthair", "robusto"],
+    ["gato", "Exótico de pelo corto", "robusto"],
+    ["gato", "Mestizo", null],
+    ["conejo", "Belier holandés (holland lop)", "caidas"],
+    ["conejo", "Enano holandés (netherland dwarf)", "paradas"],
+    ["conejo", "Cabeza de león", "melena"],
+    ["ave", "Periquito", "curvo"],
+    ["ave", "", null],
+    ["ninfa", "", "curvo"],
+    ["gallina", "", "corral"],
+    ["reptil", "Dragón barbudo", "lagarto"],
+    ["tortuga", "De orejas rojas", "tortuga"],
+    ["betta", "", "aletas"],
+    ["pez", "Pez payaso", "alargado"],
+    ["hamster", "Ruso", "hamster"],
+    ["chinchilla", "", "cuyo"],
+    ["huron", "", "huron"],
+    // Sin personajes: conservan la huella.
+    ["caballo", "Azteca", null],
+    ["animal", "", null],
+  ] as const;
+  for (const [especie, raza, tipo] of casos) expect(lookOfBreed(especie, raza), `${especie} ${raza}`).toBe(tipo);
+  // Un tipo de otra especie no se toma en cuenta.
+  expect(characterName({ species: "gato", breed: null, looksLike: "husky", color: "gris" })).toBeNull();
+  expect(characterName({ species: "caballo", breed: null, looksLike: "caidas", color: "cafe" })).toBeNull();
+});
+
+const familias = Object.keys(LOOKS) as (keyof typeof LOOKS)[];
+/** Una especie de cada tipo de la familia «otro», que no se pregunta. */
+const especiesDe = (familia: keyof typeof LOOKS) => (familia === "otro" ? ["hamster", "cobaya", "huron"] : [familia]);
+
+test("ningún tipo ni color se queda sin su personaje, su muestra y su archivo", () => {
+  /** Imágenes que aún no llegan: salen con las de otro tipo. */
+  const enCamino = ["gato-largo-blanco"];
   const tokens = readFileSync("src/design-system/tokens/semantic.css", "utf8");
-  for (const color of ["perro", "gato", "conejo", "pez"].flatMap(colorsFor)) expect(tokens).toContain(`--coat-${color}:`);
+  const usadas = new Set<string>();
+  for (const familia of familias)
+    for (const especie of especiesDe(familia))
+      for (const looksLike of LOOKS[familia])
+        for (const color of colorsFor(especie)) {
+          const pet = { species: especie, breed: null, looksLike, color };
+          const name = characterName(pet)!;
+          expect(tokens).toContain(`--coat-${color}:`);
+          expect(readyCharacter(pet), name).toBe(enCamino.includes(name) ? "gato-corto-blanco" : name);
+          usadas.add(readyCharacter(pet)!);
+        }
+  // Y ninguna imagen se queda sin usar.
+  expect(Object.keys(characterImages).filter((name) => !usadas.has(name))).toEqual([]);
   for (const name of Object.keys(characterImages)) expect(existsSync(`public${characterSrc(name)}`), name).toBe(true);
 });
 
@@ -92,17 +130,6 @@ test("al frente va la de lo que sigue; las demás se turnan y quien no tiene no 
   expect(new Set(["2026-12-28", "2026-12-29", "2026-12-30"].map((dia) => orden(dia)[0])).size).toBe(3);
   expect(castOf([], "2026-12-28")).toEqual([]);
 });
-
-/** Una raza y un color cuya imagen todavía no llega, mientras quede alguno. */
-function sinImagen() {
-  const colores = { fuego: "Negro y café", chocolate: "Chocolate", manchado: "Manchado" } as const;
-  for (const raza of ["Labrador retriever", "Chihuahua", "Poodle (caniche)", "Pug"])
-    for (const [color, nombre] of Object.entries(colores)) {
-      const name = characterName({ dog: true, breed: raza, looksLike: null, color: color as keyof typeof colores });
-      if (name && !readyCharacter({ dog: true, breed: raza, looksLike: null, color: color as keyof typeof colores })) return { raza, color: nombre };
-    }
-  return null;
-}
 
 /** El personaje que se ve en la página. */
 const personaje = (page: Page, nombre: string) => page.locator(`main img[src="/personajes/${nombre}.webp"]:visible`);
@@ -144,15 +171,11 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await page.getByRole("radio", { name: "Gris" }).check();
   await expect(page.getByText("Así saldrá Thor")).toBeVisible();
   await expect(personaje(page, "perro-barba-gris")).toBeVisible();
-  // Un tipo que aún no tiene imagen lo dice y deja la huella.
-  const falta = sinImagen();
-  if (falta) {
-    await page.getByRole("combobox", { name: /^Raza/ }).fill(falta.raza);
-    await page.getByRole("radio", { name: falta.color, exact: true }).check();
-    await expect(page.getByText("Su personaje viene en camino")).toBeVisible();
-    await page.getByRole("radio", { name: "Gris" }).check();
-  }
-  await page.getByRole("combobox", { name: /^Raza/ }).fill("Schnauzer");
+  // En celular se asoma también junto al color, sin subir a la vista previa.
+  const antes = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("fieldset:has([name=color]) + div").locator('img[src*="perro-barba-gris"]')).toBeVisible();
+  await page.setViewportSize(antes);
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar cambios" }).first().click();
   await expect(page.locator("[data-toast]")).toHaveText("Cambios guardados.");
@@ -177,9 +200,30 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await expect(page.getByRole("radio", { name: "Gris" })).not.toBeChecked();
   await expect(page.getByText("Elige su color")).toBeVisible();
 
-  // Un gato guarda su color y no pregunta por un personaje que no existe.
+  // Un gato también pregunta a cuál se parece, entre los suyos.
   await page.goto("/mis-mascotas/nueva");
   await page.getByRole("radio", { name: "Gato" }).check();
-  await expect(page.getByRole("radio", { name: "Atigrado" })).toBeVisible();
+  await page.getByRole("radio", { name: "Atigrado" }).check();
+  const gatos = page.getByRole("group", { name: "¿A cuál se parece?" });
+  await expect(gatos.getByRole("radio")).toHaveCount(3);
+  // Las opciones salen del color elegido y cambian con él.
+  await expect(gatos.locator('img[src*="gato-corto-atigrado"]')).toBeVisible();
+  await page.getByRole("radio", { name: "Negro", exact: true }).check();
+  await expect(gatos.locator('img[src*="-negro.webp"]')).toHaveCount(3);
+  await page.getByRole("radio", { name: "Atigrado" }).check();
+  await gatos.getByRole("radio", { name: "Cara redonda" }).check();
+  await expect(personaje(page, "gato-robusto-atigrado").first()).toBeVisible();
+  // La especie ya dice el tipo, aunque venga de la lista larga.
+  await page.getByRole("radio", { name: /^Otra especie/ }).check();
+  await page.getByRole("combobox", { name: /especie/i }).click();
+  await page.getByRole("option", { name: "Hámster" }).click();
+  await page.getByRole("radio", { name: "Miel" }).check();
+  await expect(gatos).toHaveCount(0);
+  await expect(personaje(page, "otro-hamster-miel").first()).toBeVisible();
+  await sinViolaciones(page);
+  // Y quien no tiene personajes solo guarda su color.
+  await page.getByRole("combobox", { name: /especie/i }).click();
+  await page.getByRole("option", { name: "Caballo" }).click();
+  await expect(page.getByRole("radio", { name: "Miel" })).toHaveCount(0);
   await expect(page.getByText("Elige su color")).toHaveCount(0);
 });

@@ -84,6 +84,8 @@
     --coat-rojo: #c8503f;
     --coat-verde: #6fa562;
     --coat-azul: #5f93c4;
+    --coat-arena: #d9b98a;
+    --coat-violeta: #8f7dc4;
     --color-art: color-mix(in srgb, var(--color-hill) 88%, var(--color-hill-soft)); /* fondo de los iconos 3D */
     --color-press-edge: color-mix(in oklab, var(--color-hill) 80%, var(--color-menu-bg)); /* orilla de los botones con volumen */
     --color-placeholder-line: var(--color-ink-400); /* contorno del lugar de una ilustración 3D */

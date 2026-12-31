@@ -116,13 +116,13 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
             </g>
           ))}
           {toys.map((toy, index) => (
-            <g key={toy} transform={`translate(${TOY_PLACES[toys.length]?.[index] ?? 400} 371)`}>
+            <g key={toy} transform={`translate(${TOY_PLACES[toys.length]?.[index] ?? 400} 371) scale(1.25)`}>
               {toyArt[toy]}
             </g>
           ))}
 
           <rect x="-400" y="446" width="1600" height="20" fill="#121124" />
-          {details.includes("plato") ? <g transform="translate(272 454)">{detailArt.plato}</g> : null}
+          {details.includes("plato") ? <g transform="translate(272 454) scale(1.45)">{detailArt.plato}</g> : null}
           {details.includes("collar") ? <g transform="translate(528 454)">{detailArt.collar}</g> : null}
         </svg>
         {many ? (

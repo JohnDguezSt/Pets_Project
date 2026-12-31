@@ -1,9 +1,9 @@
-import { isDogLook } from "@/domain/animals/character";
 import { isPetColor } from "@/domain/animals/color";
 import { todayIn, toIsoDate, type DatePrecision } from "@/domain/animals/age";
 import { type VaccinePart, vaccineParts } from "@/domain/vaccines/schedule";
 import { listParts } from "@/domain/vaccines/suggest";
 import { milestoneLabel } from "@/features/celebrations/labels";
+import { lookName } from "@/features/characters/character";
 import { slug } from "@/features/documents/document-files";
 import { defaultTitle } from "@/features/documents/views";
 import { formatDose, formatSchedule, lastCivilDay, localParts } from "@/features/treatments/format";
@@ -117,7 +117,7 @@ export function copyData(
           animal.taxon.common_name_es,
           animal.breed,
           isPetColor(animal.color) ? getMessages().looks.colors[animal.color] : null,
-          isDogLook(animal.looks_like) ? getMessages().looks.dogs[animal.looks_like] : null,
+          lookName(animal.taxon.slug, animal.looks_like),
           animal.sex && profile.sexValues[animal.sex],
           animal.sterilized && profile.sterilizedValues[animal.sterilized],
           dateOf(animal.birth_date, animal.birth_date_precision),

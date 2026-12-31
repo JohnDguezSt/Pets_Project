@@ -20,7 +20,19 @@
     background-image: var(--gradient-surface);
   }
 
+  .reminderArt {
+    --art-size: 3.5rem;
+
+    position: relative;
+    flex: none;
+    inline-size: 3.25rem;
+    block-size: 2.75rem;
+    border-radius: 1rem;
+    background-color: var(--color-art);
+  }
+
   .reminderTitle {
+    flex: 1 1 9rem;
     letter-spacing: 0;
     font-family: var(--font-body);
     font-size: inherit;
