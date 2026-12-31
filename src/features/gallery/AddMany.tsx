@@ -10,6 +10,7 @@ import { addGalleryPhoto, showAddedPhotos } from "@/features/animals/photo-actio
 import { readTakenOn } from "@/features/animals/photo-date";
 import { openPhoto, prepareUpload, reducePhoto } from "@/features/animals/reduce-photo";
 import { milestoneLabel } from "@/features/celebrations/labels";
+import { leaveSafely } from "@/features/forms/unsaved";
 import { formatRecordDate } from "@/features/health/format";
 import { getMessages } from "@/i18n";
 import type { PhotoView } from "./gallery-context";
@@ -206,6 +207,7 @@ function BatchSheet({
   };
 
   const leave = () => (step === "problem" ? void finish() : onDone([]));
+  const dismiss = () => dialogRef.current && leaveSafely(dialogRef.current, leave);
   const busy = step === "saving" || step === "done";
 
   return (
@@ -215,14 +217,14 @@ function BatchSheet({
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
-        if (!busy) leave();
+        if (!busy) dismiss();
       }}
       // Tocar fuera de la hoja la cierra, menos mientras se guarda.
       onClick={(event) => {
-        if (event.target === event.currentTarget && !busy) leave();
+        if (event.target === event.currentTarget && !busy) dismiss();
       }}
     >
-      <div className={sheet.content}>
+      <div data-unsaved={step === "review" || step === "saving" || undefined} className={sheet.content}>
         <div className={sheet.head}>
           <h2 id={titleId} ref={titleRef} tabIndex={-1} className={sheet.title} aria-live="polite">
             {step === "review"
@@ -234,7 +236,7 @@ function BatchSheet({
                   : t.batch.done}
           </h2>
           {busy ? null : (
-            <button type="button" className={sheet.close} aria-label={t.close} onClick={leave}>
+            <button type="button" className={sheet.close} aria-label={t.close} onClick={dismiss}>
               <Icon name="x" />
             </button>
           )}

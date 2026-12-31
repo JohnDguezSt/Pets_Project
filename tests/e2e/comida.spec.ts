@@ -229,6 +229,7 @@ test("Registrar abre su plato donde se esté; nadie más lo ve", async ({ page, 
   await expect(ventana(page).getByLabel("¿Cuál es?")).toHaveValue("Pollo con arroz");
   await ventana(page).getByLabel("¿Cuál es?").fill("Otra cosa");
   await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Salir sin guardar" }).click();
   await expect(ventana(page)).toBeHidden();
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}$`));
   await page.getByRole("tab", { name: "Día a día" }).click();

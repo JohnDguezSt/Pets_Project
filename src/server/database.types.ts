@@ -571,14 +571,14 @@ isOneToOne: false
                   ]
                 },"parties": {
                   Row: {
-                    "color_theme": string,"created_at": string,"display_name": string | null,"id": string,"kind": Database["public"]['Enums']["party_kind"],"locale": string,"photo_path": string | null,"show_celebrations": boolean,"show_remembrances": boolean,"time_zone": string | null,"updated_at": string,"user_id": string | null
+                    "color_theme": string,"created_at": string,"display_name": string | null,"id": string,"kind": Database["public"]['Enums']["party_kind"],"locale": string,"photo_path": string | null,"show_animations": boolean | null,"show_celebrations": boolean,"show_remembrances": boolean,"time_zone": string | null,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "color_theme"?: string,"created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "color_theme"?: string,"created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_animations"?: boolean | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "color_theme"?: string,"created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "color_theme"?: string,"created_at"?: string,"display_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["party_kind"],"locale"?: string,"photo_path"?: string | null,"show_animations"?: boolean | null,"show_celebrations"?: boolean,"show_remembrances"?: boolean,"time_zone"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     

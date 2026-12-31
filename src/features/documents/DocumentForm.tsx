@@ -438,7 +438,12 @@ function Fields({
   );
   return (
     <>
-      <form ref={formRef} id={`${uid}form`} className={styles.form} noValidate onSubmit={(event) => void onSubmit(event)}>
+      <form
+        ref={formRef}
+        id={`${uid}form`}
+        data-draft={`${kind} ${items.map((item) => item.key).join()}`}
+        data-unsaved={items.some((item) => !item.saved) || undefined}
+        className={styles.form} noValidate onSubmit={(event) => void onSubmit(event)}>
         {problem.status === "error" ? (
           <div data-form-message tabIndex={-1}>
             <Alert tone="danger" title={problem.message} announce="polite" />
@@ -451,7 +456,7 @@ function Fields({
               {getMessages().ui.cancel}
             </ButtonLink>
           ) : (
-            <Button variant="ghost" disabled={saving !== null} onClick={cancel}>
+            <Button variant="ghost" data-leaves="" disabled={saving !== null} onClick={cancel}>
               {getMessages().ui.cancel}
             </Button>
           )}

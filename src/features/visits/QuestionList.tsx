@@ -57,7 +57,8 @@ export function QuestionList({
       error={error}
     >
       {(control) => (
-        <div className={styles.questions}>
+        // Sin formulario, cada pregunta se guarda al agregarla; la que se está escribiendo, no.
+        <div data-draft={name ? undefined : ""} className={styles.questions}>
           {questions.length > 0 ? (
             <ol role="list" className={styles.questionList}>
               {questions.map((question, index) => (

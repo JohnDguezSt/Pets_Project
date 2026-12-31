@@ -132,6 +132,7 @@
     padding: var(--edge) var(--sheet-gutter) 1.125rem;
     margin-inline: calc(-1 * var(--sheet-gutter));
     overflow-y: auto;
+    overscroll-behavior: contain;
     mask-image: linear-gradient(to bottom, transparent, var(--color-text-primary) var(--edge) calc(100% - var(--edge)), transparent);
     font-weight: var(--font-weight-semibold);
   }

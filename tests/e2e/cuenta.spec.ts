@@ -29,14 +29,19 @@ test("perfil: nombre y zona horaria se guardan y se usan en la app", async ({ pa
   await crearCuentaConfirmada(page, correo);
   await page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Cuenta" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/cuenta$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Cuenta" })).toBeAttached();
+  await expect(page.getByText(correo).filter({ visible: true }).first()).toBeVisible();
   await expect(campo(page, "Zona horaria")).toHaveText(/Mazatlán/);
   await sinViolaciones(page);
 
   await campo(page, "¿Cómo te llamas?").fill("  Ana  ");
-  await elegir(page, "Zona horaria", "Tijuana (hora del noroeste)");
   await page.getByRole("button", { name: "Guardar cambios" }).click();
-  await expect(page.getByText("Cambios guardados")).toBeVisible();
+  await expect(page.getByText("Cambios guardados").filter({ visible: true })).toBeVisible();
+  // La zona se guarda al elegirla, y la hora de la tarjeta es la de ahí.
+  const guardado = page.waitForResponse((respuesta) => respuesta.request().method() === "POST");
+  await elegir(page, "Zona horaria", "Tijuana (hora del noroeste)");
+  await guardado;
+  const enTijuana = () => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Tijuana", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  await expect.poll(async () => (await page.locator("main time").filter({ visible: true }).textContent()) === enTijuana()).toBe(true);
 
   await page.reload();
   await expect(campo(page, "¿Cómo te llamas?")).toHaveValue("Ana");
@@ -48,7 +53,7 @@ test("perfil: nombre y zona horaria se guardan y se usan en la app", async ({ pa
 test("colores: la combinación elegida cambia toda la app y se conserva en otro dispositivo", async ({ page, browser }) => {
   const correo = correoDePrueba("colores");
   await crearCuentaConfirmada(page, correo);
-  await page.goto("/cuenta/colores");
+  await page.goto("/cuenta/apariencia");
   const combinaciones = page.getByRole("group", { name: "Elige tu combinación" });
   await expect(combinaciones.getByRole("button")).toHaveCount(8);
   await expect(combinaciones.getByRole("button", { name: "Laguna" })).toHaveAttribute("aria-pressed", "true");
@@ -88,6 +93,59 @@ test("colores: la combinación elegida cambia toda la app y se conserva en otro 
   await otro.close();
 });
 
+test("animaciones: al quitarlas todo queda quieto, también en otro dispositivo, y se pueden volver a poner", async ({ page, browser }) => {
+  const correo = correoDePrueba("sin-animaciones");
+  await crearCuentaConfirmada(page, correo);
+  await page.goto("/cuenta/apariencia");
+  const interruptor = page.getByRole("switch", { name: "Animaciones" });
+  const seMueven = (una: Page) => una.evaluate(() => document.getAnimations().filter((animacion) => animacion.playState === "running").length);
+  await expect(interruptor).toBeChecked();
+  expect(await seMueven(page)).toBeGreaterThan(0);
+
+  const guardado = page.waitForResponse((respuesta) => respuesta.request().method() === "POST");
+  await interruptor.click();
+  await guardado;
+  await expect(interruptor).not.toBeChecked();
+  await expect.poll(() => seMueven(page)).toBe(0);
+  await sinViolaciones(page);
+
+  // Desde antes de pintar, y también al cambiar de pantalla.
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await expect(interruptor).not.toBeChecked();
+  await page.getByRole("link", { name: "Agenda", exact: true }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/agenda$/);
+  await expect.poll(() => seMueven(page)).toBe(0);
+
+  const otro = await browser.newContext({ baseURL: "http://localhost:3100" });
+  const pagina = await otro.newPage();
+  await entrar(pagina, correo, CONTRASENA);
+  await expect(pagina.getByRole("heading", { level: 1, name: /^Hola/ })).toBeVisible();
+  await expect(pagina.locator("html")).toHaveAttribute("data-motion", "off");
+  await expect.poll(() => seMueven(pagina)).toBe(0);
+  await otro.close();
+
+  await page.goto("/cuenta/apariencia");
+  await cambiar(interruptor);
+  await expect(interruptor).toBeChecked();
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion", "off");
+  await expect.poll(() => seMueven(page)).toBeGreaterThan(0);
+});
+
+test("animaciones: sin elegir manda el dispositivo, y lo elegido en Cuenta gana", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await crearCuentaConfirmada(page, correoDePrueba("movimiento-reducido"));
+  await page.goto("/cuenta/apariencia");
+  const interruptor = page.getByRole("switch", { name: "Animaciones" });
+  await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+  await expect(interruptor).not.toBeChecked();
+  await cambiar(interruptor);
+  await expect(interruptor).toBeChecked();
+  await page.reload();
+  await expect(interruptor).toBeChecked();
+  await expect(page.locator("html")).not.toHaveAttribute("data-motion", "off");
+});
+
 test("Cuenta en cada tamaño: el menú de secciones, un solo «Cerrar sesión» y los colores completos", async ({ page }) => {
   await crearCuentaConfirmada(page, correoDePrueba("cuenta-tamanos"));
   const secciones = page.getByRole("navigation", { name: "Secciones de tu cuenta" });
@@ -98,9 +156,9 @@ test("Cuenta en cada tamaño: el menú de secciones, un solo «Cerrar sesión» 
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto("/cuenta/seguridad");
-    await secciones.getByRole("link", { name: "Colores" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Colores" })).toBeVisible();
-    await expect(secciones.getByRole("link", { name: "Colores" })).toHaveAttribute("aria-current", "page");
+    await secciones.getByRole("link", { name: "Apariencia" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Apariencia" })).toBeAttached();
+    await expect(secciones.getByRole("link", { name: "Apariencia" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true })).toHaveCount(1);
     await expect(page.getByRole("group", { name: "Elige tu combinación" }).getByRole("button", { name: "Menta" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -213,6 +271,22 @@ async function sesionAparte(correo: string, contrasena: string) {
   return async () => (await pedir("refresh_token", { refresh_token })).ok;
 }
 
+test("en el teléfono la contraseña se cambia en una ventana", async ({ page }) => {
+  await crearCuentaConfirmada(page, correoDePrueba("clave-movil"));
+  await page.setViewportSize(TELEFONO);
+  await page.goto("/cuenta/seguridad");
+  await page.getByRole("button", { name: "Cambiar contraseña" }).filter({ visible: true }).click();
+  const ventana = page.getByRole("dialog", { name: "Cambiar contraseña" });
+  await expect(ventana).toBeVisible();
+  await sinViolaciones(page);
+  await campo(page, "Contraseña actual").fill(CONTRASENA);
+  await campo(page, "Contraseña nueva").fill(NUEVA);
+  await campo(page, "Confirma tu contraseña").fill(NUEVA);
+  await ventana.getByRole("button", { name: "Cambiar contraseña" }).click();
+  await expect(page.getByText("Contraseña cambiada").filter({ visible: true })).toBeVisible();
+  await expect(ventana).toBeHidden();
+});
+
 test("cerrar las demás sesiones deja abierta solo esta", async ({ page }) => {
   const correo = correoDePrueba("sesiones");
   await crearCuentaConfirmada(page, correo);
@@ -269,12 +343,13 @@ test("en el teléfono, Cuenta es un menú y cada sección vuelve a él", async (
   for (const [seccion, contenido] of [
     ["Perfil", "Guardar cambios"],
     ["Seguridad", "Cambiar contraseña"],
-    ["Colores", "Laguna"],
+    ["Apariencia", "Laguna"],
     ["Avisos", "Cumpleaños y festejos"],
   ] as const) {
-    await menu.getByRole("link", { name: seccion }).click();
-    await expect(page.getByRole("heading", { level: 1, name: seccion })).toBeVisible();
-    await expect(page.getByRole("button", { name: contenido }).or(page.getByRole("switch", { name: contenido }))).toBeVisible();
+    const entrada = seccion === "Perfil" ? page.getByRole("link", { name: "Mi perfil" }) : menu.getByRole("link", { name: seccion });
+    await entrada.filter({ visible: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: seccion }).filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: contenido }).or(page.getByRole("switch", { name: contenido })).filter({ visible: true }).first()).toBeVisible();
     await sinViolaciones(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.getByRole("link", { name: "Volver a Cuenta" }).filter({ visible: true }).click();

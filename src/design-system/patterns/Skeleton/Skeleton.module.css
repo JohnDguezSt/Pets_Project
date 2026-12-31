@@ -49,14 +49,12 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .skeleton {
-      background-image: none;
-      animation: none;
-    }
+  :root[data-motion="off"] .skeleton {
+    background-image: none;
+    animation: none;
   }
 
-  /* Lo que llega del servidor entra con un fundido corto (sin él con «reducir movimiento») */
+  /* Lo que llega del servidor entra con un fundido corto (sin él si las animaciones están apagadas) */
   .appear {
     animation: appear var(--duration-slow) var(--easing-standard);
   }

@@ -218,7 +218,7 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
             {getMessages().ui.cancel}
           </ButtonLink>
         ) : (
-          <Button variant="ghost" disabled={pending} onClick={cancel}>
+          <Button variant="ghost" data-leaves="" disabled={pending} onClick={cancel}>
             {getMessages().ui.cancel}
           </Button>
         )}

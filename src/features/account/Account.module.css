@@ -1,163 +1,27 @@
 @layer components {
-  .layout,
+  .screen,
   .content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.125rem;
     align-content: start;
     min-inline-size: 0;
   }
 
-  .layout {
+  .content {
+    --pet: 7.25rem;
+
     position: relative;
   }
 
-  /* ---------- El panel: quién eres, secciones y cerrar sesión ---------- */
-  .panel {
-    --focus-ring-color: var(--color-panel-text);
-
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    padding: 1.625rem 1.125rem 1.375rem;
-    border-radius: 3.25rem;
-    background-color: var(--color-panel-bg);
-    color: var(--color-panel-text);
-  }
-
-  .who {
-    display: flex;
-    gap: 1.125rem;
-    align-items: center;
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .who .avatar {
-    flex: none;
-    inline-size: 4.875rem;
-    block-size: 4.875rem;
-    font-size: 2.25rem;
-  }
-
-  .whoText {
-    flex: 1;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .whoLines {
-    display: grid;
-    flex: 1;
-    gap: var(--space-3);
-  }
-
-  .whoName {
-    font-size: 1.5625rem;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
-  }
-
-  .menu {
-    display: grid;
-    gap: var(--space-2);
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-
-  .menuItem {
-    display: flex;
-    gap: 0.8125rem;
-    align-items: center;
-    min-block-size: 4.125rem;
-    padding: var(--space-2) var(--space-4) var(--space-2) 0.5625rem;
-    border-radius: 2.0625rem;
-    background-color: var(--color-panel-deep);
-    color: inherit;
-    text-decoration: none;
-    transition:
-      background-color var(--motion-indicator),
-      color var(--motion-indicator);
-  }
-
-  .menuIcon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: var(--size-12);
-    block-size: var(--size-12);
-    border-radius: var(--radius-pill);
-    background-color: var(--color-panel-bg);
-    transition: background-color var(--motion-indicator);
-  }
-
-  .menuText {
-    flex: 1;
-    min-inline-size: 0;
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-125);
-  }
-
-  .menuHint {
-    display: block;
-  }
-
-  .menuText > b {
-    display: block;
-    font-family: var(--font-display);
-    font-size: var(--font-size-18);
-    line-height: var(--line-height-120);
-  }
-
-  .chevron {
-    --icon-size: 1.0625rem;
-
-    flex: none;
-  }
-
-  @media (hover: hover) {
-    .menuItem:hover {
-      outline: var(--border-width-thick) solid var(--color-panel-text);
-      outline-offset: calc(-1 * var(--border-width-thick));
-    }
-  }
-
-  .menuItem:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
-
-  .signOut {
-    display: grid;
-  }
-
-  .sideTitle,
-  .marker,
-  .signOutSide,
-  .signOutLast {
-    display: none;
-  }
-
-  .textButton {
-    min-block-size: var(--size-target-touch);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-weight: var(--font-weight-medium);
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-    cursor: pointer;
-  }
-
-  /* ---------- El título de cada sección; en celular, con «Volver» ---------- */
+  /* ---------- Celular: el título con «Volver» sobre el cielo, y una mascota asomada a la primera tarjeta ---------- */
   .head {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0 var(--space-1);
+    align-content: start;
     align-items: center;
+    block-size: 11.25rem;
+    color: var(--color-sky-text);
   }
 
   .back {
@@ -173,69 +37,101 @@
   .title {
     font-size: var(--font-size-32);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-110);
+    line-height: var(--size-11);
   }
 
   .headHint {
     grid-column: 1 / -1;
+    max-inline-size: 12rem;
     margin-block-start: var(--space-1);
-    color: var(--color-text-secondary);
     font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
   }
 
-  /* ---------- Los bloques ---------- */
-  .blockTitle {
+  /* 1.01875 de su ancho queda sobre la orilla; lo demás son las patas (characters/images.ts). */
+  .pet {
+    position: absolute;
+    inset-block-start: calc(11.25rem - 1.019 * var(--pet));
+    inset-inline-end: 0.625rem;
+    z-index: var(--layer-raised);
+    inline-size: var(--pet);
+    pointer-events: none;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  /* Su foto, a la izquierda de la mascota */
+  .face {
+    position: absolute;
+    inset-block-start: -7.5rem;
+    inset-inline-start: 0.375rem;
+  }
+
+  .face > .avatar {
+    inline-size: 6.5rem;
+    block-size: 6.5rem;
+    border: 0.25rem solid var(--color-surface-card);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    color: var(--color-text-primary);
+    font-size: 2.875rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* ---------- Las tarjetas ---------- */
+  .cards,
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    min-inline-size: 0;
+    padding: var(--space-5);
+    border-radius: 1.75rem;
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+  }
+
+  .cardLoading {
+    block-size: 18rem;
+    border-radius: 1.75rem;
+  }
+
+  .cardTitle {
     display: flex;
     gap: var(--space-3);
     align-items: center;
     min-block-size: var(--size-11);
-    font-size: 1.375rem;
+    font-size: var(--font-size-20);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
   }
 
-  .blockIcon,
+  .cardIcon,
   .infoIcon {
+    --icon-size: 1.375rem;
+
     display: grid;
     flex: none;
     place-items: center;
     inline-size: var(--size-11);
     block-size: var(--size-11);
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
-    color: var(--color-menu-bg);
-  }
-
-  .blockTitle[data-tone="white"] .blockIcon,
-  .infoIcon {
-    background-color: var(--color-tint);
-  }
-
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: 1.125rem;
-    align-items: start;
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
   }
 
   .muted {
-    padding-inline: var(--space-2);
     color: var(--color-text-secondary);
     font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
-    line-height: var(--line-height-140);
-  }
-
-  .soon {
-    flex: none;
-    justify-self: start;
-    padding: 0 0.5625rem;
-    border: var(--border-width-control) solid currentcolor;
-    border-radius: 0.75rem;
-    margin-inline-start: var(--space-2);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-140);
   }
 
@@ -249,28 +145,40 @@
 
   .info > li {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-3-5);
+    gap: var(--space-3);
     align-items: center;
-    padding: 0.6875rem 1.125rem 0.6875rem var(--space-3);
-    border-radius: 2.25rem;
+    padding: var(--space-3) var(--space-3-5);
+    border-radius: 1.25rem;
+    background-color: color-mix(in srgb, var(--color-hill-soft) 42%, var(--color-surface-card));
+  }
+
+  .infoIcon {
     background-color: var(--color-surface-card);
   }
 
   .infoText {
-    flex: 1 1 9.375rem;
+    flex: 1;
     min-inline-size: 0;
     color: var(--color-text-secondary);
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-medium);
     line-height: var(--line-height-130);
   }
 
   .infoText > b {
     display: block;
     color: var(--color-text-primary);
-    font-family: var(--font-display);
-    font-size: var(--font-size-17);
+    font-size: var(--font-size-16);
+  }
+
+  .soon {
+    flex: none;
+    padding: var(--space-0-5) var(--space-2-5);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
   }
 
   .form {
@@ -280,49 +188,19 @@
     min-inline-size: 0;
   }
 
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr));
-    gap: 1.125rem var(--space-5);
-    align-items: start;
-  }
-
-  .whole {
-    grid-column: 1 / -1;
-    min-inline-size: 0;
-  }
-
   .actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2-5);
   }
 
+  .onPhone {
+    display: grid;
+    gap: var(--space-3-5);
+    justify-items: start;
+  }
+
   /* ---------- Perfil ---------- */
-  .photo {
-    display: flex;
-    gap: 1.125rem;
-    align-items: center;
-  }
-
-  .photo .avatar {
-    flex: none;
-    inline-size: 4.875rem;
-    block-size: 4.875rem;
-    font-size: 2.25rem;
-  }
-
-  .photoTitle {
-    padding-inline-start: var(--space-2);
-    font-size: 1.375rem;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-  }
-
-  .photo .actions {
-    margin-block-start: var(--space-2-5);
-  }
-
   .readOnly {
     display: grid;
     gap: 0.4375rem;
@@ -365,7 +243,53 @@
     color: var(--color-text-secondary);
   }
 
+  .time {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* Guarda su lugar mientras llega la hora. */
+  .clock {
+    min-block-size: 3.5rem;
+    font-family: var(--font-display);
+    font-size: 3.25rem;
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 3.5rem;
+  }
+
+  .clockNow {
+    display: block;
+    animation: var(--animation-fade-in) var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
   /* ---------- Tus datos ---------- */
+  .counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .counts > li {
+    padding: var(--space-3) var(--space-1);
+    border-radius: 1.25rem;
+    background-color: color-mix(in srgb, var(--color-hill-soft) 42%, var(--color-surface-card));
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-120);
+    text-align: center;
+  }
+
+  .counts b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--font-size-32);
+    line-height: var(--line-height-110);
+  }
+
   .working {
     display: grid;
     gap: var(--space-2-5);
@@ -380,11 +304,11 @@
     overflow: hidden;
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
+    background-color: var(--color-row);
   }
 
   .progress::-webkit-progress-bar {
-    background-color: var(--color-surface-card);
+    background-color: var(--color-row);
   }
 
   .progress::-webkit-progress-value {
@@ -403,7 +327,7 @@
     gap: var(--space-3);
     padding: var(--space-3-5) var(--space-5);
     border-radius: 1.75rem;
-    background-color: var(--color-surface-card);
+    background-color: var(--color-row);
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-140);
   }
@@ -456,210 +380,47 @@
     }
   }
 
+  /* ---------- Tableta y computadora: el encabezado y las pestañas van en AccountFrame ---------- */
   @media (width >= 43.75rem) {
-    .layout,
-    .content,
-    .pair {
-      gap: 1.375rem;
-    }
-
+    .onPhone,
+    .pet,
+    .face,
     .back,
-    .who,
-    .menuHint,
-    .chevron,
-    .signOut {
+    .headHint {
       display: none;
     }
 
+    .screen {
+      padding-block-start: var(--space-5);
+    }
+
+    /* El título lo dice la pestaña; queda para los lectores de pantalla. */
     .head {
-      grid-template-columns: minmax(0, 1fr);
+      position: absolute;
+      block-size: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
-    .panel {
-      --focus-ring-color: var(--color-focus-ring);
-
-      display: block;
-      padding: 0;
-      border-radius: 0;
-      background: none;
-      color: var(--color-text-primary);
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
     }
 
-    .photo .avatar {
-      inline-size: 5.75rem;
-      block-size: 5.75rem;
-      font-size: var(--font-size-42);
-    }
-
-    .signOutLast {
-      display: block;
-    }
-
-    .info > li {
-      flex-wrap: nowrap;
+    .card {
+      padding: var(--space-6);
     }
   }
 
-  /* ---------- Tableta: tarjetas; el tono de la elegida se desliza ---------- */
-  @media (43.75rem <= width < 64rem) {
-    .sections {
-      --menu-gap: var(--space-2);
-
-      position: relative;
-      isolation: isolate;
-    }
-
-    .menu {
-      grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-      gap: var(--menu-gap);
-    }
-
-    .menuItem {
-      --icon-size: 1.625rem;
-
-      position: relative;
-      display: grid;
-      gap: var(--space-1-5);
-      justify-items: center;
-      min-block-size: 0;
-      padding: var(--space-3) var(--space-1);
-      border-radius: 1.375rem;
-      background: none;
-    }
-
-    /* La tarjeta en su propia capa: el tono va encima de ella y debajo de las letras. */
-    .menuItem::before {
-      position: absolute;
-      inset: 0;
-      z-index: var(--layer-behind);
-      border-radius: inherit;
-      background-color: var(--color-surface-card);
-      background-image: var(--gradient-surface);
-      content: "";
-      transition: background-color var(--motion-indicator);
-    }
-
-    .menuItem:hover {
-      outline: none;
-    }
-
-    .menuItem:hover::before {
-      background-color: var(--color-hill-soft);
-    }
-
-    .menuIcon {
-      inline-size: auto;
-      block-size: auto;
-      background: none;
-    }
-
-    .menuText > b {
-      font-family: inherit;
-      font-size: var(--font-size-14);
-      line-height: var(--line-height-130);
-    }
-
-    .marker {
-      position: absolute;
-      inset-block: 0;
-      inset-inline-start: 0;
-      z-index: var(--layer-behind);
-      display: block;
-      inline-size: calc((100% - (var(--count) - 1) * var(--menu-gap)) / var(--count));
-      border-radius: 1.375rem;
-      background-color: var(--color-hill-soft);
-      pointer-events: none;
-    }
-
-    /* El pico del globo, hacia el contenido */
-    .marker::after {
-      position: absolute;
-      inset-block-end: -0.375rem;
-      inset-inline-start: calc(50% - 0.625rem);
-      inline-size: 1.25rem;
-      block-size: 1.25rem;
-      border-end-end-radius: 0.25rem;
-      background-color: inherit;
-      content: "";
-      rotate: 45deg;
-    }
-
-    .layout {
-      gap: var(--space-6);
-    }
-  }
-
-  /* ---------- Computadora: solo sus nombres, a la izquierda ---------- */
   @media (width >= 64rem) {
-    .layout {
-      --side: 11rem;
-      --side-gap: clamp(2rem, 6vw, 6rem);
-
-      grid-template-columns: var(--side) minmax(0, 1fr);
-      gap: var(--side-gap);
-      align-items: start;
+    .cards {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-5);
     }
 
-    .side {
-      position: sticky;
-      inset-block-start: min(1.75rem, calc(100dvh - var(--column-size, 0rem) - 1.75rem));
-    }
-
-    .sideTitle {
-      display: block;
-      margin-block: var(--space-3) var(--space-2);
-      font-family: var(--font-display);
-      font-size: var(--font-size-20);
-      font-weight: var(--font-weight-bold);
-    }
-
-    .menu {
-      gap: 0;
-    }
-
-    .menuItem {
-      min-block-size: var(--size-target-touch);
-      padding: 0;
-      border-radius: var(--radius-control);
-      background: none;
-      color: var(--color-text-secondary);
-      transition: color var(--motion-indicator);
-    }
-
-    .menuItem:hover {
-      outline: none;
-      color: var(--color-text-primary);
-    }
-
-    .menuItem[aria-current] {
-      color: var(--color-text-primary);
-    }
-
-    .menuIcon {
-      display: none;
-    }
-
-    .menuText > b {
-      font-family: inherit;
-      font-size: var(--font-size-16);
-      font-weight: var(--font-weight-medium);
-    }
-
-    .menuItem[aria-current] b {
-      font-weight: var(--font-weight-bold);
-    }
-
-    .signOutSide {
-      display: block;
-      margin-block-start: var(--space-3);
-    }
-
-    .signOutLast {
-      display: none;
-    }
-
-    .title {
-      font-size: 2.75rem;
+    .card {
+      padding: 1.75rem;
     }
   }
 }

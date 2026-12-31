@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { formatBytes } from "@/domain/documents/documents";
-import { AccountBlock, AccountScreen } from "@/features/account/AccountScreen";
+import { AccountCard, AccountScreen } from "@/features/account/AccountScreen";
 import styles from "@/features/account/Account.module.css";
 import { copySizes } from "@/features/account/copy/sizes";
 import { CopyMaker } from "@/features/account/copy/CopyMaker";
@@ -31,20 +31,29 @@ async function Data() {
     ...(pets > 0 ? [t.deletion.pets(pets, past), t.deletion.records] : []),
     ...(photos + documents > 0 ? [t.deletion.files(photos, documents)] : []),
   ];
+  const counts = [
+    [pets, t.data.pets(pets)],
+    [photos, t.data.photoCount(photos)],
+    [documents, t.data.documentCount(documents)],
+  ] as const;
   return (
     <>
-      <AccountBlock tone="tint" icon="download" title={t.data.copyTitle}>
-        <CopyMaker
-          photos={photos > 0 ? t.data.photosHint(photos, about(sizes.photos)) : null}
-          documents={documents > 0 ? t.data.documentsHint(documents, about(sizes.documents)) : null}
-        />
-      </AccountBlock>
-      <AccountBlock tone="white" icon="trash" title={t.data.deleteTitle}>
+      <AccountCard icon="download" title={t.data.copyTitle} info={t.data.copyText}>
+        <ul role="list" className={styles.counts}>
+          {counts.map(([count, name]) => (
+            <li key={name}>
+              <b>{count}</b> {name}
+            </li>
+          ))}
+        </ul>
+        <CopyMaker photos={photos > 0 ? about(sizes.photos) : null} documents={documents > 0 ? about(sizes.documents) : null} />
+      </AccountCard>
+      <AccountCard icon="trash" title={t.data.deleteTitle}>
         <p className={styles.muted}>{t.data.deleteText}</p>
         <div className={styles.actions}>
           <DeleteAccount email={user.email} items={lost} />
         </div>
-      </AccountBlock>
+      </AccountCard>
     </>
   );
 }

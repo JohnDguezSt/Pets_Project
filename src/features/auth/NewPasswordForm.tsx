@@ -17,7 +17,7 @@ export function NewPasswordForm() {
   useFocusResult(formRef, state);
 
   return (
-    <form ref={formRef} action={action} noValidate>
+    <form ref={formRef} data-free="" action={action} noValidate>
       <Stack gap="md">
         <FormMessage state={state} />
         <PasswordPair label={t.fields.newPassword} errors={state.fieldErrors} />

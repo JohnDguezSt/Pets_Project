@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isStill } from "../../still";
 import styles from "./BackMotion.module.css";
 
 /** Lo que dura el cambio completo, con margen; después se quita la copia. */
@@ -35,7 +36,11 @@ function copyOf(page: Element) {
   return ghost;
 }
 
-const visibleMain = () => [...document.querySelectorAll("main")].find((one) => one.getClientRects().length > 0 && !one.closest(`.${styles.ghost}`));
+const visible = (selector: string) =>
+  [...document.querySelectorAll<HTMLElement>(selector)].find((one) => one.getClientRects().length > 0 && !one.closest(`.${styles.ghost}`));
+
+/** De fuera hacia dentro: la pantalla y, donde varias comparten encabezado (Cuenta), la parte que cambia. */
+const LEVELS = ["main", "[data-screen]"] as const;
 
 /**
  * Salida y entrada al volver con el botón del navegador o del teléfono. Ahí React
@@ -47,13 +52,14 @@ export function BackMotion() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let ghost: HTMLElement | undefined;
-    let leaving: HTMLElement | undefined;
+    let leaving: { page: HTMLElement; ghost: HTMLElement }[] = [];
     let frame: HTMLElement | null | undefined;
     const clear = () => {
       clearTimeout(timer);
       ghost?.remove();
       delete frame?.dataset.back;
-      ghost = leaving = frame = undefined;
+      ghost = frame = undefined;
+      leaving = [];
     };
     // «navigate» avisa antes del cambio, cuando la que se va sigue a la vista.
     const { navigation } = window as Window & { navigation?: NavigationTarget };
@@ -61,21 +67,20 @@ export function BackMotion() {
       if (event.navigationType !== "traverse") return;
       clear();
       // Si el navegador ya mostró su propia animación (deslizar para volver), no se repite.
-      if (!event.destination.sameDocument || event.hasUAVisualTransition) return;
-      leaving = visibleMain();
-      if (!leaving) return;
-      ghost = copyOf(leaving);
+      if (!event.destination.sameDocument || event.hasUAVisualTransition || isStill()) return;
+      leaving = LEVELS.flatMap((level) => visible(level) ?? []).map((page) => ({ page, ghost: copyOf(page) }));
       timer = setTimeout(clear, TURN_MS);
     };
     // Next cambia la pantalla en este mismo aviso; se mira justo antes de pintar, cuando ya está la nueva.
     const onPopState = (event: PopStateEvent) => {
       if (event.hasUAVisualTransition) return clear();
       requestAnimationFrame(() => {
-        const arriving = visibleMain();
-        // Si es la misma (un filtro, una ventana), no hay nada que animar.
-        if (!arriving || arriving === leaving) return clear();
-        frame = arriving.parentElement;
-        if (!frame) return;
+        if (isStill()) return clear();
+        // Lo primero que cambió. Si nada (un filtro, una ventana), no hay qué animar.
+        const level = LEVELS.findIndex((one, index) => visible(one) && visible(one) !== leaving[index]?.page);
+        frame = level < 0 ? null : visible(LEVELS[level]!)?.parentElement;
+        if (!frame) return clear();
+        ghost = leaving[level]?.ghost;
         if (ghost) frame.append(ghost);
         frame.dataset.back = "";
         clearTimeout(timer);

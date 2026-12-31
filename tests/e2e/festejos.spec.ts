@@ -370,6 +370,7 @@ test("varias fotos a la vez: revisar, avance, reintentar la que falla y lugares 
   await expect(hoja("10 fotos para guardar")).toBeVisible();
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Cerrar" }).click();
+  await page.getByRole("button", { name: "Salir sin guardar" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // Tres, y la segunda se queda sin conexión.

@@ -106,7 +106,7 @@ export function RegisterWindow({
   const t = getMessages().health;
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("vaccine");
-  /** Las pestañas ya vistas quedan montadas: lo escrito no se pierde al cambiar ni al cerrar sin querer. */
+  /** Las pestañas ya vistas quedan montadas: lo escrito no se pierde al cambiar. */
   const [seen, setSeen] = useState<readonly Tab[]>([]);
   const [documentKind, setDocumentKind] = useState<DocumentKind>("prescription");
   /** Cambia al guardar o cancelar: los formularios empiezan de cero. */

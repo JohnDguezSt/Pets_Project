@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
+import { isStill } from "@/design-system/still";
 import styles from "./NavBar.module.css";
 
 export type NavEntry = {
@@ -49,7 +50,7 @@ export function NavBar({
     const from = last[look] ?? -1;
     last[look] = at;
     const bar = ref.current;
-    if (!bar || from < 0 || at < 0 || from === at || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!bar || from < 0 || at < 0 || from === at || isStill()) return;
     const timing = { duration: MOVE_MS, easing: "linear" } as const;
     const icon = (place: "raised" | "resting", index: number) => bar.querySelector(`[data-${place}="${index}"]`);
     const running = [

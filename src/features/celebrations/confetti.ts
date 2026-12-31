@@ -1,7 +1,9 @@
+import { isStill } from "@/design-system/still";
+
 /**
  * Confeti propio en un lienzo (maqueta de cumpleaños): dos cañones desde abajo
  * y una lluvia corta; se detiene solo. Las figuras dependen de la especie.
- * Sin dependencias. Con «reducir movimiento» no hay confeti.
+ * Sin dependencias. Sin animaciones no hay confeti.
  */
 type Shape = "bone" | "heart" | "fish" | "carrot" | "clover" | "feather" | "bubble" | "shell" | "leaf" | "paw";
 
@@ -85,7 +87,7 @@ export function throwConfetti(canvas: HTMLCanvasElement, careGroup: string, ligh
   const context = canvas.getContext("2d");
   const width = canvas.offsetWidth;
   const height = canvas.offsetHeight;
-  if (!context || width === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  if (!context || width === 0 || isStill()) return () => {};
 
   const css = getComputedStyle(canvas);
   const colors = [1, 2, 3, 4, 5, 6].map((n) => css.getPropertyValue(`--color-confetti-${n}`).trim());

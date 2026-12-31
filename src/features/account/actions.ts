@@ -35,20 +35,10 @@ const nameSchema = z
 export async function saveProfile(_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
   const user = await requireUser("/cuenta/perfil");
   const name = nameSchema.safeParse(formData.get("name") ?? "");
-  const timeZone = String(formData.get("timeZone") ?? "");
-  // La zona que ya tenía se acepta aunque no esté en la lista.
-  const zoneOk = isOfferedTimeZone(timeZone) || timeZone === (await getMyTimeZone(user.id));
-  if (!name.success || !zoneOk) {
-    return {
-      status: "error",
-      message: formTitle,
-      fieldErrors: {
-        name: name.success ? undefined : name.error.issues[0]?.message,
-        timeZone: zoneOk ? undefined : t.profile.timeZoneInvalid,
-      },
-    };
+  if (!name.success) {
+    return { status: "error", message: formTitle, fieldErrors: { name: name.error.issues[0]?.message } };
   }
-  const saved = await updateMyAccount(user.id, { display_name: name.data || null, time_zone: timeZone });
+  const saved = await updateMyAccount(user.id, { display_name: name.data || null });
   if (!saved) return { status: "error", message: t.unexpected };
   revalidatePath("/", "layout");
   return { status: "success" };
@@ -174,7 +164,7 @@ export async function setColorTheme(theme: ColorTheme): Promise<ActionError> {
   return null;
 }
 
-async function savePreference(column: "show_celebrations" | "show_remembrances", show: boolean): Promise<ActionError> {
+async function savePreference(column: "show_celebrations" | "show_remembrances" | "show_animations", show: boolean): Promise<ActionError> {
   const user = await getCurrentUser();
   if (!user || typeof show !== "boolean") return t.unexpected;
   if (!(await updateMyAccount(user.id, { [column]: show }))) return t.unexpected;
@@ -190,4 +180,19 @@ export async function setShowCelebrations(show: boolean): Promise<ActionError> {
 /** Interruptor «Recordar a quienes ya no están» de Avisos; apagado de entrada. */
 export async function setShowRemembrances(show: boolean): Promise<ActionError> {
   return savePreference("show_remembrances", show);
+}
+
+/** Interruptor «Animaciones» de Apariencia. Sin tocarlo, manda lo que pida el dispositivo. */
+export async function setShowAnimations(show: boolean): Promise<ActionError> {
+  return savePreference("show_animations", show);
+}
+
+/** «Tu hora» de Perfil: se guarda al elegirla. */
+export async function setTimeZone(timeZone: string): Promise<ActionError> {
+  const user = await getCurrentUser();
+  if (!user) return t.unexpected;
+  if (!isOfferedTimeZone(timeZone) && timeZone !== (await getMyTimeZone(user.id))) return t.profile.timeZoneInvalid;
+  if (!(await updateMyAccount(user.id, { time_zone: timeZone }))) return t.unexpected;
+  revalidatePath("/", "layout");
+  return null;
 }

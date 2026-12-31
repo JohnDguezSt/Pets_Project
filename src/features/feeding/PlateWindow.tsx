@@ -241,7 +241,7 @@ function PlateSheet({
       locked={saving || removing}
       onClose={onClose}
     >
-      <div className={styles.form}>
+      <div data-draft={JSON.stringify([kinds, food, times, portion, byVet, avoid, item, changes, from, reason])} className={styles.form}>
         <p className={styles.hint}>{t.pickHint}</p>
         <div role="group" aria-label={t.ask(pet.name)} className={styles.foods}>
           {offered.map((kind) => (

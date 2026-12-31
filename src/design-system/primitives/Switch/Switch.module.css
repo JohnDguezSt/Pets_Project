@@ -68,10 +68,8 @@
     cursor: not-allowed;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .track::after {
-      transition: none;
-    }
+  :root[data-motion="off"] .track::after {
+    transition: none;
   }
 
   /* Alto contraste: sin fondos, el borde y el círculo dicen el estado */
