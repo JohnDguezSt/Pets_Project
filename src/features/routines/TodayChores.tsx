@@ -5,6 +5,8 @@ import { Icon } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import { Bowl } from "@/features/feeding/Bowl";
 import { HomeSection } from "@/features/home/HomeSection";
+import { goWalk } from "@/features/walks/go";
+import { useWalk, type WalkerOption } from "@/features/walks/store";
 import { getMessages } from "@/i18n";
 import { markMeals, markRoutine } from "./actions";
 import type { Chore } from "./chores";
@@ -19,6 +21,8 @@ const send = ({ target }: Chore, done: boolean) =>
   ("routine" in target ? markRoutine(target.routine, done, target.moment) : markMeals(done || target.off.length === 0 ? target.on : target.off, target.time, done)).catch(() => t.errors.failed);
 
 const art = ({ art }: Chore): ReactNode => ("kind" in art ? <RoutineArt kind={art.kind} named /> : <Bowl kinds={art.food} careGroup={art.careGroup} />);
+
+const walks = ({ art }: Chore) => "kind" in art && art.kind === "walk";
 
 /** «Rutinas de hoy» en la Agenda: una fila de dibujos, aparte de lo médico. */
 export function TodayChores({ chores }: { chores: readonly Chore[] }) {
@@ -65,8 +69,9 @@ export function TodayChores({ chores }: { chores: readonly Chore[] }) {
   );
 }
 
-/** En Inicio, solo una: la que sigue hoy. Al marcarla deja su lugar a la otra. */
-export function HomeChore({ chore, more, className }: { chore: Chore | null; /** Hay otras hoy. */ more: boolean; className?: string }) {
+/** En Inicio, solo una: la que sigue hoy. Al marcarla deja su lugar a la otra. El paseo no se marca: se comienza. */
+export function HomeChore({ chore, more, pets, className }: { chore: Chore | null; /** Hay otras hoy. */ more: boolean; /** Las que puede llevar a pasear. */ pets: readonly WalkerOption[]; className?: string }) {
+  const walking = useWalk().walk !== null;
   const { toast, notify } = useToast();
   const [done, setDone] = useOptimistic(false);
   const mark = (item: Chore) =>
@@ -94,15 +99,24 @@ export function HomeChore({ chore, more, className }: { chore: Chore | null; /**
         <ViewTransition enter="rowIn" exit="rowOut" default="none">
           <HomeSection title={t.homeTitle} link={more ? { href: "/agenda", label: t.homeAll } : undefined} className={className}>
             <ViewTransition key={chore.key} enter="rowIn" exit="rowOut" default="none">
-              <div className={styles.card}>
-                <RoutineRing done={done}>{art(chore)}</RoutineRing>
-                <span className={styles.cardText}>
-                  <b>{chore.title}</b>
-                  {chore.detail}
-                </span>
-                <button type="button" className={styles.check} aria-label={t.markDone(chore.title)} disabled={done} onClick={() => mark(chore)}>
-                  <Icon name="check" />
-                </button>
+              <div className={styles.cardPlace}>
+                <div className={styles.card} data-walk={walks(chore) || undefined}>
+                  <RoutineRing done={done}>{art(chore)}</RoutineRing>
+                  <span className={styles.cardText}>
+                    <b>{chore.title}</b>
+                    {chore.detail}
+                  </span>
+                  {walks(chore) ? (
+                    <button type="button" className={styles.go} aria-haspopup="dialog" onClick={() => goWalk(pets, chore.animalIds)}>
+                      <Icon name={walking ? "clock" : "playFill"} />
+                      {walking ? getMessages().walks.back : getMessages().walks.start}
+                    </button>
+                  ) : (
+                    <button type="button" className={styles.check} aria-label={t.markDone(chore.title)} disabled={done} onClick={() => mark(chore)}>
+                      <Icon name="check" />
+                    </button>
+                  )}
+                </div>
               </div>
             </ViewTransition>
           </HomeSection>

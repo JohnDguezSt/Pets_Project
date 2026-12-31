@@ -1309,7 +1309,9 @@ export const esMX = {
   walks: {
     who: "¿Quién sale a pasear?",
     more: "Ver más",
-    start: "Empezar",
+    start: "Comenzar",
+    /** En Inicio, con uno en curso. */
+    back: "En curso",
     noted: "Ya regresamos, anotar el tiempo",
     today: "Paseos de hoy",
     /** «18:05 · 28 min». */

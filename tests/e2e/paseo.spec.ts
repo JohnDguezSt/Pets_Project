@@ -60,7 +60,7 @@ test("empezar, minimizar, volver a abrir la app, pausar y terminar", async ({ pa
   await expect(quienes.getByRole("button", { name: "Thor" })).toHaveAttribute("aria-pressed", "true");
   await quienes.getByRole("button", { name: "Nala" }).click();
   await sinViolaciones(page);
-  await ventana(page).getByRole("button", { name: "Empezar" }).click();
+  await ventana(page).getByRole("button", { name: "Comenzar" }).click();
   await expect(ventana(page).getByRole("heading", { name: /^Paseo con (Nala y Thor|Thor y Nala)$/ })).toBeVisible();
   await expect(ventana(page).getByRole("timer")).toHaveText("0:02");
   await sinViolaciones(page);
@@ -120,7 +120,7 @@ test("sin conexión se guarda en el teléfono y se manda al volver", async ({ pa
   await conPaseo(page, "paseo-sin-red");
   await paseo(page).click();
   await context.setOffline(true);
-  await ventana(page).getByRole("button", { name: "Empezar" }).click();
+  await ventana(page).getByRole("button", { name: "Comenzar" }).click();
   await expect(ventana(page).getByRole("timer")).toHaveText("0:01");
   await ventana(page).getByRole("button", { name: "Terminar" }).click();
   await expect(ventana(page).getByText("Sin conexión. Se guarda solo en cuanto vuelva.")).toBeVisible();
@@ -170,7 +170,7 @@ test("en computadora: anotar uno que ya pasó, en una ventana al centro", async 
 
   // En curso, la tarjeta va debajo del menú, en el lugar del anuncio.
   await paseo(page).click();
-  await ventana(page).getByRole("button", { name: "Empezar" }).click();
+  await ventana(page).getByRole("button", { name: "Comenzar" }).click();
   await ventana(page).getByRole("button", { name: "Minimizar" }).click();
   await expect(tarjeta(page)).toBeVisible();
   const lugar = (await tarjeta(page).boundingBox())!;
@@ -183,4 +183,27 @@ test("en computadora: anotar uno que ya pasó, en una ventana al centro", async 
   await expect(ventana(page).getByRole("timer")).toBeVisible();
   const moviendose = await page.evaluate(() => document.getAnimations().filter((one) => one.playState === "running" && document.querySelector("dialog[open]")?.contains((one.effect as KeyframeEffect).target)).length);
   expect(moviendose).toBe(0);
+});
+
+test("desde Inicio: el paseo se comienza en lugar de marcarse", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize(TELEFONO);
+  await conPaseo(page, "paseo-inicio");
+  await page.goto("/");
+  const rutina = page.getByRole("region", { name: "Rutina de hoy" });
+  await expect(rutina).toContainText("Paseo");
+  await expect(rutina.getByRole("button", { name: /^Marcar como hecho/ })).toHaveCount(0);
+  await sinViolaciones(page);
+  await rutina.getByRole("button", { name: "Comenzar" }).click();
+  await expect(ventana(page).getByRole("button", { name: "Thor" })).toHaveAttribute("aria-pressed", "true");
+  await expect(ventana(page).getByRole("button", { name: "Nala" })).toHaveAttribute("aria-pressed", "false");
+  await ventana(page).getByRole("button", { name: "Comenzar" }).click();
+  await ventana(page).getByRole("button", { name: "Minimizar" }).click();
+
+  // En curso, el mismo botón regresa a él.
+  await sinViolaciones(page);
+  await rutina.getByRole("button", { name: "En curso" }).click();
+  await ventana(page).getByRole("button", { name: "Terminar" }).click();
+  await ventana(page).getByRole("button", { name: "Listo" }).click();
+  await expect(rutina).toHaveCount(0);
 });

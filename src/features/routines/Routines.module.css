@@ -297,6 +297,10 @@
   }
 
   /* ---------- Inicio: solo la que sigue ---------- */
+  .cardPlace {
+    container-type: inline-size;
+  }
+
   .card {
     --ring: 4.5rem;
 
@@ -346,6 +350,43 @@
 
   .check:hover {
     background-color: var(--color-hill-soft);
+  }
+
+  /* El paseo: en lugar de marcarlo, se comienza. Donde no cabe a un lado, baja a lo ancho. */
+  .card[data-walk] {
+    flex-wrap: wrap;
+  }
+
+  .card[data-walk] > .cardText {
+    flex: 1 1 5.75rem;
+    min-inline-size: 5.75rem;
+  }
+
+  .go {
+    --icon-size: 1.125rem;
+
+    display: inline-flex;
+    flex: 0 1 auto;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--size-11);
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+    font: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  /* Tarjeta angosta: el botón pasa abajo. */
+  @container (inline-size < 21.5rem) {
+    .go {
+      flex-basis: 100%;
+    }
   }
 
   @media (width >= 43.75rem) {

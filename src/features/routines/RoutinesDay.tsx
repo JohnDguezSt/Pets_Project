@@ -6,14 +6,15 @@ import { mealOf } from "@/domain/feeding/feeding";
 import { type Moment, type RoutineKind, routinesFor } from "@/domain/routines/routines";
 import { slotIcons } from "@/features/feeding/MomentPicker";
 import { formatTime } from "@/features/treatments/format";
-import { openWalk, type WalkDone } from "@/features/walks/store";
+import { goWalk } from "@/features/walks/go";
+import type { WalkDone } from "@/features/walks/store";
 import { minutesOf } from "@/domain/walks/walks";
 import { getMessages } from "@/i18n";
 import { markRoutine } from "./actions";
 import { RoutineArt } from "./RoutineArt";
 import { RoutineRing } from "./RoutineRing";
 import { byTurn, markedView, type RoutineView } from "./routine-view";
-import { type RoutinePet, useRoutines } from "./RoutineWindow";
+import { useRoutines } from "./RoutineWindow";
 import styles from "./Routines.module.css";
 
 const t = getMessages().routines;
@@ -44,13 +45,6 @@ export function RoutinesDay({ careGroup, routines, walks }: { careGroup: string;
     const open = parts.filter((part) => !part.done);
     const next = open.find((part) => part.moment === now) ?? open[0];
     send(id, (next ?? parts.at(-1)!).moment, next !== undefined);
-  };
-  /** A pasear: van las de la rutina; se ofrecen las que suelen pasear y las demás, en «Ver más». */
-  const walk = (animalIds: readonly string[]) => {
-    if (!window) return;
-    const usual = (one: RoutinePet) => animalIds.includes(one.id) || routinesFor(one.careGroup).includes("walk");
-    const sorted = window.pets.toSorted((a, b) => Number(animalIds.includes(b.id)) - Number(animalIds.includes(a.id)));
-    openWalk({ usual: sorted.filter(usual), rest: sorted.filter((one) => !usual(one)), today: walks }, sorted.filter((one) => animalIds.includes(one.id)).map((one) => one.id));
   };
   const walked = walks.reduce((sum, one) => sum + one.seconds, 0);
   const ideas = routinesFor(careGroup)
@@ -101,7 +95,7 @@ export function RoutinesDay({ careGroup, routines, walks }: { careGroup: string;
                 <li className={styles.item}>
                   {window ? (
                     <>
-                      <button type="button" className={styles.mark} aria-label={t.mark(item.title, when.toLocaleLowerCase("es-MX"))} aria-pressed={goes ? undefined : item.done} aria-haspopup={goes ? "dialog" : undefined} onClick={() => (goes ? walk(item.animalIds) : toggle(item))}>
+                      <button type="button" className={styles.mark} aria-label={t.mark(item.title, when.toLocaleLowerCase("es-MX"))} aria-pressed={goes ? undefined : item.done} aria-haspopup={goes ? "dialog" : undefined} onClick={() => (goes ? goWalk(window.pets, item.animalIds, walks) : toggle(item))}>
                         {ring}
                       </button>
                       <button type="button" className={styles.name} aria-haspopup="dialog" onClick={() => window.open({ routine: item })}>
