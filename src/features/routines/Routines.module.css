@@ -297,7 +297,9 @@
   }
 
   /* ---------- Inicio: solo la que sigue ---------- */
-  .cardPlace {
+  .cards {
+    display: grid;
+    gap: var(--space-3);
     container-type: inline-size;
   }
 

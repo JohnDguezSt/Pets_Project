@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { addRhythm, nextDay, type Plan, turnOf } from "../../src/domain/routines/routines";
-import { type Chore, choreNow } from "../../src/features/routines/chores";
+import { type Chore, choreNow, walkNow } from "../../src/features/routines/chores";
 import { correoDePrueba } from "./helpers/correo";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
@@ -48,6 +48,18 @@ test("en Inicio, la de ahora; lo que ya pasó no se reclama", () => {
   expect(choreNow(todas.slice(0, 2), "13:00")?.key).toBe("cena");
   expect(choreNow([una("desayuno", "08:00")], "13:00")).toBeNull();
   expect(choreNow([una("cepillado", null, true)], "13:00")).toBeNull();
+});
+
+test("en Inicio, el paseo que falta está a la mano a cualquier hora", () => {
+  const paseo = (time: string | null, done = false) => ({ key: `${time}`, time, done, canMark: true, art: { kind: "walk" }, pets: "Hela y Zeus", detail: `${time} · Hela y Zeus` }) as Chore;
+  // El de la mañana ya está: a mediodía se ofrece el de la noche.
+  expect(walkNow([paseo("06:00", true), paseo("19:00")], "12:48")?.key).toBe("19:00");
+  expect(walkNow([paseo("06:00"), paseo("19:00")], "07:30")?.key).toBe("06:00");
+  expect(walkNow([paseo("06:00"), paseo("19:00")], "12:48")?.key).toBe("19:00");
+  // Pasada su hora se ofrece sin reclamar.
+  expect(walkNow([paseo("06:00", true), paseo("19:00")], "22:30")?.detail).toBe("Hela y Zeus");
+  expect(walkNow([paseo(null)], "12:48")?.key).toBe("null");
+  expect(walkNow([paseo("06:00", true), paseo("19:00", true)], "12:48")).toBeNull();
 });
 
 test("agregar, marcar, cambiar, quitar y deshacer; Agenda e Inicio", async ({ page }) => {
@@ -138,7 +150,7 @@ test("agregar, marcar, cambiar, quitar y deshacer; Agenda e Inicio", async ({ pa
 
   // En Inicio, solo una; al marcarla se puede deshacer.
   await page.goto("/");
-  const una = page.getByRole("region", { name: "Rutina de hoy" });
+  const una = page.getByRole("region", { name: /^Rutinas? de hoy$/ });
   await expect(una.getByRole("button", { name: /^Marcar como hecho/ })).toHaveCount(1);
   await sinViolaciones(page);
   const boton = una.getByRole("button", { name: /^Marcar como hecho/ });

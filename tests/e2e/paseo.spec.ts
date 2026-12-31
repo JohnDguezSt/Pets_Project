@@ -190,7 +190,7 @@ test("desde Inicio: el paseo se comienza en lugar de marcarse", async ({ page })
   await page.setViewportSize(TELEFONO);
   await conPaseo(page, "paseo-inicio");
   await page.goto("/");
-  const rutina = page.getByRole("region", { name: "Rutina de hoy" });
+  const rutina = page.getByRole("region", { name: /^Rutinas? de hoy$/ });
   await expect(rutina).toContainText("Paseo");
   await expect(rutina.getByRole("button", { name: /^Marcar como hecho/ })).toHaveCount(0);
   await sinViolaciones(page);

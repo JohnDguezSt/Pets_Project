@@ -1293,8 +1293,9 @@ export const esMX = {
     saved: "Su rutina quedó guardada",
     removed: "Se quitó su rutina",
     restored: "Su rutina volvió",
-    /** Inicio: solo una, la que sigue hoy. */
+    /** Inicio: la que sigue hoy y, aparte, el paseo que falta. */
     homeTitle: "Rutina de hoy",
+    homeTitles: "Rutinas de hoy",
     homeAll: "Ver todas",
     markDone: (name: string) => `Marcar como hecho: ${name}`,
     marked: (name: string) => `Listo: ${name}`,
