@@ -10,6 +10,7 @@ import { suggestNextVaccine } from "@/domain/vaccines/suggest";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { getMessages } from "@/i18n";
+import phrase from "@/features/forms/Phrase.module.css";
 import type { HealthFormValues } from "./form-state";
 import { formatRecordDate } from "./format";
 import styles from "./NextDue.module.css";
@@ -48,9 +49,12 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
   /** El calendario guarda su propio valor: cambia al poner o quitar la fecha desde la tarjeta. */
   const [picker, setPicker] = useState(0);
   const card = useRef<HTMLDivElement>(null);
+  /** El campo solo se ve al escribir otra fecha: lo normal es usar la sugerida. */
+  const [writing, setWriting] = useState(error !== undefined);
 
   const put = (date: string, suggested: boolean) => {
     setNext(date);
+    setWriting(false);
     setAccepted(suggested);
     setAgreed(contents);
     setPicker((count) => count + 1);
@@ -79,7 +83,10 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
 
   /** El botón que se tocó desaparece: el foco sigue en la tarjeta o en el campo. */
   const focusCard = () => requestAnimationFrame(() => card.current?.focus());
-  const focusField = () => requestAnimationFrame(() => document.getElementById(id)?.focus());
+  const write = () => {
+    setWriting(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)?.focus()));
+  };
 
   const date = (iso: string) => formatRecordDate(iso, "day", "short");
   let hint: ReactNode = t.nextDueHint;
@@ -94,7 +101,7 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
       tone: "done",
       body: (
         <>
-          <Line icon="circleCheck" title={s.accepted.title}>
+          <Line icon="calendarCheck" kicker={t.nextDue} title={date(next)} big>
             {s.accepted.text}
           </Line>
           <button
@@ -102,7 +109,7 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
             className={styles.link}
             onClick={() => {
               put("", false);
-              focusField();
+              focusCard();
             }}
           >
             {s.remove}
@@ -111,18 +118,16 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
       ),
     };
   } else if (next && !outdated) {
-    if (suggestion.kind === "date" && suggestion.date !== next) {
-      hint = undefined;
-      content = {
-        key: "own",
-        tone: "done",
-        body: (
-          <Line icon="circleCheck" title={s.own.title}>
-            {s.own.text(date(suggestion.date))}
-          </Line>
-        ),
-      };
-    }
+    hint = undefined;
+    content = {
+      key: "own",
+      tone: "done",
+      body: (
+        <Line icon="calendarCheck" kicker={t.nextDue} title={date(next)} big>
+          {suggestion.kind === "date" && suggestion.date !== next ? s.own.text(date(suggestion.date)) : t.nextDueHint}
+        </Line>
+      ),
+    };
   } else if (suggestion.kind === "none") {
     if (pet) hint = s.emptyHint;
   } else {
@@ -209,7 +214,7 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
               block
               onClick={() => {
                 put(suggestion.date, true);
-                focusField();
+                focusCard();
               }}
             >
               <Icon name="check" />
@@ -224,24 +229,6 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
     <div className={styles.next}>
       {next ? <input type="hidden" name="has_next" value="on" /> : null}
       {accepted ? <input type="hidden" name="next_suggested" value="on" /> : null}
-      <FormField id={id} label={<OptionalLabel>{t.nextDue}</OptionalLabel>} hint={content ? undefined : hint} error={error}>
-        {(control) => (
-          <DatePicker
-            key={picker}
-            {...control}
-            name="next_due"
-            min="1900-01-01"
-            max={`${Number(today.slice(0, 4)) + 10}-12-31`}
-            today={today}
-            defaultValue={next}
-            clearable
-            onValueChange={(value) => {
-              setNext(value);
-              setAccepted(false);
-            }}
-          />
-        )}
-      </FormField>
       <div aria-live="polite">
         {content ? (
           <div ref={card} key={content.key} tabIndex={-1} className={`${styles.card} enter`} data-tone={content.tone}>
@@ -249,7 +236,32 @@ export function NextDue({ id, today, values, error, pet, vaccine, applied, parts
           </div>
         ) : null}
       </div>
-      {content && hint ? <p className={styles.hint}>{hint}</p> : null}
+      <div hidden={!writing} className={`${styles.field} enter`}>
+        <FormField id={id} label={<OptionalLabel>{t.nextDue}</OptionalLabel>} hint={hint} error={error}>
+          {(control) => (
+            <DatePicker
+              key={picker}
+              {...control}
+              name="next_due"
+              min="1900-01-01"
+              max={`${Number(today.slice(0, 4)) + 10}-12-31`}
+              today={today}
+              defaultValue={next}
+              clearable
+              onValueChange={(value) => {
+                setNext(value);
+                setAccepted(false);
+              }}
+            />
+          )}
+        </FormField>
+      </div>
+      {writing ? null : (
+        <button type="button" className={phrase.more} onClick={write}>
+          <Icon name={next ? "pencil" : "calendarPlus"} />
+          {next ? s.changeDate : suggestion.kind === "date" ? s.otherDate : s.writeDate}
+        </button>
+      )}
     </div>
   );
 }

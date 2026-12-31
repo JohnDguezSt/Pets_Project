@@ -5,8 +5,8 @@ import { type ReactNode, startTransition, useEffect, useId, useOptimistic, useRe
 import { Icon, type IconName } from "@/design-system/icons";
 import { InfoName, ToastArea, useToast } from "@/design-system/patterns";
 import { Button, Popover } from "@/design-system/primitives";
-import { Sheet } from "@/features/documents/Sheet";
-import { formatTime } from "@/features/treatments/format";
+import { PetSheet } from "@/features/windows/PetSheet";
+import { formatDateShort, formatTime, localParts } from "@/features/treatments/format";
 import { mapHref, telHref } from "@/features/vets/vet-view";
 import { useVisitWindow } from "@/features/visits/useVisitWindow";
 import { boosterHref, vetOf, visitHref } from "@/features/visits/visit-view";
@@ -61,6 +61,8 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
   const [surface, setSurface] = useState<Surface>("popover");
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("main");
+  /** Cuándo se pidió posponer: a partir de ahí se dice a qué hora volvería. */
+  const [asked, setAsked] = useState(0);
   const [doseSheet, setDoseSheet] = useState<DoseSheetState>(null);
   const anchor = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -151,10 +153,11 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     setOpen(true);
   };
 
-  const option = (icon: IconName, label: ReactNode, onClick: () => void, extra: { tone?: "danger" | "primary"; more?: boolean } = {}) => (
+  const option = (icon: IconName, label: ReactNode, onClick: () => void, extra: { tone?: "danger" | "primary"; more?: boolean; when?: string } = {}) => (
     <button type="button" className={styles.option} data-tone={extra.tone} onClick={onClick}>
       <Icon name={icon} />
       {label}
+      {extra.when ? <span className={styles.when}>{extra.when}</span> : null}
       {extra.more ? <Icon name="chevronRight" className={styles.more} /> : null}
     </button>
   );
@@ -241,7 +244,10 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
             {!dose && current.tutor && current.date < data.today
               ? optionLink("calendarPlus", getMessages().visits.form.submit, boosterHref(current.animalId, current.title))
               : null}
-            {option("clock", t.menu.snooze, () => setStep("snooze"), { more: true })}
+            {option("clock", t.menu.snooze, () => {
+              setAsked(Date.now());
+              setStep("snooze");
+            }, { more: true })}
             {current.snoozed ? option("undo", t.menu.unsnooze, () => change(current, "unsnooze", t.menu.unsnoozed, null)) : null}
             {current.read ? null : option("eye", t.menu.read, () => change(current, "read", t.menu.readDone, "unread"))}
             {single?.tutor ? option("ban", t.menu.skip, () => openSheet({ kind: "skip", dose: single.view })) : null}
@@ -278,17 +284,22 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
   };
 
   const snooze = (current: DoseReminder | VaccineReminder) => {
+    const back = (until: string) => {
+      const { date, time } = localParts(until, data.timeZone);
+      return date === data.today ? formatTime(time) : formatDateShort(date);
+    };
     const choices =
       current.kind === "dose"
-        ? SNOOZE.dose.map((minutes) => ({ label: t.menu.snoozeMinutes[minutes], until: () => snoozeDoseUntil(current, minutes, new Date()) }))
+        ? SNOOZE.dose.map((minutes) => ({ label: t.menu.snoozeMinutes[minutes], when: back(snoozeDoseUntil(current, minutes, new Date(asked))), until: () => snoozeDoseUntil(current, minutes, new Date()) }))
         : SNOOZE.vaccine.map((days) => ({
             label: t.menu.snoozeDays[days],
+            when: formatDateShort(snoozeVaccineDay(current, days, data.today)),
             until: () => zonedToUtc(snoozeVaccineDay(current, days, data.today), VACCINE_HOUR, data.timeZone),
           }));
     return (
       <>
-        {choices.map(({ label, until }) => (
-          <div key={label}>{option("clock", label, () => change(current, "snooze", t.menu.snoozed, "unsnooze", { until: until() }))}</div>
+        {choices.map(({ label, when, until }) => (
+          <div key={label}>{option("clock", label, () => change(current, "snooze", t.menu.snoozed, "unsnooze", { until: until() }), { when })}</div>
         ))}
         <div className={styles.separator} role="presentation" />
         {option("chevronLeft", t.menu.back, () => setStep("main"))}
@@ -342,7 +353,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
   const title = purpose ? <InfoName name={heading} label={getMessages().health.detail.purpose(heading)} text={purpose} /> : heading;
   const visitVet = item?.kind === "visit" ? (vetOf(item.visit, data.vets)?.name ?? item.visit.veterinarian) : null;
   const options = item ? (
-    <div ref={list} key={`${item.key}-${step}`} className={`${styles.options} enter`}>
+    <div ref={list} key={`${item.key}-${step}`} className={`${styles.options} enter`} data-sheet={surface === "sheet" || undefined}>
       {item.kind === "visit" ? visitOptions(item) : step === "snooze" ? snooze(item) : step === "delete" ? remove(item) : main(item)}
     </div>
   ) : null;
@@ -378,10 +389,10 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
         </div>
         {surface === "popover" ? options : null}
       </Popover>
-      <Sheet open={open && surface === "sheet"} title={surface === "sheet" ? title : heading} icon={step === "snooze" ? "clock" : reminderIcons[item?.kind ?? "dose"]} onClose={close}>
+      <PetSheet open={open && surface === "sheet"} petId={item?.animalId} title={surface === "sheet" ? title : heading} onClose={close}>
         {step === "delete" ? null : <p className={styles.removeText}>{[detail, visitVet].filter(Boolean).join(" · ")}</p>}
         {surface === "sheet" ? options : null}
-      </Sheet>
+      </PetSheet>
       <DoseSheet sheet={doseSheet} what={what} onClose={() => setDoseSheet(null)} onDone={(text, id) => notify(text, id ? () => unmark(id) : undefined)} onSheet={setDoseSheet} />
       {visitWindow.element}
       <ToastArea toast={toast} />

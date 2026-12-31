@@ -5,12 +5,13 @@ import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "re
 import type { DocumentKind } from "@/domain/documents/documents";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import { DocumentForm } from "@/features/documents/DocumentForm";
-import { Sheet } from "@/features/documents/Sheet";
+import { SheetBack } from "@/features/documents/Sheet";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { correctHealthHere, voidHealthHere } from "./actions";
 import { isHealthKind } from "./form-state";
 import { HealthForm } from "./HealthForm";
-import { kindIcons } from "./kind-icons";
+import { hasCareArt } from "./CareArt";
 import { RecordDetail } from "./RecordDetail";
 import type { RecordView } from "./record-view";
 import styles from "./RecordWindow.module.css";
@@ -72,7 +73,7 @@ export function RecordWindow({
   const shown = `${mode.name}${record?.voided ? "voided" : ""}`;
   const before = useRef({ id, shown });
   useEffect(() => {
-    if (before.current.id === id && before.current.shown !== shown) panel.current?.focus();
+    if (before.current.id === id && before.current.shown !== shown) panel.current?.focus({ preventScroll: true });
     before.current = { id, shown };
   }, [id, shown]);
 
@@ -94,11 +95,13 @@ export function RecordWindow({
     if (mode.name === "view") setMode(VIEW);
   };
 
+  /** Corregir y adjuntar se abren en la misma ventana: de ahí se regresa a su detalle. */
+  const back = <SheetBack leaves label={t.detail.backToRecord} onClick={() => setMode(VIEW)} />;
   const heading = (item: RecordView) => {
     const kind = t.detail.kinds[item.kind];
-    if (mode.name === "correct") return { kicker: t.detail.correct, title: item.kind === "note" ? kind : item.title, icon: "pencil" as const };
-    if (mode.name === "attach") return { kicker: item.title, title: getMessages().documents.attachTitle, icon: "fileText" as const };
-    return { kicker: kind, title: item.title, icon: kindIcons[item.kind] };
+    if (mode.name === "correct") return { kicker: t.detail.correct, title: item.kind === "note" ? kind : item.title, lead: back };
+    if (mode.name === "attach") return { kicker: item.title, title: getMessages().documents.attachTitle, lead: back };
+    return { kicker: kind, title: item.title };
   };
 
   return (
@@ -106,7 +109,7 @@ export function RecordWindow({
       <div className={styles.around} onClickCapture={onClickCapture}>
         {children}
       </div>
-      <Sheet open={open} wide {...(record ? heading(record) : { title: "" })} onClose={close}>
+      <PetSheet open={open} wide petId={animalId} art={mode.name === "attach" ? "document" : record?.kind === "note" ? "diary" : record && hasCareArt(record.kind) ? record.kind : undefined} {...(record ? heading(record) : { title: "" })} onClose={close}>
         {record ? (
           <div ref={panel} key={`${record.id}${mode.name}`} tabIndex={-1} className={`${styles.panel} enter`}>
             {mode.name === "correct" && isHealthKind(record.kind) ? (
@@ -118,7 +121,6 @@ export function RecordWindow({
                 recordId={record.id}
                 initialValues={record.values}
                 submitLabel={t.saveCorrection}
-                cancel={() => setMode(VIEW)}
               >
                 <p className={styles.kept}>{t.correctionKept}</p>
               </HealthForm>
@@ -133,7 +135,6 @@ export function RecordWindow({
                 initialLink={`registro:${record.id}`}
                 origin={`/mis-mascotas/${animalId}/registros/${record.id}`}
                 placeholders={placeholders}
-                cancel={() => setMode(VIEW)}
                 onSaved={() => setMode({ name: "view", notice: getMessages().documents.saved })}
                 stays
               />
@@ -159,7 +160,7 @@ export function RecordWindow({
         ) : null}
         {/* Dentro de la ventana: lo de fuera queda debajo de ella. */}
         <ToastArea toast={toast} />
-      </Sheet>
+      </PetSheet>
     </>
   );
 }

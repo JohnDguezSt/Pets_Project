@@ -62,6 +62,8 @@ export function Combobox({
   const listId = `${id}-list`;
   const optionPrefix = `${useId()}-option`;
   const [value, setValue] = useState(defaultValue);
+  /** Quien guarda lo escrito puede devolverlo como `defaultValue`: aquí cuenta con lo que empezó. */
+  const [initial] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [navigation, setNavigation] = useState<"keyboard" | "pointer">("keyboard");
@@ -78,7 +80,7 @@ export function Combobox({
     .sort((a, b) => Number(byName(b)) - Number(byName(a)));
   const saved = matches.length;
   // Al corregir, lo que ya decía el campo no se ofrece como nuevo.
-  if (offerNew && query && !known && query !== fold(defaultValue)) matches.push({ value: value.trim(), label: offerNew.label(value.trim()), detail: offerNew.detail, icon: "plus" });
+  if (offerNew && query && !known && query !== fold(initial)) matches.push({ value: value.trim(), label: offerNew.label(value.trim()), detail: offerNew.detail, icon: "plus" });
   const visible = open && matches.length > 0;
   // Al cerrar, la lista se desvanece con lo último que mostró, sin cambiar de contenido ni de alto.
   const [shown, setShown] = useState({ list: matches, saved });

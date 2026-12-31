@@ -52,12 +52,16 @@
   }
 
   /* En la ventana, el título va arriba: su cabeza no lo toca. */
-  .scene[data-shape="side"] > .character {
+  .scene:is([data-shape="side"], [data-shape="top"]) > .character {
     block-size: calc(110% - 5rem);
   }
 
-  .scene[data-shape="side"] > .face {
+  .scene:is([data-shape="side"], [data-shape="top"]) > .face {
     block-size: calc(94% - 5.25rem);
+  }
+
+  .scene[data-beside] > :is(.character, .face) {
+    inset-inline-start: calc(50% - 1.625rem);
   }
 
   /* Dos: uno al lado del otro. */
@@ -95,9 +99,22 @@
     }
 
     .scene[data-shape="side"] > .face {
-      inset-block-end: 12%;
+      inset-block-end: -1.5rem;
       inline-size: 62%;
       block-size: auto;
+    }
+
+    /* Lo que lleva junto no le tapa la cara. */
+    .scene[data-beside][data-shape="side"] > :is(.character, .face) {
+      inset-inline-start: calc(50% - 3.5rem);
+    }
+
+    .scene[data-beside][data-shape="side"] > .character {
+      inline-size: 80%;
+    }
+
+    .scene[data-beside][data-shape="side"] > .face {
+      inline-size: 56%;
     }
 
     .scene[data-pair][data-shape="side"] > .character {

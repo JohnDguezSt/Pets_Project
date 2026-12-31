@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegir, elegirFecha, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { elegir, fechaEnFrase, parte, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Citas con el veterinario (hito 6, paso 3) contra Supabase LOCAL. Crean
@@ -39,21 +39,23 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
   const vet = { name: "Dra. Elena Prueba", clinic: "Clínica Ejemplo", phone: "667 000 0000", address: "Calle de Ejemplo 123" };
   expect((await supabase.rpc("save_veterinarian", { p_id: null, p_input: vet, p_animal_ids: [thor] })).error).toBeNull();
 
-  // La ventana «Registrar» trae la pestaña Cita, con su veterinario habitual ya puesto.
+  // La ventana «Registrar» lleva a la cita, con su veterinario habitual ya puesto.
   await page.goto(`/mis-mascotas/${thor}`);
   await page.getByRole("button", { name: "Registrar un cuidado" }).click();
-  await page.getByRole("dialog").getByRole("link", { name: "Agendar cita" }).click();
-  const ventana = page.getByRole("dialog", { name: "Thor" });
-  await ventana.getByRole("button", { name: "Cita", exact: true }).click();
-  await expect(ventana.getByRole("combobox", { name: /¿Con quién\?/ })).toHaveValue(vet.name);
+  await page.getByRole("dialog").getByRole("link", { name: "Cita", exact: true }).click();
+  const ventana = page.getByRole("dialog", { name: "Cita para Thor" });
+  await expect(ventana.getByRole("button", { name: `¿Con quién?: ${vet.name}` })).toBeVisible();
   await expect(ventana.getByText("no la reserva en la clínica")).toBeVisible();
   await ventana.getByRole("button", { name: "Agendar cita" }).click();
   await expect(ventana.getByText("Elige el día de la cita.")).toBeVisible();
   await sinViolaciones(page);
 
+  await parte(ventana, "¿A qué va?");
   await ventana.getByRole("radio", { name: "Seguimiento" }).check();
-  await elegirFecha(page, "¿Qué día?", dentroDe(4));
-  await elegir(page, /^¿A qué hora\?/, "11:30");
+  await fechaEnFrase(page, "¿Qué día?", dentroDe(4), "Otro día");
+  await parte(ventana, "¿A qué hora?");
+  await elegir(page, "Otra hora", "11:30");
+  await ventana.getByRole("button", { name: "Agregar un detalle" }).click();
   await ventana.getByLabel(/^Detalle/).fill("Revisar cómo va el oído");
   const pregunta = ventana.getByLabel(/^Preguntas para el veterinario/);
   await pregunta.fill("¿Ya podemos dejar las gotas?");
@@ -113,12 +115,15 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
   const cambio = page.getByRole("dialog", { name: "Cambiar cita" });
   await expect(cambio.getByLabel(/^Detalle/)).toHaveValue("Revisar cómo va el oído");
   // La lista abre en la hora elegida desde la primera vez.
-  const hora = cambio.getByRole("combobox", { name: /^¿A qué hora\?/ });
+  await parte(cambio, "¿A qué hora?");
+  const hora = cambio.getByRole("combobox", { name: "Otra hora" });
   await hora.click();
   await expect(page.getByRole("option", { name: "11:30" })).toBeInViewport();
   await hora.click();
-  await elegirFecha(page, "¿Qué día?", dentroDe(1));
-  await elegir(page, /^¿A qué hora\?/, "Sin hora");
+  await fechaEnFrase(page, "¿Qué día?", dentroDe(1), "Otro día");
+  await parte(cambio, "¿A qué hora?");
+  await cambio.getByRole("button", { name: "Sin hora", exact: true }).click();
+  await parte(cambio, "¿Con quién?");
   await cambio.getByRole("combobox", { name: /¿Con quién\?/ }).fill("Hospital Muestra");
   await cambio.getByLabel(/^Detalle/).fill("");
   await page.waitForTimeout(400);
@@ -206,6 +211,7 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await page.screenshot({ path: info.outputPath("opciones-celular.png") });
   await hoja.getByRole("button", { name: "Cambiar cita" }).click();
   const cambio = page.getByRole("dialog", { name: "Cambiar cita" });
+  await parte(cambio, "¿A qué va?");
   await cambio.getByRole("radio", { name: "Estudios" }).check();
   await page.waitForTimeout(400);
   await page.screenshot({ path: info.outputPath("cambiar-celular.png") });
@@ -239,11 +245,11 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await page.getByRole("region", { name: "Lo que sigue" }).getByRole("button", { name: /^Vacuna/ }).click();
   hoja = page.getByRole("dialog", { name: "Rabia" });
   await hoja.getByRole("link", { name: "Agendar cita" }).click();
-  await expect(page.getByRole("radio", { name: "Vacunas" }).filter({ visible: true })).toBeChecked();
+  await expect(page.getByRole("button", { name: "¿A qué va?: vacunas" }).filter({ visible: true })).toBeVisible();
   await expect(page.getByLabel(/^Detalle/).filter({ visible: true })).toHaveValue("Refuerzo de Rabia");
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("agendar-celular.png"), fullPage: true });
-  await elegirFecha(page, "¿Qué día?", dentroDe(2, "Pacific/Kiritimati"));
+  await fechaEnFrase(page, "¿Qué día?", dentroDe(2, "Pacific/Kiritimati"), "Otro día");
   await page.getByRole("button", { name: "Agendar cita" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/citas\//);
   await expect(page.getByText("Todavía no dices con quién.")).toBeVisible();
@@ -256,5 +262,6 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await page.screenshot({ path: info.outputPath("inicio-celular.png"), fullPage: true });
   await page.getByRole("dialog", { name: "¿Para qué mascota?" }).getByRole("link", { name: "Thor" }).click();
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${thor}/registrar/cita$`));
+  await page.getByRole("button", { name: "Agregar un detalle" }).filter({ visible: true }).click();
   await expect(page.getByLabel(/^Detalle/).filter({ visible: true })).toHaveValue("");
 });

@@ -17,12 +17,16 @@ export function VetNames({ vets, children }: { vets: readonly Veterinarian[]; ch
   );
 }
 
+/** Los nombres de los guardados, para ofrecerlos con un toque. */
+export const useVetNames = () => use(NamesContext).map((item) => (typeof item === "string" ? item : item.value));
+
 /** «Clínica o veterinario»: sugiere los guardados; uno nuevo se recuerda al guardar el registro. */
 export function VetField(props: {
   id: string;
   name: string;
   defaultValue?: string;
   placeholder?: string;
+  onValueChange?: (value: string) => void;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean | "true" | "false";
 }) {

@@ -5,17 +5,16 @@ import { useRouter } from "next/navigation";
 import { type ReactNode, startTransition, useOptimistic, useRef, useState, useTransition, ViewTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Block, type BlockTone, ToastArea, useToast } from "@/design-system/patterns";
-import { Button } from "@/design-system/primitives";
 import { type CareItem, lifestyle, type Trait } from "@/domain/care/catalog";
 import { inSentence } from "@/domain/care/conditions";
 import { asksSize, type CareAnswer, type CareLists, type CarePet, type CareState, careQuestions, hasCareCatalog, suggestCare } from "@/domain/care/suggest";
 import { BigNumber, DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@/features/animals/DetailPage";
 import { conditionsHref } from "@/features/conditions/ConditionsRow";
-import { Sheet, SheetFoot } from "@/features/documents/Sheet";
 import { FormButton, FormLink } from "@/features/forms/FormShell";
 import { formatRecordDate } from "@/features/health/format";
 import { saveQuestions } from "@/features/visits/actions";
 import { askHref, newQuestions, visitHref } from "@/features/visits/visit-view";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { Appointment } from "@/server/appointments";
 import { answerCare, saveCareProfile } from "./actions";
@@ -423,11 +422,12 @@ export function CareBoard({
           </Block>
         ) : null}
       </DetailPage>
-      <Sheet
+      <PetSheet
         open={asking}
+        petId={animal.id}
+        art={window ? "visit" : "vaccine"}
         kicker={target?.name}
         title={window ? window.title : t.window.vaccine.title}
-        icon={window ? "calendar" : "syringe"}
         onClose={() => setAsking(false)}
       >
         <div className={styles.options}>
@@ -451,12 +451,7 @@ export function CareBoard({
             {window ? t.window.olderText : t.window.vaccine.unknownText}
           </button>
         </div>
-        <SheetFoot>
-          <Button variant="ghost" onClick={() => setAsking(false)}>
-            {getMessages().ui.cancel}
-          </Button>
-        </SheetFoot>
-      </Sheet>
+      </PetSheet>
       <ToastArea toast={toast} />
     </>
   );

@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { visitQuestions } from "@/features/care/visit-questions";
 import { consultHref } from "@/features/consults/consult-view";
-import { WindowPage } from "@/features/documents/Sheet";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { fieldNote } from "@/features/forms/FormShell";
 import { AppShell } from "@/features/shell/AppShell";
 import { MAX_LINE } from "@/features/visits/visit-view";
 import { VisitForm } from "@/features/visits/VisitForm";
+import { PetPage } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -41,22 +41,22 @@ async function Schedule({ params, searchParams }: PageProps<"/mis-mascotas/[id]/
   const [consult, care] = await Promise.all([activeConsult(animal.id, consulta), visitQuestions(animal, timeZone, preguntas === "todas")]);
   const back = consult ? consultHref(consult) : `/mis-mascotas/${animal.id}`;
   return (
-    <WindowPage kicker={t.form.for} title={animal.name} icon="calendarPlus" back={{ href: back, label: consult ? getMessages().consults.see : t.page.back }}>
+    <PetPage petId={animal.id} art="visit" title={getMessages().health.windowTitles.visit(animal.name)} back={{ href: back, label: consult ? getMessages().consults.see : t.page.back }}>
       <VisitForm
         // Otro motivo es otra cita: Next conserva esta pantalla entre visitas.
         key={`${String(motivo)}:${String(detalle)}:${String(preguntas)}:${consult?.id}`}
         animalId={animal.id}
         today={toIsoDate(todayIn(timeZone))}
         vets={vets}
-        cancel={back}
         initial={{
           reason: motivo === "vacunas" || (preguntas === "todas" && care.vaccinesOnly) ? "vaccines" : consult ? "follow_up" : undefined,
           consult: consult ? { id: consult.id, vet: consult.visit?.attendedBy ?? null } : undefined,
           detail: typeof detalle === "string" ? detalle.slice(0, MAX_LINE) : undefined,
           questions: care.questions,
         }}
-      />
-      <p className={fieldNote}>{t.form.note}</p>
-    </WindowPage>
+      >
+        <p className={fieldNote}>{t.form.note}</p>
+      </VisitForm>
+    </PetPage>
   );
 }

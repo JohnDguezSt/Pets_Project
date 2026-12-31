@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { WindowPage } from "@/features/documents/Sheet";
+import { fieldNote } from "@/features/forms/FormShell";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { correctHealth } from "@/features/health/actions";
 import { isHealthKind, valuesFromRecord } from "@/features/health/form-state";
@@ -11,6 +11,7 @@ import { HealthForm } from "@/features/health/HealthForm";
 import { AppShell } from "@/features/shell/AppShell";
 import { VetNames } from "@/features/vets/VetField";
 import { vaccineAid } from "@/features/health/vaccine-aid";
+import { PetPage } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -60,10 +61,11 @@ async function Correct({
   const back = `/mis-mascotas/${animal.id}/registros/${record.id}`;
   return (
     <VetNames vets={await listMyVeterinarians()}>
-      <WindowPage
+      <PetPage
+        petId={animal.id}
+        art={kind === "note" ? "diary" : kind}
         kicker={t.detail.correct}
         title={record.kind === "note" ? t.detail.kinds.note : recordTitle(record)}
-        icon="pencil"
         back={{ href: back, label: t.detail.backToRecord }}
       >
         <HealthForm
@@ -74,11 +76,10 @@ async function Correct({
           recordId={record.id}
           initialValues={valuesFromRecord(record)}
           submitLabel={t.saveCorrection}
-          cancel={back}
         >
-          <p>{t.correctionKept}</p>
+          <p className={fieldNote}>{t.correctionKept}</p>
         </HealthForm>
-      </WindowPage>
+      </PetPage>
     </VetNames>
   );
 }

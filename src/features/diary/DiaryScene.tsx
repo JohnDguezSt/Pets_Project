@@ -25,6 +25,12 @@ const shapes = {
     { size: "tablet", ...low },
     { size: "desktop", ...low },
   ],
+  /** En la ventana chica va arriba, con el título sobre el cielo. */
+  top: [
+    { size: "phone", ...low },
+    { size: "tablet", ...low },
+    { size: "desktop", ...low },
+  ],
   /** En la ventana ancha va a un lado, de arriba a abajo. */
   side: [
     { size: "phone", ...low },
@@ -39,25 +45,29 @@ export function DiaryScene({
   friend = null,
   shape = "low",
   bath = false,
+  beside = false,
   className,
   children,
 }: {
-  pet: DiaryPet;
+  /** null: el paisaje solo, mientras se sabe cuál es o si no hay ninguna. */
+  pet: DiaryPet | null;
   /** Otra que la acompaña, a su lado. */
   friend?: DiaryPet | null;
   shape?: keyof typeof shapes;
   /** Está en la tina. */
   bath?: boolean;
+  /** Se hace a un lado, para lo que lleva junto. */
+  beside?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className={className ? `${styles.scene} ${className}` : styles.scene} data-shape={shape} data-bath={bath || undefined} data-pair={friend ? "" : undefined} aria-hidden="true">
+    <div className={className ? `${styles.scene} ${className}` : styles.scene} data-shape={shape} data-bath={bath || undefined} data-pair={friend ? "" : undefined} data-beside={beside || undefined} aria-hidden="true">
       <span className={`${styles.light} grain`} />
       <div className={styles.hills}>
         <Wave shapes={shapes[shape]} />
       </div>
-      <Someone pet={pet} />
+      {pet ? <Someone pet={pet} /> : null}
       {friend ? (
         <ViewTransition key={friend.id} exit="rowOut" default="none">
           <Someone pet={friend} />

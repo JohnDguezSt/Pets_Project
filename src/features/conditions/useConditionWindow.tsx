@@ -2,7 +2,7 @@
 
 import { type ReactNode, type SubmitEvent, useId, useRef, useState, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Alert, Block, FormField, ToastArea, useToast } from "@/design-system/patterns";
+import { Alert, FormField, ToastArea, useToast } from "@/design-system/patterns";
 import { Button, Combobox, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { commonConditions, conditionCare } from "@/domain/care/conditions";
 import {
@@ -15,13 +15,15 @@ import {
   draftFromAlert,
 } from "@/domain/conditions/conditions";
 import { OptionalLabel } from "@/features/animals/KindFields";
-import { PetPhoto } from "@/features/animals/PetPhoto";
-import { Sheet, sheetFace, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
 import type { Them } from "@/features/farewell/them";
 import { Points } from "@/features/farewell/Points";
 import { FormMessage } from "@/features/forms/FormMessage";
+import { Extras, Phrase } from "@/features/forms/Phrase";
+import phrase from "@/features/forms/Phrase.module.css";
+import { VetPanel } from "@/features/forms/PhrasePanels";
 import { useFocusResult } from "@/features/forms/useFocusResult";
-import { VetField } from "@/features/vets/VetField";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { Condition } from "@/server/conditions";
 import { type ConditionResult, dropAlert, saveCondition, voidCondition } from "./actions";
@@ -111,11 +113,9 @@ export function useConditionWindow(pet: ConditionPet): {
     texts: { title: string; points: readonly string[]; cancel: string; confirm: string; pending: string; done: string },
     action: () => Promise<ConditionResult>,
   ) => (
-    <Sheet open={open === window} title={texts.title} icon="ban" locked={pending} onClose={close(window)}>
-      <Block tone="tint">
-        <Points items={texts.points} icons={["eyeOff", "pencil"]} />
-        {open === window && problem ? <Alert tone="danger" title={problem.message} announce="polite" /> : null}
-      </Block>
+    <PetSheet open={open === window} petId={pet.id} title={texts.title} locked={pending} onClose={close(window)}>
+      <Points items={texts.points} icons={["eyeOff", "pencil"]} />
+      {open === window && problem ? <Alert tone="danger" title={problem.message} announce="polite" /> : null}
       <SheetFoot>
         <Button variant="ghost" disabled={pending} onClick={() => setOpen(null)}>
           {texts.cancel}
@@ -124,17 +124,17 @@ export function useConditionWindow(pet: ConditionPet): {
           {texts.confirm}
         </Button>
       </SheetFoot>
-    </Sheet>
+    </PetSheet>
   );
 
   const element = (
     <>
-      <Sheet
+      <PetSheet
         open={open === "form"}
         wide
-        kicker={pet.name}
-        title={target.id ? t.form.editTitle : t.form.addTitle}
-        lead={<PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={sheetFace} />}
+        petId={pet.id}
+        art="report"
+        title={target.id ? t.form.editTitle(pet.name) : t.form.addTitle(pet.name)}
         locked={pending}
         onClose={close("form")}
       >
@@ -145,7 +145,6 @@ export function useConditionWindow(pet: ConditionPet): {
           editing={target.id !== null}
           pending={pending}
           problem={open === "form" ? problem : null}
-          onCancel={() => setOpen(null)}
           onVoid={() => {
             setProblem(null);
             setOpen("voiding");
@@ -154,7 +153,7 @@ export function useConditionWindow(pet: ConditionPet): {
             send(() => saveCondition(pet.id, target.id, target.alert, pet.visitId ?? null, data), changesChecks ? t.form.savedChecks : t.form.saved)
           }
         />
-      </Sheet>
+      </PetSheet>
       {confirmation("voiding", { ...t.voiding, title: t.voiding.title(values.name) }, () => voidCondition(target.id ?? ""))}
       {confirmation("dropping", { ...t.dropping, points: t.dropping.points(target.alert ?? "") }, () => dropAlert(pet.id, target.alert ?? ""))}
       <ToastArea toast={toast} />
@@ -180,7 +179,6 @@ function ConditionForm({
   editing,
   pending,
   problem,
-  onCancel,
   onVoid,
   onSave,
 }: {
@@ -189,7 +187,6 @@ function ConditionForm({
   editing: boolean;
   pending: boolean;
   problem: Problem | null;
-  onCancel: () => void;
   onVoid: () => void;
   /** `changesChecks`: suma algo a sus revisiones. */
   onSave: (data: FormData, changesChecks: boolean) => void;
@@ -202,6 +199,9 @@ function ConditionForm({
   const [suspected, setSuspected] = useState(values.suspected);
   const [resolved, setResolved] = useState(values.resolved);
   const [medication, setMedication] = useState(values.medication);
+  const [vet, setVet] = useState(values.vet);
+  /** El campo guarda su propio texto: cambia al elegir con un toque. */
+  const [field, setField] = useState(0);
   const [state, setState] = useState<{ status: "idle" | "error"; message?: string }>({ status: "idle" });
   const [known, setKnown] = useState(problem);
   if (known !== problem) {
@@ -230,111 +230,172 @@ function ConditionForm({
     onSave(new FormData(event.currentTarget), care !== null && !care.toConfirm);
   };
 
+  const suggestions = kind === "condition" ? commonConditions(pet.speciesSlug) : COMMON_NAMES[kind];
+  const pick = (next: string, finish: () => void) => {
+    setName(next);
+    setField((count) => count + 1);
+    finish();
+  };
+  const nameLabel = t.names[kind](pet.them);
+
   return (
-    <form ref={formRef} id={id} noValidate className={styles.form} onSubmit={submit}>
+    <form ref={formRef} id={id} noValidate className={phrase.form} onSubmit={submit}>
       <FormMessage state={state} />
-      <Block tone="tint">
-        <div className={styles.fields}>
-          <div className={styles.full}>
-            <RadioGroup
-              id={`${id}kind`}
-              name="kind"
-              legend={t.kind}
-              appearance="chips"
-              defaultValue={kind}
-              onValueChange={(value) => setKind(CONDITION_KINDS.find((item) => item === value) ?? "condition")}
-              options={CONDITION_KINDS.map((value) => ({ value, label: kinds[value], icon: conditionIcons[value] }))}
-            />
-          </div>
-          <div className={styles.full}>
-            <FormField id={`${id}name`} label={t.names[kind](pet.them)} error={errors.name} required>
-              {(control) => (
-                <Combobox
-                  key={kind}
-                  {...control}
-                  name="name"
-                  maxLength={CONDITION_NAME_MAX}
-                  placeholder={t.examples[kind]}
-                  suggestions={kind === "condition" ? commonConditions(pet.speciesSlug) : COMMON_NAMES[kind]}
-                  defaultValue={name}
-                  onValueChange={setName}
-                />
-              )}
-            </FormField>
-          </div>
-          {condition ? (
-            <>
-              <RadioGroup
-                id={`${id}source`}
-                name="source"
-                legend={t.source}
-                appearance="chips"
-                defaultValue={suspected ? "me" : "vet"}
-                onValueChange={(value) => setSuspected(value === "me")}
-                options={(["vet", "me"] as const).map((value) => ({ value, label: t.sources[value] }))}
-              />
-              <RadioGroup
-                id={`${id}state`}
-                name="state"
-                legend={t.state}
-                appearance="chips"
-                defaultValue={resolved ? "past" : "now"}
-                onValueChange={(value) => setResolved(value === "past")}
-                options={(["now", "past"] as const).map((value) => ({ value, label: t.states[value] }))}
-              />
-              {suspected || resolved ? null : (
-                <div className={`${styles.full} enter`}>
-                  <RadioGroup
-                    id={`${id}medication`}
-                    name="medication"
-                    legend={t.medication}
-                    appearance="chips"
-                    defaultValue={medication ? "yes" : "no"}
-                    onValueChange={(value) => setMedication(value === "yes")}
-                    options={(["yes", "no"] as const).map((value) => ({ value, label: t[value] }))}
+      <RadioGroup
+        id={`${id}kind`}
+        name="kind"
+        legend={t.kind}
+        appearance="chips"
+        defaultValue={kind}
+        onValueChange={(value) => setKind(CONDITION_KINDS.find((item) => item === value) ?? "condition")}
+        options={CONDITION_KINDS.map((value) => ({ value, label: kinds[value], icon: conditionIcons[value] }))}
+      />
+        <Phrase
+          problem={problem ?? undefined}
+          words={[
+            t.phrase.start[condition && resolved ? "past" : kind],
+            {
+              key: "name",
+              icon: conditionIcons[kind],
+              label: nameLabel,
+              text: written || t.phrase.what,
+              missing: !written,
+              invalid: errors.name !== undefined,
+              panel: (finish) => (
+                <>
+                  <h3 className={phrase.question}>{nameLabel}</h3>
+                  <div className={phrase.chips} role="group" aria-label={t.phrase.common}>
+                    {suggestions.slice(0, 5).map((item) => (typeof item === "string" ? item : item.value)).map((one) => (
+                      <button key={one} type="button" className={phrase.chip} aria-pressed={name === one} onClick={() => pick(one, finish)}>
+                        {one}
+                      </button>
+                    ))}
+                  </div>
+                  <FormField id={`${id}name`} label={t.phrase.write} error={errors.name} required>
+                    {(control) => (
+                      <Combobox
+                        key={`${kind}${field}`}
+                        {...control}
+                        name="name"
+                        maxLength={CONDITION_NAME_MAX}
+                        placeholder={t.examples[kind]}
+                        suggestions={suggestions}
+                        defaultValue={name}
+                        onValueChange={setName}
+                      />
+                    )}
+                  </FormField>
+                </>
+              ),
+            },
+            condition
+              ? {
+                  key: "source",
+                  icon: suspected ? "circleHelp" : "stethoscope",
+                  label: t.source,
+                  text: suspected ? t.phrase.suspected : t.phrase.confirmed(vet.trim()),
+                  invalid: errors.vet !== undefined,
+                  panel: (finish) => (
+                    <>
+                      <RadioGroup
+                        id={`${id}source`}
+                        name="source"
+                        legend={t.source}
+                        appearance="chips"
+                        defaultValue={suspected ? "me" : "vet"}
+                        onValueChange={(value) => setSuspected(value === "me")}
+                        options={(["vet", "me"] as const).map((value) => ({ value, label: t.sources[value] }))}
+                      />
+                      {suspected ? null : (
+                        <div className="enter">
+                          <VetPanel id={`${id}vet`} name="vet" label={t.vet} value={vet} error={errors.vet} onChange={setVet} finish={finish} />
+                        </div>
+                      )}
+                    </>
+                  ),
+                }
+              : null,
+            condition
+              ? {
+                  key: "state",
+                  icon: "clock",
+                  label: t.state,
+                  text: resolved ? t.phrase.past : t.phrase.now,
+                  quick: true,
+                  panel: (
+                    <RadioGroup
+                      id={`${id}state`}
+                      name="state"
+                      legend={t.state}
+                      appearance="chips"
+                      defaultValue={resolved ? "past" : "now"}
+                      onValueChange={(value) => setResolved(value === "past")}
+                      options={(["now", "past"] as const).map((value) => ({ value, label: t.states[value] }))}
+                    />
+                  ),
+                }
+              : null,
+            condition && !suspected && !resolved
+              ? {
+                  key: "medication",
+                  icon: "pill",
+                  label: t.medication,
+                  text: medication ? t.phrase.medicated : t.phrase.unmedicated,
+                  quick: true,
+                  panel: (
+                    <RadioGroup
+                      id={`${id}medication`}
+                      name="medication"
+                      legend={t.medication}
+                      appearance="chips"
+                      defaultValue={medication ? "yes" : "no"}
+                      onValueChange={(value) => setMedication(value === "yes")}
+                      options={(["yes", "no"] as const).map((value) => ({ value, label: t[value] }))}
+                    />
+                  ),
+                }
+              : null,
+          ]}
+        />
+      <div aria-live="polite">
+        <Preview kind={kind} started={written.length >= 3} care={care} />
+      </div>
+      <Extras
+        items={[
+          {
+            key: "since",
+            label: condition && !resolved ? t.phrase.addSince : t.phrase.addWhen,
+            shown: values.year !== "" || errors.year !== undefined,
+            content: <SinceField id={`${id}since`} label={condition && !resolved ? t.since : t.when} values={values} error={errors.year} />,
+          },
+          {
+            key: "note",
+            label: t.phrase.addNote,
+            shown: values.note !== "" || errors.note !== undefined,
+            content: (
+              <FormField id={`${id}note`} label={<OptionalLabel>{t.note}</OptionalLabel>} error={errors.note}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    name="note"
+                    autoComplete="off"
+                    maxLength={CONDITION_NOTE_MAX}
+                    placeholder={kind === "allergy" ? t.allergyNoteExample : t.noteExample}
+                    defaultValue={values.note}
                   />
-                </div>
-              )}
-            </>
-          ) : null}
-          <div className={styles.full} aria-live="polite">
-            <Preview kind={kind} started={written.length >= 3} care={care} />
-          </div>
-          <SinceField id={`${id}since`} label={condition && !resolved ? t.since : t.when} values={values} error={errors.year} />
-          {condition && !suspected ? (
-            <div className="enter">
-              <FormField id={`${id}vet`} label={<OptionalLabel>{t.vet}</OptionalLabel>} error={errors.vet}>
-                {(control) => <VetField {...control} name="vet" defaultValue={values.vet} />}
+                )}
               </FormField>
-            </div>
-          ) : null}
-          <div className={styles.full}>
-            <FormField id={`${id}note`} label={<OptionalLabel>{t.note}</OptionalLabel>} error={errors.note}>
-              {(control) => (
-                <Input
-                  {...control}
-                  name="note"
-                  autoComplete="off"
-                  maxLength={CONDITION_NOTE_MAX}
-                  placeholder={kind === "allergy" ? t.allergyNoteExample : t.noteExample}
-                  defaultValue={values.note}
-                />
-              )}
-            </FormField>
-          </div>
-        </div>
-      </Block>
-      <SheetFoot apart={editing}>
+            ),
+          },
+        ]}
+      />
+      <SheetFoot>
         {editing ? (
-          <Button variant="ghost" className={styles.danger} disabled={pending} onClick={onVoid}>
+          <Button variant="dangerOutline" disabled={pending} onClick={onVoid}>
             <Icon name="ban" />
             {t.void}
           </Button>
-        ) : (
-          <Button variant="ghost" data-leaves="" disabled={pending} onClick={onCancel}>
-            {getMessages().ui.cancel}
-          </Button>
-        )}
+        ) : null}
         <Button type="submit" form={id} loading={pending} loadingLabel={t.saving}>
           {t.save}
         </Button>

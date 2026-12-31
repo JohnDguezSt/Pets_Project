@@ -12,7 +12,7 @@
     padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
     border: var(--border-width-thick) solid transparent;
     border-radius: 1.875rem;
-    background-color: var(--color-surface-card);
+    background-color: var(--chip-bg, var(--color-surface-card));
     color: var(--color-text-primary);
     text-decoration: none;
     transition: border-color var(--motion-indicator);
@@ -66,13 +66,13 @@
   }
 
   .dot[data-kind="note"] {
-    background-color: var(--color-tile-violet);
-    color: var(--color-text-link);
+    background-color: var(--dot-bg, var(--color-tile-violet));
+    color: var(--dot-ink, var(--color-text-link));
   }
 
   .dot[data-kind="document"] {
-    background-color: var(--color-tile-violet);
-    color: var(--color-text-link);
+    background-color: var(--dot-bg, var(--color-tile-violet));
+    color: var(--dot-ink, var(--color-text-link));
   }
 
   .dot[data-kind="report"] {

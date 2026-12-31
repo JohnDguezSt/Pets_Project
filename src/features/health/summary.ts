@@ -1,4 +1,5 @@
 import type { HealthRecord } from "@/server/health";
+import type { PastWeight } from "./WeightDial";
 
 export type HealthSummary = {
   lastVaccine: HealthRecord | null;
@@ -32,3 +33,9 @@ export function summarize(records: readonly HealthRecord[]): HealthSummary {
     weights,
   };
 }
+
+/** Los últimos pesos vigentes, para comparar el nuevo. */
+export const pastWeights = (records: readonly HealthRecord[]): PastWeight[] =>
+  summarize(records)
+    .weights.slice(0, 3)
+    .map(({ occurredOn, weight }) => ({ on: occurredOn, grams: weight!.grams }));

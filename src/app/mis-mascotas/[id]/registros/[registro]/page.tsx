@@ -4,15 +4,14 @@ import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { Facts, Loading, Skeleton } from "@/design-system/patterns";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
-import { WindowPage } from "@/features/documents/Sheet";
 import { documentView } from "@/features/documents/views";
 import { voidHealth } from "@/features/health/actions";
 import { recordTitle } from "@/features/health/format";
 import { recordHref } from "@/features/health/HealthParts";
-import { kindIcons } from "@/features/health/kind-icons";
 import { recordRows, recordViews } from "@/features/health/record-view";
 import { RecordDetail } from "@/features/health/RecordDetail";
 import { AppShell } from "@/features/shell/AppShell";
+import { PetPage } from "@/features/windows/PetSheet";
 import { getMessages, locale } from "@/i18n";
 import { getMyAnimal, getMyPartyId, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -85,10 +84,11 @@ async function Detail({
   })[0]!;
 
   return (
-    <WindowPage
+    <PetPage
+      petId={animal.id}
+      art={record.kind === "note" ? "diary" : record.kind}
       kicker={`${t.detail.kinds[record.kind]} · ${animal.name}`}
       title={view.title}
-      icon={kindIcons[record.kind]}
       back={{ href: `/mis-mascotas/${animal.id}?vista=salud#historial`, label: t.detail.backToHistory }}
     >
       <RecordDetail
@@ -123,6 +123,6 @@ async function Detail({
         }
       />
       <ArrivalToast message={view.voided ? null : notice} value={query.aviso} />
-    </WindowPage>
+    </PetPage>
   );
 }

@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { fechaEnFrase, parte, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Documentos de una mascota (hito 4) contra Supabase LOCAL (con Storage).
@@ -90,10 +90,10 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await page.getByRole("button", { name: "Agregar documento" }).click();
   await sinViolaciones(page);
   await elegirArchivos(page, /Elegir fotos/, [await foto("1.jpg"), await foto("2.jpg", "#36aaa3")]);
-  await expect(page.getByRole("radio", { name: "Cartilla" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "¿Qué es?: su cartilla" })).toBeVisible();
   await expect(page.getByText("2 de 10.")).toBeVisible();
   // Una cartilla no pide nombre ni fecha.
-  await expect(page.getByLabel("Fecha del documento")).toBeHidden();
+  await expect(page.getByRole("button", { name: /^Fecha del documento/ })).toHaveCount(0);
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
@@ -102,6 +102,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   // Más hojas se agregan a la misma cartilla.
   await page.getByRole("button", { name: "Agregar documento" }).click();
   await elegirArchivos(page, /Elegir fotos/, [await foto("3.jpg", "#ffad32")]);
+  await parte(page, "¿Qué es?");
   await page.getByRole("radio", { name: "Cartilla" }).check();
   await expect(page.getByText("Max ya tiene cartilla. Estas hojas se agregan a ella.")).toBeVisible();
   await page.getByRole("button", { name: "Agregar a la cartilla" }).click();
@@ -157,16 +158,17 @@ test("cartilla: agregar hojas y anotar una vacuna sin salir de la pantalla; nadi
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Agregar la primera hoja" }).click();
   const ventana = page.getByRole("dialog").filter({ visible: true });
-  await expect(ventana.getByRole("radio", { name: "Cartilla" })).toBeChecked();
   await elegirArchivos(page, /Arrastra aquí fotos/, [await foto("1.jpg"), await foto("2.jpg", "#36aaa3")]);
+  await expect(ventana.getByRole("button", { name: "¿Qué es?: su cartilla" })).toBeVisible();
   await ventana.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page).toHaveURL(/\/cartilla\?documento=/);
   await expect(page.getByRole("button", { name: /^Hoja 2/ })).toBeVisible();
 
   await page.getByRole("link", { name: "Anotar una vacuna" }).click();
-  await ventana.getByRole("combobox", { name: /^Vacuna/ }).or(ventana.getByRole("textbox", { name: /^Vacuna/ })).first().fill("Rabia");
+  await parte(ventana, "Vacuna");
+  await ventana.getByRole("combobox", { name: "Vacuna" }).fill("Rabia");
   await page.keyboard.press("Tab");
-  await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-01-10");
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-01-10");
   await ventana.getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(page).toHaveURL(/\/cartilla$/);
   await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
@@ -190,18 +192,20 @@ test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", a
   await page.goto(`/mis-mascotas/${id}`);
   await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("link", { name: /Documento/ }).click();
-  await expect(page.getByRole("dialog", { name: "Registrar para Luna" }).getByRole("button", { name: "Documento", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("dialog", { name: "Documento de Luna" })).toBeVisible();
 
   // Un archivo que no es foto ni PDF se explica y no rompe nada.
   await elegirArchivos(page, /Elegir fotos/, [{ name: "roto.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no es foto") }]);
   await expect(page.getByText(/No pudimos leer «roto\.jpg»/)).toBeVisible();
   await elegirArchivos(page, /Elegir fotos/, [await foto("receta.jpg")]);
-  await expect(page.getByRole("radio", { name: "Receta" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "¿Qué es?: una receta" })).toBeVisible();
   await page.getByRole("button", { name: "Hoja 1" }).click();
   await page.getByRole("button", { name: "Girar" }).click();
   await expect(page.getByRole("button", { name: "Guardar documento" })).toBeEnabled();
+  await page.getByRole("button", { name: "Ponerle nombre" }).click();
   await campoNombre(page).fill("Receta de amoxicilina");
-  await page.getByLabel(/^Veterinario o clínica/).fill("Clínica Patitas");
+  await parte(page, "Veterinario o clínica");
+  await page.getByRole("combobox", { name: /^Veterinario o clínica/ }).fill("Clínica Patitas");
   await page.getByRole("button", { name: "Guardar documento" }).click();
 
   const tarjeta = page.getByRole("button", { name: /Receta de amoxicilina.*Clínica Patitas.*1 hoja/ });
@@ -261,6 +265,7 @@ test("PDF: se comprime y pierde sus datos ocultos sin tocar el texto", async ({ 
   await page.getByRole("button", { name: "Agregar documento" }).click();
   await elegirArchivos(page, /Elegir PDF/, [pdf("analisis.pdf", original)]);
   await expect(page.getByText(/«analisis\.pdf» traía archivos adjuntos/)).toBeVisible();
+  await parte(page, "¿Qué es?");
   await page.getByRole("radio", { name: "Estudio" }).check();
   await page.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
@@ -292,11 +297,12 @@ test("PDF con contraseña o demasiado pesado: se avisa antes de guardar", async 
   const enorme = await PDFDocument.create();
   enorme.catalog.set(PDFName.of("Peso"), enorme.context.register(enorme.context.stream(randomBytes(5 * 1024 * 1024))));
   const pesado = Buffer.from(await enorme.save());
-  await elegirArchivos(page, /Arrastra aquí|Agregar otra|Elegir PDF/, [pdf("pesado.pdf", pesado)]);
+  await elegirArchivos(page, /Elegir PDF/, [pdf("pesado.pdf", pesado)]);
   await expect(page.getByText(/«pesado\.pdf» pesa 5(\.\d)? MB aun comprimido/)).toBeVisible();
 
-  await elegirArchivos(page, /Arrastra aquí|Agregar otra|Elegir PDF/, [pdf("cerrado.pdf", cerrado)]);
+  await elegirArchivos(page, /Elegir PDF/, [pdf("cerrado.pdf", cerrado)]);
   await expect(page.getByText(/«cerrado\.pdf» tiene firma o contraseña.*conservará sus datos ocultos/)).toBeVisible();
+  await parte(page, "¿Qué es?");
   await page.getByRole("radio", { name: "Estudio" }).check();
   await page.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
@@ -334,7 +340,8 @@ test("las sugerencias de veterinario no tapan «Guardar documento»", async ({ p
   await expect(guardar).toBeEnabled();
 
   // El campo queda justo encima del botón: hacia abajo, la lista lo taparía.
-  const campo = page.getByLabel(/^Veterinario o clínica/);
+  await parte(page, "Veterinario o clínica");
+  const campo = page.getByRole("combobox", { name: /^Veterinario o clínica/ });
   const boton = (await guardar.boundingBox())!;
   await campo.evaluate((input, top) => {
     let area = input.parentElement!;
@@ -344,7 +351,11 @@ test("las sugerencias de veterinario no tapan «Guardar documento»", async ({ p
   await campo.fill("Clínica Patitas");
   const lista = page.getByRole("listbox", { name: /^Veterinario o clínica/ });
   await expect(lista).toBeVisible();
-  await expect(lista).toHaveAttribute("data-placement", "top");
+  // Quieta, y sin encimarse con el botón, esté arriba o abajo del campo.
+  await expect(async () => {
+    const [arriba, abajo] = await Promise.all([lista.boundingBox(), guardar.boundingBox()]);
+    expect(arriba!.y + arriba!.height).toBeLessThanOrEqual(abajo!.y);
+  }).toPass({ timeout: 5000 });
   await guardar.click();
   await expect(page.getByRole("button", { name: /Clínica Patitas.*1 hoja/ })).toBeVisible();
 });

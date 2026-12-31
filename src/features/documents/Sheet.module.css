@@ -96,9 +96,17 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
     cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  /* Neutro: el color de acción es solo del botón principal. */
+  @media (hover: hover) {
+    :is(.close, .back):not(:disabled):hover {
+      background-color: var(--color-hill-soft);
+    }
   }
 
   .close {
@@ -138,14 +146,24 @@
   }
 
   .page .body {
-    padding: 0;
-    margin: 0;
     overflow: visible;
     mask-image: none;
   }
 
-  .body:has(+ .footPlace > .foot:not([hidden])) {
-    padding-block-end: var(--edge);
+  .page:not([data-scene]) .body {
+    padding: 0;
+    margin: 0;
+  }
+
+  /* La misma ventana, puesta en la página. */
+  .page[data-scene] {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    gap: 0;
+    max-block-size: none;
+    overflow: hidden;
+    border-radius: 2.75rem;
   }
 
   .footPlace {
@@ -170,8 +188,8 @@
   }
 
   /* Cancelar y Anular: solo el texto. */
-  .foot > [data-variant="ghost"],
-  .foot > [data-variant="dangerOutline"] {
+  .content .foot > [data-variant="ghost"],
+  .content .foot > [data-variant="dangerOutline"] {
     --button-bg: transparent;
     --button-bg-hover: var(--color-tint);
     --button-border: transparent;
@@ -179,7 +197,7 @@
     text-decoration: none;
   }
 
-  .foot > [data-variant="ghost"] {
+  .content .foot > [data-variant="ghost"] {
     --button-text: var(--color-text-primary);
   }
 
@@ -202,23 +220,41 @@
     transition: block-size var(--motion-indicator) var(--easing-standard);
   }
 
-  @media (width < 43.75rem) {
-    .content[data-scene] > .head {
-      align-items: start;
-      block-size: calc(var(--scene-size) - var(--sheet-gutter) - 1.75rem);
-      padding-block-start: var(--space-3);
-      color: var(--color-sky-text);
-      transition: block-size var(--motion-indicator) var(--easing-standard);
-    }
+  /* Arriba: el título sobre el cielo y lo demás en una hoja, con su orilla encima de la ilustración. */
+  .content[data-scene] > .head {
+    align-items: start;
+    block-size: calc(var(--scene-size) - var(--sheet-gutter) - 1.75rem);
+    padding-block-start: var(--space-3);
+    color: var(--color-sky-text);
+    transition: block-size var(--motion-indicator) var(--easing-standard);
+  }
 
-    /* La orilla redonda de la hoja, encima de la ilustración */
-    .content[data-scene] > .body {
-      z-index: 0;
-      padding-block-start: var(--space-5);
-      border-radius: 2.25rem 2.25rem 0 0;
-      background-color: var(--color-surface-card);
-      mask-image: none;
-    }
+  .content[data-scene] > .body {
+    /* Las opciones, en gris y sin orilla; la elegida, en tinta: el color de acción es del botón principal. */
+    --chip-line: transparent;
+    --chip-bg: var(--color-surface-sunken);
+    --chip-on: var(--color-text-primary);
+    --chip-on-text: var(--color-surface-card);
+    --dot-bg: var(--color-surface-card);
+    --dot-ink: var(--color-text-primary);
+
+    z-index: 0;
+    padding-block-start: var(--space-5);
+    border-radius: 2.25rem 2.25rem 0 0;
+    background-color: var(--color-surface-card);
+    mask-image: none;
+  }
+
+  .body:has(+ .footPlace > .foot:not([hidden])) {
+    padding-block-end: var(--edge);
+  }
+
+  .content[data-scene] > .body:has(+ .footPlace > .foot:not([hidden])) {
+    padding-block-end: var(--space-4);
+  }
+
+  .content[data-scene] > .head > .title > .kicker {
+    color: inherit;
   }
 
   .columns {
@@ -266,20 +302,52 @@
       --sheet-gutter: var(--space-3-5);
     }
 
-    .content[data-scene] {
+    .head {
+      padding: var(--space-3) 4.75rem var(--space-2) var(--space-4);
+    }
+
+    /* Las cortas: chicas, con la ilustración arriba. */
+    .sheet:not([data-wide]):has(> .content[data-scene]) {
+      max-inline-size: 33rem;
+    }
+
+    /* Las anchas: la ilustración a un lado, de arriba a abajo. */
+    .content[data-side] {
       min-block-size: 35rem;
       padding-inline-start: calc(20rem + var(--sheet-gutter));
     }
 
-    .scene {
+    .content[data-side] > .scene {
       inset: 0 auto 0 0;
       inline-size: 20rem;
       block-size: auto;
       transition: none;
     }
 
-    .head {
-      padding: var(--space-3) 4.75rem var(--space-2) var(--space-4);
+    .content[data-side] > .head {
+      align-items: center;
+      block-size: auto;
+      color: inherit;
+    }
+
+    .content[data-side] > .head > .title > .kicker {
+      color: var(--color-text-secondary);
+    }
+
+    /* Con poco que mostrar, los botones siguen al pie. */
+    .content[data-side] > .body {
+      flex: 1 1 auto;
+      padding-block-start: var(--edge);
+      border-radius: 0;
+      mask-image: linear-gradient(to bottom, transparent, var(--color-text-primary) var(--edge) calc(100% - var(--edge)), transparent);
+    }
+
+    .page[data-side] > .body {
+      mask-image: none;
+    }
+
+    .content[data-side] .close {
+      background-color: var(--color-surface-sunken);
     }
 
     .title {
@@ -299,6 +367,23 @@
     .foot[data-apart] > :first-child {
       margin-inline-end: auto;
     }
+  }
+
+  /* Con ilustración: el principal, a lo ancho; el otro, a su lado y con su orilla. */
+  .content[data-scene] .foot > * {
+    flex: 1 1 auto;
+  }
+
+  .content[data-scene] .foot > :last-child:not(:first-child) {
+    flex-grow: 100;
+  }
+
+  .content[data-scene] .foot > [data-variant="ghost"] {
+    --button-border: var(--color-border-strong);
+  }
+
+  .content[data-scene] .foot > [data-variant="dangerOutline"] {
+    --button-border: var(--color-status-danger-text);
   }
 
   @media (width < 21.875rem) {

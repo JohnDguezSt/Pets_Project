@@ -1,10 +1,10 @@
 "use client";
 
 import { type ReactNode, useState, useTransition } from "react";
-import { Alert, Block, ToastArea, useToast } from "@/design-system/patterns";
-import type { IconName } from "@/design-system/icons";
+import { Alert, ToastArea, useToast } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
-import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { ActionError } from "./form-state";
 
@@ -12,7 +12,6 @@ import type { ActionError } from "./form-state";
 export function ConfirmAction({
   trigger,
   title,
-  icon,
   text,
   confirm,
   pendingLabel,
@@ -22,7 +21,6 @@ export function ConfirmAction({
 }: {
   trigger: (open: () => void) => ReactNode;
   title: string;
-  icon: IconName;
   text: string;
   confirm: string;
   pendingLabel: string;
@@ -52,11 +50,9 @@ export function ConfirmAction({
         setError(null);
         setOpen(true);
       })}
-      <Sheet open={open} title={title} icon={icon} locked={pending} onClose={() => setOpen(false)}>
-        <Block tone="tint">
-          <p>{text}</p>
-          {error ? <Alert tone="danger" title={error} announce="polite" /> : null}
-        </Block>
+      <PetSheet open={open} title={title} locked={pending} onClose={() => setOpen(false)}>
+        <p>{text}</p>
+        {error ? <Alert tone="danger" title={error} announce="polite" /> : null}
         <SheetFoot>
           <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
             {getMessages().ui.cancel}
@@ -65,7 +61,7 @@ export function ConfirmAction({
             {confirm}
           </Button>
         </SheetFoot>
-      </Sheet>
+      </PetSheet>
       <ToastArea toast={toast} />
     </>
   );

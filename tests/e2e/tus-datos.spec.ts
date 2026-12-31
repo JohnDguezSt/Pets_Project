@@ -58,9 +58,9 @@ async function conDatos(page: Page) {
   await boton(page, "Agregar documento").click();
   const selector = page.waitForEvent("filechooser");
   // Teléfono: «Elegir fotos»; escritorio: la zona de la ventana.
-  await page.getByRole("button", { name: /Elegir fotos|Arrastra aquí/ }).click();
+  await page.getByRole("button", { name: /Elegir fotos/ }).click();
   await (await selector).setFiles([{ name: "1.jpg", mimeType: "image/jpeg", buffer: await imagen("#36aaa3") }]);
-  await expect(page.getByRole("radio", { name: "Cartilla" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "¿Qué es?: su cartilla" })).toBeVisible();
   await boton(page, "Guardar documento").click();
   await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
   return id;

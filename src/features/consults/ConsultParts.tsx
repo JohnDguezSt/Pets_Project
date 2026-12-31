@@ -7,13 +7,13 @@ import { Block, ToastArea, useToast } from "@/design-system/patterns";
 import { detailHead } from "@/features/animals/DetailPage";
 import { DocumentCard } from "@/features/documents/DocumentCard";
 import { DocumentViewer } from "@/features/documents/DocumentViewer";
-import { Sheet } from "@/features/documents/Sheet";
 import type { DocumentView } from "@/features/documents/views";
 import { FormButton } from "@/features/forms/FormShell";
 import { type ConditionPet, useConditionWindow } from "@/features/conditions/useConditionWindow";
 import { voidHealthHere } from "@/features/health/actions";
 import { EntryRow } from "@/features/health/EntryRow";
 import { VoidDialog } from "@/features/health/VoidDialog";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { Veterinarian } from "@/server/veterinarians";
 import { ConsultForm, type ConsultValues } from "./ConsultForm";
@@ -35,19 +35,18 @@ function useCorrection({ animalId, consultId, petName, values, vets }: Correctab
     },
     element: (
       <>
-        <Sheet open={open} wide kicker={petName} title={t.correctTitle} icon="pencil" onClose={() => setOpen(false)}>
+        <PetSheet open={open} wide petId={animalId} art="diary" kicker={petName} title={t.correctTitle} onClose={() => setOpen(false)}>
           <ConsultForm
             key={session}
             target={{ animalId, consultId }}
             values={values}
             vets={vets}
-            cancel={() => setOpen(false)}
             onSaved={() => {
               setOpen(false);
               notify(t.corrected);
             }}
           />
-        </Sheet>
+        </PetSheet>
         <ToastArea toast={toast} />
       </>
     ),
@@ -70,7 +69,7 @@ export function ConsultActions(props: Correctable) {
         </FormButton>
       </div>
       {element}
-      <VoidDialog kind="visit" action={voidHealthHere.bind(null, props.consultId)} open={voiding} onClose={() => setVoiding(false)} />
+      <VoidDialog kind="visit" petId={props.animalId} action={voidHealthHere.bind(null, props.consultId)} open={voiding} onClose={() => setVoiding(false)} />
     </>
   );
 }

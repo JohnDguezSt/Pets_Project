@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegirFecha, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { fechaEnFrase, parte, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * «Tus veterinarios» (hito 6, paso 2) contra Supabase LOCAL. Crean cuentas con
@@ -32,6 +33,7 @@ test("agregar, ver en el perfil, cambiar el habitual y eliminar", async ({ page 
   await expect(ventana.getByLabel(/^Nombre/)).toBeFocused();
 
   await ventana.getByLabel(/^Nombre/).fill("Dra. Elena Prueba");
+  await ventana.getByRole("button", { name: "Clínica", exact: true }).click();
   await ventana.getByLabel(/^Clínica/).fill("Clínica Ejemplo");
   await ventana.getByLabel(/^Teléfono/).fill("sin número");
   await ventana.getByRole("button", { name: "Guardar" }).click();
@@ -39,7 +41,9 @@ test("agregar, ver en el perfil, cambiar el habitual y eliminar", async ({ page 
   // Un error no borra lo escrito.
   await expect(ventana.getByLabel(/^Clínica/)).toHaveValue("Clínica Ejemplo");
   await ventana.getByLabel(/^Teléfono/).fill("667 000 0000 ext. 5");
+  await ventana.getByRole("button", { name: "Horario", exact: true }).click();
   await ventana.getByLabel(/^Horario/).fill("Lunes a sábado, 9:00 a 19:00");
+  await ventana.getByRole("button", { name: "Dirección", exact: true }).click();
   await ventana.getByLabel(/^Dirección/).fill("Calle de Ejemplo 123, Centro");
   await page.screenshot({ path: info.outputPath("ventana.png") });
   await sinViolaciones(page);
@@ -63,7 +67,7 @@ test("agregar, ver en el perfil, cambiar el habitual y eliminar", async ({ page 
   await expect(ventana.getByText("Ya tienes un veterinario con ese nombre.")).toBeVisible();
   await ventana.getByLabel(/^Nombre/).fill("Hospital Muestra 24 h");
   for (const nombre of ["Thor", "Michi"]) await ventana.getByRole("checkbox", { name: nombre }).check();
-  await ventana.getByText("Atiende urgencias").click();
+  await ventana.getByRole("switch", { name: "Atiende urgencias" }).click();
   await ventana.getByRole("button", { name: "Guardar" }).click();
   await expect(ventana).toBeHidden();
   await expect(page.getByText("Veterinario habitual de Michi y Thor")).toBeVisible();
@@ -81,7 +85,7 @@ test("agregar, ver en el perfil, cambiar el habitual y eliminar", async ({ page 
   await page.getByRole("button", { name: "Editar Hospital Muestra 24 h" }).click();
   ventana = page.getByRole("dialog", { name: "Editar veterinario" });
   await expect(ventana.getByLabel(/^Nombre/)).toHaveValue("Hospital Muestra 24 h");
-  await expect(ventana.getByRole("checkbox", { name: "Atiende urgencias" })).toBeChecked();
+  await expect(ventana.getByRole("switch", { name: "Atiende urgencias" })).toBeChecked();
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath("ventana-celular.png") });
   await ventana.getByRole("button", { name: "Eliminar" }).click();
@@ -112,8 +116,10 @@ test("lo escrito en una vacuna se recuerda y se sugiere en un documento", async 
   await page.screenshot({ path: info.outputPath("vacio.png"), fullPage: true });
 
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await page.getByLabel(/^Vacuna/).fill("Mixomatosis");
-  await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-03-12");
+  await parte(page, "Vacuna");
+  await page.getByRole("combobox", { name: "Vacuna" }).fill("Mixomatosis");
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-03-12");
+  await parte(page, "Clínica o veterinario");
   const clinica = page.getByRole("combobox", { name: /Clínica o veterinario/ });
   await clinica.fill("Veterinaria Ficticia");
   await expect(page.getByRole("option", { name: /Usar «Veterinaria Ficticia».*Lo recordaremos/ })).toBeVisible();
@@ -124,13 +130,12 @@ test("lo escrito en una vacuna se recuerda y se sugiere en un documento", async 
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}(\\?|$)`));
 
   await page.goto(`/mis-mascotas/${id}/documentos/nuevo`);
-  const quien = page.getByRole("combobox", { name: /Veterinario o clínica/ });
-  await quien.click();
-  const opcion = page.getByRole("option", { name: "Veterinaria Ficticia" });
-  await expect(opcion).toBeVisible();
-  await expect(page.getByRole("listbox").getByText("Tus veterinarios")).toBeVisible();
+  const hoja = await sharp({ create: { width: 600, height: 800, channels: 3, background: "#5b3fc4" } }).jpeg().toBuffer();
+  await page.getByTestId("document-files").first().setInputFiles({ name: "receta.jpg", mimeType: "image/jpeg", buffer: hoja });
+  await parte(page, "Veterinario o clínica");
+  // Los guardados se eligen con un toque.
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("sugerencia.png") });
-  await opcion.click();
-  await expect(quien).toHaveValue("Veterinaria Ficticia");
+  await page.getByRole("group", { name: "Tus veterinarios" }).getByRole("button", { name: "Veterinaria Ficticia" }).click();
+  await expect(page.getByRole("button", { name: "Veterinario o clínica: Veterinaria Ficticia" })).toBeVisible();
 });

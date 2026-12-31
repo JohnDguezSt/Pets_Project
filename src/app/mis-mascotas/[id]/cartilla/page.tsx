@@ -16,12 +16,12 @@ import { linkOptions } from "@/features/documents/links";
 import { documentView, placeholderTitles } from "@/features/documents/views";
 import { CareSpot } from "@/features/health/CareArt";
 import { ArtDot, EntryRow } from "@/features/health/EntryRow";
-import { formatRecordDate, formatWeight } from "@/features/health/format";
+import { formatRecordDate } from "@/features/health/format";
 import { recordHref } from "@/features/health/HealthParts";
 import { recordViews } from "@/features/health/record-view";
 import { RecordWindow } from "@/features/health/RecordWindow";
 import { RegisterWindow } from "@/features/health/RegisterWindow";
-import { summarize } from "@/features/health/summary";
+import { pastWeights } from "@/features/health/summary";
 import { AppShell } from "@/features/shell/AppShell";
 import { VetNames } from "@/features/vets/VetField";
 import { vaccineAid } from "@/features/health/vaccine-aid";
@@ -78,7 +78,6 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
   const questions = animal.canEdit ? (await visitQuestions(animal, timeZone)).questions : [];
   const aid = vaccineAid(animal, records);
   const placeholders = placeholderTitles(today);
-  const { lastWeight } = summarize(records);
   const notice = {
     vacuna: health.saved.vaccine,
     documento: documentTexts.saved,
@@ -191,11 +190,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
             photoUrl={animal.photoUrl}
             today={today}
             aid={aid}
-            previousWeight={
-              lastWeight?.weight
-                ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))
-                : undefined
-            }
+            pastWeights={pastWeights(records)}
             documents={{ hasCard: card !== null, links: linkOptions(linkable, ""), placeholders }}
             vets={vets}
             questions={questions}

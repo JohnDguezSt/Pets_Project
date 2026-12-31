@@ -8,16 +8,15 @@ import { Block, ToastArea, useToast } from "@/design-system/patterns";
 import { detailHead } from "@/features/animals/DetailPage";
 import { DocumentCard } from "@/features/documents/DocumentCard";
 import { DocumentViewer } from "@/features/documents/DocumentViewer";
-import { Sheet } from "@/features/documents/Sheet";
 import type { DocumentView } from "@/features/documents/views";
 import { FormButton, FormLink } from "@/features/forms/FormShell";
 import { recordNoteForVisit } from "@/features/health/actions";
 import { EntryRow } from "@/features/health/EntryRow";
 import { HealthForm } from "@/features/health/HealthForm";
-import { kindIcons } from "@/features/health/kind-icons";
 import { useVetWindow } from "@/features/vets/useVetWindow";
 import { vetAction, VetCalls } from "@/features/vets/VetCalls";
 import { vetIcon, type VetPet } from "@/features/vets/vet-view";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { Appointment } from "@/server/appointments";
 import type { Veterinarian } from "@/server/veterinarians";
@@ -168,9 +167,9 @@ export function VisitNotes({ visit, petName, today, notes }: { visit: Appointmen
         <Icon name="plus" />
         {notes.length > 0 ? t.notes.more : t.notes.add}
       </button>
-      <Sheet open={writing} wide kicker={getMessages().health.titles.note} title={petName} icon={kindIcons.note} onClose={() => setWriting(false)}>
-        <HealthForm key={known} kind="note" action={recordNoteForVisit.bind(null, visit.animalId, visit.id)} today={today} cancel={() => setWriting(false)} />
-      </Sheet>
+      <PetSheet open={writing} wide petId={visit.animalId} art="diary" title={getMessages().health.windowTitles.note(petName)} onClose={() => setWriting(false)}>
+        <HealthForm key={known} kind="note" action={recordNoteForVisit.bind(null, visit.animalId, visit.id)} today={today} />
+      </PetSheet>
       <ToastArea toast={toast} />
     </Block>
   );

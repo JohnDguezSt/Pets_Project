@@ -167,9 +167,10 @@
     block-size: 7.375rem;
     padding: var(--space-1);
     overflow: hidden;
-    border: var(--border-width-thick) solid var(--color-tint-strong);
-    border-radius: 1.75rem;
+    border: 0;
+    border-radius: 1.5rem;
     background-color: var(--color-surface-card);
+    box-shadow: var(--shadow-card);
     color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--font-size-15);
@@ -185,9 +186,8 @@
   }
 
   .sheet[data-add] {
-    border-color: var(--color-action-primary-bg);
-    border-style: dashed;
-    background: none;
+    background-color: var(--color-surface-sunken);
+    box-shadow: none;
   }
 
   .hint {
@@ -197,43 +197,11 @@
     font-weight: var(--font-weight-semibold);
   }
 
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.625rem), 1fr));
-    gap: 1.125rem var(--space-5);
-    align-items: start;
-    animation: var(--animation-fade-in) var(--motion-tab-in) var(--easing-standard) backwards;
-  }
-
-  .fields[hidden] {
-    display: none;
-  }
-
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-2);
-  }
-
-  .tileButton {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    align-items: center;
-    justify-content: center;
-    inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 6.625rem;
-    padding: var(--space-3) var(--space-1);
+  .words {
+    min-inline-size: 0;
+    padding: 0;
     border: 0;
-    border-radius: 2.75rem 2.75rem 1.875rem 1.875rem;
-    background-color: var(--color-surface-card);
-    color: var(--color-text-primary);
-    font: inherit;
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-    cursor: pointer;
+    margin: 0;
   }
 
   .dashed {
@@ -252,8 +220,8 @@
     justify-items: center;
     inline-size: 100%;
     padding: var(--space-5);
-    border: var(--border-width-thick) dashed var(--color-action-primary-bg);
-    border-radius: 3.75rem 3.75rem 2.5rem 2.5rem;
+    border: var(--border-width-thick) dashed var(--color-tint-strong);
+    border-radius: 1.875rem;
     background: none;
     color: var(--color-text-secondary);
     font: inherit;
@@ -285,10 +253,6 @@
   }
 
   @media (width >= 43.75rem) {
-    .tiles {
-      display: none;
-    }
-
     .drop {
       display: grid;
     }
