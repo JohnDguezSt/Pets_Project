@@ -8,7 +8,7 @@ import { findVaccineRule } from "@/domain/vaccines/suggest";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { SheetFoot } from "@/features/documents/Sheet";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { Extras, Phrase, type PhrasePart } from "@/features/forms/Phrase";
+import { type Extra, Extras, Phrase, type PhrasePart } from "@/features/forms/Phrase";
 import phrase from "@/features/forms/Phrase.module.css";
 import { DayPanel, dayWords, VetPanel } from "@/features/forms/PhrasePanels";
 import { SubmitButton } from "@/features/forms/SubmitButton";
@@ -18,6 +18,7 @@ import type { HealthField, HealthFormState, HealthFormValues, HealthKind } from 
 import { formatRecordDate } from "./format";
 import styles from "./HealthForm.module.css";
 import { NextDue } from "./NextDue";
+import { ParasiteFields } from "./ParasiteFields";
 import type { VaccineAid } from "./vaccine-aid";
 import { type PastWeight, WeightDial, type WeightUnit } from "./WeightDial";
 
@@ -73,7 +74,7 @@ export function HealthForm({
     <form ref={formRef} id={id} action={action} noValidate className={phrase.form}>
       <FormMessage state={state} />
       <Fragment key={state.attempt}>
-        {kind === "vaccine" ? <VaccineFields {...props} aid={aid} recordId={recordId} /> : kind === "weight" ? <WeightFields {...props} past={pastWeights} /> : <NoteFields {...props} />}
+        {kind === "vaccine" ? <VaccineFields {...props} aid={aid} recordId={recordId} /> : kind === "parasite" ? <ParasiteFields {...props} aid={aid} recordId={recordId} /> : kind === "weight" ? <WeightFields {...props} past={pastWeights} /> : <NoteFields {...props} />}
       </Fragment>
       {children}
       {look === "inline" ? save : <SheetFoot hidden={hidden}>{save}</SheetFoot>}
@@ -81,7 +82,7 @@ export function HealthForm({
   );
 }
 
-type FieldsProps = {
+export type FieldsProps = {
   today: string;
   values: HealthFormValues;
   errors: Partial<Record<HealthField, string>>;
@@ -297,24 +298,23 @@ function NoteFields({ today, values, errors }: FieldsProps) {
   );
 }
 
-function Note({ kind, id, value, error }: { kind: HealthKind; id: string; value?: string; error?: string }) {
+type NoteProps = { kind: HealthKind; id: string; value?: string; error?: string };
+
+const Note = (props: NoteProps) => <Extras items={[noteExtra(props)]} />;
+
+/** La nota opcional, para ponerla junto a otras cosas que se agregan con «+». */
+export function noteExtra({ kind, id, value, error }: NoteProps): Extra {
   const t = getMessages().health;
-  return (
-    <Extras
-      items={[
-        {
-          key: "note",
-          label: t.phrase.addNote,
-          shown: Boolean(value) || error !== undefined,
-          content: (
-            <FormField id={id} label={<OptionalLabel>{t.note}</OptionalLabel>} error={error}>
-              {(control) => <Textarea {...control} name="note" maxLength={2000} rows={2} placeholder={t.notePlaceholders[kind]} defaultValue={value} />}
-            </FormField>
-          ),
-        },
-      ]}
-    />
-  );
+  return {
+    key: "note",
+    label: t.phrase.addNote,
+    shown: Boolean(value) || error !== undefined,
+    content: (
+      <FormField id={id} label={<OptionalLabel>{t.note}</OptionalLabel>} error={error}>
+        {(control) => <Textarea {...control} name="note" maxLength={2000} rows={2} placeholder={t.notePlaceholders[kind]} defaultValue={value} />}
+      </FormField>
+    ),
+  };
 }
 
 /** Cuánto pesó, con la unidad al lado. */

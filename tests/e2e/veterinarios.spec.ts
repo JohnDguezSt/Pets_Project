@@ -130,6 +130,8 @@ test("lo escrito en una vacuna se recuerda y se sugiere en un documento", async 
   await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}(\\?|$)`));
 
   await page.goto(`/mis-mascotas/${id}/documentos/nuevo`);
+  // Los archivos se eligen cuando la página ya responde.
+  await page.waitForLoadState("networkidle");
   const hoja = await sharp({ create: { width: 600, height: 800, channels: 3, background: "#5b3fc4" } }).jpeg().toBuffer();
   await page.getByTestId("document-files").first().setInputFiles({ name: "receta.jpg", mimeType: "image/jpeg", buffer: hoja });
   await parte(page, "Veterinario o clínica");

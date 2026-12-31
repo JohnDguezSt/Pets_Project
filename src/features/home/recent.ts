@@ -70,9 +70,9 @@ export async function loadRecentCare(input: {
         key: record.id,
         icon: kindIcons[record.kind],
         href: `/mis-mascotas/${record.animalId}/${record.kind === "visit" ? "consultas" : "registros"}/${record.id}` as const,
-        kind: record.kind === "vaccine" ? kinds.vaccine : null,
+        kind: record.kind === "vaccine" || record.kind === "parasite" ? kinds[record.kind] : null,
         title: weight ? getMessages().health.detail.kinds.weight : recordTitle(record),
-        detail: weight ? `${petName(record.animalId)} · ${recordTitle(record)}` : record.kind === "vaccine" ? `${kinds.vaccine} · ${petName(record.animalId)}` : petName(record.animalId),
+        detail: weight ? `${petName(record.animalId)} · ${recordTitle(record)}` : record.kind === "vaccine" || record.kind === "parasite" ? `${kinds[record.kind]} · ${petName(record.animalId)}` : petName(record.animalId),
         when,
         sentence: t.next.lastAt(when.toLocaleLowerCase("es-MX"), null),
       };

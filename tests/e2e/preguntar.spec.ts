@@ -112,7 +112,7 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   await ventana.getByLabel(/^Nota/).fill("Se le hinchó la cara");
   await guardar();
   await expect(page.getByText("Guardado: ajustamos sus revisiones")).toBeVisible();
-  await page.getByRole("link", { name: "Ver 4 para preguntar" }).click();
+  await page.getByRole("link", { name: "Ver 5 para preguntar" }).click();
   await expect(tarjeta(page, "Confirmar: diabetes").getByText("Por tu sospecha")).toBeVisible();
   await expect(tarjeta(page, "Cómo ponerle las próximas vacunas")).toBeVisible();
   await expect(page.getByText("Ya tuvo una reacción a una vacuna. Se le hinchó la cara.")).toBeVisible();
@@ -129,7 +129,7 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   await expect(page.getByText("Guardado: ajustamos sus revisiones").filter({ visible: true })).toHaveCount(0, { timeout: 10_000 });
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("antecedentes.png"), fullPage: true });
-  await page.getByRole("link", { name: "Ver 4 para preguntar" }).click();
+  await page.getByRole("link", { name: "Ver 5 para preguntar" }).click();
   await expect(tarjeta(page, "Confirmar: diabetes")).toHaveCount(0);
   await expect(page.getByText("Tiene diabetes.")).toBeVisible();
   await sinViolaciones(page);
@@ -174,8 +174,9 @@ test("lo marcado va a la cita: al agendar y a una que ya existe", async ({ page 
   await page.goto(`/mis-mascotas/${id}/preguntar`);
   await expect(page.getByText("Si no marcas ninguna, la cita las lleva todas.")).toBeVisible();
   await page.getByRole("link", { name: "Agendar cita" }).click();
-  await expect(page.getByRole("button", { name: "¿A qué va?: vacunas" })).toBeVisible();
-  for (const question of [rabia, multiple, lepto]) await expect(quitar(question)).toBeVisible();
+  // Lleva vacunas y también lo del gusano del corazón: no va solo a vacunarse.
+  await expect(page.getByRole("button", { name: /^¿A qué va\?: revisión/ })).toBeVisible();
+  for (const question of [rabia, multiple, lepto, "¿Necesita un preventivo de gusano del corazón?"]) await expect(quitar(question)).toBeVisible();
 
   // Al volver y marcar dos, y tocar el botón enseguida, llegan solo esas.
   await page.goBack();

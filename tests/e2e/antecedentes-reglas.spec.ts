@@ -25,6 +25,7 @@ const perro: CarePet = {
   birthDate: "2017-05-14",
   birthPrecision: "day",
   applied: [],
+  heartwormGiven: true,
   conditions: [],
 };
 const suma = (name: string, extra?: Partial<CareCondition>, species = "perro") => conditionCare(species, tiene(name, extra))?.name ?? null;

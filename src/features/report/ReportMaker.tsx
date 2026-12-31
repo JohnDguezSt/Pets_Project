@@ -35,7 +35,7 @@ export function ReportMaker({
   pet: { id: string; name: string; photoUrl: string | null };
 }) {
   const t = getMessages().report;
-  const [included, setIncluded] = useState({ vaccines: true, treatments: true, weight: true, notes: data.notesChosen, diary: false, visit: true, vet: true, owner: myName !== null });
+  const [included, setIncluded] = useState({ vaccines: true, parasites: data.parasites.length > 0, treatments: true, weight: true, notes: data.notesChosen, diary: false, visit: true, vet: true, owner: myName !== null });
   const [period, setPeriod] = useState<DiaryPeriod>(7);
   /** Aparte del interruptor, para animarlo. */
   const [asksPeriod, setAsksPeriod] = useState(false);
@@ -118,6 +118,7 @@ export function ReportMaker({
             </p>
             <div className={styles.toggles}>
               <Switch {...toggle("vaccines")} />
+              {data.parasites.length > 0 ? <Switch {...toggle("parasites")} /> : null}
               <Switch {...toggle("treatments")} />
               <Switch {...toggle("weight")} />
               {data.diary.length > 0 ? <Switch {...toggle("diary")} hint={t.options.notesHint} /> : null}

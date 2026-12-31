@@ -13,8 +13,11 @@ import {
   formatDayInMonth,
   formatRecordDate,
   formatWeight,
+  givenText,
   historyGroup,
+  nextDueOf,
   nextDueText,
+  targetsText,
 } from "./format";
 import { consultHref, reasonText } from "@/features/consults/consult-view";
 import styles from "./Health.module.css";
@@ -175,6 +178,12 @@ export function describe(record: HealthRecord): {
           .join(" · "),
         text: false,
       };
+    case "parasite":
+      return {
+        title: record.parasite ? targetsText(record.parasite.targets) : t.detail.kinds.parasite,
+        meta: [when, voided ?? (record.parasite && givenText(record.parasite))].filter(Boolean).join(" · "),
+        text: false,
+      };
     case "weight":
       return {
         title: record.weight
@@ -245,7 +254,8 @@ export function HistoryList({
   const row = (record: HealthRecord) => {
     const voided = record.status === "voided";
     const { title, meta, text } = describe(record);
-    const next = record.vaccine ? nextDueText(record.vaccine) : null;
+    const due = nextDueOf(record);
+    const next = due && nextDueText(due);
     const tags = [
       voided ? t.history.voided : record.version > 1 ? t.history.corrected : null,
       next && !voided ? t.history.next(next) : null,

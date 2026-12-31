@@ -5,7 +5,7 @@ import { formatAge } from "@/features/animals/format-age";
 import { initialOf } from "@/features/animals/species-icon";
 import { type ConditionGroup, conditionGroups } from "@/features/conditions/format";
 import { moodLabel } from "@/features/diary/mood";
-import { formatRecordDate, formatWeight, nextDueText } from "@/features/health/format";
+import { formatRecordDate, formatWeight, givenText, nextDueText, targetsText } from "@/features/health/format";
 import { reasonText } from "@/features/consults/consult-view";
 import { formatDayMonthShort, formatRange, formatSchedule, formatTime, joinList, lastCivilDay, localParts } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
@@ -43,6 +43,8 @@ export type ReportData = {
   /** Filas de cada tabla, en el orden de sus columnas. */
   treatments: string[][];
   vaccines: string[][];
+  /** Contra qué, qué se le dio, cuándo y la próxima fecha. */
+  parasites: string[][];
   notes: string[][];
   /** Las notas son las que eligió en la cita, no las más recientes. */
   notesChosen: boolean;
@@ -139,6 +141,9 @@ export function reportData({
             ],
           ]
         : [],
+    ),
+    parasites: valid.flatMap((record) =>
+      (record.parasite?.targets ?? []).map((item) => [targetsText([item]), givenText(record.parasite!), date(record), nextDueText(item) ?? missing]),
     ),
     notes: (chosen.length > 0 ? chosen : notes.slice(0, NOTES)).map((record) => [date(record), oneLine(record.note ?? "")]),
     notesChosen: chosen.length > 0,

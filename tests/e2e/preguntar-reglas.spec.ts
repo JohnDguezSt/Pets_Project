@@ -18,6 +18,7 @@ const thor: CarePet = {
     { id: "m", name: "Refuerzo múltiple", on: "2026-06-06", precision: "day" },
     { id: "r", name: "Antirrábica", on: "2026-01-10", precision: "day" },
   ],
+  heartwormGiven: true,
   conditions: [],
 };
 const gata: CarePet = { ...thor, species: "gato", breed: "Mestizo", female: true, birthDate: "2024-10-03", applied: [] };

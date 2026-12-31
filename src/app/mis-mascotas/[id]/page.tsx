@@ -39,6 +39,7 @@ import { gallerySections, photoViews } from "@/features/gallery/views";
 import { CareSpot } from "@/features/health/CareArt";
 import { HealthSummaryCards, HistoryList, SectionTitle } from "@/features/health/HealthParts";
 import { recordViews } from "@/features/health/record-view";
+import { Protection } from "@/features/health/Protection";
 import { RecordWindow } from "@/features/health/RecordWindow";
 import { HealthTabs, type View } from "@/features/health/HealthTabs";
 import { ActiveCare, AddCare } from "@/features/treatments/CareList";
@@ -228,6 +229,7 @@ async function Profile({
     fotos: t.photosSaved,
     "sin-foto": t.photoRemoved,
     vacuna: saved.vaccine,
+    desparasitar: saved.parasite,
     peso: saved.weight,
     nota: saved.note,
     documento: documentTexts.saved,
@@ -281,6 +283,9 @@ async function Profile({
   const careRow = (always?: boolean) =>
     animal.canEdit && care ? <CareRow animalId={animal.id} name={animal.name} pet={carePet(animal, records, conditions)} state={care} today={todayIso} always={always} /> : null;
 
+  /** De qué está protegida contra parásitos. */
+  const protection = <Protection animalId={animal.id} species={animal.speciesSlug} records={records} care={care} canEdit={animal.canEdit} today={todayIso} />;
+
   /** El Historial de un tipo, o un aviso si no hay nada. */
   const history = (kind?: HealthRecord["kind"]) => {
     const list = kind ? records.filter((record) => record.kind === kind) : records;
@@ -303,12 +308,14 @@ async function Profile({
             {animal.canEdit ? conditionsRow : null}
             <SectionTitle>{health.activeTitle(active)}</SectionTitle>
             <ActiveCare treatments={treatments} today={todayIso} />
+            {protection}
             {careRow(true)}
           </>
         ) : animal.canEdit ? (
           <>
             {conditionsRow}
             <AddCare animalId={animal.id} />
+            {protection}
             {careRow(true)}
           </>
         ) : null
@@ -349,6 +356,7 @@ async function Profile({
         todo: history(),
         ...(records.some((record) => record.kind === "visit") ? { consultas: history("visit") } : {}),
         vacunas: history("vaccine"),
+        ...(records.some((record) => record.kind === "parasite") ? { parasitos: history("parasite") } : {}),
         peso: history("weight"),
         ...(pastFoods.length > 0
           ? { comida: <HistoryList animalId={animal.id} records={[]} treatments={[]} foods={pastFoods} canEdit={animal.canEdit} documented={documented} today={todayIso} /> }
@@ -476,7 +484,7 @@ async function Profile({
   );
 
   const questions = animal.canEdit ? (await visitQuestions(animal, timeZone)).questions : [];
-  const aid = vaccineAid(animal, records);
+  const aid = vaccineAid(animal, records, care);
   const placeholders = placeholderTitles(todayIso);
 
   return (

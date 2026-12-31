@@ -98,7 +98,7 @@ function withParts(rule: VaccineRule, parts: readonly VaccinePart[] = []): Vacci
 }
 
 /** Edad en días al aplicarla; null si no se sabe lo bastante. Con solo el año, basta para saber que ya no es una cría. */
-function ageInDays({ birthDate, birthPrecision }: VaccinePet, on: string): number | null {
+export function ageInDays({ birthDate, birthPrecision }: Pick<VaccinePet, "birthDate" | "birthPrecision">, on: string): number | null {
   if (!birthDate || !birthPrecision) return null;
   if (birthPrecision !== "year") return daysBetween(birthDate, on);
   const age = daysBetween(`${birthDate.slice(0, 4)}-12-31`, on);

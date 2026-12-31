@@ -1,7 +1,8 @@
+import type { ParasiteForm, ParasiteLasts, ParasiteTarget } from "@/domain/parasites/parasites";
 import type { VaccinePart } from "@/domain/vaccines/schedule";
 
 /** Tipos de registro de salud que se capturan en este hito. */
-export type HealthKind = "vaccine" | "weight" | "note";
+export type HealthKind = "vaccine" | "parasite" | "weight" | "note";
 
 /** Una consulta tiene su propia página y su propio formulario (features/consults). */
 export const isHealthKind = (kind: string): kind is HealthKind => kind in slugByKind;
@@ -12,6 +13,8 @@ export type HealthField =
   | "date"
   | "nextDue"
   | "administeredBy"
+  | "product"
+  | "targets"
   | "note"
   | "value";
 
@@ -29,6 +32,13 @@ export type HealthFormValues = {
   administeredBy?: string;
   /** Qué incluye una vacuna combinada; vacío, no se sabe. */
   parts?: readonly VaccinePart[];
+  /** Lo que se le dio contra parásitos. */
+  form?: ParasiteForm;
+  product?: string;
+  targets?: readonly ParasiteTarget[];
+  lasts?: ParasiteLasts;
+  /** La próxima fecha de cada cosa; vacía, sin fecha. */
+  due?: Partial<Record<ParasiteTarget, { date: string; suggested: boolean }>>;
   note?: string;
   value?: string;
   unit?: string;
@@ -47,12 +57,14 @@ export type HealthFormState = {
 /** Segmento de la URL de cada tipo. */
 export const kindBySlug = {
   vacuna: "vaccine",
+  desparasitar: "parasite",
   peso: "weight",
   nota: "note",
 } as const satisfies Record<string, HealthKind>;
 export type HealthSlug = keyof typeof kindBySlug;
 export const slugByKind = {
   vaccine: "vacuna",
+  parasite: "desparasitar",
   weight: "peso",
   note: "nota",
 } as const satisfies Record<HealthKind, HealthSlug>;
@@ -69,6 +81,12 @@ type RecordLike = {
     parts: readonly VaccinePart[] | null;
   } | null;
   weight: { value: number; unit: string; method: string } | null;
+  parasite: {
+    form: ParasiteForm;
+    product: string | null;
+    lasts: ParasiteLasts | null;
+    targets: readonly { target: ParasiteTarget; nextDueOn: string | null; nextDueSuggested: boolean }[];
+  } | null;
 };
 
 /** Valores del formulario a partir de un registro guardado (para corregirlo). */
@@ -86,6 +104,12 @@ export function valuesFromRecord(record: RecordLike): HealthFormValues {
     nextSuggested: record.vaccine?.nextDueSuggested,
     administeredBy: record.vaccine?.administeredBy ?? undefined,
     parts: record.vaccine?.parts ?? undefined,
+    form: record.parasite?.form,
+    product: record.parasite?.product ?? undefined,
+    lasts: record.parasite?.lasts ?? undefined,
+    targets: record.parasite?.targets.map(({ target }) => target),
+    due: record.parasite?.targets &&
+      Object.fromEntries(record.parasite.targets.map(({ target, nextDueOn, nextDueSuggested }) => [target, { date: nextDueOn ?? "", suggested: nextDueSuggested }])),
     value: record.weight ? String(record.weight.value) : undefined,
     unit: record.weight?.unit,
     method: record.weight?.method,

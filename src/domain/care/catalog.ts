@@ -38,6 +38,8 @@ export type CareFacts = {
   /** Solo si se sabe que no. */
   notSterilized: boolean;
   has: (trait: Trait) => boolean;
+  /** Ya tiene anotado un preventivo de gusano del corazón. */
+  heartwormGiven: boolean;
   /** Qué trae su última combinada: null si no tiene una. */
   combined: "known" | "unknown" | null;
 };
@@ -112,6 +114,8 @@ const AAHA_SENIOR_EXAM = {
 };
 const AAHA_SENIOR = { name: "AAHA 2023", url: "https://www.aaha.org/resources/2023-aaha-senior-care-guidelines-for-dogs-and-cats/" };
 const CATS_BY_AGE = { name: "AAHA y AAFP 2021", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10812130/" };
+const CAPC = { name: "CAPC", url: "https://capcvet.org/guidelines/general-guidelines/" };
+const FERRET_CARE = { name: "Universidad de Illinois", url: "https://vetmed.illinois.edu/2020/06/09/preventive-health-care-in-the-stinky-weasel/" };
 const RABBITS = { name: "House Rabbit Society", url: "https://rabbit.org/health/why-regular-veterinary-visits-are-essential-for-rabbit-health/" };
 const MSD_RABBITS = { name: "Manual Veterinario MSD", url: "https://www.msdvetmanual.com/all-other-pets/rabbits/routine-health-care-of-rabbits" };
 
@@ -139,6 +143,18 @@ const seniorDog = ({ years, size }: CareFacts) => years !== null && years >= SEN
 const between = (years: number | null, from: number, to = Infinity) => years !== null && years >= from && years < to;
 
 const DEEP_CHEST = /gran danes|san bernardo|weimaraner|setter irlandes|basset hound|doberman|poodle estandar/;
+
+/** Preventivo, no la prueba: se sugiere solo como pregunta (guías consultadas el 31 dic 2026). */
+const heartwormPrevention = (source: CareSource): CheckItem => ({
+  kind: "check",
+  key: "heartworm_prevention",
+  name: "Preventivo de gusano del corazón",
+  question: "¿Necesita un preventivo de gusano del corazón?",
+  icon: "heart",
+  when: ({ heartwormGiven, days }) => !heartwormGiven && (days === null || days >= 56),
+  why: () => "Lo contagian los mosquitos y depende de la zona. Suele darse cada mes, y antes de empezar puede necesitar una prueba.",
+  source,
+});
 
 /** Por especie (`taxa.slug`), en el orden en que se muestran. */
 export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
@@ -290,6 +306,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
         url: "https://www.vet.cornell.edu/departments-centers-and-institutes/riney-canine-health-center/canine-health-topics/gastric-dilatation-volvulus-gdv-or-bloat",
       },
     },
+    heartwormPrevention(CAPC),
   ],
   gato: [
     {
@@ -368,6 +385,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       why: () => "En persas y sus cruzas hay una prueba para la enfermedad de riñones con quistes.",
       source: { name: "Universidad de California en Davis", url: "https://vgl.ucdavis.edu/test/pkd1-cat" },
     },
+    heartwormPrevention(CAPC),
   ],
   huron: [
     {
@@ -390,6 +408,7 @@ export const careCatalog: Readonly<Record<string, readonly CatalogItem[]>> = {
       why: () => "Para todos los hurones, cada año.",
       source: FERRETS,
     },
+    heartwormPrevention(FERRET_CARE),
   ],
   // En potros depende de las vacunas de la madre: su veterinario define cuándo empezar.
   caballo: [
