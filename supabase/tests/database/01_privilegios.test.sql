@@ -32,7 +32,7 @@ select bag_eq(
   $$ values
        ('parties', 'display_name'), ('parties', 'time_zone'), ('parties', 'locale'),
        ('parties', 'photo_path'), ('parties', 'show_celebrations'), ('parties', 'show_remembrances'),
-       ('parties', 'color_theme'),
+       ('parties', 'color_theme'), ('parties', 'show_animations'),
        ('animals', 'name'), ('animals', 'taxon_id'), ('animals', 'taxon_certainty'),
        ('animals', 'sex'), ('animals', 'birth_date'), ('animals', 'birth_date_precision'),
        ('animals', 'sterilized'), ('animals', 'photo_path'),

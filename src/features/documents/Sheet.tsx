@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, type ReactNode, use, useEffect, useId, useRef, useState } from "react";
+import { createContext, Fragment, type ReactNode, use, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
+import { hasUnsaved, leaveSafely, settle, wasDropped } from "@/features/forms/unsaved";
 import styles from "./Sheet.module.css";
 
 type Heading = {
@@ -78,6 +79,15 @@ function Frame({
 export function Sheet({ open, onClose, locked = false, wide = false, scene, sceneSmall = false, children, ...heading }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  /** Ya dijo que sale sin guardar, o no había nada que perder. */
+  const sure = useRef(false);
+  /** Se salió sin guardar: al volver a abrirla, su contenido empieza de cero. */
+  const [stale, setStale] = useState(false);
+  const [round, setRound] = useState(0);
+  if (open && stale) {
+    setStale(false);
+    setRound(round + 1);
+  }
   const [foot, setFoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -85,7 +95,18 @@ export function Sheet({ open, onClose, locked = false, wide = false, scene, scen
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    sure.current = false;
   }, [open]);
+
+  /** Cerrar por un toque o una tecla: si hay algo sin guardar, pregunta antes. */
+  const dismiss = () => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    leaveSafely(dialog, () => {
+      sure.current = true;
+      dialog.close();
+    });
+  };
 
   // Next conserva las pantallas que se ocultan: no debe quedar abierta en una de ellas.
   useEffect(() => {
@@ -100,18 +121,30 @@ export function Sheet({ open, onClose, locked = false, wide = false, scene, scen
       data-wide={wide || undefined}
       aria-labelledby={titleId}
       onCancel={(event) => {
-        if (locked && event.target === event.currentTarget) event.preventDefault();
+        if (event.target !== event.currentTarget) return;
+        if (!locked && !hasUnsaved(event.currentTarget)) return;
+        event.preventDefault();
+        if (!locked && event.cancelable) dismiss();
       }}
       // React también avisa aquí cuando se cierra una ventana abierta desde esta.
       onClose={(event) => {
+        const dialog = event.currentTarget;
         // Si ya se volvió a abrir, este aviso llegó tarde.
-        if (event.target === event.currentTarget && !event.currentTarget.open) onClose();
+        if (event.target !== dialog || dialog.open) return;
+        // Al segundo «atrás» seguido, el navegador la cierra sin avisar: se abre de nuevo para preguntar.
+        if (open && !sure.current && hasUnsaved(dialog)) {
+          dialog.showModal();
+          return dismiss();
+        }
+        settle(dialog);
+        if (wasDropped(dialog)) setStale(true);
+        onClose();
       }}
       // Tocar fuera de la hoja (el fondo) la cierra. Un enlace también, antes de salir: si no,
       // al volver a esta pantalla (que Next conserva) podría reabrirse.
       onClick={(event) => {
         if (event.target instanceof Element && event.target.closest("a")) onClose();
-        if (event.target === event.currentTarget && !locked) ref.current?.close();
+        if (event.target === event.currentTarget && !locked) dismiss();
       }}
     >
       <div className={styles.content} data-scene={scene ? (sceneSmall ? "small" : "full") : undefined}>
@@ -125,14 +158,16 @@ export function Sheet({ open, onClose, locked = false, wide = false, scene, scen
               className={styles.close}
               aria-label={getMessages().health.close}
               disabled={locked}
-              onClick={() => ref.current?.close()}
+              onClick={dismiss}
             >
               <Icon name="x" />
             </button>
           }
         >
           <div className={styles.body}>
-            <FootContext value={foot}>{children}</FootContext>
+            <FootContext value={foot}>
+              <Fragment key={round}>{children}</Fragment>
+            </FootContext>
           </div>
           <div ref={setFoot} className={styles.footPlace} />
         </Frame>

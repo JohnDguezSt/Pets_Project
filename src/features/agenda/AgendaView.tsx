@@ -8,6 +8,8 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { castOf } from "@/features/characters/cast";
 import { NextCard } from "@/features/home/NextUp";
 import { RegisterButton } from "@/features/register/RegisterActions";
+import type { Chore } from "@/features/routines/chores";
+import { TodayChores } from "@/features/routines/TodayChores";
 import { formatDayLong, formatDayMonth, formatDayMonthShort, formatDayShort, formatTime } from "@/features/treatments/format";
 import { addDays } from "@/features/treatments/schemas";
 import { CareSpot } from "@/features/health/CareArt";
@@ -19,12 +21,12 @@ import { markableFrom, reminderIcons, useReminderMenu, vaccineHref } from "./use
 import styles from "./AgendaView.module.css";
 
 type State = Reminder["state"];
-type Kind = "all" | Reminder["kind"];
-type Group = { key: string; title: string; items: Reminder[] };
+type Kind = "all" | Reminder["kind"] | "routine";
+type Group = { key: string; title: string; items: Reminder[]; chores?: Chore[] };
 type Menu = ReturnType<typeof useReminderMenu>;
 
 const STATES: readonly State[] = ["pending", "done", "archived"];
-const KINDS: readonly Kind[] = ["all", "dose", "vaccine", "visit"];
+const KINDS: readonly Kind[] = ["all", "dose", "vaccine", "visit", "routine"];
 
 const capital = (text: string) => text.charAt(0).toLocaleUpperCase("es-MX") + text.slice(1);
 const plain = (text: string) =>
@@ -56,10 +58,10 @@ function timeOf(item: Reminder): string | null {
 /**
  * Agenda (maqueta aprobada el 28 dic 2026): el arco del día y «lo que sigue»;
  * los días, con lo que toca en cada uno; buscar y filtrar; y cada cuidado en su
- * contenedor, por grupos. La mascota elegida queda en la dirección
+ * contenedor, por grupos; las rutinas de hoy, en su fila de dibujos. La mascota elegida queda en la dirección
  * (`?mascota=`). `rest` va en lugar de «lo que sigue» cuando ya no hay nada hoy.
  */
-export function AgendaView({ data, initialPet, rest }: { data: RemindersData; initialPet: string; rest: ReactNode }) {
+export function AgendaView({ data, chores, initialPet, rest }: { data: RemindersData; chores: readonly Chore[]; initialPet: string; rest: ReactNode }) {
   const t = getMessages().agenda;
   const menu = useReminderMenu(data);
   const [state, setState] = useState<State>("pending");
@@ -110,6 +112,11 @@ export function AgendaView({ data, initialPet, rest }: { data: RemindersData; in
   const filtered = source.filter((item) => (pet === "all" || item.animalId === pet) && (kind === "all" || item.kind === kind));
   const found = words ? filtered.filter((item) => plain(`${item.title} ${menu.petName(item.animalId)}`).includes(words)) : filtered;
   const group = (key: string, title: string, belongs: (item: Reminder) => boolean = () => true): Group => ({ key, title, items: found.filter(belongs) });
+  /** Las rutinas y comidas de hoy, aparte de lo médico. */
+  const routines: Group = {
+    ...group("routines", t.groups.routines, () => false),
+    chores: chores.filter((item) => (pet === "all" || item.animalIds.includes(pet)) && (kind === "all" || kind === "routine") && (!words || plain(`${item.title} ${item.pets}`).includes(words))),
+  };
   /** Dos columnas en pantallas anchas: lo de ahora y lo de después. */
   const stacks = (
     state === "archived"
@@ -120,17 +127,18 @@ export function AgendaView({ data, initialPet, rest }: { data: RemindersData; in
             [group("before", t.groups.before, (item) => item.days < -1)],
           ]
         : day
-          ? [[group("day", capital(formatDayLong(day)))]]
+          ? [[group("day", capital(formatDayLong(day))), ...(day === data.today ? [routines] : [])]]
           : [
               [
                 group("late", t.groups.late, isLate),
                 group("passed", t.groups.passed, isPassedVisit),
                 group("today", t.groups.today, (item) => item.days === 0),
+                routines,
               ],
               [group("week", t.groups.week, (item) => item.days > 0 && item.days <= 7), group("later", t.groups.later, (item) => item.days > 7)],
             ]
   )
-    .map((stack) => stack.filter((entry) => entry.items.length > 0))
+    .map((stack) => stack.filter((entry) => entry.items.length > 0 || entry.chores?.length))
     .filter((stack) => stack.length > 0);
 
   const today = data.reminders.filter((item) => item.days === 0 && !item.repeat);
@@ -180,20 +188,29 @@ export function AgendaView({ data, initialPet, rest }: { data: RemindersData; in
         {stacks.length > 0 ? (
           stacks.map((stack) => (
             <div key={stack[0]!.key} className={styles.stack}>
-              {stack.map(({ key, title, items }) => (
+              {stack.map(({ key, title, items, chores }) => (
                 <ViewTransition key={key} enter="rowIn" exit="rowOut" default="none">
                   <section className={styles.group} aria-label={title}>
-                    <h2 className={styles.groupTitle}>
-                      {title} <span className={styles.count}>{items.length}</span>
-                      <span className="visuallyHidden"> {t.records(items.length)}</span>
-                    </h2>
-                    <ul role="list" className={styles.rows}>
-                      {items.map((item) => (
-                        <ViewTransition key={item.key} enter="rowIn" exit="rowOut" default="none">
-                          <Row item={item} data={data} menu={menu} ofDay={day !== null} />
-                        </ViewTransition>
-                      ))}
-                    </ul>
+                    {chores ? (
+                      <>
+                        <h2 className={styles.groupTitle}>{title}</h2>
+                        <TodayChores chores={chores} />
+                      </>
+                    ) : (
+                      <>
+                        <h2 className={styles.groupTitle}>
+                          {title} <span className={styles.count}>{items.length}</span>
+                          <span className="visuallyHidden"> {t.records(items.length)}</span>
+                        </h2>
+                        <ul role="list" className={styles.rows}>
+                          {items.map((item) => (
+                            <ViewTransition key={item.key} enter="rowIn" exit="rowOut" default="none">
+                              <Row item={item} data={data} menu={menu} ofDay={day !== null} />
+                            </ViewTransition>
+                          ))}
+                        </ul>
+                      </>
+                    )}
                   </section>
                 </ViewTransition>
               ))}

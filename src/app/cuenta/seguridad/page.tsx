@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { AccountBlock, AccountScreen, SoonTag } from "@/features/account/AccountScreen";
+import { AccountCard, AccountScreen, InfoList } from "@/features/account/AccountScreen";
 import styles from "@/features/account/Account.module.css";
 import { OtherSessions } from "@/features/account/OtherSessions";
-import { PasswordForm } from "@/features/account/PasswordForm";
+import { PasswordCard } from "@/features/account/PasswordCard";
 import { getMessages } from "@/i18n";
 import { requireUser } from "@/server/auth";
 
@@ -22,20 +22,17 @@ async function Security() {
   const user = await requireUser("/cuenta/seguridad");
   return (
     <>
-      <AccountBlock tone="tint" icon="lock" title={t.security.passwordTitle}>
-        <PasswordForm email={user.email} />
-      </AccountBlock>
-      <div className={styles.pair}>
-        <AccountBlock tone="accent" icon="devices" title={t.security.sessionsTitle}>
+      <AccountCard icon="lock" title={t.security.passwordTitle} info={t.security.note}>
+        <PasswordCard email={user.email} />
+      </AccountCard>
+      <div className={styles.stack}>
+        <AccountCard icon="devices" title={t.security.sessionsTitle}>
           <p className={styles.muted}>{t.security.sessionsText}</p>
           <div className={styles.actions}>
             <OtherSessions />
           </div>
-        </AccountBlock>
-        <AccountBlock tone="white" icon="shieldCheck" title={t.security.twoStep}>
-          <p className={styles.muted}>{t.security.twoStepHint}</p>
-          <SoonTag />
-        </AccountBlock>
+        </AccountCard>
+        <InfoList rows={[{ icon: "shieldCheck", title: t.security.twoStep, hint: t.security.twoStepHint, soon: true }]} />
       </div>
     </>
   );

@@ -406,6 +406,30 @@
     }
   }
 
+  /* ---------- En Cuenta: a la derecha de quién eres, detrás de sus mascotas; las aves pasarían detrás del texto ---------- */
+  .sky[data-place="account"] {
+    --hello-end: 0.72;
+    --hello-bottom: 8.5rem;
+    --path-from: calc(0.6 * var(--sky-page));
+    --path-to: calc(0.95 * var(--sky-page));
+    --path-top: 5.5rem;
+  }
+
+  .sky[data-place="account"] .birds {
+    display: none;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="account"] {
+      --hello-end: 0.55;
+      --hello-top: 2rem;
+      --hello-bottom: 15rem;
+      --path-from: calc(0.62 * var(--sky-page));
+      --path-to: calc(0.96 * var(--sky-page));
+      --path-top: 5rem;
+    }
+  }
+
   /* ---------- En los formularios: suben y bajan junto al personaje, sin pasar detrás del título ---------- */
   .sky[data-place="form"] {
     --hello-end: 0.62;

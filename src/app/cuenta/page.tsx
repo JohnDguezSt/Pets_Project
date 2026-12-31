@@ -5,10 +5,10 @@ import { getMessages } from "@/i18n";
 
 export const metadata: Metadata = { title: getMessages().account.title, robots: { index: false } };
 
-/** Cuenta: en móvil, el menú; en escritorio, el menú y Perfil. */
+/** Cuenta: en celular, el menú; en lo demás, Perfil. */
 export default function AccountPage() {
   return (
-    <AccountScreen section="profile" menu>
+    <AccountScreen section="profile" hub>
       <ProfileSection returnTo="/cuenta" />
     </AccountScreen>
   );

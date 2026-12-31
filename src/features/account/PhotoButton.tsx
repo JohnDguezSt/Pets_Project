@@ -2,13 +2,13 @@
 
 import { Icon } from "@/design-system/icons";
 import { Alert, ToastArea, useToast } from "@/design-system/patterns";
-import { Button } from "@/design-system/primitives";
 import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { getMessages } from "@/i18n";
 import { uploadMyPhoto } from "./actions";
+import styles from "./PhotoButton.module.css";
 
-/** «Agregar / Cambiar foto»: se elige y encuadra en una ventana, y se guarda ahí mismo. */
-export function PhotoLink({ hasPhoto }: { hasPhoto: boolean }) {
+/** La cámara sobre su foto, «Agregar / Cambiar foto»: se elige y encuadra en una ventana, y se guarda ahí mismo. */
+export function PhotoButton({ hasPhoto }: { hasPhoto: boolean }) {
   const t = getMessages().account.profile;
   const { toast, notify } = useToast();
   const { choose, opening, failed, element } = useFormPhoto({
@@ -24,10 +24,17 @@ export function PhotoLink({ hasPhoto }: { hasPhoto: boolean }) {
   });
   return (
     <>
-      <Button variant="secondary" size="sm" aria-haspopup="dialog" aria-busy={opening || undefined} disabled={opening} onClick={choose}>
+      <button
+        type="button"
+        className={styles.camera}
+        aria-label={opening ? getMessages().animalPhoto.opening : hasPhoto ? t.photoChange : t.photoAdd}
+        aria-haspopup="dialog"
+        aria-busy={opening || undefined}
+        disabled={opening}
+        onClick={choose}
+      >
         <Icon name="camera" />
-        {opening ? getMessages().animalPhoto.opening : hasPhoto ? t.photoChange : t.photoAdd}
-      </Button>
+      </button>
       {element}
       <ToastArea toast={toast} />
       {failed && !opening ? <Alert tone="danger" announce="polite" title={getMessages().animalForm.page.photoUnreadable} /> : null}

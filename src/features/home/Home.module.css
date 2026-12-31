@@ -140,6 +140,11 @@
     display: contents;
   }
 
+  /* La rutina de hoy, antes de lo que viene. */
+  .chore {
+    order: 0;
+  }
+
   /* Celular: mascotas, lo de después, registro rápido y, al final, el anuncio. */
   .after {
     order: 1;
@@ -397,6 +402,18 @@
     .ad {
       margin-block-start: -0.75rem;
     }
+
+    /* El registro rápido a la izquierda; a su lado, la rutina de hoy y lo que viene. */
+    .quick {
+      grid-row: span 2;
+      grid-column: 1;
+      order: 0;
+    }
+
+    .chore,
+    .after {
+      grid-column: 2;
+    }
   }
 
   /* ---------- Computadora: dos columnas ---------- */
@@ -466,6 +483,15 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2-5);
+    }
+
+    .chore,
+    .after {
+      grid-column: auto;
+    }
+
+    .chore {
+      margin-block-end: var(--space-5);
     }
 
     .ad {

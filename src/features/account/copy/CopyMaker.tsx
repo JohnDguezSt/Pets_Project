@@ -59,7 +59,6 @@ export function CopyMaker({ photos, documents }: { photos: string | null; docume
 
   return (
     <>
-      <p className={styles.muted}>{photos || documents ? t.copyText : t.copyTextOnly}</p>
       {photos ? (
         <Switch label={t.photos} hint={photos} checked={wanted.photos} onCheckedChange={choose("photos")} disabled={working} />
       ) : null}

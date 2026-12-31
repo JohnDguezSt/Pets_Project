@@ -41,13 +41,13 @@ test("vacuna, peso y diario se registran sin salir del perfil", async ({ page })
   await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-03-12");
   await elegirFecha(page, /^Próxima fecha/, "2027-03-12");
 
-  // Cambiar de pestaña o cerrar sin querer no borra lo escrito.
+  // Cambiar de pestaña no borra lo escrito, y al cerrar sin querer se pregunta.
   await ventana(page).getByRole("button", { name: "Peso", exact: true }).click();
   await expect(ventana(page).getByRole("button", { name: "Guardar peso" })).toBeVisible();
   await sinViolaciones(page);
   await page.keyboard.press("Escape");
-  await expect(ventana(page)).toBeHidden();
-  await abrir(page);
+  await page.getByRole("dialog", { name: "¿Salir sin guardar?" }).getByRole("button", { name: "Seguir editando" }).click();
+  await ventana(page).getByRole("button", { name: "Vacuna", exact: true }).click();
   await expect(nombre).toHaveValue("Rabia");
   await ventana(page).getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(ventana(page)).toBeHidden();

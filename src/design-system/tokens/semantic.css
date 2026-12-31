@@ -406,7 +406,7 @@
 
     /*
      * Entrada y salida (regla de Johnatan, 2026-12-18; maqueta, sección 15):
-     * todo entra y sale con animación. Con «reducir movimiento» las
+     * todo entra y sale con animación. Sin animaciones las
      * distancias y escalas se anulan y solo quedan los fundidos.
      */
     --motion-screen-in: var(--duration-250);
@@ -655,26 +655,39 @@
     --space-section: var(--space-8);
   }
 
-  /* Movimiento reducido: las duraciones se acercan a cero */
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --duration-fast: var(--duration-0);
-      --duration-base: var(--duration-0);
-      --duration-slow: var(--duration-0);
-      --motion-indicator: var(--duration-0);
-      --motion-hill: var(--duration-0);
-      --motion-ambient: paused;
-      --motion-rise: 0;
-      --motion-drop: 0;
-      --motion-shift: 0;
-      --motion-sheet-from: 0;
-      --motion-scale-from: 1;
-      --motion-press-scale: 1;
-      --motion-press-drop: 0;
-      --motion-squash: 1;
-      --motion-squash-art: 1;
-      --motion-pop-from: 1;
-      --motion-party-leave: 1;
-    }
+  /*
+   * Sin animaciones: lo eligió la persona en Cuenta o lo pide su dispositivo
+   * (features/theme/motion.ts). Lo que entra y sale no dura nada y lo que se
+   * mueve sin parar se detiene donde está (sus duraciones largas se conservan).
+   */
+  :root[data-motion="off"] {
+    --duration-fast: var(--duration-0);
+    --duration-base: var(--duration-0);
+    --duration-slow: var(--duration-0);
+    --duration-40: var(--duration-0);
+    --duration-100: var(--duration-0);
+    --duration-120: var(--duration-0);
+    --duration-150: var(--duration-0);
+    --duration-160: var(--duration-0);
+    --duration-200: var(--duration-0);
+    --duration-220: var(--duration-0);
+    --duration-250: var(--duration-0);
+    --duration-300: var(--duration-0);
+    --duration-450: var(--duration-0);
+    --duration-600: var(--duration-0);
+    --duration-800: var(--duration-0);
+    --duration-1200: var(--duration-0);
+    --motion-ambient: paused;
+    --motion-rise: 0;
+    --motion-drop: 0;
+    --motion-shift: 0;
+    --motion-sheet-from: 0;
+    --motion-scale-from: 1;
+    --motion-press-scale: 1;
+    --motion-press-drop: 0;
+    --motion-squash: 1;
+    --motion-squash-art: 1;
+    --motion-pop-from: 1;
+    --motion-party-leave: 1;
   }
 }

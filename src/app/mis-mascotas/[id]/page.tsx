@@ -24,6 +24,9 @@ import { entryView } from "@/features/diary/entry-view";
 import { isFoodAllergy } from "@/domain/feeding/feeding";
 import { PlateDay } from "@/features/feeding/PlateDay";
 import { PlateWindow } from "@/features/feeding/PlateWindow";
+import { RoutinesDay } from "@/features/routines/RoutinesDay";
+import { RoutineWindow } from "@/features/routines/RoutineWindow";
+import { routineView } from "@/features/routines/routine-view";
 import { localParts } from "@/features/treatments/format";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { livedText } from "@/features/farewell/lived";
@@ -75,6 +78,8 @@ import { getDocumentUsage, listDocuments } from "@/server/documents";
 import { listMyAppointments } from "@/server/appointments";
 import { listPhotos } from "@/server/gallery";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
+import { listMyTutorAnimalIds } from "@/server/agenda";
+import { listRoutines } from "@/server/routines";
 import { listTreatments } from "@/server/treatments";
 import { listMyVeterinarians } from "@/server/veterinarians";
 import { CharacterGroup, type Stage } from "@/features/characters/CharacterGroup";
@@ -188,7 +193,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary, foods, marks] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary, foods, marks, allRoutines, tutorOf] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -208,6 +213,8 @@ async function Profile({
     listDiary(id, { limit: DIARY_DAYS }),
     listFeeding(id),
     getMyTimeZone(user.id).then((zone) => listMealMarks(id, toIsoDate(todayIn(zone)))),
+    getMyTimeZone(user.id).then(listRoutines),
+    listMyTutorAnimalIds(),
   ]);
   if (!animal) notFound();
   const pets = vetPets(animals);
@@ -259,6 +266,8 @@ async function Profile({
         now={localParts(new Date(), timeZone).time}
       />
     ) : null;
+  const routines = gone ? [] : allRoutines.filter((routine) => routine.animalIds.includes(animal.id)).map((routine) => routineView(routine, todayIso));
+  const routinePet = (item: Parameters<typeof diaryPet>[0] & { photoUrl: string | null }) => ({ ...diaryPet(item), photoUrl: item.photoUrl });
   const age = animal.birthDatePrecision
     ? formatAge(ageFrom(parseCivilDate(animal.birthDate), animal.birthDatePrecision, today), { short: true })
     : null;
@@ -321,8 +330,8 @@ async function Profile({
         )
       }
       daily={
-        plate || entries.length > 0 ? (
-          <DailyTab pet={diaryPet(animal)} entries={entries} today={todayIso} hasNotes={records.some((record) => record.kind === "note")} plate={plate} />
+        plate || routines.length > 0 || entries.length > 0 ? (
+          <DailyTab pet={diaryPet(animal)} entries={entries} today={todayIso} hasNotes={records.some((record) => record.kind === "note")} plate={plate} routines={gone ? null : <RoutinesDay careGroup={animal.careGroup} routines={routines} />} />
         ) : null
       }
       photos={
@@ -548,7 +557,14 @@ async function Profile({
                   today={todayIso}
                   arrival={query.plato === "1" ? new Date().toISOString() : null}
                 >
-                  {profile}
+                  <RoutineWindow
+                    pet={routinePet(animal)}
+                    pets={animals.filter((item) => tutorOf.has(item.id)).map(routinePet)}
+                    today={todayIso}
+                    arrival={query.rutina === "1" ? new Date().toISOString() : null}
+                  >
+                    {profile}
+                  </RoutineWindow>
                 </PlateWindow>
               </DiaryWindow>
             </RegisterWindow>

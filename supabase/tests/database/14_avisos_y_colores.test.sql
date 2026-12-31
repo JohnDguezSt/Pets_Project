@@ -1,7 +1,7 @@
 -- Avisos: cada persona solo ve y cambia los suyos, solo sobre animales con
 -- vínculo, y nada de lo que hace toca la vacuna, la toma ni el tratamiento.
 begin;
-select plan(24);
+select plan(27);
 
 insert into auth.users (id, email) values
   ('a0000000-0000-4000-8000-00000000000a', 'ana@example.test'),
@@ -66,8 +66,11 @@ select throws_ok($$ select public.set_reminder('archive', p_record_id => pg_temp
 -- Colores
 select lives_ok($$ update public.parties set color_theme = 'mar' $$, 'Elige su combinación');
 select throws_ok($$ update public.parties set color_theme = 'otro' $$, '23514', null, 'Solo combinaciones existentes');
+select is((select show_animations from public.parties), null, 'Sin elegir, manda el dispositivo');
+select lives_ok($$ update public.parties set show_animations = false $$, 'Quita las animaciones');
 select pg_temp.sesion('ana');
 select is((select color_theme from public.parties), 'laguna', 'La de Ana no cambió');
+select is((select show_animations from public.parties), null, 'Ni sus animaciones');
 
 set local role anon;
 select throws_ok($$ select * from public.reminder_states $$, '42501', null, 'Sin sesión no se lee');

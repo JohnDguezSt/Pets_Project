@@ -42,7 +42,7 @@ test("se agregan desde el perfil, se ven ahí con su llamada y se reutilizan en 
   await expect(page.getByRole("button", { name: "Agregar otro contacto" })).toHaveCount(0);
 
   await abrirTarjeta(page, "Qué saber");
-  await expect(page.getByRole("link", { name: /Afecciones y antecedentes/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Afecciones y antecedentes/ })).toBeVisible();
   await page.getByLabel(/Cómo hay que tratarle/).fill("Se asusta con los cohetes.");
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar cambios" }).filter({ visible: true }).click();

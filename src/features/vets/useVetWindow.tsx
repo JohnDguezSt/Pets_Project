@@ -203,7 +203,7 @@ function VetForm({
             {t.form.remove}
           </Button>
         ) : (
-          <Button variant="ghost" disabled={pending} onClick={onCancel}>
+          <Button variant="ghost" data-leaves="" disabled={pending} onClick={onCancel}>
             {getMessages().ui.cancel}
           </Button>
         )}

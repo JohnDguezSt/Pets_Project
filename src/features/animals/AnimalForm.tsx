@@ -9,12 +9,16 @@ import { ageFrom, type DatePrecision, parseCivilDate } from "@/domain/animals/ag
 import { isPetColor } from "@/domain/animals/color";
 import { formatMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { readyCharacter } from "@/features/characters/character";
+import { type ConditionsData, ConditionsWindow } from "@/features/conditions/ConditionsBoard";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { ActionBar, Extras, fieldNote, footLink, FormButton, FormGroup, FormLink, FormShell, fullField } from "@/features/forms/FormShell";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { ArtDot, EntryRow } from "@/features/health/EntryRow";
 import { formatRecordDate } from "@/features/health/format";
+import { VetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
+import type { Veterinarian } from "@/server/veterinarians";
 import { EmergencyFields, type ReusableContacts } from "./EmergencyFields";
 import { type AnimalField, type AnimalFormState, type AnimalFormValues, type Extra, HANDLING_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { formatAge } from "./format-age";
@@ -42,12 +46,12 @@ type AnimalFormProps = FieldsProps & {
   mode: "create" | "edit";
   /** Datos guardados, al editar. */
   initialValues?: AnimalFormValues;
-  /** Al editar: título, a dónde vuelve, foto guardada, el enlace a sus antecedentes y lo que va al final. */
+  /** Al editar: título, a dónde vuelve, foto guardada, sus antecedentes (en una ventana) y lo que va al final. */
   page?: {
     title: string;
     back: string;
     photo?: { url: string; source: string };
-    conditions: ReactNode;
+    conditions: ConditionsData & { vets: readonly Veterinarian[] };
     foot: ReactNode;
     /** La tarjeta que llega abierta desde el perfil. */
     open?: Extra;
@@ -74,6 +78,7 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   const [step, setStep] = useState(1);
   const [moved, setMoved] = useState(false);
   const [live, setLive] = useState(() => describe(initialValues ?? {}, catalog, today));
+  const [health, setHealth] = useState(false);
   const [photo, setPhoto] = useState<FormPhoto | null>(null);
   const picker = useFormPhoto({ source: page?.photo?.source, name: live.name, photo, onPhoto: setPhoto });
   /** Se omitieron las señas y el microchip: lo escrito ahí no cuenta. */
@@ -175,121 +180,129 @@ export function AnimalForm({ catalog, today, action: submit, mode, initialValues
   const photoUrl = photo?.url ?? page?.photo?.url;
 
   return (
-    <form
-      ref={formRef}
-      action={action}
-      onSubmit={onSubmit}
-      onKeyDown={onKeyDown}
-      onChange={refresh}
-      onClick={refresh}
-      onKeyUp={refresh}
-      noValidate
-    >
-      <FormShell
-        progressRef={stepLabelRef}
-        title={title}
-        text={page ? t.page.editText : t.page.text}
-        back={{ href: back, label: page ? t.backToProfile : t.back }}
-        phone={{
-          title: wizard ? (t.stepTitles[step - 1]?.(live.name) ?? title) : title,
-          back: wizard && step > 1 ? { onClick: () => go(step - 1), label: t.previous } : { href: back, label: page ? t.backToProfile : t.back },
-          // Mientras no haya personaje: su especie o de qué va el paso.
-          art: (wizard ? STEP_ART[step - 1] : null) ?? live.icon,
-          character: live.character,
-          progress: wizard ? { step, of: LAST_STEP, label: t.step(step, t.stepNames[step - 1] ?? "") } : undefined,
-        }}
-        scenic
-        panelSplit
-        panel={<LiveCard pet={live} url={photoUrl} later={Boolean(page?.photo && photo)} picker={picker} />}
-        panelActions={
-          <>
-            <FormButton look="solid" type="submit" pendingLabel={t.submitting}>
-              {save}
-            </FormButton>
-            <FormLink look="outline" href={back}>
+    <>
+      <form
+        ref={formRef} data-unsaved={photo !== null || undefined}
+        action={action}
+        onSubmit={onSubmit}
+        onKeyDown={onKeyDown}
+        onChange={refresh}
+        onClick={refresh}
+        onKeyUp={refresh}
+        noValidate
+      >
+        <FormShell
+          progressRef={stepLabelRef}
+          title={title}
+          text={page ? t.page.editText : t.page.text}
+          back={{ href: back, label: page ? t.backToProfile : t.back }}
+          phone={{
+            title: wizard ? (t.stepTitles[step - 1]?.(live.name) ?? title) : title,
+            back: wizard && step > 1 ? { onClick: () => go(step - 1), label: t.previous } : { href: back, label: page ? t.backToProfile : t.back },
+            // Mientras no haya personaje: su especie o de qué va el paso.
+            art: (wizard ? STEP_ART[step - 1] : null) ?? live.icon,
+            character: live.character,
+            progress: wizard ? { step, of: LAST_STEP, label: t.step(step, t.stepNames[step - 1] ?? "") } : undefined,
+          }}
+          scenic
+          panelSplit
+          panel={<LiveCard pet={live} url={photoUrl} later={Boolean(page?.photo && photo)} picker={picker} />}
+          panelActions={
+            <>
+              <FormButton look="solid" type="submit" pendingLabel={t.submitting}>
+                {save}
+              </FormButton>
+              <FormLink look="outline" href={back}>
+                {cancel}
+              </FormLink>
+            </>
+          }
+          message={<FormMessage state={state} />}
+          foot={
+            page ? (
+              page.foot
+            ) : (
+              <Link href="/mis-mascotas/anteriores/agregar" className={footLink} data-off={step > 1 || undefined}>
+                {t.page.past}
+              </Link>
+            )
+          }
+        >
+          {/* Se vuelve a montar tras cada envío con error para mostrar lo que se escribió. */}
+          <Fields
+            key={state.attempt}
+            values={state.values ?? {}}
+            errors={errors}
+            repeatedMicrochip={state.repeatedMicrochip}
+            catalog={catalog}
+            today={today}
+            wizard={wizard}
+            step={step}
+            live={live}
+            onHealth={() => setHealth(true)}
+            startOpen={state.attempt === 0 ? page?.open : undefined}
+            reuse={page?.reuse}
+          />
+          {noIdentity ? <input type="hidden" name="skip_identity" value="1" /> : null}
+          <FormGroup icon="camera" title={t.page.photo} off={wizard && step !== LAST_STEP} phoneOnly>
+            <PhotoField url={photoUrl} later={Boolean(page?.photo && photo)} canReframe={Boolean(page?.photo && !photo)} picker={picker} />
+          </FormGroup>
+        </FormShell>
+        {picker.element}
+
+        {wizard ? (
+            <ActionBar
+              show="phone"
+              // Con `key`: si React reusara el botón, tocar «Omitir» enviaría el formulario.
+              start={
+                step === 1 ? (
+                  <FormLink look="quiet" href={back}>
+                    {cancel}
+                  </FormLink>
+                ) : step < LAST_STEP ? (
+                  <FormButton key="skip" look="quiet" onClick={skip}>
+                    {t.skipStep}
+                  </FormButton>
+                ) : photo ? null : (
+                  <FormButton key="later" look="quiet" type="submit">
+                    {t.photoNotNow}
+                  </FormButton>
+                )
+              }
+              main={
+                step < LAST_STEP ? (
+                  <FormButton key="next" look="main" icon="arrowRight" onClick={next}>
+                    {t.continue}
+                  </FormButton>
+                ) : (
+                  <FormButton key="save" look="main" type="submit" icon="check" pendingLabel={t.submitting}>
+                    {t.finish}
+                  </FormButton>
+                )
+              }
+            />
+        ) : null}
+        <ActionBar
+          show={wizard ? "tablet" : "both"}
+          start={
+            <FormLink look="quiet" href={back}>
               {cancel}
             </FormLink>
-          </>
-        }
-        message={<FormMessage state={state} />}
-        foot={
-          page ? (
-            page.foot
-          ) : (
-            <Link href="/mis-mascotas/anteriores/agregar" className={footLink} data-off={step > 1 || undefined}>
-              {t.page.past}
-            </Link>
-          )
-        }
-      >
-        {/* Se vuelve a montar tras cada envío con error para mostrar lo que se escribió. */}
-        <Fields
-          key={state.attempt}
-          values={state.values ?? {}}
-          errors={errors}
-          repeatedMicrochip={state.repeatedMicrochip}
-          catalog={catalog}
-          today={today}
-          wizard={wizard}
-          step={step}
-          live={live}
-          conditions={page?.conditions}
-          startOpen={state.attempt === 0 ? page?.open : undefined}
-          reuse={page?.reuse}
+          }
+          main={
+            <FormButton look="main" type="submit" icon="check" pendingLabel={t.submitting}>
+              {save}
+            </FormButton>
+          }
         />
-        {noIdentity ? <input type="hidden" name="skip_identity" value="1" /> : null}
-        <FormGroup icon="camera" title={t.page.photo} off={wizard && step !== LAST_STEP} phoneOnly>
-          <PhotoField url={photoUrl} later={Boolean(page?.photo && photo)} canReframe={Boolean(page?.photo && !photo)} picker={picker} />
-        </FormGroup>
-      </FormShell>
-      {picker.element}
-
-      {wizard ? (
-          <ActionBar
-            show="phone"
-            // Con `key`: si React reusara el botón, tocar «Omitir» enviaría el formulario.
-            start={
-              step === 1 ? (
-                <FormLink look="quiet" href={back}>
-                  {cancel}
-                </FormLink>
-              ) : step < LAST_STEP ? (
-                <FormButton key="skip" look="quiet" onClick={skip}>
-                  {t.skipStep}
-                </FormButton>
-              ) : photo ? null : (
-                <FormButton key="later" look="quiet" type="submit">
-                  {t.photoNotNow}
-                </FormButton>
-              )
-            }
-            main={
-              step < LAST_STEP ? (
-                <FormButton key="next" look="main" icon="arrowRight" onClick={next}>
-                  {t.continue}
-                </FormButton>
-              ) : (
-                <FormButton key="save" look="main" type="submit" icon="check" pendingLabel={t.submitting}>
-                  {t.finish}
-                </FormButton>
-              )
-            }
-          />
+      </form>
+      {/* Fuera del formulario: lo que se anota ahí se guarda aparte. */}
+      {page ? (
+        <VetNames vets={page.conditions.vets}>
+          <ConditionsWindow {...page.conditions} open={health} onClose={() => setHealth(false)} />
+        </VetNames>
       ) : null}
-      <ActionBar
-        show={wizard ? "tablet" : "both"}
-        start={
-          <FormLink look="quiet" href={back}>
-            {cancel}
-          </FormLink>
-        }
-        main={
-          <FormButton look="main" type="submit" icon="check" pendingLabel={t.submitting}>
-            {save}
-          </FormButton>
-        }
-      />
-    </form>
+    </>
   );
 }
 
@@ -309,7 +322,8 @@ type FieldsState = {
   wizard: boolean;
   step: number;
   live: LivePet;
-  conditions?: ReactNode;
+  /** Abre sus antecedentes sin salir de aquí. */
+  onHealth: () => void;
   startOpen?: Extra;
   reuse?: ReusableContacts;
 };
@@ -319,7 +333,7 @@ type FieldsState = {
  * formulario envía todo junto al final y lo escrito no se pierde al ir y
  * volver entre pasos.
  */
-function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step, live, conditions, startOpen, reuse }: FieldsState & FieldsProps) {
+function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, step, live, onHealth, startOpen, reuse }: FieldsState & FieldsProps) {
   const t = getMessages().animalForm;
   // Ids únicos por formulario: Next conserva ocultas las páginas visitadas y
   // dos formularios con los mismos ids romperían la asociación de etiquetas.
@@ -528,7 +542,11 @@ function Fields({ values, errors, repeatedMicrochip, catalog, today, wizard, ste
               error={errors.handling}
             />
           </div>
-          <div className={`${styles.entry} ${fullField}`}>{conditions}</div>
+          <div className={`${styles.entry} ${fullField}`}>
+            <EntryRow onClick={onHealth} lead={<ArtDot icon="firstAid" />} title={getMessages().conditions.title}>
+              {t.handlingHealth}
+            </EntryRow>
+          </div>
         </FormGroup>
       )}
       {wizard ? null : (

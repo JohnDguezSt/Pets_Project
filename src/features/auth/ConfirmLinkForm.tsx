@@ -21,7 +21,7 @@ export function ConfirmLinkForm({ link }: { link: ConfirmLink }) {
   useFocusResult(formRef, state);
 
   return (
-    <form ref={formRef} action={action}>
+    <form ref={formRef} data-free="" action={action}>
       <Stack gap="md">
         <FormMessage state={state} />
         <p>{recovery ? t.recoveryIntro : t.emailIntro}</p>

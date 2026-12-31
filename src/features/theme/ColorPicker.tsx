@@ -1,13 +1,13 @@
 "use client";
 
 import { useId, useLayoutEffect, useOptimistic, useRef, useTransition } from "react";
-import { Icon } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import { COLOR_THEMES, type ColorTheme } from "@/domain/account/color-themes";
 import { setColorTheme } from "@/features/account/actions";
 import { getMessages } from "@/i18n";
 import { applyColors } from "./apply";
 import styles from "./ColorPicker.module.css";
+import { Landscape } from "./Landscape";
 
 /**
  * Las combinaciones, cada una como un paisaje en un círculo: su colina y su
@@ -59,29 +59,23 @@ export function ColorPicker({ person, saved }: { person: string; saved: ColorThe
 
   return (
     <>
-      <div className={styles.stage}>
-        {/* Lugar de la ilustración 3D, que aún no existe. */}
-        <div className={`${styles.illustration} grain`} aria-hidden="true">
-          <Icon name="palette" />
-        </div>
-        <div className={styles.preview}>
-          <p className={styles.previewText}>
-            {t.preview}
-            {/* Todos en el mismo lugar: el elegido aparece mientras el anterior se va. */}
-            <b className={styles.names}>
-              {COLOR_THEMES.map((theme) => (
-                <span key={theme} data-on={theme === current || undefined} aria-hidden={theme === current ? undefined : true}>
-                  {t.names[theme]}
-                </span>
-              ))}
-            </b>
-          </p>
-          <span className={styles.next}>{t.next}</span>
-        </div>
+      <div className={styles.preview}>
+        <p className={styles.previewText}>
+          {t.preview}
+          {/* Todos en el mismo lugar: el elegido aparece mientras el anterior se va. */}
+          <b className={styles.names}>
+            {COLOR_THEMES.map((theme) => (
+              <span key={theme} data-on={theme === current || undefined} aria-hidden={theme === current ? undefined : true}>
+                {t.names[theme]}
+              </span>
+            ))}
+          </b>
+        </p>
+        <span className={styles.next}>{t.next}</span>
       </div>
 
-      <section className={styles.choices}>
-        <h2 id={`${id}title`} className={styles.title}>
+      <div className={styles.choices}>
+        <h2 id={`${id}title`} className="visuallyHidden">
           {t.title}
         </h2>
         <div ref={grid} role="group" aria-labelledby={`${id}title`} className={`${styles.grid} enterList`}>
@@ -95,27 +89,8 @@ export function ColorPicker({ person, saved }: { person: string; saved: ColorThe
           ))}
         </div>
         <p className={styles.text}>{t.text}</p>
-      </section>
+      </div>
       <ToastArea toast={toast} />
     </>
-  );
-}
-
-/** Colores del `data-colors` más cercano. */
-function Landscape({ id }: { id: string }) {
-  return (
-    <svg viewBox="0 0 100 100" focusable="false">
-      <defs>
-        {(["sun", "back", "front"] as const).map((part) => (
-          <linearGradient key={part} id={`${id}${part}`} x1="0" y1="0" x2="0" y2="1">
-            <stop className={styles[part]} />
-            <stop offset="1" className={styles[`${part}Low`]} />
-          </linearGradient>
-        ))}
-      </defs>
-      <circle cx="66" cy="36" r="14" fill={`url(#${id}sun)`} />
-      <path d="M0 60C22 40 44 46 62 58S88 66 100 54V100H0Z" fill={`url(#${id}back)`} />
-      <path d="M0 74C26 56 50 64 66 72S90 76 100 68V100H0Z" fill={`url(#${id}front)`} />
-    </svg>
   );
 }

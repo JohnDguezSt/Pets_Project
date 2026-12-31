@@ -20,8 +20,8 @@ export function QuickCard({ animals, className }: { animals: readonly RegisterAn
 export function QuickCardLoading({ className }: { className?: string }) {
   return (
     <HomeSection title={getMessages().home.quickActions.title} className={className}>
-      <div className={styles.tiles} aria-hidden="true">
-        {Array.from({ length: 6 }, (_, index) => (
+      <div className={`${styles.tiles} ${styles.home}`} aria-hidden="true">
+        {Array.from({ length: 8 }, (_, index) => (
           <Skeleton key={index} className={styles.tileSkeleton} />
         ))}
       </div>

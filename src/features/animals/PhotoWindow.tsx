@@ -88,12 +88,12 @@ function Framing({ opened, opening, previews, onChooseOther, onUse, onClose }: P
         busy={working || opening}
         previews={previews}
       />
-      <p className={styles.note} role={error ? "alert" : undefined}>
+      <p data-draft={`${photo.url} ${JSON.stringify(crop)}`} className={styles.note} role={error ? "alert" : undefined}>
         <Icon name={error ? "warning" : "shieldCheck"} size="sm" />
         {error ?? t.photoNote}
       </p>
       <SheetFoot>
-        <Button variant="ghost" onClick={onClose} disabled={working}>
+        <Button variant="ghost" data-leaves="" onClick={onClose} disabled={working}>
           {getMessages().ui.cancel}
         </Button>
         <Button onClick={use} loading={working} loadingLabel={getMessages().animalPhoto.preparing} disabled={opening}>

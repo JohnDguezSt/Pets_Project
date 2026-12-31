@@ -1,0 +1,157 @@
+@layer components {
+  .hub {
+    --pet: 6.5rem;
+
+    display: grid;
+    align-content: start;
+  }
+
+  .title {
+    color: var(--color-sky-text);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--size-11);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block-start: 7.625rem;
+  }
+
+  /* Tú, entre dos de tus mascotas */
+  .me {
+    position: relative;
+    display: grid;
+    gap: var(--space-0-5);
+    justify-items: center;
+    padding: 4rem var(--space-4) var(--space-5);
+    border-radius: var(--radius-next);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    text-align: center;
+  }
+
+  /* 1.01875 del ancho queda sobre la orilla; lo demás son las patas (characters/images.ts). */
+  .me > .pet {
+    position: absolute;
+    inset-block-start: calc(-1.019 * var(--pet));
+    inset-inline-end: var(--space-1);
+    inline-size: var(--pet);
+  }
+
+  .me > .pet + .pet {
+    inset-inline: var(--space-1) auto;
+  }
+
+  .me > .avatar {
+    position: absolute;
+    inset-block-start: -2.875rem;
+    inset-inline-start: calc(50% - 3.125rem);
+    inline-size: 6.25rem;
+    block-size: 6.25rem;
+    border: 0.25rem solid var(--color-surface-card);
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    color: var(--color-text-primary);
+    font-size: 2.75rem;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .name {
+    max-inline-size: 100%;
+    font-size: var(--font-size-26);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    overflow-wrap: anywhere;
+  }
+
+  .email {
+    max-inline-size: 100%;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    overflow-wrap: anywhere;
+  }
+
+  .profile {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: var(--size-target-touch);
+    padding-inline: var(--space-5);
+    border: var(--border-width-control) solid var(--color-text-primary);
+    border-radius: var(--radius-pill);
+    margin-block-start: var(--space-3);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+    text-decoration: none;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .tile {
+    display: grid;
+    align-content: start;
+    block-size: 100%;
+    min-block-size: 8.25rem;
+    padding: var(--space-3-5) var(--space-4) var(--space-4);
+    border-radius: 1.5rem;
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-surface);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-17);
+    line-height: var(--line-height-130);
+    text-decoration: none;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .tile:active {
+    scale: var(--motion-press-scale);
+  }
+
+  .icon {
+    --icon-size: 1.375rem;
+
+    display: grid;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    margin-block-end: var(--space-2);
+    background-color: var(--color-hill-soft);
+  }
+
+  .now {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .profileLoading {
+    inline-size: 9rem;
+    block-size: var(--size-target-touch);
+    margin-block-start: var(--space-3);
+  }
+
+  .tileLoading {
+    block-size: 8.25rem;
+    border-radius: 1.5rem;
+  }
+
+  @media (width >= 43.75rem) {
+    .hub {
+      display: none;
+    }
+  }
+}
