@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import { getMyAccount } from "./account";
 import { getCurrentUser } from "./auth";
 import { createSupabaseServerClient } from "./supabase";
@@ -15,6 +16,7 @@ export type Walk = {
 
 /** Los paseos de una mascota desde un momento, el último primero. RLS: solo con vínculo activo. */
 export async function listWalks(animalId: string, since: Date): Promise<Walk[]> {
+  if (!z.uuid().safeParse(animalId).success) return [];
   const supabase = await createSupabaseServerClient();
   const user = await getCurrentUser();
   const [{ data, error }, me] = await Promise.all([
