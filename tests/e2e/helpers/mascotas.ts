@@ -135,13 +135,34 @@ export async function elegir(page: Page, etiqueta: string | RegExp, opcion: stri
 /** Elige una fecha (AAAA-MM-DD) con el calendario propio: año, mes y día. */
 export async function elegirFecha(page: Page, etiqueta: string | RegExp, fecha: string) {
   const [anio, mes, dia] = fecha.split("-").map(Number) as [number, number, number];
-  await page.getByLabel(etiqueta, { exact: true }).filter({ visible: true }).click();
+  await page.getByRole("combobox", { name: etiqueta, exact: true }).filter({ visible: true }).click();
   const calendario = page.getByRole("dialog", { name: "Elegir fecha" });
   await expect(calendario).toBeVisible();
   await elegir(page, "Año del calendario", String(anio));
   await elegir(page, "Mes del calendario", nombreDeMes(mes));
   await calendario.getByRole("button", { name: `${dia} de ${MESES[mes - 1]} de ${anio}`, exact: true }).click();
   await expect(calendario).toBeHidden();
+}
+
+/** Abre una parte de la frase de una ventana («Vacuna», «¿Qué día?»…), si está cerrada, y devuelve su pastilla. */
+export async function parte(donde: Page | Locator, nombre: string) {
+  const inicio = nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pastilla = donde.getByRole("button", { name: new RegExp(`^${inicio}: `) }).filter({ visible: true });
+  if ((await pastilla.getAttribute("aria-expanded")) !== "true") await pastilla.click();
+  await expect(pastilla).toHaveAttribute("aria-expanded", "true");
+  return pastilla;
+}
+
+/** Elige la fecha de una parte de la frase; `campo` es la etiqueta del calendario cuando no es la misma. */
+export async function fechaEnFrase(page: Page, nombre: string, fecha: string, campo = nombre) {
+  await parte(page, nombre);
+  await elegirFecha(page, campo, fecha);
+}
+
+/** Escribe la próxima fecha de una vacuna: el campo aparece al pedirlo. */
+export async function proximaFecha(page: Page, fecha: string) {
+  await page.getByRole("button", { name: /^(Anotar la próxima fecha|Poner otra fecha|Cambiar la fecha)$/ }).filter({ visible: true }).click();
+  await elegirFecha(page, /^Próxima fecha/, fecha);
 }
 
 /** Toca un interruptor y espera a que el servidor lo guarde: se ve cambiado antes de guardarse. */

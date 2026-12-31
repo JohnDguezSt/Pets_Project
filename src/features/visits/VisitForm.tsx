@@ -211,7 +211,6 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
                         <button
                           type="button"
                           className={styles.stripDay}
-                          aria-label={longDay.format(civil(date))}
                           aria-pressed={day === date}
                           onClick={() => {
                             setDay(date);
@@ -219,8 +218,9 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
                             finish();
                           }}
                         >
-                          {shortWeekday.format(civil(date)).replace(".", "")}
-                          <b>{Number(date.slice(8))}</b>
+                          <span className="visuallyHidden">{longDay.format(civil(date))}</span>
+                          <span aria-hidden="true">{shortWeekday.format(civil(date)).replace(".", "")}</span>
+                          <b aria-hidden="true">{Number(date.slice(8))}</b>
                         </button>
                       </li>
                     ))}

@@ -13,7 +13,10 @@ export function useFocusResult(formRef: RefObject<HTMLFormElement | null>, state
     if (state.status === "idle") return;
     const form = formRef.current;
     if (!form) return;
-    const invalid = form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]');
+    // Lo que está en una parte cerrada de una frase no puede recibir el foco: ahí va su pastilla.
+    const invalid =
+      [...form.querySelectorAll<HTMLElement>('[aria-invalid="true"], [data-invalid]')].find((field) => !field.closest("[hidden]")) ??
+      form.querySelector<HTMLElement>("[data-wrong]");
     const message = form.querySelector<HTMLElement>("[data-form-message]");
     (invalid ?? message)?.focus();
   }, [formRef, state]);

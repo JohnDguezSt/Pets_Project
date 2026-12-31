@@ -156,7 +156,7 @@ export function RegisterWindow({
         petId={animalId}
         art={tab && tab !== "note" ? tab : undefined}
         title={tab ? t.windowTitles[tab](name) : t.registerTitle}
-        lead={tab ? <SheetBack leaves label={getMessages().home.quickActions.back} onClick={() => show(null)} /> : undefined}
+        lead={tab ? <SheetBack label={getMessages().home.quickActions.back} onClick={() => show(null)} /> : undefined}
         onClose={() => setOpen(false)}
       >
         <div hidden={tab !== null} className={`${styles.panel} enter`}>

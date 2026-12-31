@@ -74,7 +74,7 @@ export function Phrase({
                 className={styles.part}
                 aria-expanded={open === word.key}
                 aria-controls={`${id}${word.key}`}
-                data-invalid={(word.invalid && open !== word.key) || undefined}
+                data-wrong={(word.invalid && open !== word.key) || undefined}
                 onClick={() => setOpen(open === word.key ? null : word.key)}
               >
                 <Icon name={word.icon} />

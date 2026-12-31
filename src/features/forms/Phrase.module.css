@@ -38,7 +38,7 @@
   }
 
   /* Le falta o no se puede guardar así. */
-  .part[data-invalid] {
+  .part[data-wrong] {
     border-color: var(--color-field-error-text);
   }
 

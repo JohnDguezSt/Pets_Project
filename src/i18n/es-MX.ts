@@ -1484,7 +1484,6 @@ export const esMX = {
     register: "Registrar",
     registerTitle: "¿Qué quieres registrar?",
     choosePet: "¿Para qué mascota?",
-    choosePetBack: "Elegir otra mascota",
     close: "Cerrar",
     kinds: {
       visit: { label: "Cita", hint: "El día que van al veterinario" },
@@ -1596,7 +1595,7 @@ export const esMX = {
       otherDate: "Poner otra fecha",
       writeDate: "Anotar la próxima fecha",
       changeDate: "Cambiar la fecha",
-      own: { title: "Queda la fecha que tú pusiste", text: (date: string) => `Nuestra sugerencia era el ${date}.` },
+      own: { text: (date: string) => `Nuestra sugerencia era el ${date}.` },
       /** Junto a la fecha guardada, donde no hay más espacio para explicarlo. */
       tagged: (date: string) => `${date} (sugerida)`,
     },

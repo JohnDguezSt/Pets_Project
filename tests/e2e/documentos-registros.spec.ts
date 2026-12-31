@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { parte, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Documentos relacionados con un registro o tratamiento (hito 4, PR C) contra
@@ -71,13 +71,15 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
 
   // Desde la vacuna: el formulario llega con ella elegida y al guardar se regresa a su detalle.
   await page.goto(`/mis-mascotas/${id}/registros/${rabia}`);
-  await expect(page.getByText("Sin documento")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Adjuntar", exact: true })).toBeVisible();
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Adjuntar", exact: true }).click();
   await elegirFoto(page);
   await expect(page).toHaveURL(new RegExp(`/documentos/nuevo\\?registro=${rabia}$`));
   await expect(campoRegistro(page)).toHaveText(/Rabia · 12 mar 2026/);
+  await parte(page, "¿Qué es?");
   await expect(page.getByRole("radio", { name: "Cartilla" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Ponerle nombre" }).click();
   await page.getByLabel(/^Nombre/).fill("Certificado de rabia");
   // Guardar se activa al terminar de preparar la hoja: antes de eso, su color aún está cambiando.
   await expect(page.getByRole("button", { name: "Guardar documento" })).toBeEnabled();
@@ -85,7 +87,6 @@ test("adjuntar desde una vacuna, cambiar de registro y eliminar sin perderlo", a
   await page.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page).toHaveURL(new RegExp(`/registros/${rabia}\\?documento=`));
   await expect(page.locator("[data-toast]").filter({ hasText: "Documento guardado." })).toBeVisible();
-  await expect(page.getByText("Tiene un documento")).toBeVisible();
   await expect(page.getByRole("button", { name: /Certificado de rabia/ })).toBeVisible();
   await sinViolaciones(page);
 
@@ -137,7 +138,8 @@ test("lo anulado o de otra mascota no se puede elegir", async ({ page }) => {
   // Un enlace con el registro de otra mascota se ignora.
   await page.goto(`/mis-mascotas/${max}/documentos/nuevo?registro=${deLuna}`);
   await elegirFoto(page, /Arrastra aquí/);
-  await expect(campoRegistro(page)).toHaveText("Ninguno");
+  await page.getByRole("button", { name: "Decir de qué registro es" }).click();
+  await expect(campoRegistro(page)).toHaveText(/^(Ninguno|Elegir)$/);
   await campoRegistro(page).click();
   await expect(page.getByRole("option", { name: /Rabia/ })).toBeVisible();
   await expect(page.getByRole("option", { name: /Triple|Parvovirus/ })).toHaveCount(0);

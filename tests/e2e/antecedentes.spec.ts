@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { draftFromAlert, splitAlerts, withoutAlert } from "../../src/domain/conditions/conditions";
 import { correoDePrueba } from "./helpers/correo";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
-import { registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { parte, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Afecciones y antecedentes contra Supabase LOCAL. Crean cuentas con correo,
@@ -15,7 +15,7 @@ test.beforeEach(({}, testInfo) => {
 
 test.use({ timezoneId: "America/Mazatlan" });
 
-const ventana = (page: Page, nombre = /antecedente$/) => page.getByRole("dialog", { name: nombre });
+const ventana = (page: Page, nombre = /^(Antecedente|Editar antecedente) de /) => page.getByRole("dialog", { name: nombre });
 const guardar = async (page: Page) => {
   await ventana(page).getByRole("button", { name: "Guardar" }).click();
   await expect(ventana(page)).toBeHidden();
@@ -60,17 +60,20 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
   await page.getByRole("button", { name: "Agregar la primera" }).click();
   await ventana(page).getByRole("button", { name: "Guardar" }).click();
   await expect(ventana(page).getByText("Escribe qué es para guardarlo.")).toBeVisible();
-  const nombre = ventana(page).getByRole("combobox", { name: "¿Qué tiene?" });
+  const nombre = ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" });
   await expect(nombre).toBeFocused();
   await nombre.fill("epi");
   await page.getByRole("option", { name: "Epilepsia" }).click();
+  await parte(ventana(page), "¿Toma medicina para esto?");
   await ventana(page).getByRole("radio", { name: "Sí", exact: true }).check();
+  await ventana(page).getByRole("button", { name: "Desde cuándo" }).click();
   await ventana(page).getByLabel("Año").fill("2999");
   await ventana(page).getByRole("button", { name: "Guardar" }).click();
   await expect(ventana(page).getByText(/Escribe un año válido/)).toBeVisible();
   // Un error no borra lo escrito.
-  await expect(nombre).toHaveValue("Epilepsia");
+  await expect(ventana(page).getByRole("button", { name: "¿Qué tiene?: Epilepsia" })).toBeVisible();
   await ventana(page).getByLabel("Año").fill("2025");
+  await parte(ventana(page), "¿Quién lo dijo?");
   await ventana(page).getByRole("combobox", { name: /¿Qué veterinario\?/ }).fill("Dra. Elena Prueba");
   await page.keyboard.press("Escape");
   await sinViolaciones(page);
@@ -82,18 +85,20 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
 
   // Una sospecha, una alergia y una cirugía.
   await page.getByRole("button", { name: "Agregar", exact: true }).click();
-  await ventana(page).getByRole("combobox", { name: "¿Qué tiene?" }).fill("Artrosis");
+  await ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Artrosis");
+  await parte(ventana(page), "¿Quién lo dijo?");
   await ventana(page).getByRole("radio", { name: "Es sospecha mía" }).check();
-  await expect(ventana(page).getByRole("group", { name: "¿Toma medicina para esto?" })).toHaveCount(0);
+  await expect(ventana(page).getByRole("button", { name: /^¿Toma medicina para esto\?/ })).toHaveCount(0);
   await expect(ventana(page).getByRole("combobox", { name: /¿Qué veterinario\?/ })).toHaveCount(0);
   await guardar(page);
   await expect(page.getByText("Sospecha, sin confirmar")).toBeVisible();
   await page.getByRole("button", { name: "Alergia", exact: true }).click();
-  await ventana(page).getByRole("combobox", { name: "¿A qué es alérgico?" }).fill("Pollo");
+  await ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Pollo");
+  await ventana(page).getByRole("button", { name: "Nota", exact: true }).click();
   await ventana(page).getByLabel(/^Nota/).fill("Se rasca y le salen ronchas");
   await guardar(page);
   await page.getByRole("button", { name: "Cirugía o lesión", exact: true }).click();
-  await ventana(page).getByRole("combobox", { name: /de qué lo operaron/ }).fill("Fractura");
+  await ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Fractura");
   await guardar(page);
   for (const titulo of ["Lo que tiene ahora", "Alergias y reacciones", "Lo que ya pasó"]) {
     await expect(page.getByRole("heading", { name: titulo })).toBeVisible();
@@ -107,9 +112,10 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
 
   // Corregir: ya se le quitó. Pasa a su lugar.
   await page.getByRole("button", { name: "Editar Artrosis" }).click();
-  await expect(ventana(page).getByRole("radio", { name: "Es sospecha mía" })).toBeChecked();
+  await expect(ventana(page).getByRole("button", { name: /: es sospecha mía$/ })).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath("ventana-celular.png") });
+  await parte(ventana(page), "¿Cómo está?");
   await ventana(page).getByRole("radio", { name: "Ya pasó" }).check();
   await guardar(page);
   await expect(page.getByRole("region", { name: "Lo que ya pasó" }).getByRole("heading", { name: "Artrosis" })).toBeVisible();
@@ -156,7 +162,7 @@ test("el texto de antes se clasifica y otra persona no ve nada", async ({ page, 
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("texto.png"), fullPage: true });
   await page.getByRole("group", { name: "Qué es «Alergia al pollo»" }).getByRole("button", { name: "Alergia" }).click();
-  await expect(ventana(page).getByRole("combobox", { name: /¿A qué es alérgic/ })).toHaveValue("Pollo");
+  await expect(ventana(page).getByRole("button", { name: /^¿A qué es alérgic[oa]\?: Pollo$/ })).toBeVisible();
   await guardar(page);
   await page.getByRole("group", { name: "Qué es «Diabetes desde 2024»" }).getByRole("button", { name: "Afección" }).click();
   await expect(ventana(page).getByLabel("Año")).toHaveValue("2024");
