@@ -152,7 +152,7 @@ async function Dashboard() {
               {last.sentence}
             </NextEmpty>
           ) : (
-            <NextEmpty title={t.next.firstCare} icon="heart" action={<RegisterButton look="next" animals={registerAnimals} />}>
+            <NextEmpty title={t.next.firstCare} icon="heart" art="vaccine" action={<RegisterButton look="next" animals={registerAnimals} />}>
               {t.next.firstCareText}
             </NextEmpty>
           )}

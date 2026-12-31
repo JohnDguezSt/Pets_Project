@@ -14,6 +14,7 @@ import styles from "@/features/documents/Card.module.css";
 import { CardDownload, CardSheets } from "@/features/documents/CardParts";
 import { linkOptions } from "@/features/documents/links";
 import { documentView, placeholderTitles } from "@/features/documents/views";
+import { CareSpot } from "@/features/health/CareArt";
 import { ArtDot, EntryRow } from "@/features/health/EntryRow";
 import { formatRecordDate, formatWeight } from "@/features/health/format";
 import { recordHref } from "@/features/health/HealthParts";
@@ -127,6 +128,7 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
           </>
         ) : animal.canKeep ? (
           <div className={styles.empty}>
+            <CareSpot kind="document" />
             <h2 className={styles.emptyTitle}>{t.emptyTitle}</h2>
             <p>{t.emptyText(MAX_SHEETS)}</p>
             <AddDocument animalId={animal.id} label={t.addFirst} icon="camera" query="tipo=cartilla" />

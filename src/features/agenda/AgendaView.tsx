@@ -12,6 +12,7 @@ import type { Chore } from "@/features/routines/chores";
 import { TodayChores } from "@/features/routines/TodayChores";
 import { formatDayLong, formatDayMonth, formatDayMonthShort, formatDayShort, formatTime } from "@/features/treatments/format";
 import { addDays } from "@/features/treatments/schemas";
+import { CareSpot } from "@/features/health/CareArt";
 import { getMessages } from "@/i18n";
 import { DayArc } from "./DayArc";
 import { nextNow } from "./next-now";
@@ -535,6 +536,7 @@ function Empty({
           : [t.empty.filtered, t.empty.filteredText];
   return (
     <div className={`${styles.empty} enter`} key={`${state}-${day}`}>
+      <CareSpot kind="visit" />
       <p className={styles.emptyTitle}>{title}</p>
       <p>{text}</p>
       <div className={styles.emptyActions}>

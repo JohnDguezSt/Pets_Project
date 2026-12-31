@@ -1,0 +1,28 @@
+@layer components {
+  /* Más grande que su fondo y apoyado un poco abajo: así se asoma y no se pierde en el color. */
+  .image {
+    position: absolute;
+    inset-block-end: -0.1875rem;
+    inset-inline-start: 50%;
+    inline-size: var(--art-size, 4.25rem);
+    max-inline-size: none;
+    block-size: auto;
+    translate: -50% 0;
+    filter: drop-shadow(0 0.0625rem 0.0625rem color-mix(in srgb, var(--color-press-edge) 55%, transparent))
+      drop-shadow(0 0.25rem 0.3125rem color-mix(in srgb, var(--color-press-edge) 60%, transparent));
+    pointer-events: none;
+  }
+
+  .spot {
+    --art-size: 5.75rem;
+
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: 5.25rem;
+    block-size: 4.5rem;
+    border-radius: 1.5rem;
+    margin-block-start: 1.375rem;
+    background-color: var(--color-art);
+  }
+}
