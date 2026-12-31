@@ -15,6 +15,7 @@ export default function NewPasswordPage() {
     <AuthPage
       title={t.title}
       intro={t.intro}
+      art="lock"
       back={{ href: "/", label: getMessages().auth.signIn.back }}
     >
       <Suspense fallback={<FormLoading />}>

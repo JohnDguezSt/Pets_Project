@@ -8,6 +8,7 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { saveCelebrationPhoto } from "@/features/animals/photo-actions";
 import { readTakenOn } from "@/features/animals/photo-date";
 import { type EditablePhoto, openPhoto, prepareUpload } from "@/features/animals/reduce-photo";
+import { CareArt } from "@/features/health/CareArt";
 import { getMessages } from "@/i18n";
 import { throwConfetti } from "./confetti";
 import type { CelebrationItem } from "./model";
@@ -217,9 +218,11 @@ export function Celebrations({
         <ul role="list" className={`${styles.reminders} enterList`}>
           {shown.map((entry) => (
             <li key={entry.key} className={styles.reminder}>
+              <span className={styles.reminderArt} aria-hidden="true">
+                <CareArt kind="cake" />
+              </span>
               <h2 className={styles.reminderTitle}>{entry.cardTitle}</h2>
               <Button variant="neutral" aria-label={t.celebrateName(entry.name)} onClick={() => begin([entry])}>
-                <Icon name="cake" />
                 {t.celebrate}
               </Button>
             </li>

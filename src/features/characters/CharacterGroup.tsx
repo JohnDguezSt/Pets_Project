@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { type ArtKind, artSrc } from "@/features/health/CareArt";
 import { Wave, type WaveShape } from "@/features/shell/Wave";
 import { arrange, type CastMember, type Placed } from "./cast";
 import { BELOW_CUT, characterSrc } from "./images";
@@ -24,6 +25,33 @@ const arc = ({ x, width, front }: Placed, stage: Stage) => {
   return `M${(center - r).toFixed(1)} ${stage.height}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(center + r).toFixed(1)} ${stage.height}Z`;
 };
 
+/** El objeto, en partes del ancho del personaje, que mide casi lo mismo que su alto sobre el corte. */
+const THING = 0.62;
+const thingWidth = (stage: Stage) => (stage.height - stage.air) * THING;
+
+/** Deja un solo personaje y su lugar al objeto, con los dos al centro. */
+const withThing = (stage: Stage): Stage => {
+  const pet = stage.height - stage.air;
+  return { ...stage, most: 1, end: (stage.width - pet - thingWidth(stage)) / 2 + thingWidth(stage) };
+};
+
+/** Se mete un poco detrás de la orilla, para que no parezca que flota. */
+function Thing({ kind, stage }: { kind: ArtKind; stage: Stage }) {
+  const width = thingWidth(stage);
+  return (
+    // Ya viene en WebP y a su medida.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={artSrc(kind)}
+      alt=""
+      width={320}
+      height={320}
+      className={styles.thing}
+      style={{ insetInlineEnd: percent(((stage.end ?? 0) - width) / stage.width), inlineSize: percent(width / stage.width) }}
+    />
+  );
+}
+
 const percent = (part: number) => `${(part * 100).toFixed(2)}%`;
 
 /**
@@ -31,7 +59,8 @@ const percent = (part: number) => `${(part * 100).toFixed(2)}%`;
  * aprobada el 28 dic 2026). Llena su contenedor; cada tamaño de pantalla tiene
  * su propio acomodo.
  */
-export function CharacterGroup({ cast, stages }: { cast: readonly CastMember[]; stages: readonly Stage[] }) {
+export function CharacterGroup({ cast, stages: given, beside }: { cast: readonly CastMember[]; stages: readonly Stage[]; /** Un objeto 3D a la derecha de uno solo. */ beside?: ArtKind }) {
+  const stages = beside ? given.map(withThing) : given;
   const scenes = stages.map((stage) => ({
     stage,
     placed: arrange(cast.slice(0, stage.most), { width: stage.width, height: stage.height - stage.air, end: stage.end }),
@@ -78,6 +107,7 @@ export function CharacterGroup({ cast, stages }: { cast: readonly CastMember[]; 
               ) : null}
             </span>
           ))}
+          {beside ? <Thing kind={beside} stage={stage} /> : null}
         </div>
       ))}
     </div>

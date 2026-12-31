@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ArtKind } from "@/features/health/CareArt";
 import { OutsidePage, outsideNote } from "@/features/outside/OutsidePage";
 
 /**
@@ -10,6 +11,7 @@ export function AuthPage({
   intro,
   back,
   footer,
+  art,
   children,
 }: {
   title: string;
@@ -18,10 +20,12 @@ export function AuthPage({
   back: { href: "/" | "/entrar"; label: string };
   /** Pie del formulario: «¿No tienes cuenta? Crea una». */
   footer?: ReactNode;
+  /** El objeto que acompaña al personaje. */
+  art?: ArtKind;
   children: ReactNode;
 }) {
   return (
-    <OutsidePage kind="entry" title={title} text={intro} back={back}>
+    <OutsidePage kind="entry" title={title} text={intro} back={back} art={art}>
       {children}
       {footer ? <p className={outsideNote}>{footer}</p> : null}
     </OutsidePage>

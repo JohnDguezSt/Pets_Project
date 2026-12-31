@@ -22,6 +22,15 @@
     block-size: auto;
   }
 
+  .thing {
+    position: absolute;
+    inset-block-end: 0;
+    max-inline-size: none;
+    block-size: auto;
+    clip-path: inset(0 0 9%);
+    transform: translateY(9%);
+  }
+
   /* La sombra del de enfrente cae solo sobre la silueta del de al lado. */
   .shaded {
     position: absolute;
