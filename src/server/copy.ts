@@ -29,7 +29,7 @@ export async function readMyData() {
       db
         .from("animals")
         .select(
-          "id, name, status, sex, sterilized, breed, color, looks_like, distinguishing_marks, handling_notes, health_alerts, no_conditions_on, microchip, birth_date, birth_date_precision, arrived_on, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(common_name_es, care_group)",
+          "id, name, status, sex, sterilized, breed, color, looks_like, distinguishing_marks, handling_notes, health_alerts, no_conditions_on, microchip, birth_date, birth_date_precision, arrived_on, deceased_on, deceased_precision, farewell_words, archived_at, taxon:taxa(slug, common_name_es, care_group)",
         )
         .order("created_at")
         .order("id")

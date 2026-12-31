@@ -27,6 +27,12 @@
     max-inline-size: 24rem;
   }
 
+  /* Once o doce, los de reptiles y peces: dos renglones de seis. */
+  .swatches:has(> :nth-child(11)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-inline-size: 21rem;
+  }
+
   /* Los ocho de perro caben en un renglón. */
   .swatches:has(> :nth-child(8):last-child) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -139,6 +145,23 @@
   }
 
   /* ---------- Cómo saldrá ---------- */
+
+  /* Asomado sobre el recuadro: sus patas cuelgan de la orilla, y va encima por estar posicionado. */
+  .peek {
+    --peek: 7rem;
+
+    position: relative;
+    inline-size: var(--peek);
+    margin-inline: auto;
+    pointer-events: none;
+  }
+
+  @media (width >= 64rem) {
+    .peek {
+      display: none;
+    }
+  }
+
   .says {
     inline-size: 100%;
     padding: var(--space-3-5) var(--space-4);
@@ -148,6 +171,12 @@
     font-size: var(--font-size-14);
     text-align: center;
     text-wrap: balance;
+  }
+
+  @media (width < 64rem) {
+    .peek + .says {
+      padding-block-start: var(--space-5);
+    }
   }
 
   .title {

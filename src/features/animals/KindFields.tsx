@@ -47,6 +47,7 @@ export function KindFields({
   const past = getMessages().farewell.remember;
   const id = (name: string) => `${uid}${name}`;
   const [species, setSpecies] = useState(values.taxonChoice ?? "");
+  const [listedTaxon, setListedTaxon] = useState(values.taxonListed ?? "");
   const [name, setName] = useState(values.name ?? "");
   const [breedText, setBreedText] = useState(values.breed ?? "");
   const [breedLeft, setBreedLeft] = useState(true);
@@ -72,6 +73,10 @@ export function KindFields({
   const breed = species ? breedKind(speciesSlug) : "none";
   const breedSuggestions = t.breedSuggestions[speciesSlug] ?? [];
   const saved = species === values.taxonChoice;
+  // Su personaje sale también de la lista larga: un hámster o una tortuga.
+  const listedSlug = catalog.groups.flatMap((group) => group.taxa).find((taxon) => taxon.id === listedTaxon)?.slug;
+  const looksSpecies = listed ? (listedSlug ?? "") : speciesSlug;
+  const sameLooks = saved && (!listed || listedTaxon === values.taxonListed);
   const chooseSpecies = (value: string) => {
     setSpecies(value);
     setBreedText(value === values.taxonChoice ? (values.breed ?? "") : "");
@@ -113,6 +118,7 @@ export function KindFields({
               name="taxon_listed"
               defaultValue={values.taxonListed ?? ""}
               placeholder={t.speciesListPlaceholder}
+              onValueChange={setListedTaxon}
               options={catalog.groups.map((group) => ({
                 label: group.name,
                 options: group.taxa.map((taxon) => ({ value: taxon.id, label: taxon.name })),
@@ -161,15 +167,15 @@ export function KindFields({
       />
       {species && !remembered ? (
         <LooksFields
-          key={`${species}-looks`}
+          key={`${looksSpecies}-looks`}
           uid={uid}
-          species={speciesSlug}
+          species={looksSpecies}
           breed={breedText}
           // Mientras se escribe la raza no se pregunta a cuál se parece.
           settled={breedLeft || breedSuggestions.includes(breedText)}
           name={name.trim()}
-          color={saved ? values.color : undefined}
-          looksLike={saved ? values.looksLike : undefined}
+          color={sameLooks ? values.color : undefined}
+          looksLike={sameLooks ? values.looksLike : undefined}
         />
       ) : null}
     </>

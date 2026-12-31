@@ -32,6 +32,7 @@ export function ResetRequestForm() {
     <AuthPage
       title={t.title}
       intro={t.intro}
+      art="key"
       back={{ href: "/entrar", label: t.back }}
       footer={<Link href="/entrar">{t.back}</Link>}
     >

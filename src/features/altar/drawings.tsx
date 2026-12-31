@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Detail, Flower, Toy } from "@/domain/animals/altar";
+import { type ArtKind, artSrc } from "@/features/health/CareArt";
 import styles from "./Altar.module.css";
 
 /**
@@ -103,52 +104,15 @@ export function Bouquet({ flower, mirror = false }: { flower: Flower; mirror?: b
   );
 }
 
+/** Una imagen 3D del altar, centrada y apoyada como los demás adornos. */
+const thing = (kind: ArtKind) => <image href={artSrc(kind)} x="-25" y="-49" width="50" height="50" />;
+
 export const toyArt: Record<Toy, ReactNode> = {
-  pelota: (
-    <>
-      <circle cy="-22" r="22" fill="#36aaa3" />
-      <path d="M-19-33Q0-20 19-33M-19-11Q0-24 19-11" stroke="#f7f5f0" strokeWidth="4.5" fill="none" strokeLinecap="round" />
-    </>
-  ),
-  hueso: (
-    <g transform="translate(0 -14) rotate(-12)" fill="#f7efdc">
-      <rect x="-24" y="-6.5" width="48" height="13" />
-      <circle cx="-25" cy="-7" r="9" />
-      <circle cx="-25" cy="7" r="9" />
-      <circle cx="25" cy="-7" r="9" />
-      <circle cx="25" cy="7" r="9" />
-    </g>
-  ),
-  estambre: (
-    <>
-      <circle cy="-21" r="21" fill="#e06a5a" />
-      <path
-        d="M-17-31Q2-34 13-6M-20-20Q-2-26 3-1M-8-39Q14-32 20-15M-13-5Q-2-24 17-32"
-        stroke="#f3a79b"
-        strokeWidth="3"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path d="M16-6Q30 2 40-4" stroke="#e06a5a" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-    </>
-  ),
-  raton: (
-    <>
-      <path d="M-24 0Q-26-24 0-24 22-22 28 0Z" fill="#b9b3c9" />
-      <circle cx="8" cy="-22" r="8" fill="#cfc9dd" />
-      <circle cx="8" cy="-22" r="4" fill="#f3b7b0" />
-      <circle cx="18" cy="-9" r="2.6" fill="#17172b" />
-      <path d="M-24-3Q-38-2-40-16" stroke="#b9b3c9" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-    </>
-  ),
-  cuerda: (
-    <>
-      <path d="M-24-12Q0-30 24-12" stroke="#5b8fd6" strokeWidth="12" fill="none" strokeLinecap="round" />
-      <path d="M-14-20l6 9M-3-25l5 10M9-23l3 10" stroke="#dce9fb" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="-25" cy="-10" r="10" fill="#dce9fb" />
-      <circle cx="25" cy="-10" r="10" fill="#dce9fb" />
-    </>
-  ),
+  pelota: thing("ball"),
+  hueso: thing("bone"),
+  estambre: thing("yarn"),
+  raton: thing("mouse"),
+  cuerda: thing("rope"),
 };
 
 /** Cada detalle como se ve en su botón; el papel picado del altar se dibuja aparte (Garland). */
@@ -159,17 +123,7 @@ export const detailArt: Record<Detail, ReactNode> = {
       <path d="M4-46h26v26l-6.5-6-6.5 6-6.5-6-6.5 6Z" fill="#9b86e8" />
     </g>
   ),
-  plato: (
-    <>
-      <path d="M-30-18Q0-44 30-18Z" fill="#8a5a33" />
-      <g fill="#a9713f">
-        <circle cx="-10" cy="-26" r="4" />
-        <circle cx="4" cy="-30" r="4" />
-        <circle cx="14" cy="-23" r="4" />
-      </g>
-      <path d="M-34-19h68l-9 19h-50Z" fill="#5b8fd6" />
-    </>
-  ),
+  plato: thing("food"),
   collar: (
     <>
       <ellipse cy="-20" rx="26" ry="15" fill="none" stroke="#e06a5a" strokeWidth="8" />
