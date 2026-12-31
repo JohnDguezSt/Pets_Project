@@ -114,7 +114,7 @@ export function RememberForm({ catalog, today }: { catalog: SpeciesCatalog; toda
   const { errors } = state;
 
   return (
-    <form ref={formRef} action={action} onSubmit={onSubmit} onChange={refresh} onClick={refresh} onKeyUp={refresh} noValidate>
+    <form ref={formRef} data-unsaved={photo !== null || undefined} action={action} onSubmit={onSubmit} onChange={refresh} onClick={refresh} onKeyUp={refresh} noValidate>
       <FormShell
         progressRef={labelRef}
         tone="ink"

@@ -103,8 +103,8 @@ test("descargar una copia: hoja de cálculo, fotos y documentos; se puede elegir
   await page.goto("/cuenta");
   await page.getByRole("navigation", { name: "Secciones de tu cuenta" }).getByRole("link", { name: /Tus datos/ }).click();
   await expect(page).toHaveURL(/\/cuenta\/datos$/);
-  await expect(page.getByRole("switch", { name: "Fotos" })).toHaveAccessibleDescription(/^1 foto, unos /);
-  await expect(page.getByRole("switch", { name: "Documentos" })).toHaveAccessibleDescription(/^1 documento, unos /);
+  await expect(page.getByRole("switch", { name: "Incluir fotos" })).toHaveAccessibleDescription(/^unos /);
+  await expect(page.getByRole("switch", { name: "Incluir documentos" })).toHaveAccessibleDescription(/^unos /);
   await sinViolaciones(page);
 
   const todo = await descargarCopia(page, testInfo.outputPath("copia.zip"));
@@ -130,13 +130,13 @@ test("descargar una copia: hoja de cálculo, fotos y documentos; se puede elegir
   expect(libro.get("xl/worksheets/sheet10.xml")!.toString()).toContain("<v>4.2</v>");
 
   // Al cambiar lo elegido, la copia lista ya no vale.
-  await page.getByRole("switch", { name: "Fotos" }).click();
-  await page.getByRole("switch", { name: "Documentos" }).click();
+  await page.getByRole("switch", { name: "Incluir fotos" }).click();
+  await page.getByRole("switch", { name: "Incluir documentos" }).click();
   expect([...(await descargarCopia(page, testInfo.outputPath("solo-datos.zip"))).keys()]).toEqual(["mis-datos.xlsx"]);
 
   // Si una foto no baja, se dice: la copia no se da por completa.
   await page.route("**/fotos/**/original.webp", (ruta) => ruta.abort());
-  await page.getByRole("switch", { name: "Fotos" }).click();
+  await page.getByRole("switch", { name: "Incluir fotos" }).click();
   await boton(page, "Preparar copia").click();
   await expect(page.getByText(/Falta 1 archivo/)).toBeVisible();
   await expect(boton(page, "Preparar otra vez")).toBeVisible();
@@ -163,7 +163,7 @@ test("eliminar la cuenta: pide contraseña y la palabra, y no queda nada", async
   await boton(page, "Eliminar mi cuenta").click();
   await expect(page.getByRole("dialog", { name: "¿Eliminar tu cuenta?" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "1 foto y 1 documento" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: /^1 mascota$/ })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("listitem").filter({ hasText: /^1 mascota$/ })).toBeVisible();
   await sinViolaciones(page);
 
   const eliminar = boton(page, "Eliminar cuenta");

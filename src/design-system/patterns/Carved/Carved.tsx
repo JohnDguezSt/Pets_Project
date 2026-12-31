@@ -1,6 +1,7 @@
 "use client";
 
 import { type ComponentProps, type ReactNode, useLayoutEffect, useRef } from "react";
+import { isStill } from "@/design-system/still";
 import { blob, type BlobShape, grow, type Point, roundedRect, subtract, toPath } from "./shape";
 import styles from "./Carved.module.css";
 
@@ -115,7 +116,7 @@ function followTab(host: HTMLElement) {
   }
   cancelAnimationFrame(state.frame);
   const from = state.drawn;
-  const duration = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : TAB_MS;
+  const duration = isStill() ? 1 : TAB_MS;
   let start: number | undefined;
   const step = (now: number) => {
     start ??= now;

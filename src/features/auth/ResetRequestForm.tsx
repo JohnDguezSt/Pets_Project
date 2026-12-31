@@ -35,7 +35,7 @@ export function ResetRequestForm() {
       back={{ href: "/entrar", label: t.back }}
       footer={<Link href="/entrar">{t.back}</Link>}
     >
-      <form ref={formRef} action={action} noValidate>
+      <form ref={formRef} data-free="" action={action} noValidate>
         <Stack gap="md">
           <FormMessage state={state} />
           <EmailField error={state.fieldErrors?.email} defaultValue={state.values?.email} />

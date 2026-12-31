@@ -50,7 +50,7 @@ export function SignUpForm() {
         </>
       }
     >
-      <form ref={formRef} action={action} noValidate>
+      <form ref={formRef} data-free="" action={action} noValidate>
         <Stack gap="md">
           <FormMessage state={state} />
           <input ref={timeZoneRef} type="hidden" name="time_zone" defaultValue="" />

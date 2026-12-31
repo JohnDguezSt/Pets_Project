@@ -114,7 +114,7 @@ export function ConsultForm({
       ) : null}
       <p className={styles.note}>{correcting ? getMessages().health.correctionKept : t.form.note}</p>
       <SheetFoot>
-        <Button variant="ghost" disabled={pending} onClick={cancel}>
+        <Button variant="ghost" data-leaves="" disabled={pending} onClick={cancel}>
           {correcting ? getMessages().ui.cancel : t.form.later}
         </Button>
         <Button type="submit" form={id} loading={pending} loadingLabel={getMessages().health.saving}>

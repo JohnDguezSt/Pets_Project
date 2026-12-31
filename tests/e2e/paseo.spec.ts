@@ -144,6 +144,27 @@ test("en computadora: anotar uno que ya pasó, en una ventana al centro", async 
   const minutos = ventana(page).getByRole("textbox");
   await expect(minutos).toHaveValue("30");
   await minutos.fill("42");
+
+  // Cerrarla con los minutos cambiados pregunta antes; «Seguir editando» los conserva.
+  const aviso = page.getByRole("dialog", { name: "¿Salir sin guardar?" });
+  await ventana(page).locator("section:not([hidden])").getByRole("button", { name: "Cerrar" }).click();
+  await aviso.getByRole("button", { name: "Seguir editando" }).click();
+  await expect(aviso).toBeHidden();
+  await expect(minutos).toHaveValue("42");
+  await page.keyboard.press("Escape");
+  await aviso.getByRole("button", { name: "Salir sin guardar" }).click();
+  await expect(ventana(page)).toHaveCount(0);
+  await expect(paseo(page)).toHaveAccessibleName("Paseo, hoy");
+
+  // Al volver, no queda nada de lo anterior, y sin cambios se cierra sin preguntar.
+  await paseo(page).click();
+  await ventana(page).getByRole("button", { name: "Ya regresamos, anotar el tiempo" }).click();
+  await expect(minutos).toHaveValue("30");
+  await ventana(page).locator("section:not([hidden])").getByRole("button", { name: "Cerrar" }).click();
+  await expect(ventana(page)).toHaveCount(0);
+  await paseo(page).click();
+  await ventana(page).getByRole("button", { name: "Ya regresamos, anotar el tiempo" }).click();
+  await minutos.fill("42");
   await ventana(page).getByRole("button", { name: "Listo" }).click();
   await expect(paseo(page)).toHaveAccessibleName("Paseo, hecho · 42 min");
 
@@ -155,4 +176,11 @@ test("en computadora: anotar uno que ya pasó, en una ventana al centro", async 
   const lugar = (await tarjeta(page).boundingBox())!;
   expect(lugar.x + lugar.width).toBeLessThan(260);
   await sinViolaciones(page);
+
+  // Con las animaciones quitadas, nada se mueve solo.
+  await page.evaluate(() => (document.documentElement.dataset.motion = "off"));
+  await tarjeta(page).click();
+  await expect(ventana(page).getByRole("timer")).toBeVisible();
+  const moviendose = await page.evaluate(() => document.getAnimations().filter((one) => one.playState === "running" && document.querySelector("dialog[open]")?.contains((one.effect as KeyframeEffect).target)).length);
+  expect(moviendose).toBe(0);
 });

@@ -6,6 +6,7 @@ import { ToastArea, useToast } from "@/design-system/patterns";
 import { clockText, minutesOf, WALK_MAX_MINUTES, WALK_STEP_MINUTES } from "@/domain/walks/walks";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { Face } from "@/features/diary/Face";
+import { hasUnsaved, leaveSafely } from "@/features/forms/unsaved";
 import { joinList } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import { removeWalkAction, saveWalkAction } from "./actions";
@@ -44,6 +45,10 @@ export function WalkWindow() {
   const ref = useRef<HTMLDialogElement>(null);
   const { toast, notify } = useToast();
 
+  /** Con los minutos cambiados y sin guardar, pregunta antes. */
+  const dismiss = () => {
+    if (ref.current) leaveSafely(ref.current, closeWindow);
+  };
   const refused = useEffectEvent(() => notify(t.refused));
   useEffect(() => connect({ save: saveWalkAction, remove: removeWalkAction }, () => refused()), []);
   useEffect(() => listen(), []);
@@ -65,6 +70,10 @@ export function WalkWindow() {
   if (walk && walk !== last.walk) setLast({ ...last, walk });
   if (step?.name === "done" && step.walk !== last.done) setLast({ ...last, done: step.walk });
 
+  // Cada vez que se abre, los minutos empiezan de cero: lo que se dejó sin guardar no vuelve.
+  const [seen, setSeen] = useState({ open, round: 0 });
+  if (open !== seen.open) setSeen({ open, round: seen.round + (open ? 1 : 0) });
+
   const name = step?.name ?? "who";
   const pets = step?.name === "who" ? [...step.choice.usual, ...step.choice.rest].filter((pet) => step.seen.includes(pet.id)) : ((step?.name === "done" ? step.walk.pets : last.walk?.pets) ?? []);
   const going = step?.name === "who" ? step.chosen : pets.map((pet) => pet.id);
@@ -75,11 +84,23 @@ export function WalkWindow() {
         ref={ref}
         className={styles.window}
         aria-label={name === "who" ? t.who : name === "walk" && last.walk ? titleOf(last.walk) : t.label}
+        onCancel={(event) => {
+          if (event.target !== event.currentTarget || !hasUnsaved(event.currentTarget)) return;
+          event.preventDefault();
+          if (event.cancelable) dismiss();
+        }}
         onClose={(event) => {
-          if (event.target === event.currentTarget && !event.currentTarget.open) closeWindow();
+          const dialog = event.currentTarget;
+          if (event.target !== dialog || dialog.open) return;
+          // Al segundo «atrás» seguido, el navegador la cierra sin avisar: se abre de nuevo para preguntar.
+          if (open && hasUnsaved(dialog)) {
+            dialog.showModal();
+            return dismiss();
+          }
+          closeWindow();
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) closeWindow();
+          if (event.target === event.currentTarget) dismiss();
         }}
       >
         {step ? (
@@ -88,16 +109,16 @@ export function WalkWindow() {
               <WalkScene pets={pets} going={going} step={name} walking={name === "walk" && walk?.since != null} />
             </div>
             <div className={styles.panels}>
-              <Panel shown={name === "who"} close={t.close}>
+              <Panel shown={name === "who"} close={t.close} onClose={dismiss}>
                 {last.who ? <Who step={last.who} /> : null}
               </Panel>
-              <Panel shown={name === "walk"} close={t.minimize} icon="chevronDown" title={last.walk && titleOf(last.walk)}>
+              <Panel shown={name === "walk"} close={t.minimize} onClose={dismiss} icon="chevronDown" title={last.walk && titleOf(last.walk)}>
                 {last.walk ? <Going paused={last.walk.since === null} shown={name === "walk"} /> : null}
               </Panel>
-              <Panel shown={name === "done"} close={t.close}>
+              <Panel shown={name === "done"} close={t.close} onClose={dismiss}>
                 {last.done ? (
                   <Done
-                    key={`${last.done.kind}${last.done.id}`}
+                    key={`${last.done.kind}${last.done.id}${seen.round}`}
                     walk={last.done}
                     waiting={waiting}
                     onRemoved={(walk) =>
@@ -132,11 +153,11 @@ export function WalkWindow() {
 const titleOf = (walk: WalkNow) => t.with(joinList(walk.pets.map((pet) => pet.name)));
 
 /** Una de las tres partes. Las otras quedan ocultas y se desvanecen con CSS. */
-function Panel({ shown, close, icon = "x", title, children }: { shown: boolean; close: string; icon?: "x" | "chevronDown"; title?: string; children: ReactNode }) {
+function Panel({ shown, close, onClose, icon = "x", title, children }: { shown: boolean; close: string; onClose: () => void; icon?: "x" | "chevronDown"; title?: string; children: ReactNode }) {
   return (
     <section className={styles.panel} hidden={!shown}>
       <div className={styles.head}>
-        <button type="button" className={styles.close} aria-label={close} onClick={closeWindow}>
+        <button type="button" className={styles.close} aria-label={close} onClick={onClose}>
           <Icon name={icon} />
         </button>
         {title ? <h2 className={styles.name}>{title}</h2> : null}

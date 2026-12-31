@@ -67,7 +67,7 @@ const seas = [
  * `at` fija una escena en el catálogo. En el perfil (`place`) solo sale en tableta y computadora;
  * en los demás lugares, el sol y la luna no pasan detrás del texto. `land` reemplaza la colina.
  */
-export function HomeSky({ at, place, land }: { at?: Sky; place?: "profile" | "form" | "diary" | "outside" | "memories" | "walk"; land?: ReactNode }) {
+export function HomeSky({ at, place, land }: { at?: Sky; place?: "profile" | "account" | "form" | "diary" | "outside" | "memories" | "walk"; land?: ReactNode }) {
   const id = useId();
   return (
     <div className={styles.sky} data-sky={at} data-place={place} aria-hidden="true">

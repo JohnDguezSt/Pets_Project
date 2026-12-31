@@ -92,11 +92,11 @@ export function AltarEditor({
         ))}
       </Choices>
       {error ? <Alert tone="danger" title={error} announce="polite" /> : null}
-      <div className={styles.actions}>
+      <div data-draft={JSON.stringify(design)} className={styles.actions}>
         <Button loading={pending && busy === "save"} loadingLabel={t.saving} disabled={pending} onClick={() => send("save")}>
           {t.save}
         </Button>
-        <Button variant="ghost" disabled={pending} onClick={() => onDone()}>
+        <Button variant="ghost" data-leaves="" disabled={pending} onClick={() => onDone()}>
           {getMessages().ui.cancel}
         </Button>
       </div>

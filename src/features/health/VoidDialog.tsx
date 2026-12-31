@@ -57,7 +57,7 @@ export function VoidDialog({ kind, action: submit, open, onClose }: { kind: Heal
           ) : null}
         </Block>
         <SheetFoot>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" data-leaves="" onClick={onClose}>
             {t.voidDialog.cancel}
           </Button>
           <SubmitButton form={id} variant="danger" pendingLabel={t.saving}>

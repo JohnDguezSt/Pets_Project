@@ -1,4 +1,9 @@
 @layer components {
+  .empty {
+    display: grid;
+    gap: var(--space-4);
+  }
+
   .change {
     --icon-size: 1.625rem;
 

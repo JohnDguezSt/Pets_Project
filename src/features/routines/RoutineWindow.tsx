@@ -305,7 +305,7 @@ function RoutineSheet({
         </SwapMotion>
       ) : (
         <SwapMotion key="sentence">
-          <div className={styles.form}>
+          <div data-draft={JSON.stringify([name, ids, rhythm, day, times, remind])} className={styles.form}>
             <p className={styles.sentence}>
               {kind === "other" ? phrase("name", name.trim() || t.kinds.other) : <span>{routineTitle({ kind, name: null })}</span>} <span>{t.for}</span>{" "}
               {pets.length > 1 ? phrase("pets", names) : <span>{pet.name}</span>} {phrase("rhythm", rhythmText(rhythm))} {phrase(when, whenSaid)}

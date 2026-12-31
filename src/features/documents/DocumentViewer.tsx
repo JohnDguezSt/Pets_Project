@@ -5,6 +5,7 @@ import { type KeyboardEvent, useLayoutEffect, useRef, useState, useSyncExternalS
 import { Icon, type IconName } from "@/design-system/icons";
 import { Block } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
+import { isStill } from "@/design-system/still";
 import menu from "@/features/health/RegisterMenu.module.css";
 import { getMessages } from "@/i18n";
 import { deleteDocument } from "./actions";
@@ -75,7 +76,7 @@ export function DocumentViewer({
 
   const goTo = (index: number) => {
     const track = trackRef.current;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const calm = isStill();
     const target = Math.min(Math.max(index, 0), sheets.length - 1);
     track?.scrollTo({ left: target * track.clientWidth, behavior: calm ? "instant" : "smooth" });
   };

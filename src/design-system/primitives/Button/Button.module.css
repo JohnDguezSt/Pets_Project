@@ -128,10 +128,8 @@
     animation: spin var(--duration-loop) linear infinite;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .spinner {
-      animation: none;
-    }
+  :root[data-motion="off"] .spinner {
+    animation: none;
   }
 
   @keyframes spin {

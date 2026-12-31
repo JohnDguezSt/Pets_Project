@@ -82,8 +82,8 @@
     cursor: pointer;
   }
 
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    button.photo:hover {
+  @media (hover: hover) {
+    :root:not([data-motion="off"]) button.photo:hover {
       rotate: 0deg;
     }
   }

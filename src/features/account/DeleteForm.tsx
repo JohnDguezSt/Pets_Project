@@ -79,6 +79,7 @@ function DeleteForm({
           <form
             ref={formRef}
             id={`${id}form`}
+            data-free=""
             action={action}
             className={styles.form}
             noValidate

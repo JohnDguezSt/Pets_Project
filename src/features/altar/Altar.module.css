@@ -180,12 +180,8 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .flame,
-    .drawing[data-lit] .glow,
-    :is(.drawing, .standing)[data-lit] .halo {
-      animation: none;
-    }
+  :root[data-motion="off"] :is(.flame, .drawing[data-lit] .glow, :is(.drawing, .standing)[data-lit] .halo) {
+    animation: none;
   }
 
   .photo {

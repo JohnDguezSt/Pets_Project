@@ -211,6 +211,8 @@ function DiarySheet({
   onRemove: () => void;
 }) {
   const [draft, setDraft] = useState(first);
+  /** Lo que ya se guardó. Al cerrar se guarda lo demás; al irse a otra pantalla, no. */
+  const [kept, setKept] = useState(first);
   const [writing, setWriting] = useState(first.note !== "");
   const [dating, setDating] = useState(false);
   const [photo, setPhoto] = useState<string | null>(entry?.photo ?? null);
@@ -236,7 +238,7 @@ function DiarySheet({
     if (mood === draft.mood) return;
     const next = { ...draft, mood };
     setDraft(next);
-    void save(next);
+    void save(next).then(({ ok }) => ok && setKept(next));
   };
   const toggle = (sign: Sign) =>
     change({ signs: draft.signs.includes(sign) ? draft.signs.filter((item) => item !== sign) : [...draft.signs, sign] });
@@ -257,7 +259,7 @@ function DiarySheet({
       locked={closing}
       onClose={() => onClose(draft)}
     >
-      <div className={styles.form}>
+      <div data-unsaved={JSON.stringify(draft) !== JSON.stringify(kept) ? "closing-saves" : undefined} className={styles.form}>
         <div className={styles.when}>
           {dating ? (
             <div className="enter">

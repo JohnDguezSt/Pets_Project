@@ -1,0 +1,26 @@
+@layer components {
+  /* Los tokens de la app se resuelven con la combinación actual: aquí van los de cada una. */
+  .sun {
+    stop-color: color-mix(in srgb, var(--theme-next) 82%, var(--color-ink-0));
+  }
+
+  .sunLow {
+    stop-color: var(--theme-next);
+  }
+
+  .back {
+    stop-color: color-mix(in srgb, var(--theme-hill-soft) 80%, var(--color-ink-0));
+  }
+
+  .backLow {
+    stop-color: var(--theme-hill-soft);
+  }
+
+  .front {
+    stop-color: var(--theme-hill);
+  }
+
+  .frontLow {
+    stop-color: color-mix(in srgb, var(--theme-hill) 88%, var(--theme-menu));
+  }
+}

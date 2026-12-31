@@ -69,7 +69,7 @@ async function restOf(data: RemindersData) {
   const animals = data.animals.map(({ id, name, photoUrl }) => ({ id, name, photoUrl }));
   if (!last && !soon)
     return (
-      <NextEmpty title={t.home.next.firstCare} icon="heart" action={<RegisterButton look="next" animals={animals} />}>
+      <NextEmpty title={t.home.next.firstCare} icon="heart" art="vaccine" action={<RegisterButton look="next" animals={animals} />}>
         {t.agenda.empty.pendingText}
       </NextEmpty>
     );

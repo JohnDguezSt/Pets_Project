@@ -102,7 +102,7 @@ export function HealthForm({
               {getMessages().ui.cancel}
             </ButtonLink>
           ) : (
-            <Button variant="ghost" onClick={cancel}>
+            <Button variant="ghost" data-leaves="" onClick={cancel}>
               {getMessages().ui.cancel}
             </Button>
           )}

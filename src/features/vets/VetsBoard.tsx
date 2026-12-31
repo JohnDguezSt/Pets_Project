@@ -6,6 +6,7 @@ import { Icon } from "@/design-system/icons";
 import { Block, type BlockTone, Loading, Skeleton } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
+import { CareSpot } from "@/features/health/CareArt";
 import { getMessages } from "@/i18n";
 import type { Veterinarian } from "@/server/veterinarians";
 import { useVetWindow } from "./useVetWindow";
@@ -57,6 +58,7 @@ export function VetsBoard({ vets, pets, back }: { vets: readonly Veterinarian[];
         </ul>
       ) : (
         <div className={`${styles.empty} enter`}>
+          <CareSpot kind="report" />
           <h2>{t.empty.title}</h2>
           <p>{t.empty.text}</p>
           <Button onClick={() => add()}>
