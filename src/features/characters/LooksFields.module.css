@@ -145,12 +145,12 @@
   }
 
   /* ---------- Cómo saldrá ---------- */
-  /* Asomado sobre el recuadro: sus patas cuelgan de la orilla. */
+
+  /* Asomado sobre el recuadro: sus patas cuelgan de la orilla, y va encima por estar posicionado. */
   .peek {
     --peek: 7rem;
 
     position: relative;
-    z-index: 1;
     inline-size: var(--peek);
     margin-inline: auto;
     pointer-events: none;
