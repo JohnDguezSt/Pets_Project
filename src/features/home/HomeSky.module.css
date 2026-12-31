@@ -591,9 +591,9 @@
     --sky-page: 100%;
     --path-from: 10%;
     --path-to: 90%;
-    --treetops: calc(100% - 0.84 * var(--land) - 6.375rem);
+    --treetops: calc(100% - 0.84 * var(--land) - 10.25rem);
     --path-low: calc(var(--treetops) + 1.75rem);
-    --path-top: calc(var(--text-end) + 2.375rem);
+    --path-top: calc(var(--text-end) + 2.375rem + 2.5%);
     --sun-size: 3.75rem;
     --moon-size: 3.25rem;
   }

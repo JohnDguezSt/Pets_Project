@@ -183,8 +183,8 @@ function Who({ step }: { step: Extract<WalkStep, { name: "who" }> }) {
   );
   return (
     <>
-      <h2 className={styles.title}>{t.who}</h2>
       <div className={styles.space} />
+      <h2 className={styles.title}>{t.who}</h2>
       <div role="group" aria-label={t.who} className={styles.pets}>
         {usual.map(option)}
         {rest.length > 0 && !more ? (

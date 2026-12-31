@@ -4,7 +4,8 @@
   .scene {
     --land: max(12.5rem, 30%);
     --text-end: 13rem;
-    --walker: min(11.75rem, 45vw, calc(27dvh - 0.6 * var(--today, 0rem)));
+    --walker: min(10.75rem, 41vw, calc(27dvh - 0.6 * var(--today, 0rem)));
+    --trees: 60rem; /* lo ancho de la hilera; de alto llegan a las cabezas de quienes van */
     --page-light: visible; /* aunque la pantalla de atrás tenga su propio sol */
 
     position: absolute;
@@ -14,8 +15,8 @@
   }
 
   .scene[data-step="who"] {
-    --land: max(calc(23rem + var(--today, 0rem)), 44%);
-    --text-end: 7.25rem;
+    --land: calc(26.5rem + var(--today, 0rem));
+    --text-end: 1rem;
   }
 
   .scene[data-step="done"] {
@@ -24,11 +25,11 @@
   }
 
   .scene[data-count="1"] {
-    --walker: min(15rem, 60vw, 32dvh);
+    --walker: min(13rem, 52vw, 29dvh);
   }
 
   .scene[data-count="3"] {
-    --walker: min(8.5rem, 32vw, 24dvh);
+    --walker: min(8rem, 31vw, 23dvh);
   }
 
   .scene[data-step="done"][data-count] {
@@ -50,18 +51,18 @@
   /* ---------- Árboles: tenues, para que no compitan con el tiempo ---------- */
   .trees {
     position: absolute;
-    inset-block-end: calc(84% - 1.75rem); /* sobre la loma, que se estira con --land */
+    inset-block-end: calc(84% - 0.5rem); /* sobre la loma, que se estira con --land */
     inset-inline-start: 0;
-    inline-size: 45rem;
+    inline-size: var(--trees);
     max-inline-size: none;
-    fill: color-mix(in srgb, var(--color-wave-back) 78%, var(--color-sky-low));
+    fill: color-mix(in srgb, var(--color-wave-back) 48%, var(--color-wave));
     animation: pass var(--motion-trees) linear infinite;
     animation-play-state: paused;
   }
 
   .trees[data-near] {
     inset-block-end: calc(84% - 3rem);
-    fill: color-mix(in srgb, var(--color-wave) 66%, var(--color-sky-low));
+    fill: color-mix(in srgb, var(--color-wave) 82%, var(--color-wave-low));
     animation-duration: calc(var(--motion-trees) / 2);
   }
 
@@ -176,8 +177,7 @@
   /* Teléfono bajo: lo que va escrito en la loma ocupa más. */
   @media (width < 43.75rem) and (height < 45rem) {
     .scene[data-step="who"] {
-      --land: calc(21.75rem + var(--today, 0rem));
-      --text-end: 6.75rem;
+      --land: calc(25.25rem + var(--today, 0rem));
     }
 
     .scene[data-step="done"] {

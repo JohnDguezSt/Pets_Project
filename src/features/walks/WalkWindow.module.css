@@ -114,8 +114,8 @@
   }
 
   .title {
-    margin-block-start: var(--space-2);
-    font-size: var(--font-size-38);
+    margin-block-end: var(--space-5);
+    font-size: var(--font-size-32);
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-110);
     text-align: center;
@@ -465,7 +465,8 @@
     }
 
     .title {
-      font-size: var(--font-size-32);
+      margin-block-end: var(--space-4);
+      font-size: var(--font-size-28);
     }
 
     .who {
