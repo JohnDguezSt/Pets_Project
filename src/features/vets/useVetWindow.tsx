@@ -2,14 +2,17 @@
 
 import { type ReactNode, type SubmitEvent, useId, useRef, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, Block, FormField, ToastArea, useToast } from "@/design-system/patterns";
-import { Button, Checkbox, Input } from "@/design-system/primitives";
+import { Alert, FormField, ToastArea, useToast } from "@/design-system/patterns";
+import { Button, Input, Switch } from "@/design-system/primitives";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
 import { Points } from "@/features/farewell/Points";
 import { FormMessage } from "@/features/forms/FormMessage";
+import { Extras } from "@/features/forms/Phrase";
+import phrase from "@/features/forms/Phrase.module.css";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { Veterinarian } from "@/server/veterinarians";
 import { deleteVeterinarian, saveVeterinarian, type VetField, type VetResult } from "./actions";
@@ -53,12 +56,13 @@ export function useVetWindow(pets: readonly VetPet[]): {
 
   const element = (
     <>
-      <Sheet
+      <PetSheet
         open={open === "form"}
         wide
+        petId={target.habitual[0]}
+        art="report"
         kicker={t.form.kicker}
         title={vet ? t.form.editTitle : t.add}
-        icon="stethoscope"
         locked={pending}
         onClose={() => setOpen((now) => (now === "form" ? null : now))}
       >
@@ -68,25 +72,22 @@ export function useVetWindow(pets: readonly VetPet[]): {
           pets={pets}
           pending={pending}
           problem={open === "form" ? problem : null}
-          onCancel={() => setOpen(null)}
           onRemove={() => {
             setProblem(null);
             setOpen("removal");
           }}
           onSave={(data) => send(() => saveVeterinarian(vet?.id ?? null, data), t.form.saved)}
         />
-      </Sheet>
-      <Sheet
+      </PetSheet>
+      <PetSheet
         open={open === "removal"}
+        petId={target.habitual[0]}
         title={t.removal.title(vet?.name ?? "")}
-        icon="trash"
         locked={pending}
         onClose={() => setOpen((now) => (now === "removal" ? null : now))}
       >
-        <Block tone="tint">
-          <Points items={t.removal.points} icons={["trash", "bookOpen"]} />
-          {open === "removal" && problem ? <Alert tone="danger" title={problem.message} announce="polite" /> : null}
-        </Block>
+        <Points items={t.removal.points} icons={["trash", "bookOpen"]} />
+        {open === "removal" && problem ? <Alert tone="danger" title={problem.message} announce="polite" /> : null}
         <SheetFoot>
           <Button variant="ghost" disabled={pending} onClick={() => setOpen(null)}>
             {t.removal.cancel}
@@ -100,7 +101,7 @@ export function useVetWindow(pets: readonly VetPet[]): {
             {t.removal.confirm}
           </Button>
         </SheetFoot>
-      </Sheet>
+      </PetSheet>
       <ToastArea toast={toast} />
     </>
   );
@@ -113,7 +114,6 @@ function VetForm({
   pets,
   pending,
   problem,
-  onCancel,
   onRemove,
   onSave,
 }: {
@@ -121,11 +121,11 @@ function VetForm({
   pets: readonly VetPet[];
   pending: boolean;
   problem: Exclude<VetResult, { ok: true }> | null;
-  onCancel: () => void;
   onRemove: () => void;
   onSave: (data: FormData) => void;
 }) {
   const t = getMessages().vets;
+  const [emergencies, setEmergencies] = useState(vet?.emergencies ?? false);
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [state, setState] = useState<{ status: "idle" | "error"; message?: string }>({ status: "idle" });
@@ -140,8 +140,7 @@ function VetForm({
     event.preventDefault();
     onSave(new FormData(event.currentTarget));
   };
-  const field = (name: VetField, label: string, max: number, placeholder: string, more: { type?: "tel"; full?: boolean } = {}) => (
-    <div className={more.full ? styles.full : undefined}>
+  const field = (name: VetField, label: string, max: number, placeholder: string, type: "text" | "tel" = "text") => (
       <FormField
         id={`${id}${name}`}
         label={name === "name" ? label : <OptionalLabel>{label}</OptionalLabel>}
@@ -152,7 +151,7 @@ function VetForm({
           <Input
             {...control}
             name={name}
-            type={more.type ?? "text"}
+            type={type}
             autoComplete="off"
             maxLength={max}
             placeholder={placeholder}
@@ -160,22 +159,22 @@ function VetForm({
           />
         )}
       </FormField>
-    </div>
   );
+  /** Lo que ya está guardado o hay que corregir, a la vista. */
+  const shown = (name: Exclude<VetField, "name">) => Boolean(vet?.[name]) || problem?.fieldErrors?.[name] !== undefined;
 
   return (
-    <form ref={formRef} id={id} noValidate className={styles.form} onSubmit={submit}>
+    <form ref={formRef} id={id} noValidate className={phrase.form} onSubmit={submit}>
       <FormMessage state={state} />
-      <Block tone="tint">
-        <div className={styles.fields}>
-          {field("name", t.form.name, 120, t.form.nameHint)}
-          {field("clinic", t.form.clinic, 120, t.form.clinicHint)}
-          {field("phone", t.phone, 30, t.form.phoneHint, { type: "tel" })}
-          {field("hours", t.hours, 120, t.form.hoursHint)}
-          {field("address", t.address, 200, t.form.addressHint, { full: true })}
-        </div>
-      </Block>
-      <Block tone="accent">
+      {field("name", t.form.name, 120, t.form.nameHint)}
+      {field("phone", t.phone, 30, t.form.phoneHint, "tel")}
+      <Extras
+        items={[
+          { key: "clinic", label: t.form.clinic, shown: shown("clinic"), content: field("clinic", t.form.clinic, 120, t.form.clinicHint) },
+          { key: "address", label: t.address, shown: shown("address"), content: field("address", t.address, 200, t.form.addressHint) },
+          { key: "hours", label: t.hours, shown: shown("hours"), content: field("hours", t.hours, 120, t.form.hoursHint) },
+        ]}
+      />
         {pets.length > 0 ? (
           <fieldset className={styles.pets} aria-describedby={`${id}pets`}>
             <legend>{t.form.habitual}</legend>
@@ -194,19 +193,15 @@ function VetForm({
             </p>
           </fieldset>
         ) : null}
-        <Checkbox id={`${id}emergencies`} name="emergencies" label={t.form.emergencies} defaultChecked={vet?.emergencies} />
-      </Block>
-      <SheetFoot apart={vet !== null}>
+        <Switch label={t.form.emergencies} checked={emergencies} onCheckedChange={setEmergencies} />
+        {emergencies ? <input type="hidden" name="emergencies" value="on" /> : null}
+      <SheetFoot>
         {vet ? (
-          <Button variant="ghost" className={styles.danger} disabled={pending} onClick={onRemove}>
+          <Button variant="dangerOutline" disabled={pending} onClick={onRemove}>
             <Icon name="trash" />
             {t.form.remove}
           </Button>
-        ) : (
-          <Button variant="ghost" data-leaves="" disabled={pending} onClick={onCancel}>
-            {getMessages().ui.cancel}
-          </Button>
-        )}
+        ) : null}
         <Button type="submit" form={id} loading={pending} loadingLabel={t.form.saving}>
           {t.form.save}
         </Button>

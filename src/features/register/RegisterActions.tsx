@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
-import { Sheet, SheetBack } from "@/features/documents/Sheet";
+import { SheetBack } from "@/features/documents/Sheet";
 import { CareArt, hasCareArt } from "@/features/health/CareArt";
 import type { RegisterAnimal } from "@/features/health/RegisterMenu";
-import { openHere } from "@/features/health/RegisterWindow";
+import { openHere } from "@/features/health/open-here";
 import { registerOptions } from "@/features/health/register-options";
-import sheetStyles from "@/features/health/RegisterMenu.module.css";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import rows from "@/features/home/Rows.module.css";
 import styles from "./Register.module.css";
@@ -26,13 +26,8 @@ type Action = {
 /** Lo mismo que ofrece «Registrar» en el perfil, más la ficha para el veterinario. */
 const actions: readonly Action[] = [...registerOptions, { path: "ficha", kind: "report", icon: "stethoscope" }];
 
-/** Agendar no es registrar algo que ya pasó: va aparte, en un botón ancho. */
-const visitAction = actions.find((action) => action.kind === "visit")!;
-/** La ficha tampoco registra nada: va al final, llenando su fila. */
-const reportAction = actions.find((action) => action.kind === "report")!;
 /** En Inicio van las que registran o agendan; la ficha se queda en «Registrar» y en el perfil. */
-const homeActions = actions.filter((action) => action !== reportAction);
-const gridActions = actions.filter((action) => action !== visitAction && action !== reportAction);
+const homeActions = actions.filter((action) => action.kind !== "report");
 
 /** Lo que va dentro de un botón con volumen: la cara que baja, con su icono y su nombre. */
 function Face({ action, label }: { action: Action; label: string }) {
@@ -46,79 +41,55 @@ function Face({ action, label }: { action: Action; label: string }) {
   );
 }
 
-type PickProps = { animals: readonly RegisterAnimal[]; onPick: (action: Action) => void };
+type PickProps = {
+  animals: readonly RegisterAnimal[];
+  onPick: (action: Action) => void;
+  /** Lo que se llena en esta misma ventana: también avisa con `onPick`. */
+  here?: (kind: Action["kind"]) => boolean;
+};
 
 /** Una acción: con una sola mascota abre directo su pantalla; con varias (o ninguna) avisa con `onPick` para seguir en la hoja. */
-function ActionButton({ action, animals, onPick, className, children }: PickProps & { action: Action; className?: string; children: ReactNode }) {
+function ActionButton({ action, animals, onPick, here, className, children }: PickProps & { action: Action; className?: string; children: ReactNode }) {
   const only = animals.length === 1 ? animals[0] : undefined;
   const press = usePress();
-  return only ? (
+  const stays = here?.(action.kind) ?? false;
+  return only && !stays ? (
     <Link href={`/mis-mascotas/${only.id}/${action.path}`} className={className} onClick={(event) => openHere(event, only.id, action.path)} {...press}>
       {children}
     </Link>
   ) : (
-    <button type="button" className={className} aria-haspopup="dialog" onClick={() => onPick(action)} {...press}>
+    <button type="button" className={className} aria-haspopup={stays ? undefined : "dialog"} onClick={() => onPick(action)} {...press}>
       {children}
     </button>
   );
 }
 
-/** Todas las acciones, dentro de la hoja «¿Qué quieres registrar?». */
-function ActionGrid(props: PickProps) {
+/** Todas las acciones, en «¿Qué quieres registrar?». */
+export function ActionGrid(props: PickProps) {
   const t = getMessages().home.quickActions;
   return (
-    <>
-      <ActionButton {...props} action={visitAction} className={styles.visit}>
-        <Icon name={visitAction.icon} />
-        {t.labels.visit}
-      </ActionButton>
-      <ul role="list" className={`${styles.tiles} enterList`}>
-        {gridActions.map((action) => (
-          <li key={action.kind}>
-            <ActionButton {...props} action={action} className={styles.push}>
-              <Face action={action} label={t.labels[action.kind]} />
-            </ActionButton>
-          </li>
-        ))}
-        <li className={styles.last}>
-          <ActionButton {...props} action={reportAction} className={styles.push}>
-            <Face action={reportAction} label={t.labels.report} />
+    <ul role="list" className={`${styles.tiles} ${styles.sheet} enterList`}>
+      {actions.map((action) => (
+        <li key={action.kind}>
+          <ActionButton {...props} action={action} className={styles.push}>
+            <Face action={action} label={action.kind === "visit" ? t.visitShort : t.labels[action.kind]} />
           </ActionButton>
         </li>
-      </ul>
-    </>
+      ))}
+    </ul>
   );
 }
 
-/** «¿Para quién?» de una acción ya elegida; sin mascotas, invita a registrar la primera. */
-function PickPet({ action, animals, onClose }: { action: Action; animals: readonly RegisterAnimal[]; onClose: () => void }) {
+/** Sin mascotas, invita a registrar la primera. */
+function NoPets({ action, onClose }: { action: Action; onClose: () => void }) {
   const t = getMessages().home.quickActions;
-  if (animals.length === 0)
-    return (
-      <>
-        <p className={styles.note}>{t.noPetsText(t.labels[action.kind])}</p>
-        <ButtonLink href="/mis-mascotas/nueva" block onClick={onClose}>
-          <Icon name="plus" />
-          {getMessages().myPets.add}
-        </ButtonLink>
-      </>
-    );
   return (
     <>
-      <p className={styles.note}>{t.titles[action.kind]}</p>
-      <ul role="list" className={`${sheetStyles.list} enterList`}>
-        {animals.map((animal) => (
-          <li key={animal.id}>
-            <Link href={`/mis-mascotas/${animal.id}/${action.path}`} className={sheetStyles.option} onClick={onClose}>
-              <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={sheetStyles.pet} />
-              <span className={sheetStyles.text}>
-                <span className={sheetStyles.label}>{animal.name}</span>
-              </span>
-              <Icon name="chevronRight" className={sheetStyles.chevron} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <p className={styles.note}>{t.noPetsText(t.labels[action.kind])}</p>
+      <ButtonLink href="/mis-mascotas/nueva" block onClick={onClose}>
+        <Icon name="plus" />
+        {getMessages().myPets.add}
+      </ButtonLink>
     </>
   );
 }
@@ -126,8 +97,9 @@ function PickPet({ action, animals, onClose }: { action: Action; animals: readon
 const pickTitle = (animals: readonly RegisterAnimal[]) =>
   animals.length > 0 ? getMessages().health.choosePet : getMessages().home.quickActions.noPetsTitle;
 
-/** La hoja «¿Para qué mascota?» y cómo abrirla para una acción. */
+/** «¿Para qué mascota?», ya elegida la acción, y cómo abrirla. */
 function usePetPicker(animals: readonly RegisterAnimal[]) {
+  const t = getMessages().home.quickActions;
   const [open, setOpen] = useState(false);
   // Se conserva al cerrar: la hoja sigue mostrando lo mismo mientras sale.
   const [action, setAction] = useState<Action>(actions[0]!);
@@ -138,9 +110,25 @@ function usePetPicker(animals: readonly RegisterAnimal[]) {
       setOpen(true);
     },
     sheet: (
-      <Sheet open={open} title={pickTitle(animals)} icon={action.icon} onClose={close}>
-        <PickPet action={action} animals={animals} onClose={close} />
-      </Sheet>
+      <PetSheet open={open} title={pickTitle(animals)} together art={hasCareArt(action.kind) ? action.kind : undefined} onClose={close}>
+        {animals.length === 0 ? (
+          <NoPets action={action} onClose={close} />
+        ) : (
+          <>
+            <p className={styles.note}>{t.titles[action.kind]}</p>
+            <ul role="list" className={`${styles.faces} enterList`}>
+              {animals.map((animal) => (
+                <li key={animal.id}>
+                  <Link href={`/mis-mascotas/${animal.id}/${action.path}`} className={styles.pet} onClick={close}>
+                    <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={styles.photo} />
+                    {animal.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </PetSheet>
     ),
   };
 }
@@ -219,14 +207,11 @@ export function RegisterButton({ animals: all, look }: { animals: readonly Regis
   const animals = here.length > 0 ? here : all;
   const t = getMessages().home.quickActions;
   const [open, setOpen] = useState(false);
+  /** Sin mascotas: lo que quiso registrar. */
   const [action, setAction] = useState<Action | null>(null);
-  const content = useRef<HTMLDivElement>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const who = animals.find((animal) => animal.id === picked) ?? animals[0];
   const close = () => setOpen(false);
-  const show = (next: Action | null) => {
-    setAction(next);
-    // El botón tocado desaparece: el foco pasa a lo nuevo.
-    requestAnimationFrame(() => content.current?.querySelector<HTMLElement>("a, button")?.focus());
-  };
   const start = () => {
     setAction(null);
     setOpen(true);
@@ -248,17 +233,34 @@ export function RegisterButton({ animals: all, look }: { animals: readonly Regis
           {look === "next" ? getMessages().home.next.register : getMessages().home.next.add}
         </Button>
       )}
-      <Sheet
+      <PetSheet
         open={open}
+        wide
+        petId={who?.id}
         title={action ? pickTitle(animals) : getMessages().health.registerTitle}
-        icon="zap"
-        lead={action ? <SheetBack label={t.back} onClick={() => show(null)} /> : undefined}
+        lead={action ? <SheetBack label={t.back} onClick={() => setAction(null)} /> : undefined}
         onClose={close}
       >
-        <div ref={content} key={action?.kind ?? "actions"} className={`${styles.step} enter`}>
-          {action ? <PickPet action={action} animals={animals} onClose={close} /> : <ActionGrid animals={animals} onPick={show} />}
+        <div key={action?.kind ?? "actions"} className={`${styles.step} enter`}>
+          {action ? (
+            <NoPets action={action} onClose={close} />
+          ) : (
+            <>
+              {animals.length > 1 ? (
+                <div role="group" aria-label={getMessages().health.choosePet} className={styles.faces}>
+                  {animals.map((animal) => (
+                    <button key={animal.id} type="button" className={styles.pet} aria-pressed={animal.id === who?.id} onClick={() => setPicked(animal.id)}>
+                      <PetPhoto id={animal.id} name={animal.name} url={animal.photoUrl} className={styles.photo} />
+                      {animal.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <ActionGrid animals={who ? [who] : []} onPick={setAction} />
+            </>
+          )}
         </div>
-      </Sheet>
+      </PetSheet>
     </>
   );
 }

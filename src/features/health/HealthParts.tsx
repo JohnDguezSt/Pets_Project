@@ -209,6 +209,7 @@ const endOf = (item: Treatment) => (item.finishedAt ? localParts(item.finishedAt
 
 /** Historial por mes, lo más reciente arriba: registros, tratamientos terminados y lo que comía. */
 export function HistoryList({
+  animalId,
   records,
   treatments,
   foods = [],
@@ -216,6 +217,7 @@ export function HistoryList({
   documented,
   today,
 }: {
+  animalId: string;
   records: readonly HealthRecord[];
   /** Los terminados; van en el mes en que terminaron. */
   treatments: readonly Treatment[];
@@ -283,7 +285,7 @@ export function HistoryList({
                 {record ? (
                   row(record)
                 ) : food ? (
-                  <FoodRow plan={food} canEdit={canEdit} />
+                  <FoodRow petId={animalId} plan={food} canEdit={canEdit} />
                 ) : (
                   <EntryRow
                     href={treatmentHref(treatment)}

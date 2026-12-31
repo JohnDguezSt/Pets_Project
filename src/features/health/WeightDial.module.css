@@ -1,0 +1,176 @@
+@layer components {
+  .dial {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .number {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
+    align-items: center;
+  }
+
+  .step {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--dial-button, var(--color-surface-sunken));
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .step:disabled {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .step:not(:disabled):hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .value {
+    display: flex;
+    gap: var(--space-1);
+    align-items: baseline;
+    justify-content: center;
+    min-inline-size: 0;
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+  }
+
+  .value > input {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-field);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    text-align: center;
+  }
+
+  .value > input::placeholder {
+    color: var(--color-text-muted);
+    opacity: 1;
+  }
+
+  .unit {
+    font-size: var(--font-size-20);
+  }
+
+  .error {
+    display: flex;
+    gap: var(--space-inline-xs);
+    align-items: center;
+    justify-content: center;
+    color: var(--color-field-error-text);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* La regla: rayitas y un cursor en el color de acción. */
+  .ruler {
+    inline-size: 100%;
+    block-size: 3.25rem;
+    margin: 0;
+    background-color: transparent;
+    background-image: repeating-linear-gradient(90deg, var(--color-border-strong) 0 0.125rem, transparent 0.125rem 5%);
+    background-position: 0 50%;
+    background-repeat: no-repeat;
+    background-size: 100% 1.25rem;
+    appearance: none;
+    cursor: grab;
+  }
+
+  .ruler::-webkit-slider-thumb {
+    inline-size: 0.875rem;
+    block-size: 2.875rem;
+    border: 0;
+    border-radius: 0.5625rem;
+    background-color: var(--color-action-primary-bg);
+    outline: 0.3125rem solid var(--dial-surface, var(--color-surface-card));
+    appearance: none;
+  }
+
+  .ruler::-moz-range-thumb {
+    inline-size: 0.875rem;
+    block-size: 2.875rem;
+    border: 0;
+    border-radius: 0.5625rem;
+    background-color: var(--color-action-primary-bg);
+    outline: 0.3125rem solid var(--dial-surface, var(--color-surface-card));
+  }
+
+  .change {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-4);
+    border-radius: 1.75rem;
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .change b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-120);
+  }
+
+  .change small {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+  }
+
+  .bars {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-2);
+    block-size: 4.75rem;
+  }
+
+  .bars > span {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--space-1);
+    align-items: end;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    text-align: center;
+  }
+
+  .bars i {
+    display: block;
+    border-radius: 0.625rem;
+    background-color: var(--color-hill-soft);
+    transition: block-size var(--motion-indicator) var(--easing-standard);
+  }
+
+  .bars > [data-now] {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .bars > [data-now] > i {
+    background-color: var(--color-hill);
+  }
+}

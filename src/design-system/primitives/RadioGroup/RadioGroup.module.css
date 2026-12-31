@@ -128,9 +128,9 @@
     align-items: center;
     min-block-size: var(--size-12);
     padding-inline: 1.125rem;
-    border: var(--border-width-field) solid var(--color-border-strong);
+    border: var(--border-width-field) solid var(--chip-line, var(--color-border-strong));
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
+    background-color: var(--chip-bg, var(--color-surface-card));
     color: var(--color-text-primary);
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
@@ -170,14 +170,14 @@
 
   @media (hover: hover) {
     .options[data-appearance="chips"] .option:hover .label {
-      border-color: var(--color-action-primary-bg);
+      border-color: var(--chip-on, var(--color-action-primary-bg));
     }
   }
 
   .options[data-appearance="chips"] .radio:checked + .label {
-    border-color: var(--color-action-primary-bg);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    border-color: var(--chip-on, var(--color-action-primary-bg));
+    background-color: var(--chip-on, var(--color-action-primary-bg));
+    color: var(--chip-on-text, var(--color-action-primary-text));
   }
 
   /* El relleno marca la elección; en contraste forzado, un borde. */

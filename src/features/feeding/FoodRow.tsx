@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import { Alert } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
-import { Sheet } from "@/features/documents/Sheet";
 import { ArtDot, EntryRow } from "@/features/health/EntryRow";
 import { formatDateShort, formatTime, joinList } from "@/features/treatments/format";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { FeedingPlan } from "@/server/feeding";
 import { removePlate } from "./actions";
@@ -23,7 +23,7 @@ const period = ({ startedOn, endedOn }: FeedingPlan) =>
         : null;
 
 /** Un alimento en el Historial; al tocarlo se ve completo. */
-export function FoodRow({ plan, canEdit }: { plan: FeedingPlan; canEdit: boolean }) {
+export function FoodRow({ petId, plan, canEdit }: { petId: string; plan: FeedingPlan; canEdit: boolean }) {
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [removing, startRemoving] = useTransition();
@@ -39,7 +39,7 @@ export function FoodRow({ plan, canEdit }: { plan: FeedingPlan; canEdit: boolean
       <EntryRow onClick={() => setOpen(true)} lead={<ArtDot icon="bowlFood" />} kicker={plan.endedOn ? t.history.kind : t.history.kindNow} title={plan.food}>
         {when ? <span className={styles.hint}>{when}</span> : null}
       </EntryRow>
-      <Sheet open={open} title={plan.food} kicker={plan.endedOn ? t.history.kind : t.history.kindNow} icon="bowlFood" locked={removing} onClose={() => setOpen(false)}>
+      <PetSheet open={open} petId={petId} art="food" title={plan.food} kicker={plan.endedOn ? t.history.kind : t.history.kindNow} locked={removing} onClose={() => setOpen(false)}>
         <div className={styles.form}>
           {when || plan.byVet ? <p>{[when, plan.byVet ? t.byVet : null].filter(Boolean).join(". ")}</p> : null}
           {facts.length > 0 ? (
@@ -70,7 +70,7 @@ export function FoodRow({ plan, canEdit }: { plan: FeedingPlan; canEdit: boolean
             </Button>
           ) : null}
         </div>
-      </Sheet>
+      </PetSheet>
     </>
   );
 }

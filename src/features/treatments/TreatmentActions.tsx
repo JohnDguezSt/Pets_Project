@@ -2,19 +2,20 @@
 
 import { useActionState, useId, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
-import { Block } from "@/design-system/patterns";
 import { Button, ButtonLink } from "@/design-system/primitives";
-import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
 import { Points } from "@/features/farewell/Points";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { FormButton } from "@/features/forms/FormShell";
 import { SubmitButton } from "@/features/forms/SubmitButton";
+import phrase from "@/features/forms/Phrase.module.css";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { FinishState } from "./actions";
 
 /** Añadir al calendario: ventana con lo que hay que saber y la descarga del archivo. */
-export function CalendarButton({ href, medication, remaining }: { href: string; medication: string; remaining: number }) {
+export function CalendarButton({ petId, href, medication, remaining }: { petId: string; href: string; medication: string; remaining: number }) {
   const t = getMessages().treatments;
   const [open, setOpen] = useState(false);
   return (
@@ -23,8 +24,7 @@ export function CalendarButton({ href, medication, remaining }: { href: string; 
         <Icon name="calendar" />
         {t.detail.addToCalendar}
       </Button>
-      <Sheet open={open} title={t.calendar.title} kicker={medication} icon="calendar" onClose={() => setOpen(false)}>
-        <Block tone="tint">
+      <PetSheet open={open} petId={petId} art="treatment" title={t.calendar.title} kicker={medication} onClose={() => setOpen(false)}>
           {remaining > 0 ? (
             <>
               <p>{t.calendar.text(remaining)}</p>
@@ -33,7 +33,6 @@ export function CalendarButton({ href, medication, remaining }: { href: string; 
           ) : (
             <p>{t.calendar.none}</p>
           )}
-        </Block>
         <SheetFoot>
           <Button variant="ghost" onClick={() => setOpen(false)}>
             {t.calendar.later}
@@ -45,16 +44,18 @@ export function CalendarButton({ href, medication, remaining }: { href: string; 
             </ButtonLink>
           ) : null}
         </SheetFoot>
-      </Sheet>
+      </PetSheet>
     </>
   );
 }
 
 /** Terminar antes, con confirmación. Va en el panel del tratamiento. */
 export function FinishButton({
+  petId,
   medication,
   finish,
 }: {
+  petId: string;
   medication: string;
   finish: (state: FinishState, formData: FormData) => Promise<FinishState>;
 }) {
@@ -69,13 +70,11 @@ export function FinishButton({
       <FormButton look="outline" aria-haspopup="dialog" onClick={() => setOpen(true)}>
         {t.detail.finish}
       </FormButton>
-      <Sheet open={open} title={t.finishDialog.title} kicker={medication} icon="pill" onClose={() => setOpen(false)}>
-        <form ref={formRef} id={id} action={action}>
-          <Block tone="tint">
+      <PetSheet open={open} petId={petId} art="treatment" title={t.finishDialog.title} kicker={medication} onClose={() => setOpen(false)}>
+        <form ref={formRef} id={id} action={action} className={phrase.form}>
             <Points items={t.finishDialog.points} icons={["bell", "archive", "calendar"]} />
             <p>{t.finishDialog.note}</p>
             <FormMessage state={state} />
-          </Block>
           <SheetFoot>
             <Button variant="ghost" onClick={() => setOpen(false)}>
               {t.finishDialog.cancel}
@@ -85,7 +84,7 @@ export function FinishButton({
             </SubmitButton>
           </SheetFoot>
         </form>
-      </Sheet>
+      </PetSheet>
     </>
   );
 }

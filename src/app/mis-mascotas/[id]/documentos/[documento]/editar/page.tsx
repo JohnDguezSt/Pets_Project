@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { DocumentForm } from "@/features/documents/DocumentForm";
-import { WindowPage } from "@/features/documents/Sheet";
 import { linkOptions, linkValue } from "@/features/documents/links";
 import { placeholderTitles, sheetViews } from "@/features/documents/views";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
 import { VetNames } from "@/features/vets/VetField";
+import { PetPage } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -49,7 +49,7 @@ async function EditDocument({ params }: PageProps<"/mis-mascotas/[id]/documentos
   const back = `/mis-mascotas/${animal.id}?vista=documentos`;
   return (
     <VetNames vets={await listMyVeterinarians()}>
-      <WindowPage kicker={animal.name} title={t.form.editTitle} icon="fileText" back={{ href: back, label: t.form.back }}>
+      <PetPage petId={animal.id} art="document" title={t.form.editTitle} back={{ href: back, label: t.form.back }}>
         <DocumentForm
           // Next conserva la pantalla: tras guardar, vuelve a empezar con lo nuevo.
           key={document.updatedAt}
@@ -68,9 +68,8 @@ async function EditDocument({ params }: PageProps<"/mis-mascotas/[id]/documentos
             provider: document.provider ?? "",
             sheets: sheetViews(document),
           }}
-          cancel={back}
         />
-      </WindowPage>
+      </PetPage>
     </VetNames>
   );
 }

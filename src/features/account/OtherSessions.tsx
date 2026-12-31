@@ -17,7 +17,6 @@ export function OtherSessions() {
         </Button>
       )}
       title={t.sessionsConfirmTitle}
-      icon="logOut"
       text={t.sessionsConfirmText}
       confirm={t.sessionsConfirm}
       pendingLabel={t.sessionsClosing}
