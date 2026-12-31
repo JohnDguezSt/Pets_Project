@@ -27,6 +27,12 @@
     max-inline-size: 24rem;
   }
 
+  /* Once o doce, los de reptiles y peces: dos renglones de seis. */
+  .swatches:has(> :nth-child(11)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-inline-size: 21rem;
+  }
+
   /* Los ocho de perro caben en un renglón. */
   .swatches:has(> :nth-child(8):last-child) {
     grid-template-columns: repeat(8, minmax(0, 1fr));

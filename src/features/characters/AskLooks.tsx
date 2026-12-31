@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useEffect, useId, useState, useTransition, ViewTransition } from "react";
-import { isDogLook } from "@/domain/animals/character";
+import { isLook } from "@/domain/animals/character";
 import { isPetColor } from "@/domain/animals/color";
 import { getMessages } from "@/i18n";
 import { saveLooks } from "./actions";
@@ -9,7 +9,7 @@ import styles from "./AskLooks.module.css";
 import { ColorSwatches, LookTiles } from "./LooksFields";
 
 /** Una mascota ya registrada a la que le falta un dato para tener personaje. */
-export type AskedPet = { id: string; name: string; missing: "color" | "look" };
+export type AskedPet = { id: string; name: string; species: string; missing: "color" | "look" };
 
 /** Lo que se lee «Listo» antes de seguir con la siguiente. */
 const DONE_FOR = 2600;
@@ -39,7 +39,7 @@ export function AskLooks({ pets, ready }: { pets: readonly AskedPet[]; ready: re
 
   const save = (value: string | null) => {
     if (!shown || !value || saving) return;
-    const pet = { id: shown.id, name: shown.name, missing: shown.missing };
+    const pet = { id: shown.id, name: shown.name, species: shown.species, missing: shown.missing };
     setAsked({ ...pet, value, result: null });
     startSaving(async () => {
       const saved = await saveLooks(pet.id, pet.missing === "color" ? { color: value } : { look: value });
@@ -48,7 +48,7 @@ export function AskLooks({ pets, ready }: { pets: readonly AskedPet[]; ready: re
   };
 
   if (!shown) return null;
-  const { missing, name, value, result } = shown;
+  const { missing, name, species, value, result } = shown;
   const text =
     result === "failed" ? t.failed : result === "done" ? (ready.includes(shown.id) ? t.done : t.onItsWay) : t.text;
   const locked = saving || result === "done";
@@ -60,9 +60,9 @@ export function AskLooks({ pets, ready }: { pets: readonly AskedPet[]; ready: re
           {text}
         </p>
         {missing === "color" ? (
-          <ColorSwatches id={id} name={id} species="perro" value={isPetColor(value) ? value : null} onChange={save} disabled={locked} />
+          <ColorSwatches id={id} name={id} species={species} value={isPetColor(value) ? value : null} onChange={save} disabled={locked} />
         ) : (
-          <LookTiles id={id} name={id} value={isDogLook(value) ? value : null} onChange={save} disabled={locked} />
+          <LookTiles id={id} name={id} species={species} value={isLook(species, value) ? value : null} onChange={save} disabled={locked} />
         )}
       </fieldset>
     </ViewTransition>

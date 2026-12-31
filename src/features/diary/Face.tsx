@@ -3,7 +3,7 @@ import type { PetColor } from "@/domain/animals/color";
 import { isPetColor } from "@/domain/animals/color";
 import { lookOf } from "@/domain/animals/character";
 import type { Mood } from "@/domain/diary/diary";
-import { isDog, type PetLooks } from "@/features/characters/character";
+import type { PetLooks } from "@/features/characters/character";
 
 /** Pelo arriba y abajo, hocico, y ojos que se distingan sobre ese pelo. */
 type Coat = readonly [top: string, low: string, muzzle: string, eyes: string];
@@ -31,6 +31,8 @@ const coats: Record<PetColor, Coat> = {
   rojo: ["#d4604e", "#a33c2e", "#f4b9a8", LIGHT],
   verde: ["#82b574", "#54864a", "#d3e8c8", DARK],
   azul: ["#74a5d2", "#4576a4", "#cfe2f3", DARK],
+  arena: ["#e3c79c", "#b8976a", "#f6ead2", DARK],
+  violeta: ["#a18fd0", "#6d5ba3", "#e2daf3", LIGHT],
 };
 
 /** Forma y colores de su carita, según la especie, la raza y el color que se conocen. */
@@ -38,9 +40,9 @@ export type FaceLook = { shape: "pointed" | "floppy" | "cat" | "round"; color: P
 
 export function faceOf(pet: PetLooks): FaceLook {
   const color = isPetColor(pet.color) ? pet.color : "cafe";
-  if (pet.careGroup === "gatos") return { shape: "cat", color };
-  if (!isDog(pet.careGroup)) return { shape: "round", color };
-  const look = lookOf({ dog: true, breed: pet.breed, looksLike: pet.looksLike });
+  if (pet.speciesSlug === "gato") return { shape: "cat", color };
+  if (pet.speciesSlug !== "perro") return { shape: "round", color };
+  const look = lookOf({ species: pet.speciesSlug, breed: pet.breed, looksLike: pet.looksLike });
   const pointed = look === null || ["paradas", "husky", "pomerania", "xolo"].includes(look);
   return { shape: pointed ? "pointed" : "floppy", color };
 }
