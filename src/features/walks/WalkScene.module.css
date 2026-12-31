@@ -68,9 +68,11 @@
   }
 
   /* ---------- Quienes van ---------- */
+  /* La loma se estira con su altura: lo que tapa va en la misma proporción, para que
+     el corte recto de abajo nunca se vea. */
   .group {
     position: absolute;
-    inset-block-end: calc(100% - 5.5rem);
+    inset-block-end: calc(77% - 0.75rem);
     inset-inline: 0;
     display: flex;
     justify-content: center;

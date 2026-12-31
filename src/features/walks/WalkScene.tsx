@@ -9,7 +9,7 @@ import styles from "./WalkScene.module.css";
 const WIDE = 360;
 const DEEP = 420;
 const back = `M0 52C60 6 130 14 200 42S310 70 360 28V${DEEP}H0Z`;
-const front = `M0 92C70 58 140 64 214 76S320 94 360 72V${DEEP}H0Z`;
+const front = `M0 86C70 60 140 64 214 73S320 84 360 70V${DEEP}H0Z`;
 /** La misma loma en dos capas, para que los árboles y quienes pasean queden entre ellas. */
 const layer = (part: { back: string; front: string }): WaveShape[] => (["phone", "tablet", "desktop"] as const).map((size) => ({ size, width: WIDE, height: DEEP, ...part }));
 const farHill = layer({ back, front: "" });
