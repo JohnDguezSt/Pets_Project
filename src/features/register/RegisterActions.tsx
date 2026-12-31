@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { Button, ButtonLink } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { Sheet, SheetBack } from "@/features/documents/Sheet";
+import { CareArt, hasCareArt } from "@/features/health/CareArt";
 import type { RegisterAnimal } from "@/features/health/RegisterMenu";
 import { openHere } from "@/features/health/RegisterWindow";
 import { registerOptions } from "@/features/health/register-options";
@@ -27,7 +28,7 @@ const actions: readonly Action[] = [...registerOptions, { path: "ficha", kind: "
 
 /** Agendar no es registrar algo que ya pasó: va aparte, en un botón ancho. */
 const visitAction = actions.find((action) => action.kind === "visit")!;
-/** La ficha tampoco registra nada: va al final, plana. */
+/** La ficha tampoco registra nada: va al final, llenando su fila. */
 const reportAction = actions.find((action) => action.kind === "report")!;
 /** En Inicio van las que registran o agendan; la ficha se queda en «Registrar» y en el perfil. */
 const homeActions = actions.filter((action) => action !== reportAction);
@@ -38,7 +39,7 @@ function Face({ action, label }: { action: Action; label: string }) {
   return (
     <span className={styles.face}>
       <span className={styles.art} aria-hidden="true">
-        <Icon name={action.icon} />
+        {hasCareArt(action.kind) ? <CareArt kind={action.kind} /> : <Icon name={action.icon} />}
       </span>
       {label}
     </span>
@@ -80,9 +81,8 @@ function ActionGrid(props: PickProps) {
           </li>
         ))}
         <li className={styles.last}>
-          <ActionButton {...props} action={reportAction} className={`${styles.visit} ${styles.report}`}>
-            <Icon name={reportAction.icon} />
-            {t.labels.report}
+          <ActionButton {...props} action={reportAction} className={styles.push}>
+            <Face action={reportAction} label={t.labels.report} />
           </ActionButton>
         </li>
       </ul>
@@ -145,7 +145,7 @@ function usePetPicker(animals: readonly RegisterAnimal[]) {
   };
 }
 
-/** «Registro rápido» de Inicio: tarjetas chicas con el lugar de su icono 3D y su etiqueta. */
+/** «Registro rápido» de Inicio: tarjetas chicas con su icono 3D y su etiqueta. */
 export function QuickActions({ animals }: { animals: readonly RegisterAnimal[] }) {
   const t = getMessages().home.quickActions;
   const { onPick, sheet } = usePetPicker(animals);

@@ -10,6 +10,7 @@ import { DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { Sheet, sheetFace, SheetFoot } from "@/features/documents/Sheet";
 import { FormButton, FormLink } from "@/features/forms/FormShell";
+import { CareSpot } from "@/features/health/CareArt";
 import { ArtDot } from "@/features/health/EntryRow";
 import { getMessages } from "@/i18n";
 import type { Condition } from "@/server/conditions";
@@ -147,6 +148,7 @@ function useConditions({ pet, conditions, alerts, declaredOn }: ConditionsData) 
       {empty ? (
         <SwapMotion key={String(declaredOn)}>
           <Block tone="tint" className={styles.empty}>
+            <CareSpot kind="treatment" />
             <h2>{declaredOn ? t.empty.declaredTitle(pet.name) : t.empty.title(pet.name)}</h2>
             <p>{declaredOn ? t.empty.declaredText(declaredOn) : t.empty.text}</p>
             <div className={styles.emptyActions}>

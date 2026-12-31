@@ -36,6 +36,7 @@ import { themOf } from "@/features/farewell/them";
 import { GalleryProvider } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
+import { CareSpot } from "@/features/health/CareArt";
 import { HealthSummaryCards, HistoryList, SectionTitle } from "@/features/health/HealthParts";
 import { formatRecordDate, formatWeight } from "@/features/health/format";
 import { recordViews } from "@/features/health/record-view";
@@ -360,6 +361,7 @@ async function Profile({
       emptyHistory={
         records.length + finished.length + pastFoods.length > 0 ? null : animal.canEdit ? (
           <div className={styles.emptyHistory}>
+            <CareSpot kind="report" />
             <b>{health.history.emptyTitle(animal.name)}</b>
             {health.history.emptyText}
             <RegisterMenu animalId={animal.id} block={false} label={health.history.emptyAction} />
@@ -423,6 +425,7 @@ async function Profile({
                 <NextEmpty
                   title={home.firstCare}
                   icon="heart"
+                  art="vaccine"
                   action={animal.canEdit ? <RegisterButton look="next" animals={registerAnimals} /> : null}
                 >
                   {animal.canEdit ? home.firstCareText : health.summary.emptyReadOnly}
