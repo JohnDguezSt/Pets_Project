@@ -26,6 +26,11 @@
     isolation: isolate;
   }
 
+  /* Con paseos de hoy, un renglón más: la loma sube lo mismo. */
+  .content:has(.before) {
+    --today: 3.75rem;
+  }
+
   .scene {
     z-index: var(--layer-behind);
   }
@@ -521,10 +526,6 @@
       padding: var(--space-6);
     }
 
-    .done > .space:first-child {
-      flex: 1;
-    }
-
     .head {
       flex-direction: row-reverse;
     }
@@ -535,8 +536,7 @@
     }
 
     .clock {
-      margin-block-start: var(--space-12);
-      font-size: 7rem;
+      font-size: 8rem;
     }
 
     .clock[data-long] {
@@ -553,6 +553,8 @@
     }
 
     .photo {
+      inline-size: 5rem;
+      block-size: 5rem;
       background-color: var(--color-hill-soft);
     }
 
@@ -560,6 +562,24 @@
       inline-size: 100%;
       max-inline-size: 22rem;
       margin-inline: auto;
+    }
+
+    /* Todo junto y al centro: sin un hueco entre lo de arriba y los botones. */
+    .panel > .title,
+    .panel > .clock {
+      margin-block-start: auto;
+    }
+
+    .panel > .space {
+      flex: 0 0 var(--space-8);
+    }
+
+    .panel > .foot {
+      margin-block-end: auto;
+    }
+
+    .done > .space:first-child {
+      flex: 1;
     }
   }
 }

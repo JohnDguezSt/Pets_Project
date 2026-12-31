@@ -1,8 +1,10 @@
 @layer components {
-  /* --land: de la orilla de abajo a lo más alto de la loma. */
+  /* --land: de la orilla de abajo a lo más alto de la loma, según lo que va escrito en ella.
+     --text-end: dónde termina el texto de arriba; de ahí para abajo, el cielo. */
   .scene {
-    --land: 38%;
-    --walker: 9rem;
+    --land: max(12.5rem, 30%);
+    --text-end: 13rem;
+    --walker: min(11.75rem, 45vw, calc(27dvh - 0.6 * var(--today, 0rem)));
     --page-light: visible; /* aunque la pantalla de atrás tenga su propio sol */
 
     position: absolute;
@@ -12,19 +14,25 @@
   }
 
   .scene[data-step="who"] {
-    --land: 58%;
+    --land: max(calc(23rem + var(--today, 0rem)), 44%);
+    --text-end: 7.25rem;
   }
 
   .scene[data-step="done"] {
     --land: 68%;
+    --text-end: 1rem;
   }
 
   .scene[data-count="1"] {
-    --walker: 11.5rem;
+    --walker: min(15rem, 60vw, 32dvh);
   }
 
   .scene[data-count="3"] {
-    --walker: 7.25rem;
+    --walker: min(8.5rem, 32vw, 24dvh);
+  }
+
+  .scene[data-step="done"][data-count] {
+    --walker: min(10rem, 31vw, 21dvh);
   }
 
   .land {
@@ -42,18 +50,18 @@
   /* ---------- Árboles: tenues, para que no compitan con el tiempo ---------- */
   .trees {
     position: absolute;
-    inset-block-end: calc(100% - 5.5rem);
+    inset-block-end: calc(84% - 1.75rem); /* sobre la loma, que se estira con --land */
     inset-inline-start: 0;
     inline-size: 45rem;
     max-inline-size: none;
-    fill: color-mix(in srgb, var(--color-wave-back) 58%, var(--color-sky-low));
+    fill: color-mix(in srgb, var(--color-wave-back) 78%, var(--color-sky-low));
     animation: pass var(--motion-trees) linear infinite;
     animation-play-state: paused;
   }
 
   .trees[data-near] {
-    inset-block-end: calc(100% - 7rem);
-    fill: color-mix(in srgb, var(--color-wave) 62%, var(--color-sky-low));
+    inset-block-end: calc(84% - 3rem);
+    fill: color-mix(in srgb, var(--color-wave) 66%, var(--color-sky-low));
     animation-duration: calc(var(--motion-trees) / 2);
   }
 
@@ -73,7 +81,7 @@
      el corte recto de abajo nunca se vea. */
   .group {
     position: absolute;
-    inset-block-end: calc(77% - 0.75rem);
+    inset-block-end: calc(77% - 0.085 * var(--walker));
     inset-inline: 0;
     display: flex;
     justify-content: center;
@@ -151,36 +159,29 @@
   @media (width >= 43.75rem) {
     .scene,
     .scene[data-step] {
-      --land: 44%;
-      --walker: 8.75rem;
+      --land: 40%;
+      --text-end: 1rem;
+      --walker: 9.75rem;
     }
 
     .scene[data-count="1"] {
-      --walker: 12rem;
+      --walker: 13rem;
     }
 
     .scene[data-count="3"] {
-      --walker: 6.25rem;
+      --walker: 6.75rem;
     }
   }
 
-  /* Teléfono bajo: menos personaje, para que no llegue al tiempo. */
+  /* Teléfono bajo: lo que va escrito en la loma ocupa más. */
   @media (width < 43.75rem) and (height < 45rem) {
     .scene[data-step="who"] {
-      --land: 66%;
+      --land: calc(21.75rem + var(--today, 0rem));
+      --text-end: 6.75rem;
     }
 
     .scene[data-step="done"] {
-      --land: 74%;
-    }
-
-    .scene,
-    .scene[data-count="1"] {
-      --walker: 7.5rem;
-    }
-
-    .scene[data-count="3"] {
-      --walker: 6.25rem;
+      --land: 72%;
     }
   }
 }
