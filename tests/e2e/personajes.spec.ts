@@ -171,6 +171,11 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await page.getByRole("radio", { name: "Gris" }).check();
   await expect(page.getByText("Así saldrá Thor")).toBeVisible();
   await expect(personaje(page, "perro-barba-gris")).toBeVisible();
+  // En celular se asoma también junto al color, sin subir a la vista previa.
+  const antes = page.viewportSize()!;
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("fieldset:has([name=color]) + div").locator('img[src*="perro-barba-gris"]')).toBeVisible();
+  await page.setViewportSize(antes);
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar cambios" }).first().click();
   await expect(page.locator("[data-toast]")).toHaveText("Cambios guardados.");
@@ -201,6 +206,11 @@ test("el color y la raza ponen su personaje en toda la app", async ({ page }, te
   await page.getByRole("radio", { name: "Atigrado" }).check();
   const gatos = page.getByRole("group", { name: "¿A cuál se parece?" });
   await expect(gatos.getByRole("radio")).toHaveCount(3);
+  // Las opciones salen del color elegido y cambian con él.
+  await expect(gatos.locator('img[src*="gato-corto-atigrado"]')).toBeVisible();
+  await page.getByRole("radio", { name: "Negro", exact: true }).check();
+  await expect(gatos.locator('img[src*="-negro.webp"]')).toHaveCount(3);
+  await page.getByRole("radio", { name: "Atigrado" }).check();
   await gatos.getByRole("radio", { name: "Cara redonda" }).check();
   await expect(personaje(page, "gato-robusto-atigrado").first()).toBeVisible();
   // La especie ya dice el tipo, aunque venga de la lista larga.

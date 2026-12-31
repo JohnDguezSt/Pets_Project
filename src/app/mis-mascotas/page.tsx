@@ -73,7 +73,7 @@ async function MyPets({ searchParams }: Pick<PageProps<"/mis-mascotas">, "search
   const editable = new Set(reminders.animals.filter((animal) => animal.canMark).map((animal) => animal.id));
   const asked = animals.flatMap((animal) => {
     const missing = editable.has(animal.id) ? missingLook(animal) : null;
-    return missing ? [{ id: animal.id, name: animal.name, species: animal.speciesSlug, missing }] : [];
+    return missing ? [{ id: animal.id, name: animal.name, species: animal.speciesSlug, color: animal.color, missing }] : [];
   });
   const back = animals.find((animal) => animal.id === query.volvio);
   return (

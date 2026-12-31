@@ -145,6 +145,23 @@
   }
 
   /* ---------- Cómo saldrá ---------- */
+  /* Asomado sobre el recuadro: sus patas cuelgan de la orilla. */
+  .peek {
+    --peek: 7rem;
+
+    position: relative;
+    z-index: 1;
+    inline-size: var(--peek);
+    margin-inline: auto;
+    pointer-events: none;
+  }
+
+  @media (width >= 64rem) {
+    .peek {
+      display: none;
+    }
+  }
+
   .says {
     inline-size: 100%;
     padding: var(--space-3-5) var(--space-4);
@@ -154,6 +171,12 @@
     font-size: var(--font-size-14);
     text-align: center;
     text-wrap: balance;
+  }
+
+  @media (width < 64rem) {
+    .peek + .says {
+      padding-block-start: var(--space-5);
+    }
   }
 
   .title {

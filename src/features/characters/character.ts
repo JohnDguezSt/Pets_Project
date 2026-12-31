@@ -1,5 +1,5 @@
 import { characterName, isLook, type Look, LOOKS, lookOf, standInName, type Looks } from "@/domain/animals/character";
-import { isPetColor } from "@/domain/animals/color";
+import { isPetColor, type PetColor } from "@/domain/animals/color";
 import { familyOf } from "@/domain/animals/family";
 import { getMessages } from "@/i18n";
 import { characterImages } from "./images";
@@ -26,13 +26,13 @@ export function readyCharacter(looks: Looks): string | null {
   return [characterName(looks), standInName(looks)].find((name) => name && name in characterImages) ?? null;
 }
 
-/** Los tipos de su familia que ya tienen imagen, con una de muestra: los demás no se ofrecen. */
-export function offeredLooks(speciesSlug: string): { look: Look; sample: string }[] {
+/** Los tipos de su familia que ya tienen imagen, en su color si ya lo dijo: los demás no se ofrecen. */
+export function offeredLooks(speciesSlug: string, color?: PetColor | null): { look: Look; sample: string }[] {
   const family = familyOf(speciesSlug);
   if (!family) return [];
   return LOOKS[family].flatMap((look) => {
     const own = Object.keys(characterImages).filter((name) => name.startsWith(`${family}-${look}-`));
-    const sample = own.find((name) => name.endsWith("-miel")) ?? own[0];
+    const sample = readyCharacter({ species: speciesSlug, breed: null, looksLike: look, color }) ?? own.find((name) => name.endsWith("-miel")) ?? own[0];
     return sample ? [{ look, sample }] : [];
   });
 }
