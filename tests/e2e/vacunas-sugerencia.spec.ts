@@ -90,6 +90,7 @@ test("la fecha del veterinario manda, y al corregir deja de ser sugerencia", asy
   await expect(ventana.getByText(`Nuestra sugerencia era el ${texto(enAnios(1))}.`)).toBeVisible();
   await sinViolaciones(page);
   await ventana.getByRole("button", { name: "Guardar corrección" }).click();
+  await expect(ventana.getByText("Le toca otra vez")).toBeVisible();
   await expect(ventana.getByText(texto(otra), { exact: true })).toBeVisible();
   await expect(ventana.getByText("(sugerida)")).toHaveCount(0);
   // La versión anterior conserva que era una sugerencia.
