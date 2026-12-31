@@ -6,12 +6,14 @@ import { mealOf } from "@/domain/feeding/feeding";
 import { type Moment, type RoutineKind, routinesFor } from "@/domain/routines/routines";
 import { slotIcons } from "@/features/feeding/MomentPicker";
 import { formatTime } from "@/features/treatments/format";
+import { openWalk, type WalkDone } from "@/features/walks/store";
+import { minutesOf } from "@/domain/walks/walks";
 import { getMessages } from "@/i18n";
 import { markRoutine } from "./actions";
 import { RoutineArt } from "./RoutineArt";
 import { RoutineRing } from "./RoutineRing";
 import { byTurn, markedView, type RoutineView } from "./routine-view";
-import { useRoutines } from "./RoutineWindow";
+import { type RoutinePet, useRoutines } from "./RoutineWindow";
 import styles from "./Routines.module.css";
 
 const t = getMessages().routines;
@@ -20,9 +22,9 @@ const IDEAS = 3;
 
 /**
  * «Sus rutinas» en «Día a día» (maqueta aprobada el 28 dic 2026): el dibujo la
- * marca y su nombre la cambia. Sin ninguna, propone las de su especie.
+ * marca y su nombre la cambia. El de «Paseo» abre el cronómetro. Sin ninguna, propone las de su especie.
  */
-export function RoutinesDay({ careGroup, routines }: { careGroup: string; routines: readonly RoutineView[] }) {
+export function RoutinesDay({ careGroup, routines, walks }: { careGroup: string; routines: readonly RoutineView[]; /** Los paseos de hoy de esta mascota. */ walks: readonly WalkDone[] }) {
   const window = useRoutines();
   const [shown, mark] = useOptimistic(routines, (list, { id, moment, done }: { id: string; moment: Moment; done: boolean }) =>
     list.map((item) => (item.id === id ? markedView(item, moment, done) : item)),
@@ -43,6 +45,14 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
     const next = open.find((part) => part.moment === now) ?? open[0];
     send(id, (next ?? parts.at(-1)!).moment, next !== undefined);
   };
+  /** A pasear: van las de la rutina; se ofrecen las que suelen pasear y las demás, en «Ver más». */
+  const walk = (animalIds: readonly string[]) => {
+    if (!window) return;
+    const usual = (one: RoutinePet) => animalIds.includes(one.id) || routinesFor(one.careGroup).includes("walk");
+    const sorted = window.pets.toSorted((a, b) => Number(animalIds.includes(b.id)) - Number(animalIds.includes(a.id)));
+    openWalk({ usual: sorted.filter(usual), rest: sorted.filter((one) => !usual(one)), today: walks }, sorted.filter((one) => animalIds.includes(one.id)).map((one) => one.id));
+  };
+  const walked = walks.reduce((sum, one) => sum + one.seconds, 0);
   const ideas = routinesFor(careGroup)
     .filter((kind): kind is Exclude<RoutineKind, "other"> => kind !== "other")
     .slice(0, IDEAS);
@@ -78,6 +88,9 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
         <ul role="list" className={`${styles.row} enterList`}>
           {order.map((id) => {
             const item = shown.find((one) => one.id === id)!;
+            const when = item.kind === "walk" && walked > 0 ? `${item.when} · ${getMessages().walks.length(minutesOf(walked))}` : item.when;
+            // Marcado a mano y sin cronómetro, un toque lo desmarca, como a las demás.
+            const goes = item.kind === "walk" && !(item.done && walks.length === 0);
             const ring = (
               <RoutineRing progress={item.progress} done={item.done} parts={item.parts}>
                 <RoutineArt kind={item.kind} named />
@@ -88,7 +101,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
                 <li className={styles.item}>
                   {window ? (
                     <>
-                      <button type="button" className={styles.mark} aria-label={t.mark(item.title, item.when.toLocaleLowerCase("es-MX"))} aria-pressed={item.done} onClick={() => toggle(item)}>
+                      <button type="button" className={styles.mark} aria-label={t.mark(item.title, when.toLocaleLowerCase("es-MX"))} aria-pressed={goes ? undefined : item.done} aria-haspopup={goes ? "dialog" : undefined} onClick={() => (goes ? walk(item.animalIds) : toggle(item))}>
                         {ring}
                       </button>
                       <button type="button" className={styles.name} aria-haspopup="dialog" onClick={() => window.open({ routine: item })}>
@@ -97,7 +110,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
                           {item.title}
                           <Icon name="pencil" />
                         </span>
-                        <small>{item.when}</small>
+                        <small>{when}</small>
                       </button>
                       {item.parts.length > 0 ? (
                         <div role="group" aria-label={item.title} className={styles.parts}>
@@ -114,7 +127,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
                       {ring}
                       <span className={styles.name}>
                         {item.title}
-                        <small>{item.when}</small>
+                        <small>{when}</small>
                       </span>
                     </>
                   )}

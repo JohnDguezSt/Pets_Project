@@ -555,4 +555,37 @@
       --path-to: calc(0.68 * var(--sky-page));
     }
   }
+
+  /* ---------- En el paseo: llena la ventana; cruzan por debajo del tiempo, detrás de los árboles ---------- */
+  .sky[data-place="walk"] {
+    --wave-height: 100%;
+    --air-height: 100%;
+    --hello-end: 1;
+    --hello-top: 0.5rem;
+    --hello-bottom: 12rem;
+    --sky-page: 100%;
+    --path-from: 6%;
+    --path-to: 94%;
+    --path-low: 62%;
+    --path-top: 14.5rem;
+    --sun-size: 3.25rem;
+    --moon-size: 2.75rem;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="walk"] {
+      --hello-top: 0rem;
+      --hello-bottom: 0rem;
+      --path-from: 16%;
+      --path-to: 84%;
+      --path-top: 5rem;
+      --sun-size: 3.75rem;
+      --moon-size: 3.25rem;
+    }
+
+    .sky[data-place="walk"] .cloud {
+      --cloud: 7rem;
+      --crossing: calc(var(--pace) * var(--motion-cloud));
+    }
+  }
 }

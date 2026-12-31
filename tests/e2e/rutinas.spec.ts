@@ -200,7 +200,8 @@ test("varias veces al día: cada momento se marca aparte", async ({ page }) => {
   await expect(manana).toHaveAttribute("aria-pressed", "true");
   await expect(noche).toHaveAttribute("aria-pressed", "false");
   await expect(paseo).toHaveAccessibleName("Paseo, 1 de 2");
-  await expect(paseo).toHaveAttribute("aria-pressed", "false");
+  // Mientras falte uno, su dibujo abre el paseo (paseo.spec.ts).
+  await expect(paseo).toHaveAttribute("aria-haspopup", "dialog");
   await page.waitForLoadState("networkidle");
   await sinViolaciones(page);
 

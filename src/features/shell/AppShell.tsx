@@ -4,6 +4,9 @@ import { Icon } from "@/design-system/icons";
 import { ScreenMotion, SkyMotion } from "@/design-system/patterns";
 import { AccountRegister, RegisterPlaceholder } from "@/features/register/QuickCard";
 import { AccountColors } from "@/features/theme/AccountColors";
+import { WalkAccount } from "@/features/walks/WalkAccount";
+import { WalkCard } from "@/features/walks/WalkCard";
+import { WalkWindow } from "@/features/walks/WalkWindow";
 import { getMessages } from "@/i18n";
 import { CommunityButton } from "./Community";
 import { NavBar } from "./NavBar";
@@ -91,10 +94,12 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
             <Suspense fallback={<RegisterPlaceholder look="side" />}>
               {/* Junto con lo que ya se espera: si apareciera antes por su cuenta, React retrasaría 300 ms lo demás. */}
               <AccountColors />
+              <WalkAccount />
               <AccountRegister look="side" />
             </Suspense>
           </NavBar>
         </nav>
+        <WalkCard look="side" />
         {sideNote ? <div className={styles.sideNote}>{sideNote}</div> : null}
       </div>
 
@@ -103,6 +108,9 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
           {children}
         </main>
       </ScreenMotion>
+
+      {tabBar ? <WalkCard look="bottom" /> : null}
+      <WalkWindow />
 
       {tabBar ? (
         <NavBar
