@@ -88,6 +88,11 @@
     justify-content: center;
   }
 
+  /* Al caminar sube un poco con cada paso. */
+  .scene[data-step="walk"] .group {
+    inset-block-end: calc(75% - 0.15 * var(--walker));
+  }
+
   /* Al elegirla sube detrás de la loma; al quitarla, se esconde y las otras se juntan. */
   .walker {
     display: grid;
