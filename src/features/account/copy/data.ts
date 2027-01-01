@@ -10,7 +10,8 @@ import { slug } from "@/features/documents/document-files";
 import { defaultTitle } from "@/features/documents/views";
 import { formatDose, formatSchedule, lastCivilDay, localParts } from "@/features/treatments/format";
 import { isSign } from "@/domain/diary/diary";
-import { rhythmOf, routineKind } from "@/domain/routines/routines";
+import type { Meal } from "@/domain/feeding/feeding";
+import { momentOf, rhythmOf, routineKind } from "@/domain/routines/routines";
 import { foodKinds } from "@/features/feeding/labels";
 import { rhythmText, routineTitle } from "@/features/routines/labels";
 import { moodLabel } from "@/features/diary/mood";
@@ -348,6 +349,19 @@ export function copyData(
           moment(walk.started_at),
           Math.max(1, Math.round(walk.duration_seconds / 60)),
           t.recordStatus[walk.status],
+        ]),
+      ),
+      sheet(
+        "meals",
+        data.meals.map((mark) => [nameOf(mark.plan.animal_id), mark.day, mark.at_time.slice(0, 5), mark.plan.food]),
+      ),
+      sheet(
+        "chores",
+        data.chores.map((mark) => [
+          mark.routine.animals.map((animal) => nameOf(animal.animal_id)).join(", "),
+          routineTitle({ kind: routineKind(mark.routine.kind), name: mark.routine.name }),
+          mark.day,
+          mark.moment === "day" ? null : getMessages().routines.moments[momentOf(mark.moment) as Meal],
         ]),
       ),
       sheet("photos", photos.map((photo) => photo.row)),

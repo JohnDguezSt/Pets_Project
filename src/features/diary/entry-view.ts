@@ -30,7 +30,7 @@ export type NoteView = { id: string; day: string; when: string; note: string };
 
 const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
 
-function whenOf(day: string, today: string, time: string | null): string {
+export function whenOf(day: string, today: string, time: string | null): string {
   const ago = daysBetween(day, today);
   if (ago <= 0) return time ? t.todayAt(formatTime(time)) : t.today;
   if (ago === 1) return t.yesterday;

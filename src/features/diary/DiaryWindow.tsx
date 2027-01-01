@@ -7,6 +7,7 @@ import { Button, DatePicker, Textarea } from "@/design-system/primitives";
 import { type Mood, NOTE_MAX, type Sign, signsFor } from "@/domain/diary/diary";
 import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
 import { Sheet } from "@/features/documents/Sheet";
+import { formatDayMonth } from "@/features/treatments/format";
 import { getMessages } from "@/i18n";
 import { type DiaryInput, type DiarySaved, removeDiary, restoreDiary, saveDiary } from "./actions";
 import styles from "./Diary.module.css";
@@ -16,7 +17,7 @@ import { MoodPicker } from "./MoodPicker";
 
 const t = getMessages().diary;
 
-type Target = { entry: EntryView } | { mood: Mood } | null;
+type Target = { entry: EntryView } | { mood: Mood } | { day: string } | null;
 type Open = (target?: Target) => void;
 const DiaryContext = createContext<Open | null>(null);
 
@@ -81,7 +82,7 @@ export function DiaryWindow({ pet, today, startOpen = false, children }: { pet: 
       const entry = target && "entry" in target ? target.entry : null;
       const first: Draft = entry
         ? { mood: entry.mood, signs: entry.signs, note: entry.note ?? "", day: null }
-        : { ...EMPTY, mood: target && "mood" in target ? target.mood : null };
+        : { ...EMPTY, mood: target && "mood" in target ? target.mood : null, day: target && "day" in target && target.day !== today ? target.day : null };
       queue.current = Promise.resolve(entry?.id ?? null);
       known.current = JSON.stringify(entry ? first : EMPTY);
       touched.current = false;
@@ -90,7 +91,7 @@ export function DiaryWindow({ pet, today, startOpen = false, children }: { pet: 
       setOpen(true);
       if (!entry && first.mood) void save(first);
     },
-    [save],
+    [save, today],
   );
 
   const openLatest = useEffectEvent(() => openWindow());
@@ -141,7 +142,7 @@ export function DiaryWindow({ pet, today, startOpen = false, children }: { pet: 
     });
 
   const { entry } = session;
-  const past = entry !== null && entry.day !== today;
+  const past = (entry?.day ?? session.first.day ?? today) !== today;
   return (
     <DiaryContext value={openWindow}>
       {children}
@@ -247,7 +248,7 @@ function DiarySheet({
     requestAnimationFrame(() => note.current?.querySelector("textarea")?.focus());
   };
 
-  const when = entry?.when ?? t.today;
+  const when = entry?.when ?? (first.day ? formatDayMonth(first.day) : t.today);
   const something = draft.mood !== null || photo !== null || entry !== null;
   return (
     <Sheet
@@ -265,7 +266,7 @@ function DiarySheet({
             <div className="enter">
               <FormField id="diario-dia" label={t.dayLabel}>
                 {(control) => (
-                  <DatePicker {...control} max={today} today={today} defaultValue={entry?.day ?? today} onValueChange={(day) => change({ day: day || null })} />
+                  <DatePicker {...control} max={today} today={today} defaultValue={entry?.day ?? first.day ?? today} onValueChange={(day) => change({ day: day || null })} />
                 )}
               </FormField>
             </div>

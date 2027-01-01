@@ -48,13 +48,6 @@
     padding: var(--space-3);
   }
 
-  .lead {
-    align-self: center;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-130);
-    text-wrap: balance;
-  }
-
   .side {
     display: none;
   }
@@ -107,10 +100,6 @@
       font-size: var(--font-size-46);
     }
 
-    .lead {
-      font-size: var(--font-size-20);
-    }
-
     .days {
       inline-size: 100%;
       max-inline-size: 40rem;
@@ -132,9 +121,12 @@
     }
 
     .side {
-      position: sticky;
-      inset-block-start: 1.75rem;
-      display: block;
+      display: grid;
+      gap: var(--space-6);
+    }
+
+    .narrow {
+      display: none;
     }
 
     .side + .days > .add,
