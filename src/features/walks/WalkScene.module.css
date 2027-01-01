@@ -2,8 +2,8 @@
   /* --land: de la orilla de abajo a lo más alto de la loma, según lo que va escrito en ella.
      --text-end: dónde termina el texto de arriba; de ahí para abajo, el cielo. */
   .scene {
-    --land: max(12.5rem, 30%);
-    --text-end: 13rem;
+    --land: max(11.5rem, 25%);
+    --text-end: 3.5rem;
     --walker: min(10.75rem, 41vw, calc(27dvh - 0.6 * var(--today, 0rem)));
     --trees: 60rem; /* lo ancho de la hilera; de alto llegan a las cabezas de quienes van */
     --page-light: visible; /* aunque la pantalla de atrás tenga su propio sol */

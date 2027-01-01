@@ -429,6 +429,7 @@
     --motion-cloud-wide: var(--duration-180000); /* …y en una computadora, a la misma calma */
     --motion-trees: var(--duration-90000); /* los árboles del paseo; los de cerca, al doble */
     --motion-step: var(--duration-800); /* el paso de quien pasea */
+    --motion-flip: var(--duration-450); /* la hoja del cronómetro que cae */
     --motion-star: var(--duration-4600);
     --sky-drop: 0rem; /* cuánto baja el sol con un saludo de dos renglones (features/home/Greeting) */
     --motion-ambient: running; /* lo que se mueve sin parar (nubes, aves, estrellas); `paused` lo deja quieto */
@@ -576,6 +577,10 @@
       color-mix(in srgb, var(--theme-action) 34%, var(--theme-menu)) calc(var(--sky-night) * 100%),
       color-mix(in srgb, var(--theme-hill) calc(var(--sky-morning) * 100%), color-mix(in srgb, var(--theme-hill) 86%, var(--theme-menu)))
     );
+    --shadow-pages:
+      0 0.25rem 0 color-mix(in srgb, var(--color-surface-card) 62%, var(--color-wave)),
+      0 0.5rem 0 color-mix(in srgb, var(--color-surface-card) 34%, var(--color-wave)); /* las hojas que siguen en el cronómetro */
+
     --ink-until: calc(var(--theme-ink-until) + (var(--theme-ink-until-morning) - var(--theme-ink-until)) * var(--sky-morning));
 
     /* Tinta de día y blanco de noche: cambia de golpe donde los dos se leen igual. */

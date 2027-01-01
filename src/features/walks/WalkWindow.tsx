@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
-import { clockText, minutesOf, WALK_MAX_MINUTES, WALK_STEP_MINUTES } from "@/domain/walks/walks";
+import { minutesOf, WALK_MAX_MINUTES, WALK_STEP_MINUTES } from "@/domain/walks/walks";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { Face } from "@/features/diary/Face";
 import { hasUnsaved, leaveSafely } from "@/features/forms/unsaved";
@@ -29,6 +29,7 @@ import {
   type WalkNow,
   type WalkStep,
 } from "./store";
+import { FlipClock } from "./FlipClock";
 import { walkTime } from "./walk-view";
 import { WalkScene } from "./WalkScene";
 import styles from "./WalkWindow.module.css";
@@ -219,11 +220,12 @@ function Who({ step }: { step: Extract<WalkStep, { name: "who" }> }) {
 function Going({ paused, shown }: { paused: boolean; shown: boolean }) {
   return (
     <>
-      <Clock running={shown} />
+      <div className={styles.space} />
       <p className={styles.rest} data-shown={paused || undefined} aria-live="polite">
         {paused ? t.rest : ""}
       </p>
-      <div className={styles.space} />
+      <Clock running={shown} />
+      <div className={styles.heads} />
       <div className={styles.foot} data-row="">
         <button type="button" className={styles.main} onClick={togglePause}>
           <Icon name={paused ? "playFill" : "pauseFill"} />
@@ -242,12 +244,7 @@ function Clock({ running }: { running: boolean }) {
   // Al terminar se queda en lo último mientras se desvanece.
   const [seconds, setSeconds] = useState(now);
   if (running && now !== seconds && now > 0) setSeconds(now);
-  const text = clockText(seconds);
-  return (
-    <div role="timer" className={styles.clock} data-long={text.length > 5 || undefined}>
-      {text}
-    </div>
-  );
+  return <FlipClock seconds={seconds} />;
 }
 
 function Done({ walk, waiting, onRemoved }: { walk: WalkDone; waiting: boolean; onRemoved: (walk: WalkDone) => void }) {

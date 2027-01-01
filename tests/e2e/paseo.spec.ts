@@ -63,6 +63,8 @@ test("empezar, minimizar, volver a abrir la app, pausar y terminar", async ({ pa
   await ventana(page).getByRole("button", { name: "Comenzar" }).click();
   await expect(ventana(page).getByRole("heading", { name: /^Paseo con (Nala y Thor|Thor y Nala)$/ })).toBeVisible();
   await expect(ventana(page).getByRole("timer")).toHaveText("0:02");
+  await expect(ventana(page).locator("[data-leaf]")).toHaveCount(2);
+  await expect(ventana(page).locator("[data-leaf]").first()).toHaveAttribute("data-leaf", "00");
   await sinViolaciones(page);
 
   // Minimizado, sigue corriendo en las demás pantallas y al volver a abrir la app.

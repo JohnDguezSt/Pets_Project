@@ -1,0 +1,131 @@
+@layer components {
+  .clock {
+    --leaf: min(10.5rem, 42vw, 23dvh);
+    --tall: calc(var(--leaf) * 0.88);
+    --paper: var(--color-surface-card);
+    --fold: color-mix(in srgb, var(--paper) 90%, var(--color-wave));
+
+    display: flex;
+    flex: none;
+    gap: calc(var(--leaf) * 0.07);
+    justify-content: center;
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: calc(var(--leaf) * 0.72);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.045em;
+  }
+
+  .clock[data-long] {
+    --leaf: min(7.25rem, 28vw, 20dvh);
+  }
+
+  /* Debajo asoman las orillas de las hojas que siguen. */
+  .leaf {
+    position: relative;
+    inline-size: var(--leaf);
+    block-size: var(--tall);
+    border-radius: calc(var(--leaf) * 0.14);
+    box-shadow: var(--shadow-pages);
+    perspective: 30rem;
+    transition:
+      inline-size var(--motion-hill) var(--easing-standard),
+      block-size var(--motion-hill) var(--easing-standard),
+      opacity var(--motion-hill);
+  }
+
+  @starting-style {
+    .leaf {
+      inline-size: 0;
+      opacity: 0;
+    }
+  }
+
+  /* Los ejes, a los lados del doblez */
+  .leaf::before,
+  .leaf::after {
+    position: absolute;
+    inset-block-start: calc(50% - 0.5rem);
+    inset-inline-start: -0.1875rem;
+    z-index: var(--layer-raised);
+    inline-size: 0.375rem;
+    block-size: 1rem;
+    border-radius: var(--radius-pill);
+    background-color: color-mix(in srgb, var(--color-wave) 70%, var(--color-text-primary));
+    content: "";
+  }
+
+  .leaf::after {
+    inset-inline: auto -0.1875rem;
+  }
+
+  .half {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: calc(50% - 0.0625rem);
+    overflow: hidden;
+    border-start-start-radius: calc(var(--leaf) * 0.14);
+    border-start-end-radius: calc(var(--leaf) * 0.14);
+    background-image: linear-gradient(to bottom, var(--paper) 40%, var(--fold));
+    backface-visibility: hidden;
+  }
+
+  .half::before {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: var(--tall);
+    line-height: var(--tall);
+    text-align: center;
+    content: attr(data-digits);
+  }
+
+  .half[data-lower] {
+    inset-block: auto 0;
+    border-radius: 0 0 calc(var(--leaf) * 0.14) calc(var(--leaf) * 0.14);
+    background-image: linear-gradient(to bottom, var(--fold), var(--paper) 30%);
+  }
+
+  .half[data-lower]::before {
+    inset-block: auto 0;
+  }
+
+  /* ---------- La hoja que cae: primero su frente y luego su revés ---------- */
+  .turning {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .turning > .half {
+    transform-origin: center bottom;
+    animation: fall calc(var(--motion-flip) / 2) ease-in both;
+  }
+
+  .turning > .half[data-lower] {
+    transform-origin: center top;
+    animation: land calc(var(--motion-flip) / 2) ease-out calc(var(--motion-flip) / 2) both;
+  }
+
+  @keyframes fall {
+    to {
+      rotate: x -90deg;
+    }
+  }
+
+  @keyframes land {
+    from {
+      rotate: x 90deg;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .clock {
+      --leaf: 11.5rem;
+    }
+
+    .clock[data-long] {
+      --leaf: 8.25rem;
+    }
+  }
+}

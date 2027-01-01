@@ -246,24 +246,25 @@
   }
 
   /* ---------- El cronómetro ---------- */
-  .clock {
-    margin-block-start: var(--space-3);
-    font-family: var(--font-display);
-    font-size: clamp(4.5rem, 25vw, 6.5rem);
-    font-variant-numeric: tabular-nums;
-    font-weight: var(--font-weight-bold);
-    letter-spacing: -0.045em;
-    line-height: 1;
-    text-align: center;
+
+  /* El lugar de quienes van, bajo el reloj: lo que mide la loma más su altura (WalkScene). */
+  .heads {
+    --heads: min(10.75rem, 41vw, 27dvh);
+
+    flex: 0 0 calc(0.84 * max(11.5rem, 25dvh) + var(--heads) - 5.75rem);
   }
 
-  .clock[data-long] {
-    font-size: clamp(3.5rem, 19vw, 5rem);
+  .content:has([data-count="1"]) .heads {
+    --heads: min(13rem, 52vw, 29dvh);
+  }
+
+  .content:has([data-count="3"]) .heads {
+    --heads: min(8rem, 31vw, 23dvh);
   }
 
   .rest {
     min-block-size: 1.5rem;
-    margin-block-start: var(--space-1);
+    margin-block-end: var(--space-2);
     font-weight: var(--font-weight-bold);
     text-align: center;
     opacity: 0;
@@ -521,6 +522,12 @@
 
     .panels {
       margin-inline-start: 21.25rem;
+      transition: background-color var(--motion-indicator);
+    }
+
+    /* Con el reloj, el fondo toma el tono de la loma y lo blanco son las hojas. */
+    .content:has([data-step="walk"]) .panels {
+      background-color: var(--color-hill-soft);
     }
 
     .panel {
@@ -536,14 +543,6 @@
       font-size: var(--font-size-20);
     }
 
-    .clock {
-      font-size: 8rem;
-    }
-
-    .clock[data-long] {
-      font-size: 5.5rem;
-    }
-
     .close,
     .step,
     .fix,
@@ -551,6 +550,10 @@
     .morePets,
     .other {
       background-color: var(--color-hill-soft);
+    }
+
+    .content:has([data-step="walk"]) :is(.close, .other) {
+      background-color: var(--color-surface-card);
     }
 
     .photo {
@@ -567,8 +570,12 @@
 
     /* Todo junto y al centro: sin un hueco entre lo de arriba y los botones. */
     .panel > .title,
-    .panel > .clock {
+    .panel > .rest {
       margin-block-start: auto;
+    }
+
+    .panel > .heads {
+      flex-basis: var(--space-6);
     }
 
     .panel > .space {
