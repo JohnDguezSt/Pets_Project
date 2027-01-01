@@ -60,7 +60,7 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
   await page.getByRole("button", { name: "Agregar la primera" }).click();
   await ventana(page).getByRole("button", { name: "Guardar" }).click();
   await expect(ventana(page).getByText("Escribe qué es para guardarlo.")).toBeVisible();
-  const nombre = ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" });
+  const nombre = ventana(page).getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ });
   await expect(nombre).toBeFocused();
   await nombre.fill("epi");
   await page.getByRole("option", { name: "Epilepsia" }).click();
@@ -71,7 +71,7 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
   await ventana(page).getByRole("button", { name: "Guardar" }).click();
   await expect(ventana(page).getByText(/Escribe un año válido/)).toBeVisible();
   // Un error no borra lo escrito.
-  await expect(ventana(page).getByRole("button", { name: "¿Qué tiene?: Epilepsia" })).toBeVisible();
+  await expect(ventana(page).getByRole("button", { name: "Epilepsia", exact: true })).toHaveAttribute("aria-pressed", "true");
   await ventana(page).getByLabel("Año").fill("2025");
   await parte(ventana(page), "¿Quién lo dijo?");
   await ventana(page).getByRole("combobox", { name: /¿Qué veterinario\?/ }).fill("Dra. Elena Prueba");
@@ -85,7 +85,8 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
 
   // Una sospecha, una alergia y una cirugía.
   await page.getByRole("button", { name: "Agregar", exact: true }).click();
-  await ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Artrosis");
+  await ventana(page).getByRole("button", { name: "Escribirlo" }).click();
+  await ventana(page).getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Artrosis");
   await parte(ventana(page), "¿Quién lo dijo?");
   await ventana(page).getByRole("radio", { name: "Es sospecha mía" }).check();
   await expect(ventana(page).getByRole("button", { name: /^¿Toma medicina para esto\?/ })).toHaveCount(0);
@@ -93,12 +94,14 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
   await guardar(page);
   await expect(page.getByText("Sospecha, sin confirmar")).toBeVisible();
   await page.getByRole("button", { name: "Alergia", exact: true }).click();
-  await ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Pollo");
+  await ventana(page).getByRole("button", { name: "Escribirlo" }).click();
+  await ventana(page).getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Pollo");
   await ventana(page).getByRole("button", { name: "Nota", exact: true }).click();
   await ventana(page).getByLabel(/^Nota/).fill("Se rasca y le salen ronchas");
   await guardar(page);
   await page.getByRole("button", { name: "Cirugía o lesión", exact: true }).click();
-  await ventana(page).getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Fractura");
+  await ventana(page).getByRole("button", { name: "Escribirlo" }).click();
+  await ventana(page).getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Fractura");
   await guardar(page);
   for (const titulo of ["Lo que tiene ahora", "Alergias y reacciones", "Lo que ya pasó"]) {
     await expect(page.getByRole("heading", { name: titulo })).toBeVisible();
@@ -112,7 +115,7 @@ test("agregar, corregir y anular; el perfil lleva ahí y Editar los abre encima"
 
   // Corregir: ya se le quitó. Pasa a su lugar.
   await page.getByRole("button", { name: "Editar Artrosis" }).click();
-  await expect(ventana(page).getByRole("button", { name: /: es sospecha mía$/ })).toBeVisible();
+  await expect(ventana(page).getByRole("button", { name: "¿Quién lo dijo?: Sospecha mía" })).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: info.outputPath("ventana-celular.png") });
   await parte(ventana(page), "¿Cómo está?");
@@ -162,7 +165,7 @@ test("el texto de antes se clasifica y otra persona no ve nada", async ({ page, 
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("texto.png"), fullPage: true });
   await page.getByRole("group", { name: "Qué es «Alergia al pollo»" }).getByRole("button", { name: "Alergia" }).click();
-  await expect(ventana(page).getByRole("button", { name: /^¿A qué es alérgic[oa]\?: Pollo$/ })).toBeVisible();
+  await expect(ventana(page).locator('input[name="name"]')).toHaveValue("Pollo");
   await guardar(page);
   await page.getByRole("group", { name: "Qué es «Diabetes desde 2024»" }).getByRole("button", { name: "Afección" }).click();
   await expect(ventana(page).getByLabel("Año")).toHaveValue("2024");

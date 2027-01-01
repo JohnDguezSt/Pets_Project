@@ -24,7 +24,7 @@ const texto = (iso: string) =>
 
 const nombre = (page: Page) => page.getByRole("combobox", { name: "Vacuna" });
 const escribir = async (page: Page, vacuna: string) => {
-  await parte(page, "Vacuna");
+  await parte(page, "¿Cuál le pusieron?");
   await nombre(page).fill(vacuna);
 };
 const usar = (page: Page) => page.getByRole("button", { name: "Usar esta fecha" });
@@ -135,7 +135,7 @@ test("si no se sabe si es la primera, pregunta; la frecuencia se puede cambiar",
   // El refuerzo ya pasó: guarda la vacuna y sigue con la cita, con el motivo puesto.
   await page.getByRole("button", { name: "Guardar y agendar cita" }).click();
   await expect(page).toHaveURL(/registrar\/cita\?motivo=vacunas/);
-  await expect(page.getByRole("button", { name: "¿A qué va?: vacunas" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Vacunas" })).toBeChecked();
   await expect(page.locator('input[name="detail"]')).toHaveValue("Refuerzo de Rabia");
   await page.goto(page.url().replace(/registrar\/.*/, "cartilla"));
   await expect(page.getByText("Rabia").first()).toBeVisible();
@@ -171,7 +171,8 @@ test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de 
   await expect(incluye).toHaveCount(0);
   await escribir(page, "Múltiple");
   await nombre(page).press("Tab");
-  await parte(page, "¿Qué incluye?");
+  // Está a la vista, sin abrir nada.
+  await expect(incluye).toBeVisible();
   await expect(opcion("No sé")).toBeChecked();
   await fechaEnFrase(page, "¿Cuándo se la pusieron?", APLICADA);
   await page.getByRole("button", { name: "No, es refuerzo" }).click();

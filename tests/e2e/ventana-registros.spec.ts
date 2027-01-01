@@ -75,7 +75,7 @@ test("vacuna, peso y diario se registran sin salir del perfil", async ({ page })
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "¿Salir sin guardar?" }).getByRole("button", { name: "Seguir editando" }).click();
   await elegirOtra(page, "Vacuna");
-  await parte(ventana(page), "Vacuna");
+  await parte(ventana(page), "¿Cuál le pusieron?");
   await expect(nombre).toHaveValue("Rabia");
   await ventana(page).getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(ventana(page)).toBeHidden();
@@ -92,6 +92,7 @@ test("vacuna, peso y diario se registran sin salir del perfil", async ({ page })
 
   // Después de guardar empieza vacía, y recuerda el peso anterior.
   await abrir(page);
+  await parte(ventana(page), "¿Cuál le pusieron?");
   await expect(nombre).toHaveValue("");
   await elegirOtra(page, "Peso");
   await expect(ventana(page).getByText(/^El anterior, el /)).toBeVisible();

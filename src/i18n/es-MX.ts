@@ -483,6 +483,7 @@ export const esMX = {
             name: "Rutinas",
             columns: ["Mascotas", "Rutina", "Cada cuándo", "Hora", "Desde", "Última vez", "Recordatorio", "Estado"],
           },
+          walks: { name: "Paseos", columns: ["Mascotas", "Cuándo", "Minutos", "Estado"] },
           feeding: {
             name: "Comida",
             columns: ["Mascota", "Tipo", "Alimento", "Porción", "Horas", "Recordatorio", "Lo indicó su veterinario", "Nada de", "Desde", "Hasta", "Por qué", "Estado"],
@@ -1296,8 +1297,9 @@ export const esMX = {
     saved: "Su rutina quedó guardada",
     removed: "Se quitó su rutina",
     restored: "Su rutina volvió",
-    /** Inicio: solo una, la que sigue hoy. */
+    /** Inicio: la que sigue hoy y, aparte, el paseo que falta. */
     homeTitle: "Rutina de hoy",
+    homeTitles: "Rutinas de hoy",
     homeAll: "Ver todas",
     markDone: (name: string) => `Marcar como hecho: ${name}`,
     marked: (name: string) => `Listo: ${name}`,
@@ -1308,6 +1310,51 @@ export const esMX = {
       pets: "Elige para quién es.",
       weekdays: "Elige al menos un día.",
     },
+  },
+  walks: {
+    who: "¿Quién sale a pasear?",
+    more: "Ver más",
+    start: "Comenzar",
+    /** En Inicio, con uno en curso. */
+    back: "En curso",
+    noted: "Ya regresamos, anotar el tiempo",
+    today: "Paseos de hoy",
+    /** «18:05 · 28 min». */
+    one: (time: string, length: string) => `${time} · ${length}`,
+    length: (minutes: number) => (minutes < 60 ? `${minutes} min` : minutes % 60 === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`),
+    with: (names: string) => `Paseo con ${names}`,
+    /** El título del reloj: «De paseo con», y los nombres en uno o dos renglones. */
+    along: "De paseo con",
+    names: (names: readonly string[]) => {
+      if (names.length < 2) return [...names];
+      if (names.length === 2) return [`${names[0]}`, `y ${names[1]}`];
+      return [`${names[0]}, ${names[1]}`, names.length === 3 ? `y ${names[2]}` : `y ${names.length - 2} más`];
+    },
+    label: "Paseo",
+    paused: "En pausa",
+    rest: "Descansen lo que quieran",
+    minimize: "Minimizar",
+    open: "Volver al paseo",
+    pause: "Pausa",
+    resume: "Seguir",
+    finish: "Terminar",
+    /** Al terminar, al anotar uno que ya pasó y al ver uno guardado. */
+    title: { new: "¡Qué buen paseo!", noted: "¿Cuánto caminaron?", past: "Paseo" },
+    minutes: (count: number) => (count === 1 ? "minuto" : "minutos"),
+    seconds: (count: number) => (count === 1 ? "segundo" : "segundos"),
+    fix: "Corregir el tiempo",
+    less: "Menos tiempo",
+    moreTime: "Más tiempo",
+    todayAt: (time: string) => `Hoy, ${time}`,
+    waiting: "Sin conexión. Se guarda solo en cuanto vuelva.",
+    ready: "Listo",
+    discard: "No guardar",
+    remove: "Quitar paseo",
+    removed: "Se quitó el paseo",
+    restored: "El paseo volvió",
+    refused: "No se pudo guardar el paseo.",
+    undo: "Deshacer",
+    close: "Cerrar",
   },
   feeding: {
     /** Como se llama en Registrar y en el Historial. */
@@ -1520,40 +1567,29 @@ export const esMX = {
       note: (name: string) => `Nota sobre ${name}`,
     },
     /** Las frases que se completan en las ventanas. */
-    phrase: {
-      given: "Le pusieron",
-      with: "con",
-      whichVaccine: "¿cuál vacuna?",
-      whichDay: "¿cuándo?",
+    /** Lo que llevan los cuadros de sus ventanas. */
+    boxes: {
+      whichVaccine: "¿Cuál le pusieron?",
       usual: "Las más comunes",
-      partsAsk: "¿qué incluye?",
-      partsChosen: (n: number) => (n === 1 ? "incluye 1" : `incluye ${n}`),
-      unknownVet: "no recuerdo quién",
-      weighed: "Se pesó",
-      methods: { scale: "en báscula", vet: "con el veterinario", estimate: "a ojo" },
-      units: { kg: "en kilos", g: "en gramos", lb: "en libras" },
-      unitNames: { kg: "Kilos (kg)", g: "Gramos (g)", lb: "Libras (lb)" },
-      happened: "Fue",
-      inMonth: (month: string) => `en ${month}`,
-      inYear: (year: string) => `en ${year}`,
+      otherVaccine: "Otra vacuna",
+      weight: "¿Cuánto pesó?",
+      when: "Cuándo",
+      who: "Quién",
+      how: "Cómo",
+      inYear: (year: string) => `En ${year}`,
       addNote: "Agregar una nota",
     },
     /** Desparasitar: lombrices, pulgas y garrapatas, gusano del corazón. */
     parasites: {
-      gave: "Le di",
-      for: "para",
-      lasting: "y protege",
       form: "¿Qué fue?",
-      forms: { tablet: "una pastilla", pipette: "una pipeta", collar: "un collar", syrup: "un jarabe", injection: "una inyección" },
       formNames: { tablet: "Pastilla", pipette: "Pipeta", collar: "Collar", syrup: "Jarabe", injection: "Inyección" },
-      targets: "¿Para qué sirve? Marca todo lo que diga la caja",
-      targetsAsk: "¿para qué?",
+      targets: "¿Para qué sirve?",
+      targetsHelp: "Marca todo lo que diga la caja.",
       /** Cada cosa por separado; al juntarlas: «lombrices, pulgas y garrapatas». */
       targetWords: { worms: ["lombrices"], fleas_ticks: ["pulgas", "garrapatas"], heartworm: ["gusano del corazón"] },
-      done: "Listo",
       given: "¿Qué día se lo diste?",
-      lasts: "¿Cuánto protege? Viene en la caja",
-      lastsWords: { m1: "1 mes", w12: "12 semanas", m8: "8 meses", unknown: "no sé cuánto", ask: "¿cuánto?" },
+      lasts: "¿Cuánto protege?",
+      lastsHelp: "Viene en la caja: es de pulgas y garrapatas.",
       lastsNames: { m1: "1 mes", w12: "12 semanas", m8: "8 meses", unknown: "No sé" },
       product: "Nombre del producto",
       productHint: "Como dice la caja",
@@ -1620,7 +1656,7 @@ export const esMX = {
     noMonth: "No lo sé",
     parts: {
       legend: "¿Qué incluye?",
-      hint: "Viene en la etiqueta pegada en su cartilla. Marca todas las que traiga y ya no te las sugerimos aparte.",
+      help: "Es una sola inyección contra varias enfermedades. Lo que incluye viene en la etiqueta pegada en su cartilla.",
       unknown: "No sé",
     },
     nextDue: "Próxima fecha",
@@ -1909,13 +1945,10 @@ export const esMX = {
       drop: "Arrastra aquí fotos o un PDF",
       dropHint: (max: number) => `o toca para elegirlos. Hasta ${max} hojas, 4 MB cada PDF.`,
     },
-    /** La frase de la ventana. */
-    phrase: {
-      is: "Es",
-      kinds: { vaccination_card: "su cartilla", prescription: "una receta", study: "un estudio", other: "otro documento" },
-      noDate: "sin fecha",
-      by: "que dio",
-      unknown: "no recuerdo quién",
+    /** Lo que llevan los cuadros de su ventana. */
+    boxes: {
+      date: "Fecha",
+      provider: "Quién lo dio",
       addName: "Ponerle nombre",
       addLink: "Decir de qué registro es",
     },
@@ -2148,17 +2181,14 @@ export const esMX = {
     form: {
       addTitle: (name: string) => `Antecedente de ${name}`,
       editTitle: (name: string) => `Editar antecedente de ${name}`,
-      phrase: {
-        start: { condition: "Tiene", past: "Tuvo", allergy: "Le da alergia", reaction: "Le cayó mal", surgery: "Pasó por" },
-        what: "¿qué?",
+      boxes: {
         common: "Lo más común",
-        write: "O escríbelo con tus palabras",
-        confirmed: (vet: string) => (vet ? `según ${vet}` : "según su veterinario"),
-        suspected: "es sospecha mía",
-        now: "la tiene ahora",
-        past: "ya pasó",
-        medicated: "con medicina",
-        unmedicated: "sin medicina",
+        write: "Escribirlo",
+        source: "Lo dijo",
+        confirmed: (vet: string) => vet || "Su veterinario",
+        suspected: "Sospecha mía",
+        state: "Hoy",
+        medication: "Medicina",
         addSince: "Desde cuándo",
         addWhen: "Cuándo fue",
         addNote: "Nota",
@@ -2360,13 +2390,14 @@ export const esMX = {
       notAllowed: "No puedes guardar una consulta de esta mascota.",
     },
   },
-  /** Lo que comparten las frases de las ventanas. */
-  phrase: {
-    today: "hoy",
-    yesterday: "ayer",
-    todayChip: "Hoy",
-    yesterdayChip: "Ayer",
-    onDay: (date: string) => `el ${date}`,
+  /** Lo que comparten los cuadros de las ventanas de salud. */
+  boxes: {
+    today: "Hoy",
+    yesterday: "Ayer",
+    choose: "Elegir",
+    missing: "Falta elegir",
+    optional: "Opcional",
+    otherVet: "Otro veterinario o clínica",
   },
   visits: {
     /** ¿A qué va? */
@@ -2389,17 +2420,14 @@ export const esMX = {
       surgery: "Cirugía",
       other: "Cita con el veterinario",
     },
-    /** La frase de la ventana. */
-    phrase: {
-      start: "Cita de",
-      whichDay: "¿qué día?",
+    /** Lo que llevan los cuadros de su ventana. */
+    boxes: {
+      day: "Día",
       otherDay: "Otro día",
-      at: (time: string, one: boolean) => `a ${one ? "la" : "las"} ${time}`,
-      noTime: "sin hora",
+      time: "Hora",
       usualTimes: "Horas más comunes",
       otherTime: "Otra hora",
-      with: "con",
-      noVet: "¿quién?",
+      vet: "Con quién",
       addDetail: "Agregar un detalle",
     },
     /** En su propia página ya se sabe que es una cita. */

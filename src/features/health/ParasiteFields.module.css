@@ -1,4 +1,16 @@
 @layer components {
+  .targets {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* En celular, una por renglón: «garrapatas» no cabe en la mitad. */
+  @media (width < 43.75rem) {
+    .targets [data-appearance] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .dates,
   .warnings {
     display: grid;

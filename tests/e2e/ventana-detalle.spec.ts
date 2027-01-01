@@ -66,12 +66,12 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   // Corregir: volver regresa a los datos; el servidor marca lo que falta.
   await ventana.getByRole("button", { name: "Corregir" }).click();
   const corregir = page.getByRole("dialog", { name: "Corregir Rabia" });
-  await parte(corregir, "Vacuna");
+  await parte(corregir, "¿Cuál le pusieron?");
   await expect(corregir.getByRole("combobox", { name: "Vacuna" })).toHaveValue("Rabia");
   await sinViolaciones(page);
   await corregir.getByRole("button", { name: "Volver al registro" }).click();
   await ventana.getByRole("button", { name: "Corregir" }).click();
-  await parte(corregir, "Vacuna");
+  await parte(corregir, "¿Cuál le pusieron?");
   await corregir.getByRole("combobox", { name: "Vacuna" }).fill("");
   await corregir.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(corregir.getByRole("combobox", { name: "Vacuna" })).toBeFocused();

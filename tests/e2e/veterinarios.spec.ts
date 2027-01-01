@@ -116,7 +116,7 @@ test("lo escrito en una vacuna se recuerda y se sugiere en un documento", async 
   await page.screenshot({ path: info.outputPath("vacio.png"), fullPage: true });
 
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await parte(page, "Vacuna");
+  await parte(page, "¿Cuál le pusieron?");
   await page.getByRole("combobox", { name: "Vacuna" }).fill("Mixomatosis");
   await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-03-12");
   await parte(page, "Clínica o veterinario");
@@ -133,6 +133,8 @@ test("lo escrito en una vacuna se recuerda y se sugiere en un documento", async 
   // Los archivos se eligen cuando la página ya responde.
   await page.waitForLoadState("networkidle");
   const hoja = await sharp({ create: { width: 600, height: 800, channels: 3, background: "#5b3fc4" } }).jpeg().toBuffer();
+  // Un archivo puesto antes de que la pantalla responda se pierde.
+  await page.waitForLoadState("networkidle");
   await page.getByTestId("document-files").first().setInputFiles({ name: "receta.jpg", mimeType: "image/jpeg", buffer: hoja });
   await parte(page, "Veterinario o clínica");
   // Los guardados se eligen con un toque.

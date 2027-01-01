@@ -122,7 +122,7 @@ test("agendar desde el perfil, preparar la cita, cambiarla y cancelarla", async 
   await hora.click();
   await fechaEnFrase(page, "¿Qué día?", dentroDe(1), "Otro día");
   await parte(cambio, "¿A qué hora?");
-  await cambio.getByRole("button", { name: "Sin hora", exact: true }).click();
+  await elegir(page, "Otra hora", "Sin hora");
   await parte(cambio, "¿Con quién?");
   await cambio.getByRole("combobox", { name: /¿Con quién\?/ }).fill("Hospital Muestra");
   await cambio.getByLabel(/^Detalle/).fill("");
@@ -245,7 +245,7 @@ test("en la Agenda: su filtro, sus opciones y las que ya pasaron, que no cuentan
   await page.getByRole("region", { name: "Lo que sigue" }).getByRole("button", { name: /^Vacuna/ }).click();
   hoja = page.getByRole("dialog", { name: "Rabia" });
   await hoja.getByRole("link", { name: "Agendar cita" }).click();
-  await expect(page.getByRole("button", { name: "¿A qué va?: vacunas" }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Vacunas" }).filter({ visible: true })).toBeChecked();
   await expect(page.getByLabel(/^Detalle/).filter({ visible: true })).toHaveValue("Refuerzo de Rabia");
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("agendar-celular.png"), fullPage: true });

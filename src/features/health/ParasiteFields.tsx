@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
-import { Button, CheckGroup, DatePicker, Input, RadioGroup } from "@/design-system/primitives";
+import { CheckGroup, DatePicker, Input, RadioGroup } from "@/design-system/primitives";
 import {
   newerDose,
   type ParasiteForm,
@@ -19,8 +19,9 @@ import {
 } from "@/domain/parasites/parasites";
 import { ageInDays } from "@/domain/vaccines/suggest";
 import { OptionalLabel } from "@/features/animals/KindFields";
-import { Extras, Phrase } from "@/features/forms/Phrase";
-import { DayPanel, dayWords } from "@/features/forms/PhrasePanels";
+import { Boxes } from "@/features/forms/Boxes";
+import { DayPanel, dayWords } from "@/features/forms/BoxPanels";
+import { Extras } from "@/features/forms/Extras";
 import { getMessages } from "@/i18n";
 import { formatRecordDate, targetsText } from "./format";
 import type { FieldsProps } from "./HealthForm";
@@ -29,6 +30,7 @@ import styles from "./ParasiteFields.module.css";
 import type { VaccineAid } from "./vaccine-aid";
 
 const icons = { worms: "pill", fleas_ticks: "shieldCheck", heartworm: "heart" } as const;
+const formIcons = { tablet: "pill", pipette: "drop", collar: "pawPrint", syrup: "firstAid", injection: "syringe" } as const;
 const lastsKeys = Object.keys(parasiteLasts) as ParasiteLasts[];
 type Own = NonNullable<FieldsProps["values"]["due"]>;
 
@@ -76,70 +78,90 @@ export function ParasiteFields({ today, aid, recordId, values, errors }: FieldsP
   return (
     <>
       <input type="hidden" name="date_precision" value="day" />
-      <Phrase
+      <Boxes
         problem={errors}
-        words={[
-          p.gave,
+        boxes={[
+          {
+            key: "targets",
+            icon: "shieldCheck",
+            label: p.targets,
+            text: chosen.join(),
+            open: true,
+            help: p.targetsHelp,
+            invalid: errors.targets !== undefined,
+            panel: (
+              <div className={styles.targets}>
+                <CheckGroup
+                  id={`${uid}targets`}
+                  name="targets"
+                  appearance="boxes"
+                  legend={<span className="visuallyHidden">{p.targets}</span>}
+                  options={possible.map((value) => ({ value, label: targetsText([{ target: value }]) }))}
+                  value={chosen}
+                  onValueChange={setTargets}
+                />
+                {errors.targets && chosen.length === 0 ? (
+                  <p className={styles.error} role="alert">
+                    {errors.targets}
+                  </p>
+                ) : null}
+              </div>
+            ),
+          },
+          asksLasts
+            ? {
+                key: "lasts",
+                icon: "clock",
+                label: p.lasts,
+                text: lasts === undefined ? "" : p.lastsNames[lasts ?? "unknown"],
+                open: true,
+                help: p.lastsHelp,
+                panel: (
+                  <RadioGroup
+                    key={picker}
+                    id={`${uid}lasts`}
+                    name="lasts"
+                    legend={<span className="visuallyHidden">{p.lasts}</span>}
+                    appearance="boxes"
+                    defaultValue={lasts === undefined ? undefined : (lasts ?? "unknown")}
+                    onValueChange={(value) => change(lastsKeys.find((key) => key === value) ?? null)}
+                    options={[...lastsKeys, "unknown" as const].map((value) => ({ value, label: p.lastsNames[value] }))}
+                  />
+                ),
+              }
+            : null,
           {
             key: "form",
             icon: "pill",
             label: p.form,
-            text: p.forms[form],
+            text: p.formNames[form],
             quick: true,
             panel: (
               <RadioGroup
                 id={`${uid}form`}
                 name="form"
-                legend={p.form}
-                appearance="chips"
+                legend={<span className="visuallyHidden">{p.form}</span>}
+                appearance="boxes"
                 defaultValue={form}
                 onValueChange={(value) => {
                   const next = parasiteForms.find((item) => item === value) ?? "tablet";
                   setForm(next);
-                  // Un collar suele durar mucho más que lo demás.
-                  if (next === "collar" || form === "collar") {
-                    setLasts(next === "collar" ? "m8" : undefined);
+                  // Un collar suele durar mucho más que lo demás; lo que ya dijo la persona se respeta.
+                  if (next === "collar" && lasts === undefined) {
+                    change("m8");
                     setPicker((count) => count + 1);
-                    refresh();
                   }
                 }}
-                options={parasiteForms.map((value) => ({ value, label: p.formNames[value] }))}
+                options={parasiteForms.map((value) => ({ value, label: p.formNames[value], icon: formIcons[value] }))}
               />
-            ),
-          },
-          p.for,
-          {
-            key: "targets",
-            icon: "shieldCheck",
-            label: p.targets,
-            text: chosen.length > 0 ? targetsText(chosen.map((target) => ({ target })), false) : p.targetsAsk,
-            missing: chosen.length === 0,
-            invalid: errors.targets !== undefined,
-            panel: (finish) => (
-              <>
-                <CheckGroup
-                  id={`${uid}targets`}
-                  name="targets"
-                  legend={p.targets}
-                  hint={errors.targets}
-                  options={possible.map((value) => ({ value, label: targetsText([{ target: value }]) }))}
-                  value={chosen}
-                  onValueChange={setTargets}
-                />
-                {chosen.length > 0 ? (
-                  <Button variant="secondary" onClick={finish}>
-                    {p.done}
-                  </Button>
-                ) : null}
-              </>
             ),
           },
           {
             key: "day",
             icon: "calendar",
             label: p.given,
-            text: dayWords(day, today) || t.phrase.whichDay,
-            missing: !day,
+            short: t.boxes.when,
+            text: dayWords(day, today),
             invalid: errors.date !== undefined,
             panel: (finish) => (
               <DayPanel
@@ -157,29 +179,6 @@ export function ParasiteFields({ today, aid, recordId, values, errors }: FieldsP
               />
             ),
           },
-          asksLasts ? p.lasting : null,
-          asksLasts
-            ? {
-                key: "lasts",
-                icon: "clock",
-                label: p.lasts,
-                text: p.lastsWords[lasts ?? (lasts === null ? "unknown" : "ask")],
-                missing: lasts === undefined,
-                quick: true,
-                panel: (
-                  <RadioGroup
-                    key={picker}
-                    id={`${uid}lasts`}
-                    name="lasts"
-                    legend={p.lasts}
-                    appearance="chips"
-                    defaultValue={lasts ?? (lasts === null ? "unknown" : undefined)}
-                    onValueChange={(value) => change(lastsKeys.find((key) => key === value) ?? null)}
-                    options={[...lastsKeys, "unknown" as const].map((value) => ({ value, label: p.lastsNames[value] }))}
-                  />
-                ),
-              }
-            : null,
         ]}
       />
 
@@ -202,7 +201,7 @@ export function ParasiteFields({ today, aid, recordId, values, errors }: FieldsP
             const { date, suggested, suggestion, newer } = dueOf(target);
             const name = targetsText([{ target }]);
             const open = editing === target;
-            // Todavía no dice cuánto protege: la pregunta ya está en la frase.
+            // Todavía no dice cuánto protege: la pregunta ya está arriba.
             const waiting = target === "fleas_ticks" && asksLasts && lasts === undefined && !date;
             return (
               <div key={target} className={`${styles.card} enter`}>

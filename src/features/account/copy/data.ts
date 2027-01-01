@@ -341,6 +341,15 @@ export function copyData(
           t.recordStatus[item.status],
         ]),
       ),
+      sheet(
+        "walks",
+        data.walks.map((walk) => [
+          walk.animals.map((animal) => nameOf(animal.animal_id)).join(", "),
+          moment(walk.started_at),
+          Math.max(1, Math.round(walk.duration_seconds / 60)),
+          t.recordStatus[walk.status],
+        ]),
+      ),
       sheet("photos", photos.map((photo) => photo.row)),
       sheet("documents", papers.map((paper) => paper.row)),
     ],

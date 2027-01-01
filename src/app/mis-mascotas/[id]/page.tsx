@@ -52,6 +52,7 @@ import { documentView, documentViews, placeholderTitles } from "@/features/docum
 import { formatAge } from "@/features/animals/format-age";
 import { PetReminders } from "@/features/home/AfterList";
 import { NextEmpty, NextLoading } from "@/features/home/NextEmpty";
+import { zonedToUtc } from "@/features/agenda/zoned";
 import { nextUp } from "@/features/home/next-up";
 import { NextUp } from "@/features/home/NextUp";
 import { loadRecentCare } from "@/features/home/recent";
@@ -65,6 +66,7 @@ import { HabitualVet } from "@/features/vets/HabitualVet";
 import { vaccineAid } from "@/features/health/vaccine-aid";
 import { VetNames } from "@/features/vets/VetField";
 import { vetPets } from "@/features/vets/vet-view";
+import { walkView } from "@/features/walks/walk-view";
 import { getMessages } from "@/i18n";
 import { getAltar } from "@/server/altar";
 import { listEmergencyContacts } from "@/server/contacts";
@@ -80,6 +82,7 @@ import { listPhotos } from "@/server/gallery";
 import { type HealthRecord, listHealthRecords } from "@/server/health";
 import { listMyTutorAnimalIds } from "@/server/agenda";
 import { listRoutines } from "@/server/routines";
+import { listWalks } from "@/server/walks";
 import { listTreatments } from "@/server/treatments";
 import { listMyVeterinarians } from "@/server/veterinarians";
 import { CharacterGroup, type Stage } from "@/features/characters/CharacterGroup";
@@ -193,7 +196,7 @@ async function Profile({
 }: PageProps<"/mis-mascotas/[id]">) {
   const { id } = await params;
   const user = await requireUser(`/mis-mascotas/${id}`);
-  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary, foods, marks, allRoutines, tutorOf] = await Promise.all([
+  const [animal, timeZone, query, records, treatments, photos, documents, usage, partyId, vets, animals, allVisits, care, conditions, reminders, contacts, diary, foods, marks, allRoutines, tutorOf, walks] = await Promise.all([
     getMyAnimal(id),
     getMyTimeZone(user.id),
     searchParams,
@@ -215,6 +218,7 @@ async function Profile({
     getMyTimeZone(user.id).then((zone) => listMealMarks(id, toIsoDate(todayIn(zone)))),
     getMyTimeZone(user.id).then(listRoutines),
     listMyTutorAnimalIds(),
+    getMyTimeZone(user.id).then((zone) => listWalks(id, new Date(zonedToUtc(toIsoDate(todayIn(zone)), "00:00", zone)))),
   ]);
   if (!animal) notFound();
   const pets = vetPets(animals);
@@ -336,7 +340,7 @@ async function Profile({
       }
       daily={
         plate || routines.length > 0 || entries.length > 0 ? (
-          <DailyTab pet={diaryPet(animal)} entries={entries} today={todayIso} hasNotes={records.some((record) => record.kind === "note")} plate={plate} routines={gone ? null : <RoutinesDay careGroup={animal.careGroup} routines={routines} />} />
+          <DailyTab pet={diaryPet(animal)} entries={entries} today={todayIso} hasNotes={records.some((record) => record.kind === "note")} plate={plate} routines={gone ? null : <RoutinesDay careGroup={animal.careGroup} routines={routines} walks={walks.map((walk) => walkView(walk, animals.map(diaryPet)))} />} />
         ) : null
       }
       photos={

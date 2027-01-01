@@ -26,8 +26,8 @@ type RadioGroupProps = {
   required?: boolean;
   disabled?: boolean;
   orientation?: "vertical" | "horizontal";
-  /** `chips`: opciones en píldora (estilo «Paw Light»); `segments`: pocas y cortas, en una sola barra. Siguen siendo radios nativos. */
-  appearance?: "radios" | "chips" | "segments";
+  /** `chips`: opciones en píldora (estilo «Paw Light»); `segments`: pocas y cortas, en una sola barra; `boxes`: cuadros iguales, dos por renglón, con su icono. Siguen siendo radios nativos. */
+  appearance?: "radios" | "chips" | "segments" | "boxes";
   /** Con `chips`: cuadros con el icono arriba, a todo el ancho. */
   tiles?: boolean;
   /** Avisa del valor elegido; solo desde un Client Component (p. ej. para mostrar campos que dependen de él). */
@@ -85,6 +85,11 @@ export function RadioGroup({
                 {tiles ? (
                   <span className={styles.tileCircle} aria-hidden="true">
                     <Icon name={option.icon ?? option.tileIcon ?? "pawPrint"} />
+                  </span>
+                ) : appearance === "boxes" && option.icon ? (
+                  <span className={styles.boxIcon}>
+                    <Icon name={option.icon} />
+                    <Icon name="check" />
                   </span>
                 ) : option.icon ? (
                   <Icon name={option.icon} className={styles.optionIcon} />

@@ -29,9 +29,7 @@ async function mascota(page: Page, prefijo: string, especie: string) {
 }
 
 const para = async (page: Page, ...cosas: string[]) => {
-  await parte(page, "¿Para qué sirve? Marca todo lo que diga la caja");
   for (const cosa of cosas) await page.getByRole("checkbox", { name: cosa }).check();
-  await page.getByRole("button", { name: "Listo", exact: true }).click();
 };
 const guardar = (page: Page) => page.getByRole("button", { name: "Guardar", exact: true }).click();
 
@@ -62,7 +60,6 @@ test("se registra una pastilla para todo: cada cosa con su fecha, en el perfil y
   await page.getByRole("dialog", { name: "Elegir fecha" }).getByRole("button", { name: /^15 de/ }).first().click();
   const propia = await page.locator('input[name="next_worms"]').inputValue();
   expect(propia).toMatch(/-15$/);
-  await parte(page, "¿Cuánto protege? Viene en la caja");
   await page.getByRole("radio", { name: "1 mes", exact: true }).check();
   await expect(page.locator('input[name="next_worms"]')).toHaveValue(propia);
   await expect(page.locator('input[name="suggested_worms"]')).toHaveCount(0);
@@ -139,7 +136,7 @@ test("gato: avisa de la permetrina; conejo: sin fecha y con el porqué", async (
   // Un collar dura mucho más que lo demás.
   await parte(page, "¿Qué fue?");
   await page.getByRole("radio", { name: "Collar" }).check();
-  await expect(page.getByRole("button", { name: /^¿Cuánto protege\?.*8 meses/ })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "8 meses" })).toBeChecked();
   await expect(page.locator('input[name="next_fleas_ticks"]')).not.toHaveValue("");
 
   const conejo = await registrarMascota(page, { nombre: "Copo", especie: "Conejo" });

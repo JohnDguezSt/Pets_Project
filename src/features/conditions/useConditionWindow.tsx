@@ -19,9 +19,10 @@ import { SheetFoot } from "@/features/documents/Sheet";
 import type { Them } from "@/features/farewell/them";
 import { Points } from "@/features/farewell/Points";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { Extras, Phrase } from "@/features/forms/Phrase";
+import { Boxes, Picks } from "@/features/forms/Boxes";
+import { Extras } from "@/features/forms/Extras";
 import phrase from "@/features/forms/Phrase.module.css";
-import { VetPanel } from "@/features/forms/PhrasePanels";
+import { VetPanel } from "@/features/forms/BoxPanels";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
@@ -231,132 +232,157 @@ function ConditionForm({
   };
 
   const suggestions = kind === "condition" ? commonConditions(pet.speciesSlug) : COMMON_NAMES[kind];
-  const pick = (next: string, finish: () => void) => {
+  const usual = suggestions.slice(0, 4).map((item) => (typeof item === "string" ? item : item.value));
+  /** Ya traía algo que no está entre lo de un toque. */
+  const [other] = useState(values.name !== "" && !usual.includes(values.name));
+  const pick = (next: string) => {
     setName(next);
     setField((count) => count + 1);
-    finish();
   };
   const nameLabel = t.names[kind](pet.them);
 
   return (
     <form ref={formRef} id={id} noValidate className={phrase.form} onSubmit={submit}>
       <FormMessage state={state} />
-      <RadioGroup
-        id={`${id}kind`}
-        name="kind"
-        legend={t.kind}
-        appearance="chips"
-        defaultValue={kind}
-        onValueChange={(value) => setKind(CONDITION_KINDS.find((item) => item === value) ?? "condition")}
-        options={CONDITION_KINDS.map((value) => ({ value, label: kinds[value], icon: conditionIcons[value] }))}
-      />
-        <Phrase
-          problem={problem ?? undefined}
-          words={[
-            t.phrase.start[condition && resolved ? "past" : kind],
-            {
-              key: "name",
-              icon: conditionIcons[kind],
-              label: nameLabel,
-              text: written || t.phrase.what,
-              missing: !written,
-              invalid: errors.name !== undefined,
-              panel: (finish) => (
-                <>
-                  <h3 className={phrase.question}>{nameLabel}</h3>
-                  <div className={phrase.chips} role="group" aria-label={t.phrase.common}>
-                    {suggestions.slice(0, 5).map((item) => (typeof item === "string" ? item : item.value)).map((one) => (
-                      <button key={one} type="button" className={phrase.chip} aria-pressed={name === one} onClick={() => pick(one, finish)}>
-                        {one}
-                      </button>
-                    ))}
-                  </div>
-                  <FormField id={`${id}name`} label={t.phrase.write} error={errors.name} required>
-                    {(control) => (
-                      <Combobox
-                        key={`${kind}${field}`}
-                        {...control}
-                        name="name"
-                        maxLength={CONDITION_NAME_MAX}
-                        placeholder={t.examples[kind]}
-                        suggestions={suggestions}
-                        defaultValue={name}
-                        onValueChange={setName}
-                      />
+      <Boxes
+        problem={problem ?? undefined}
+        boxes={[
+          {
+            key: "kind",
+            icon: conditionIcons[kind],
+            label: t.kind,
+            text: kind,
+            open: true,
+            panel: (
+              <RadioGroup
+                id={`${id}kind`}
+                name="kind"
+                legend={<span className="visuallyHidden">{t.kind}</span>}
+                appearance="boxes"
+                defaultValue={kind}
+                onValueChange={(value) => {
+                  setKind(CONDITION_KINDS.find((item) => item === value) ?? "condition");
+                  // Lo que eligió con un toque era de la otra lista; lo que escribió se queda.
+                  if (usual.includes(name)) pick("");
+                }}
+                options={CONDITION_KINDS.map((value) => ({ value, label: kinds[value], icon: conditionIcons[value] }))}
+              />
+            ),
+          },
+          {
+            key: "name",
+            icon: "pencil",
+            label: nameLabel,
+            text: written,
+            open: true,
+            invalid: errors.name !== undefined,
+            panel: (
+              <>
+                <Picks label={t.boxes.common} value={name} options={usual.map((one) => ({ value: one, label: one }))} onPick={pick} />
+                <Extras
+                  wide
+                  items={[
+                    {
+                      key: "write",
+                      label: t.boxes.write,
+                      shown: other || errors.name !== undefined,
+                      content: (
+                        <FormField id={`${id}name`} label={<span className="visuallyHidden">{nameLabel}</span>} error={errors.name} required>
+                          {(control) => (
+                            <Combobox
+                              key={`${kind}${field}`}
+                              {...control}
+                              name="name"
+                              maxLength={CONDITION_NAME_MAX}
+                              placeholder={t.examples[kind]}
+                              suggestions={suggestions}
+                              defaultValue={name}
+                              onValueChange={setName}
+                            />
+                          )}
+                        </FormField>
+                      ),
+                    },
+                  ]}
+                />
+              </>
+            ),
+          },
+          condition
+            ? {
+                key: "state",
+                icon: "clock",
+                label: t.state,
+                short: t.boxes.state,
+                text: t.states[resolved ? "past" : "now"],
+                quick: true,
+                panel: (
+                  <RadioGroup
+                    id={`${id}state`}
+                    name="state"
+                    legend={<span className="visuallyHidden">{t.state}</span>}
+                    appearance="boxes"
+                    defaultValue={resolved ? "past" : "now"}
+                    onValueChange={(value) => setResolved(value === "past")}
+                    options={(["now", "past"] as const).map((value) => ({ value, label: t.states[value], icon: value === "now" ? "clock" : "history" }))}
+                  />
+                ),
+              }
+            : null,
+          condition
+            ? {
+                key: "source",
+                icon: "stethoscope",
+                label: t.source,
+                short: t.boxes.source,
+                text: suspected ? t.boxes.suspected : t.boxes.confirmed(vet.trim()),
+                invalid: errors.vet !== undefined,
+                panel: (finish) => (
+                  <>
+                    <RadioGroup
+                      id={`${id}source`}
+                      name="source"
+                      legend={<span className="visuallyHidden">{t.source}</span>}
+                      appearance="boxes"
+                      defaultValue={suspected ? "me" : "vet"}
+                      onValueChange={(value) => setSuspected(value === "me")}
+                      options={(["vet", "me"] as const).map((value) => ({ value, label: t.sources[value], icon: value === "vet" ? "stethoscope" : "eye" }))}
+                    />
+                    {suspected ? null : (
+                      <div className={`${phrase.stack} enter`}>
+                        <p className={phrase.note} aria-hidden="true">
+                          {t.vet}
+                        </p>
+                        <VetPanel id={`${id}vet`} name="vet" label={t.vet} value={vet} error={errors.vet} onChange={setVet} finish={finish} />
+                      </div>
                     )}
-                  </FormField>
-                </>
-              ),
-            },
-            condition
-              ? {
-                  key: "source",
-                  icon: suspected ? "circleHelp" : "stethoscope",
-                  label: t.source,
-                  text: suspected ? t.phrase.suspected : t.phrase.confirmed(vet.trim()),
-                  invalid: errors.vet !== undefined,
-                  panel: (finish) => (
-                    <>
-                      <RadioGroup
-                        id={`${id}source`}
-                        name="source"
-                        legend={t.source}
-                        appearance="chips"
-                        defaultValue={suspected ? "me" : "vet"}
-                        onValueChange={(value) => setSuspected(value === "me")}
-                        options={(["vet", "me"] as const).map((value) => ({ value, label: t.sources[value] }))}
-                      />
-                      {suspected ? null : (
-                        <div className="enter">
-                          <VetPanel id={`${id}vet`} name="vet" label={t.vet} value={vet} error={errors.vet} onChange={setVet} finish={finish} />
-                        </div>
-                      )}
-                    </>
-                  ),
-                }
-              : null,
-            condition
-              ? {
-                  key: "state",
-                  icon: "clock",
-                  label: t.state,
-                  text: resolved ? t.phrase.past : t.phrase.now,
-                  quick: true,
-                  panel: (
-                    <RadioGroup
-                      id={`${id}state`}
-                      name="state"
-                      legend={t.state}
-                      appearance="chips"
-                      defaultValue={resolved ? "past" : "now"}
-                      onValueChange={(value) => setResolved(value === "past")}
-                      options={(["now", "past"] as const).map((value) => ({ value, label: t.states[value] }))}
-                    />
-                  ),
-                }
-              : null,
-            condition && !suspected && !resolved
-              ? {
-                  key: "medication",
-                  icon: "pill",
-                  label: t.medication,
-                  text: medication ? t.phrase.medicated : t.phrase.unmedicated,
-                  quick: true,
-                  panel: (
-                    <RadioGroup
-                      id={`${id}medication`}
-                      name="medication"
-                      legend={t.medication}
-                      appearance="chips"
-                      defaultValue={medication ? "yes" : "no"}
-                      onValueChange={(value) => setMedication(value === "yes")}
-                      options={(["yes", "no"] as const).map((value) => ({ value, label: t[value] }))}
-                    />
-                  ),
-                }
-              : null,
-          ]}
-        />
+                  </>
+                ),
+              }
+            : null,
+          condition && !suspected && !resolved
+            ? {
+                key: "medication",
+                icon: "pill",
+                label: t.medication,
+                short: t.boxes.medication,
+                text: medication ? t.yes : t.no,
+                quick: true,
+                panel: (
+                  <RadioGroup
+                    id={`${id}medication`}
+                    name="medication"
+                    legend={<span className="visuallyHidden">{t.medication}</span>}
+                    appearance="boxes"
+                    defaultValue={medication ? "yes" : "no"}
+                    onValueChange={(value) => setMedication(value === "yes")}
+                    options={(["yes", "no"] as const).map((value) => ({ value, label: t[value], icon: value === "yes" ? "pill" : "ban" }))}
+                  />
+                ),
+              }
+            : null,
+        ]}
+      />
       <div aria-live="polite">
         <Preview kind={kind} started={written.length >= 3} care={care} />
       </div>
@@ -364,13 +390,13 @@ function ConditionForm({
         items={[
           {
             key: "since",
-            label: condition && !resolved ? t.phrase.addSince : t.phrase.addWhen,
+            label: condition && !resolved ? t.boxes.addSince : t.boxes.addWhen,
             shown: values.year !== "" || errors.year !== undefined,
             content: <SinceField id={`${id}since`} label={condition && !resolved ? t.since : t.when} values={values} error={errors.year} />,
           },
           {
             key: "note",
-            label: t.phrase.addNote,
+            label: t.boxes.addNote,
             shown: values.note !== "" || errors.note !== undefined,
             content: (
               <FormField id={`${id}note`} label={<OptionalLabel>{t.note}</OptionalLabel>} error={errors.note}>

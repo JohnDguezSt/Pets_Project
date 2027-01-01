@@ -8,9 +8,10 @@ import { findVaccineRule } from "@/domain/vaccines/suggest";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { SheetFoot } from "@/features/documents/Sheet";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { type Extra, Extras, Phrase, type PhrasePart } from "@/features/forms/Phrase";
+import { type Box, Boxes, Picks } from "@/features/forms/Boxes";
+import { type Extra, Extras } from "@/features/forms/Extras";
 import phrase from "@/features/forms/Phrase.module.css";
-import { DayPanel, dayWords, VetPanel } from "@/features/forms/PhrasePanels";
+import { DayPanel, dayWords, VetPanel } from "@/features/forms/BoxPanels";
 import { SubmitButton } from "@/features/forms/SubmitButton";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
@@ -45,7 +46,7 @@ type HealthFormProps = {
   children?: ReactNode;
 };
 
-/** Registrar o corregir una vacuna, un peso o una nota: una frase que se completa tocando sus partes. */
+/** Registrar o corregir una vacuna, un peso o una nota, con cada dato en su cuadro. */
 export function HealthForm({
   kind,
   action: submit,
@@ -102,71 +103,72 @@ function VaccineFields({ today, aid, recordId, values, errors }: FieldsProps & {
   const [parts, setParts] = useState(values.parts ?? []);
   const [by, setBy] = useState(values.administeredBy ?? "");
   /** Lo que puede traer, si es una combinada. */
-  const choices = aid ? findVaccineRule(aid.pet.species, vaccine)?.parts : undefined;
-  const names = (aid?.names ?? []).map((item) => (typeof item === "string" ? item : item.value));
+  const combined = (name: string) => (aid ? findVaccineRule(aid.pet.species, name)?.parts : undefined);
+  const choices = combined(vaccine);
+  const usual = (aid?.names ?? []).map((item) => (typeof item === "string" ? item : item.value)).slice(0, FIRST_VACCINES);
+  /** Ya traía una que no está entre las de un toque. */
+  const [other] = useState(vaccine !== "" && !usual.includes(vaccine));
+  const nameField = (
+    <FormField id={`${uid}vaccine_name`} label={usual.length > 0 ? <span className="visuallyHidden">{t.vaccineName}</span> : t.vaccineName} error={errors.vaccineName} required>
+      {(control) => (
+        <Combobox
+          key={field}
+          {...control}
+          name="vaccine_name"
+          maxLength={80}
+          placeholder={t.vaccineNameHint}
+          suggestions={aid?.names ?? []}
+          defaultValue={vaccine}
+          onValueChange={setVaccine}
+        />
+      )}
+    </FormField>
+  );
 
   return (
     <>
-      <Phrase
-        words={[
-          t.phrase.given,
+      <Boxes
+        boxes={[
           {
             key: "name",
             icon: "syringe",
-            label: t.vaccineName,
-            text: vaccine.trim() || t.phrase.whichVaccine,
-            missing: !vaccine.trim(),
+            label: t.boxes.whichVaccine,
+            text: vaccine.trim(),
+            open: true,
             invalid: errors.vaccineName !== undefined,
-            panel: (finish) => (
-              <>
-                {names.length > 0 ? (
-                  <div className={phrase.chips} role="group" aria-label={t.phrase.usual}>
-                    {names.slice(0, FIRST_VACCINES).map((name) => (
-                      <button
-                        key={name}
-                        type="button"
-                        className={phrase.chip}
-                        aria-pressed={vaccine === name}
-                        onClick={() => {
-                          setVaccine(name);
-                          setField((count) => count + 1);
-                          finish();
-                        }}
-                      >
-                        {name}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                <FormField id={`${uid}vaccine_name`} label={t.vaccineName} error={errors.vaccineName} required>
-                  {(control) => (
-                    <Combobox
-                      key={field}
-                      {...control}
-                      name="vaccine_name"
-                      maxLength={80}
-                      placeholder={t.vaccineNameHint}
-                      suggestions={aid?.names ?? []}
-                      defaultValue={vaccine}
-                      onValueChange={setVaccine}
-                    />
-                  )}
-                </FormField>
-              </>
-            ),
+            panel:
+              usual.length === 0 ? (
+                nameField
+              ) : (
+                <>
+                  <Picks
+                    label={t.boxes.usual}
+                    value={vaccine}
+                    options={usual.map((name) => ({ value: name, label: name, icon: combined(name) ? "listChecks" : "shieldCheck" }))}
+                    onPick={(name) => {
+                      setVaccine(name);
+                      setField((count) => count + 1);
+                    }}
+                  />
+                  <Extras wide items={[{ key: "other", label: t.boxes.otherVaccine, shown: other || errors.vaccineName !== undefined, content: nameField }]} />
+                </>
+              ),
           },
           choices
             ? {
                 key: "parts",
                 icon: "listChecks",
                 label: t.parts.legend,
-                text: parts.length > 0 ? t.phrase.partsChosen(parts.length) : t.phrase.partsAsk,
+                text: parts.join(),
+                open: true,
+                optional: true,
+                help: t.parts.help,
                 panel: (
                   <CheckGroup
                     id={`${uid}components`}
                     name="components"
-                    legend={t.parts.legend}
-                    hint={t.parts.hint}
+                    appearance="boxes"
+                    legend={<span className="visuallyHidden">{t.parts.legend}</span>}
                     none={t.parts.unknown}
                     options={choices.map((value) => ({ value, label: vaccineParts[value].label }))}
                     value={parts}
@@ -176,13 +178,14 @@ function VaccineFields({ today, aid, recordId, values, errors }: FieldsProps & {
               }
             : null,
           // Se copia de la cartilla: la fecha no empieza en hoy.
-          whenPart({ uid, label: t.appliedWhen, today, values, error: errors.date, applied, onChange: setApplied }),
-          t.phrase.with,
+          whenBox({ uid, label: t.appliedWhen, today, values, error: errors.date, applied, onChange: setApplied }),
           {
             key: "by",
             icon: "stethoscope",
             label: t.administeredBy,
-            text: by.trim() || t.phrase.unknownVet,
+            short: t.boxes.who,
+            text: by.trim(),
+            optional: true,
             invalid: errors.administeredBy !== undefined,
             panel: (finish) => (
               <VetPanel
@@ -217,63 +220,66 @@ function VaccineFields({ today, aid, recordId, values, errors }: FieldsProps & {
 
 const units = ["kg", "g", "lb"] as const;
 const methods = ["scale", "vet", "estimate"] as const;
+const methodIcons = { scale: "weight", vet: "stethoscope", estimate: "eye" } as const;
 
 function WeightFields({ today, values, errors, withNote, past }: FieldsProps & { past: readonly PastWeight[] }) {
   const t = getMessages().health;
   const uid = useId();
   const [unit, setUnit] = useState<WeightUnit>(units.find((item) => item === values.unit) ?? "kg");
+  const [filled, setFilled] = useState(Boolean(values.value));
   const [day, setDay] = useState(values.dateDay ?? today);
   const [method, setMethod] = useState<(typeof methods)[number]>(methods.find((item) => item === values.method) ?? "scale");
   return (
     <>
-      <WeightDial id={`${uid}value`} unit={unit} defaultValue={values.value} past={past} today={today} error={errors.value} />
       <input type="hidden" name="date_precision" value="day" />
-      <Phrase
-        start={null}
-        words={[
-          t.phrase.weighed,
+      <Boxes
+        boxes={[
+          {
+            key: "value",
+            icon: "weight",
+            label: t.boxes.weight,
+            text: filled ? t.boxes.weight : "",
+            open: true,
+            invalid: errors.value !== undefined,
+            panel: (
+              <>
+                <WeightDial id={`${uid}value`} unit={unit} defaultValue={values.value} past={past} today={today} error={errors.value} onFilled={setFilled} />
+                <RadioGroup
+                  id={`${uid}unit`}
+                  name="unit"
+                  legend={<span className="visuallyHidden">{t.weightUnit}</span>}
+                  appearance="segments"
+                  defaultValue={unit}
+                  onValueChange={(value) => setUnit(units.find((item) => item === value) ?? "kg")}
+                  options={units.map((value) => ({ value, label: t.units[value] }))}
+                />
+              </>
+            ),
+          },
           {
             key: "day",
             icon: "calendar",
             label: t.measuredOn,
-            text: dayWords(day, today) || t.phrase.whichDay,
-            missing: !day,
+            text: dayWords(day, today),
             invalid: errors.date !== undefined,
             panel: (finish) => <DayPanel id={`${uid}date_day`} name="date_day" label={t.measuredOn} today={today} value={day} error={errors.date} onChange={setDay} finish={finish} />,
           },
           {
             key: "method",
-            icon: "weight",
+            icon: "hospital",
             label: t.method,
-            text: t.phrase.methods[method],
+            short: t.boxes.how,
+            text: t.methods[method],
             quick: true,
             panel: (
               <RadioGroup
                 id={`${uid}method`}
                 name="method"
-                legend={t.method}
-                appearance="chips"
+                legend={<span className="visuallyHidden">{t.method}</span>}
+                appearance="boxes"
                 defaultValue={method}
                 onValueChange={(value) => setMethod(methods.find((item) => item === value) ?? "scale")}
-                options={methods.map((value) => ({ value, label: t.methods[value] }))}
-              />
-            ),
-          },
-          {
-            key: "unit",
-            icon: "faders",
-            label: t.weightUnit,
-            text: t.phrase.units[unit],
-            quick: true,
-            panel: (
-              <RadioGroup
-                id={`${uid}unit`}
-                name="unit"
-                legend={t.weightUnit}
-                appearance="chips"
-                defaultValue={unit}
-                onValueChange={(value) => setUnit(units.find((item) => item === value) ?? "kg")}
-                options={units.map((value) => ({ value, label: t.phrase.unitNames[value] }))}
+                options={methods.map((value) => ({ value, label: t.methods[value], icon: methodIcons[value] }))}
               />
             ),
           },
@@ -293,7 +299,7 @@ function NoteFields({ today, values, errors }: FieldsProps) {
       <FormField id={`${uid}note`} label={t.noteBody} error={errors.note} required>
         {(control) => <Textarea {...control} name="note" maxLength={2000} rows={5} placeholder={t.notePlaceholders.note} defaultValue={values.note} />}
       </FormField>
-      <Phrase start={null} words={[t.phrase.happened, whenPart({ uid, label: t.noteOn, today, fallback: today, values, error: errors.date, applied, onChange: setApplied })]} />
+      <Boxes boxes={[whenBox({ uid, label: t.noteOn, today, fallback: today, values, error: errors.date, applied, onChange: setApplied })]} />
     </>
   );
 }
@@ -307,7 +313,7 @@ export function noteExtra({ kind, id, value, error }: NoteProps): Extra {
   const t = getMessages().health;
   return {
     key: "note",
-    label: t.phrase.addNote,
+    label: t.boxes.addNote,
     shown: Boolean(value) || error !== undefined,
     content: (
       <FormField id={id} label={<OptionalLabel>{t.note}</OptionalLabel>} error={error}>
@@ -369,15 +375,15 @@ function appliedDate({ datePrecision = "day", dateDay = "", dateMonth = "", date
   return dateMonth ? `${year}-${dateMonth.padStart(2, "0")}` : year;
 }
 
-/** «Cuándo» como parte de la frase: el día o, si no se sabe, el mes y el año, o solo el año. */
-function whenPart({ applied, today, ...props }: Omit<Parameters<typeof WhenPanel>[0], "finish" | "onChange"> & { applied: string; onChange: (date: string) => void }): PhrasePart {
+/** «Cuándo»: el día o, si no se sabe, el mes y el año, o solo el año. */
+function whenBox({ applied, today, ...props }: Omit<Parameters<typeof WhenPanel>[0], "finish" | "onChange"> & { applied: string; onChange: (date: string) => void }): Box {
   const t = getMessages().health;
   return {
     key: "when",
     icon: "calendar",
     label: props.label,
-    text: applied.length === 10 ? dayWords(applied, today) : applied.length === 7 ? t.phrase.inMonth(formatRecordDate(`${applied}-01`, "month")) : applied ? t.phrase.inYear(applied) : t.phrase.whichDay,
-    missing: !applied,
+    short: t.boxes.when,
+    text: applied.length === 10 ? dayWords(applied, today) : applied.length === 7 ? formatRecordDate(`${applied}-01`, "month") : applied ? t.boxes.inYear(applied) : "",
     invalid: props.error !== undefined,
     panel: (finish) => <WhenPanel today={today} {...props} finish={finish} />,
   };
@@ -445,7 +451,6 @@ function WhenPanel({
     );
   return (
     <>
-      <h3 className={phrase.question}>{label}</h3>
       <input type="hidden" name="date_precision" value={month ? "month" : "year"} />
       <div className={styles.parts}>
         <FormField id={`${uid}date_month`} label={<OptionalLabel>{t.month}</OptionalLabel>}>

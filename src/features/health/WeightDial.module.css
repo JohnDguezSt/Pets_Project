@@ -19,7 +19,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--dial-button, var(--color-surface-sunken));
+    background-color: var(--dial-button, var(--color-surface-card));
     color: var(--color-text-primary);
     cursor: pointer;
     transition:

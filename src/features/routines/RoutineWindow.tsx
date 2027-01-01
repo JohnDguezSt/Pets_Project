@@ -31,6 +31,9 @@ type Routines = {
   /** Sin nada, a elegir el dibujo; con uno, directo a su frase; con una rutina, a cambiarla. */
   open: (start?: Start) => void;
   notify: (message: ReactNode) => void;
+  /** La del perfil y todas las que la persona cuida. */
+  pet: RoutinePet;
+  pets: readonly RoutinePet[];
 };
 const RoutinesContext = createContext<Routines | null>(null);
 /** La ventana de sus rutinas; null si en esta pantalla no se pueden cambiar. */
@@ -93,7 +96,7 @@ export function RoutineWindow({
     window.history.replaceState(null, "", url);
   }, [arrival]);
 
-  const routines = useMemo(() => ({ open: openWindow, notify }), [openWindow, notify]);
+  const routines = useMemo(() => ({ open: openWindow, notify, pet, pets }), [openWindow, notify, pet, pets]);
   const undo = (id: string) => async () => notify((await restoreRoutine(id).catch(() => t.errors.failed)) ?? t.restored);
   return (
     <RoutinesContext value={routines}>

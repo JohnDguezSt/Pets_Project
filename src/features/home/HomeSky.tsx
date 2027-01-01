@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { Wave, type WaveShape } from "@/features/shell/Wave";
 import type { Sky } from "./sky";
 import styles from "./HomeSky.module.css";
@@ -65,9 +65,9 @@ const seas = [
  * hasta arriba y cambia con la hora; el sol y la luna salen detrás de la colina,
  * cruzan y se ocultan (sky.ts), y las nubes pasan muy despacio de orilla a orilla.
  * `at` fija una escena en el catálogo. En el perfil (`place`) solo sale en tableta y computadora;
- * en los demás lugares, el sol y la luna no pasan detrás del texto.
+ * en los demás lugares, el sol y la luna no pasan detrás del texto. `land` reemplaza la colina.
  */
-export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "account" | "form" | "diary" | "outside" | "memories" }) {
+export function HomeSky({ at, place, land }: { at?: Sky; place?: "profile" | "account" | "form" | "diary" | "outside" | "memories" | "walk"; land?: ReactNode }) {
   const id = useId();
   return (
     <div className={styles.sky} data-sky={at} data-place={place} aria-hidden="true">
@@ -117,7 +117,7 @@ export function HomeSky({ at, place }: { at?: Sky; place?: "profile" | "account"
           <path d="M4 20q8-9 14 0q6-9 14 0M36 8q6-7 11 0q5-7 11 0M56 30q5-6 9 0q4-6 9 0" />
         </svg>
       </div>
-      <Wave shapes={waves} />
+      {land ?? <Wave shapes={waves} />}
     </div>
   );
 }

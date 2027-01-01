@@ -30,6 +30,7 @@ export function WeightDial({
   past,
   today,
   error,
+  onFilled,
 }: {
   id: string;
   defaultValue?: string;
@@ -38,6 +39,8 @@ export function WeightDial({
   past: readonly PastWeight[];
   today: string;
   error?: string;
+  /** Si ya hay un número escrito. */
+  onFilled?: (filled: boolean) => void;
 }) {
   const t = getMessages().health;
   const [text, setText] = useState(defaultValue);
@@ -45,7 +48,11 @@ export function WeightDial({
   const before = last ? gramsTo(last.grams, unit) : null;
   const value = read(text);
   const step = steps[unit];
-  const put = (next: number) => setText(Math.max(step, next).toFixed(digits[unit]));
+  const write = (next: string) => {
+    setText(next);
+    onFilled?.(next.trim() !== "");
+  };
+  const put = (next: number) => write(Math.max(step, next).toFixed(digits[unit]));
   /** Los botones y la regla parten del anterior mientras no se escriba uno. */
   const from = value ?? before ?? 0;
 
@@ -80,7 +87,7 @@ export function WeightDial({
             aria-describedby={`${id}unit${error ? ` ${id}error` : ""}`}
             value={text}
             style={{ inlineSize: `${Math.max(2, (text || (before === null ? "0" : before.toFixed(digits[unit]))).length) * 0.62}em` }}
-            onChange={(event) => setText(event.currentTarget.value)}
+            onChange={(event) => write(event.currentTarget.value)}
           />
           <span id={`${id}unit`} className={styles.unit}>
             {t.units[unit]}

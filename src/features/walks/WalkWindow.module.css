@@ -1,0 +1,618 @@
+@layer components {
+  /* --on: el texto; --off: lo que va escrito sobre un botón de ese color. */
+  .window {
+    --on: var(--color-sky-text);
+    --off: var(--color-sky-text-inverse);
+
+    inline-size: 100%;
+    max-inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 0;
+    background-color: var(--color-surface-page);
+    color: var(--on);
+  }
+
+  .content,
+  .scene {
+    position: absolute;
+    inset: 0;
+  }
+
+  .content {
+    isolation: isolate;
+  }
+
+  /* Con paseos de hoy, un renglón más: la loma sube lo mismo. */
+  .content:has(.before) {
+    --today: 3.75rem;
+  }
+
+  .scene {
+    z-index: var(--layer-behind);
+  }
+
+  /* Las tres partes, una sobre otra: la que se va se desvanece donde estaba. */
+  .panels {
+    display: grid;
+    block-size: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+    transition:
+      opacity var(--motion-indicator) var(--easing-standard),
+      translate var(--motion-indicator) var(--easing-standard),
+      display var(--motion-indicator) allow-discrete;
+  }
+
+  .panel[hidden] {
+    display: none;
+    opacity: 0;
+  }
+
+  @starting-style {
+    .panel:not([hidden]) {
+      opacity: 0;
+      translate: 0 var(--motion-rise);
+    }
+  }
+
+  .done {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .space {
+    flex: 1;
+  }
+
+  /* Lo que mide el cielo: el resultado va sobre la loma (WalkScene, --land). */
+  .done > .space:first-child {
+    flex: 0 0 calc(47dvh - 4rem);
+  }
+
+  .head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-block-size: 3rem;
+  }
+
+  .close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--off);
+    color: var(--on);
+    cursor: pointer;
+  }
+
+  .title {
+    margin-block-end: var(--space-5);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .title[data-small] {
+    margin: 0;
+    font-size: var(--font-size-28);
+  }
+
+  /* ---------- Quién sale ---------- */
+  .pets,
+  .before {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-5);
+    justify-content: center;
+  }
+
+  /* Un solo renglón que se desliza: con muchas mascotas no tapa a quienes van. */
+  .pets {
+    flex-flow: row nowrap;
+    flex: none;
+    justify-content: safe center;
+    padding: var(--space-1) var(--space-4);
+    margin-inline: calc(-1 * var(--space-4));
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .pet {
+    display: grid;
+    flex: none;
+    gap: var(--space-2);
+    justify-items: center;
+    inline-size: 5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .photo {
+    --initial-size: var(--font-size-28);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 4.75rem;
+    block-size: 4.75rem;
+    border-radius: var(--radius-soft);
+    background-color: var(--color-surface-card);
+    opacity: 0.62;
+    transition: opacity var(--motion-indicator);
+  }
+
+  .photo > svg {
+    inline-size: 74%;
+  }
+
+  .picture {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+  }
+
+  .pet[aria-pressed="true"] .photo {
+    opacity: 1;
+  }
+
+  .tick {
+    --icon-size: 1.125rem;
+
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset-block-end: -0.375rem;
+    inset-inline-end: -0.375rem;
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+    scale: 0;
+    transition: scale var(--motion-indicator) var(--easing-pop);
+  }
+
+  .pet[aria-pressed="true"] .tick {
+    scale: 1;
+  }
+
+  .before {
+    gap: var(--space-2);
+    margin-block-start: var(--space-4);
+  }
+
+  .chip,
+  .morePets {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding: 0 var(--space-3-5);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--off);
+    color: var(--on);
+    font: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+  }
+
+  button.chip,
+  .morePets {
+    min-block-size: var(--size-target-touch);
+    cursor: pointer;
+  }
+
+  .morePets {
+    flex: none;
+    align-self: center;
+  }
+
+  /* ---------- El cronómetro ---------- */
+
+  /* El lugar de quienes van, bajo el reloj: lo que mide la loma más su altura (WalkScene). */
+  .heads {
+    --heads: min(12.25rem, 47vw, 24dvh);
+
+    flex: 0 0 calc(0.84 * 31dvh + var(--heads) - 5.5rem);
+  }
+
+  .content:has([data-count="1"]) .heads {
+    --heads: min(13rem, 52vw, 29dvh);
+  }
+
+  .content:has([data-count="3"]) .heads {
+    --heads: min(8rem, 31vw, 23dvh);
+  }
+
+  /* El título, a la orilla izquierda del reloj: los nombres, en grande. */
+  .along {
+    display: grid;
+    flex: none;
+    inline-size: 100%;
+    max-inline-size: min(22.25rem, 86vw);
+    margin-inline: auto;
+    font-family: var(--font-display);
+    font-size: min(3rem, 6dvh);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
+  }
+
+  .along[data-long] {
+    font-size: min(2.25rem, 5dvh);
+  }
+
+  .state {
+    display: grid;
+    margin-block-end: var(--space-1);
+    font-family: var(--font-body);
+    font-size: var(--font-size-20);
+    letter-spacing: normal;
+    line-height: var(--line-height-120);
+  }
+
+  /* En pausa, el mismo renglón invita a descansar. */
+  .state > span {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--motion-indicator) var(--easing-standard),
+      translate var(--motion-indicator) var(--easing-standard),
+      display var(--motion-indicator) allow-discrete;
+  }
+
+  .state > [hidden] {
+    display: none;
+    opacity: 0;
+  }
+
+  @starting-style {
+    .state > :not([hidden]) {
+      opacity: 0;
+      translate: 0 var(--motion-rise);
+    }
+  }
+
+  /* ---------- Cuánto duró ---------- */
+  .length {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: center;
+    margin-block-start: var(--space-2);
+  }
+
+  .number {
+    inline-size: auto;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-soft);
+    background: none;
+    color: inherit;
+    field-sizing: content;
+    font-family: var(--font-display);
+    font-size: 6.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-align: center;
+  }
+
+  .number:read-only {
+    cursor: default;
+  }
+
+  .step,
+  .fix {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 3.25rem;
+    block-size: 3.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--off);
+    color: var(--on);
+    cursor: pointer;
+    transition:
+      opacity var(--motion-indicator),
+      scale var(--motion-indicator) var(--easing-standard),
+      display var(--motion-indicator) allow-discrete;
+  }
+
+  .step:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .step[hidden],
+  .fix[hidden] {
+    display: none;
+    opacity: 0;
+    scale: 0.6;
+  }
+
+  @starting-style {
+    :is(.step, .fix):not([hidden]) {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  .unit {
+    position: relative;
+    align-self: center;
+    font-family: var(--font-display);
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+  }
+
+  /* A un lado, sin mover la palabra de en medio. */
+  .fix {
+    --icon-size: 1.25rem;
+
+    position: absolute;
+    inset-block-start: -0.5rem;
+    inset-inline-start: calc(100% + var(--space-2));
+    inline-size: var(--size-target-touch);
+    block-size: var(--size-target-touch);
+  }
+
+  .who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    margin-block-start: var(--space-5);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .waiting {
+    margin-block-start: var(--space-3);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+  }
+
+  /* ---------- Botones ---------- */
+  .foot {
+    display: grid;
+    gap: var(--space-1);
+    margin-block-start: var(--space-5);
+  }
+
+  .foot[data-row] {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: center;
+  }
+
+  .main,
+  .other {
+    display: inline-flex;
+    gap: var(--space-2-5);
+    align-items: center;
+    justify-content: center;
+    min-block-size: 4rem;
+    padding: 0 1.75rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--on);
+    color: var(--off);
+    font: inherit;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  .other {
+    background-color: var(--off);
+    color: var(--on);
+  }
+
+  .foot[data-row] > * {
+    flex: 1;
+  }
+
+  .plain {
+    min-block-size: 3rem;
+    border: 0;
+    background: none;
+    color: var(--on);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .undo {
+    min-block-size: var(--size-target-touch);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    cursor: pointer;
+  }
+
+  /* Teléfono bajo: todo cabe sin desplazar. */
+  @media (width < 43.75rem) and (height < 45rem) {
+    .photo {
+      inline-size: 4rem;
+      block-size: 4rem;
+    }
+
+    .before {
+      margin-block-start: var(--space-2);
+    }
+
+    .foot {
+      margin-block-start: var(--space-3);
+    }
+
+    .number {
+      font-size: 5rem;
+    }
+
+    .title {
+      margin-block-end: var(--space-4);
+      font-size: var(--font-size-28);
+    }
+
+    .who {
+      margin-block-start: var(--space-3);
+    }
+
+    .done > .space:first-child {
+      flex-basis: calc(43dvh - 4rem);
+    }
+  }
+
+  /* Sube desde abajo y, al minimizar, baja. */
+  @media (width < 43.75rem) {
+    .window {
+      scale: 1;
+      translate: 0 var(--motion-sheet-from);
+      transition-duration: var(--motion-sheet-out);
+    }
+
+    .window[open] {
+      translate: 0;
+      transition-duration: var(--motion-sheet-in);
+    }
+
+    @starting-style {
+      .window[open] {
+        scale: 1;
+        translate: 0 var(--motion-sheet-from);
+      }
+    }
+  }
+
+  /* ---------- Tableta y computadora: una ventana, con el paisaje a un lado ---------- */
+  @media (width >= 43.75rem) {
+    .window {
+      --on: var(--color-text-primary);
+      --off: var(--color-surface-card);
+
+      inline-size: calc(100% - 3rem);
+      max-inline-size: 53.75rem;
+      block-size: 35rem;
+      max-block-size: calc(100dvh - 2.5rem);
+      margin: auto;
+      border-radius: 3.5rem;
+      background-color: var(--color-surface-card);
+    }
+
+    .scene {
+      inset-inline-end: auto;
+      inline-size: 21.25rem;
+    }
+
+    .panels {
+      margin-inline-start: 21.25rem;
+      transition: background-color var(--motion-indicator);
+    }
+
+    /* Con el reloj, el fondo toma el tono de la loma y lo blanco son las hojas. */
+    .content:has([data-step="walk"]) .panels {
+      background-color: var(--color-hill-soft);
+    }
+
+    .panel {
+      padding: var(--space-6);
+    }
+
+    .head {
+      flex-direction: row-reverse;
+    }
+
+    .close,
+    .step,
+    .fix,
+    .chip,
+    .morePets,
+    .other {
+      background-color: var(--color-hill-soft);
+    }
+
+    .content:has([data-step="walk"]) :is(.close, .other) {
+      background-color: var(--color-surface-card);
+    }
+
+    .photo {
+      inline-size: 5rem;
+      block-size: 5rem;
+      background-color: var(--color-hill-soft);
+    }
+
+    .foot {
+      inline-size: 100%;
+      max-inline-size: 22rem;
+      margin-inline: auto;
+    }
+
+    /* Todo junto y al centro: sin un hueco entre lo de arriba y los botones. */
+    .panel > .title,
+    .panel > .along {
+      margin-block-start: auto;
+    }
+
+    .panel > .along {
+      max-inline-size: 23.75rem;
+    }
+
+    .panel > .heads {
+      flex-basis: var(--space-6);
+    }
+
+    .panel > .space {
+      flex: 0 0 var(--space-8);
+    }
+
+    .panel > .foot {
+      margin-block-end: auto;
+    }
+
+    .done > .space:first-child {
+      flex: 1;
+    }
+  }
+}

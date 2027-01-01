@@ -10,6 +10,7 @@ import { formatAge } from "@/features/animals/format-age";
 import { Celebrations } from "@/features/celebrations/Celebrations";
 import { listCelebrations } from "@/features/celebrations/list";
 import { castOf } from "@/features/characters/cast";
+import { diaryPet } from "@/features/diary/diary-pet";
 import { listAnniversaries } from "@/features/farewell/anniversaries";
 import { HeartCard } from "@/features/farewell/PastCard";
 import { AfterList } from "@/features/home/AfterList";
@@ -28,7 +29,7 @@ import { SideAd } from "@/features/home/SideAd";
 import { SkyClock } from "@/features/home/SkyClock";
 import { QuickCard, QuickCardLoading } from "@/features/register/QuickCard";
 import { RegisterButton, StarterRows } from "@/features/register/RegisterActions";
-import { choreNow } from "@/features/routines/chores";
+import { choreNow, isWalk, walkNow } from "@/features/routines/chores";
 import { loadChores } from "@/features/routines/load";
 import { HomeChore } from "@/features/routines/TodayChores";
 import { localParts } from "@/features/treatments/format";
@@ -124,7 +125,13 @@ async function Dashboard() {
   });
   const registerAnimals = animals.map(({ id, name, photoUrl }) => ({ id, name, photoUrl }));
   const last = recent[0];
-  const chore = choreNow(chores, localParts(new Date(), timeZone).time);
+  const canMark = new Set(data.animals.flatMap((animal) => (animal.canMark ? [animal.id] : [])));
+  const walkers = animals.filter((animal) => canMark.has(animal.id)).map((animal) => ({ ...diaryPet(animal), photoUrl: animal.photoUrl }));
+  const now = localParts(new Date(), timeZone).time;
+  const walk = walkNow(chores, now);
+  const first = choreNow(chores, now);
+  // Un solo paseo: si el de ahora es otro, va el mismo que se puede comenzar.
+  const chore = first && isWalk(first) ? walk : first;
 
   return (
     <div className={`${styles.home} ${appear}`}>
@@ -179,7 +186,7 @@ async function Dashboard() {
           <QuickCard animals={registerAnimals} className={styles.quick} />
         </div>
         <div className={styles.right}>
-          <HomeChore chore={chore} more={chores.length > 1} className={styles.chore} />
+          <HomeChore chore={chore} walk={walk} more={chores.length > 1} pets={walkers} className={styles.chore} />
           <AfterList
             items={after.slice(0, ROWS)}
             data={data}

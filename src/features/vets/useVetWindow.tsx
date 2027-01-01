@@ -9,7 +9,7 @@ import { PetPhoto } from "@/features/animals/PetPhoto";
 import { SheetFoot } from "@/features/documents/Sheet";
 import { Points } from "@/features/farewell/Points";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { Extras } from "@/features/forms/Phrase";
+import { Extras } from "@/features/forms/Extras";
 import phrase from "@/features/forms/Phrase.module.css";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { PetSheet } from "@/features/windows/PetSheet";

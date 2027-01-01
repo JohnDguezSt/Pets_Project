@@ -61,7 +61,7 @@ test("la fecha se anota desde ahí, y la vacuna queda resuelta", async ({ page }
   await page.goto(`/mis-mascotas/${id}/preguntar`);
   await tarjeta(page, "Rabia").getByRole("button", { name: "Ya la tiene" }).click();
   await page.getByRole("dialog").getByRole("link", { name: /Sí, más o menos/ }).click();
-  await expect(page.getByRole("button", { name: "Vacuna: Rabia" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Rabia", exact: true })).toHaveAttribute("aria-pressed", "true");
   await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-01-10");
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
@@ -95,7 +95,8 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   };
   await page.getByRole("button", { name: "Agregar la primera" }).click();
   await expect(ventana.getByText("Qué cambia con esto")).toBeVisible();
-  await ventana.getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Diabetes");
+  await ventana.getByRole("button", { name: "Escribirlo" }).click();
+  await ventana.getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Diabetes");
   await expect(ventana.getByText("Control completo de su diabetes")).toBeVisible();
   await expect(ventana.getByRole("link", { name: /AAHA 2018/ })).toBeVisible();
   await page.screenshot({ path: info.outputPath("ventana.png") });
@@ -107,7 +108,8 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   await expect(page.getByText("Suma una pregunta para confirmarla.")).toBeVisible();
   await page.getByRole("button", { name: "Alergia", exact: true }).click();
   await ventana.getByRole("radio", { name: "Reacción" }).check();
-  await ventana.getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Vacuna");
+  await ventana.getByRole("button", { name: "Escribirlo" }).click();
+  await ventana.getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Vacuna");
   await ventana.getByRole("button", { name: "Nota", exact: true }).click();
   await ventana.getByLabel(/^Nota/).fill("Se le hinchó la cara");
   await guardar();
@@ -175,7 +177,7 @@ test("lo marcado va a la cita: al agendar y a una que ya existe", async ({ page 
   await expect(page.getByText("Si no marcas ninguna, la cita las lleva todas.")).toBeVisible();
   await page.getByRole("link", { name: "Agendar cita" }).click();
   // Lleva vacunas y también lo del gusano del corazón: no va solo a vacunarse.
-  await expect(page.getByRole("button", { name: /^¿A qué va\?: revisión/ })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Revisión general" })).toBeChecked();
   for (const question of [rabia, multiple, lepto, "¿Necesita un preventivo de gusano del corazón?"]) await expect(quitar(question)).toBeVisible();
 
   // Al volver y marcar dos, y tocar el botón enseguida, llegan solo esas.

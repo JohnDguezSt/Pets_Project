@@ -16,16 +16,25 @@ type CheckGroupProps<Value extends string> = {
   onValueChange: (value: Value[]) => void;
   /** Opción que significa «ninguna»: marcada mientras no haya otra, y al tocarla quita las demás. No se envía. Sin ella, puede quedar vacío. */
   none?: string;
+  /** `boxes`: cuadros iguales, dos por renglón. */
+  appearance?: "chips" | "boxes";
 };
 
 /** Varias opciones a la vez, en píldora como los `chips` de RadioGroup. Son casillas nativas: ✓ marcada, + por marcar. */
-export function CheckGroup<Value extends string>({ id, name, legend, hint, options, value, onValueChange, none }: CheckGroupProps<Value>) {
+export function CheckGroup<Value extends string>({ id, name, legend, hint, options, value, onValueChange, none, appearance = "chips" }: CheckGroupProps<Value>) {
   const hintId = hint ? `${id}-hint` : undefined;
   const box = (key: string, label: string, checked: boolean, onChange: () => void, submit?: { name: string; value: string }) => (
     <div key={key} className={styles.option}>
       <input id={`${id}-${key}`} type="checkbox" className={styles.radio} {...submit} checked={checked} onChange={onChange} />
       <label htmlFor={`${id}-${key}`} className={styles.label}>
-        {submit ? <Icon name={checked ? "check" : "plus"} className={styles.optionIcon} /> : null}
+        {appearance === "boxes" ? (
+          <span className={styles.boxIcon}>
+            <Icon name={submit ? "plus" : "circleHelp"} />
+            <Icon name="check" />
+          </span>
+        ) : submit ? (
+          <Icon name={checked ? "check" : "plus"} className={styles.optionIcon} />
+        ) : null}
         {label}
       </label>
     </div>
@@ -33,7 +42,7 @@ export function CheckGroup<Value extends string>({ id, name, legend, hint, optio
   return (
     <fieldset className={styles.group} aria-describedby={hintId}>
       <legend className={styles.legend}>{legend}</legend>
-      <div className={styles.options} data-appearance="chips">
+      <div className={styles.options} data-appearance={appearance}>
         {options.map((option) => {
           const checked = value.includes(option.value);
           return box(

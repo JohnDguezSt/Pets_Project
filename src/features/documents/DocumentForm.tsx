@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, startTransition, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState } from "react";
-import { Icon } from "@/design-system/icons";
+import { Icon, type IconName } from "@/design-system/icons";
 import { Alert, FormField } from "@/design-system/patterns";
 import { Button, Input, RadioGroup, Select, type SelectItem } from "@/design-system/primitives";
 import {
@@ -16,9 +16,10 @@ import {
 } from "@/domain/documents/documents";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { encode, openPhoto, rotatePhoto } from "@/features/animals/reduce-photo";
-import { Extras, Phrase } from "@/features/forms/Phrase";
+import { Boxes } from "@/features/forms/Boxes";
+import { Extras } from "@/features/forms/Extras";
 import phrase from "@/features/forms/Phrase.module.css";
-import { DayPanel, dayWords, VetPanel } from "@/features/forms/PhrasePanels";
+import { DayPanel, dayWords, VetPanel } from "@/features/forms/BoxPanels";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import menu from "@/features/health/RegisterMenu.module.css";
 import { PetSheet } from "@/features/windows/PetSheet";
@@ -30,6 +31,8 @@ import { takePendingFiles } from "./pending-files";
 import { SheetFoot } from "./Sheet";
 import { DropZone, SourceOptions } from "./SourceOptions";
 import type { SheetView } from "./views";
+
+const kindIcons = { vaccination_card: "syringe", prescription: "pill", study: "microscope", other: "fileText" } as const satisfies Record<DocumentKind, IconName>;
 
 type Item = {
   key: string;
@@ -385,26 +388,24 @@ function Fields({
       {/* Primero las hojas; lo demás aparece con ellas. */}
       <div hidden={items.length === 0} className={`${phrase.stack} ${phrase.extra} enter`}>
         <fieldset disabled={saving !== null} className={styles.words}>
-          <Phrase
-            start={null}
+          <Boxes
             problem={problem}
-            words={[
-              t.phrase.is,
+            boxes={[
               {
                 key: "kind",
                 icon: "fileText",
                 label: t.form.kind,
-                text: t.phrase.kinds[kind],
-                quick: true,
+                text: kind,
+                open: true,
                 panel: (
                   <RadioGroup
                     id={`${uid}kind`}
                     name="kind"
-                    legend={t.form.kind}
-                    appearance="chips"
+                    legend={<span className="visuallyHidden">{t.form.kind}</span>}
+                    appearance="boxes"
                     defaultValue={kind}
                     onValueChange={(value) => setKind(value as DocumentKind)}
-                    options={kinds.map((value) => ({ value, label: t.kinds[value] }))}
+                    options={kinds.map((value) => ({ value, label: t.kinds[value], icon: kindIcons[value] }))}
                   />
                 ),
               },
@@ -415,18 +416,21 @@ function Fields({
                       key: "date",
                       icon: "calendar" as const,
                       label: t.form.date,
-                      text: dayWords(issuedOn, today) || t.phrase.noDate,
+                      short: t.boxes.date,
+                      text: dayWords(issuedOn, today),
+                      optional: true,
                       invalid: errors.issuedOn !== undefined,
                       panel: (finish: () => void) => (
                         <DayPanel id={`${uid}date`} name="issued_on" label={t.form.date} today={today} value={issuedOn} clearable error={errors.issuedOn} onChange={setIssuedOn} finish={finish} />
                       ),
                     },
-                    t.phrase.by,
                     {
                       key: "provider",
                       icon: "stethoscope" as const,
                       label: t.form.provider,
-                      text: provider.trim() || t.phrase.unknown,
+                      short: t.boxes.provider,
+                      text: provider.trim(),
+                      optional: true,
                       invalid: errors.provider !== undefined,
                       panel: (finish: () => void) => (
                         <VetPanel id={`${uid}provider`} name="provider" label={t.form.provider} value={provider} error={errors.provider} onChange={setProvider} finish={finish} />
@@ -443,7 +447,7 @@ function Fields({
             items={[
               {
                 key: "title",
-                label: t.phrase.addName,
+                label: t.boxes.addName,
                 shown: Boolean(document?.title) || errors.title !== undefined,
                 content: (
                   <FormField id={`${uid}title`} label={<OptionalLabel>{t.form.name}</OptionalLabel>} error={errors.title}>
@@ -457,7 +461,7 @@ function Fields({
                 ? [
                     {
                       key: "link",
-                      label: t.phrase.addLink,
+                      label: t.boxes.addLink,
                       shown: initialLink !== "",
                       content: (
                         <FormField id={`${uid}link`} label={<OptionalLabel>{t.form.link}</OptionalLabel>}>
