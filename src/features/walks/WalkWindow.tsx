@@ -113,8 +113,8 @@ export function WalkWindow() {
               <Panel shown={name === "who"} close={t.close} onClose={dismiss}>
                 {last.who ? <Who step={last.who} /> : null}
               </Panel>
-              <Panel shown={name === "walk"} close={t.minimize} onClose={dismiss} icon="chevronDown" title={last.walk && titleOf(last.walk)}>
-                {last.walk ? <Going paused={last.walk.since === null} shown={name === "walk"} /> : null}
+              <Panel shown={name === "walk"} close={t.minimize} onClose={dismiss} icon="chevronDown">
+                {last.walk ? <Going title={titleOf(last.walk)} paused={last.walk.since === null} shown={name === "walk"} /> : null}
               </Panel>
               <Panel shown={name === "done"} close={t.close} onClose={dismiss}>
                 {last.done ? (
@@ -154,14 +154,13 @@ export function WalkWindow() {
 const titleOf = (walk: WalkNow) => t.with(joinList(walk.pets.map((pet) => pet.name)));
 
 /** Una de las tres partes. Las otras quedan ocultas y se desvanecen con CSS. */
-function Panel({ shown, close, onClose, icon = "x", title, children }: { shown: boolean; close: string; onClose: () => void; icon?: "x" | "chevronDown"; title?: string; children: ReactNode }) {
+function Panel({ shown, close, onClose, icon = "x", children }: { shown: boolean; close: string; onClose: () => void; icon?: "x" | "chevronDown"; children: ReactNode }) {
   return (
     <section className={styles.panel} hidden={!shown}>
       <div className={styles.head}>
         <button type="button" className={styles.close} aria-label={close} onClick={onClose}>
           <Icon name={icon} />
         </button>
-        {title ? <h2 className={styles.name}>{title}</h2> : null}
       </div>
       {children}
     </section>
@@ -217,13 +216,15 @@ function Who({ step }: { step: Extract<WalkStep, { name: "who" }> }) {
   );
 }
 
-function Going({ paused, shown }: { paused: boolean; shown: boolean }) {
+function Going({ title, paused, shown }: { title: string; paused: boolean; shown: boolean }) {
   return (
     <>
       <div className={styles.space} />
-      <p className={styles.rest} data-shown={paused || undefined} aria-live="polite">
-        {paused ? t.rest : ""}
-      </p>
+      {/* En pausa, el mismo lugar invita a descansar. */}
+      <div className={styles.above} aria-live="polite">
+        <h2 hidden={paused}>{title}</h2>
+        <p hidden={!paused}>{t.rest}</p>
+      </div>
       <Clock running={shown} />
       <div className={styles.heads} />
       <div className={styles.foot} data-row="">

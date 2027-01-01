@@ -3,7 +3,7 @@
      --text-end: dónde termina el texto de arriba; de ahí para abajo, el cielo. */
   .scene {
     --land: max(11.5rem, 25%);
-    --text-end: 3.5rem;
+    --text-end: 1rem;
     --walker: min(10.75rem, 41vw, calc(27dvh - 0.6 * var(--today, 0rem)));
     --trees: 60rem; /* lo ancho de la hilera; de alto llegan a las cabezas de quienes van */
     --page-light: visible; /* aunque la pantalla de atrás tenga su propio sol */
