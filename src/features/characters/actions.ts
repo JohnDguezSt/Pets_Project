@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { DOG_LOOKS } from "@/domain/animals/character";
+import { isAnyLook } from "@/domain/animals/character";
 import { isPetColor } from "@/domain/animals/color";
 import { getCurrentUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
 
-const looks = z.union([z.strictObject({ color: z.string().refine(isPetColor) }), z.strictObject({ look: z.enum(DOG_LOOKS) })]);
+const looks = z.union([z.strictObject({ color: z.string().refine(isPetColor) }), z.strictObject({ look: z.string().refine(isAnyLook) })]);
 
 /**
  * Guarda el color o a cuál se parece, desde Mis mascotas. Los permisos por

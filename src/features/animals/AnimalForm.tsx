@@ -636,7 +636,7 @@ function describe(values: AnimalFormValues, catalog: SpeciesCatalog, today: stri
     contact: values.contacts?.[0]?.name?.trim() || null,
     arrived: values.arrivedOn ? formatRecordDate(values.arrivedOn, "day", "short") : null,
     character: readyCharacter({
-      dog: quick?.slug === "perro",
+      species: (quick ?? listed)?.slug ?? "",
       breed: values.breed,
       looksLike: values.looksLike,
       color: isPetColor(values.color) ? values.color : null,

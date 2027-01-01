@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "@/design-system/icons";
 import { Alert, Block } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { PetPhoto } from "@/features/animals/PetPhoto";
 import { speciesIcon } from "@/features/animals/species-icon";
 import { Sheet, sheetColumns, sheetFace, SheetFoot } from "@/features/documents/Sheet";
 import { footLink } from "@/features/forms/FormShell";
+import { CareSpot } from "@/features/health/CareArt";
 import { getMessages } from "@/i18n";
 import type { AnimalDetail } from "@/server/animals";
 import { archiveAnimal } from "./actions";
@@ -64,16 +64,12 @@ export function FarewellOptions({ animal }: { animal: Leaving }) {
           <div key="options" className="enter">
             <div className={styles.options}>
               <Link href={`/mis-mascotas/${animalId}/despedir`} className={styles.option}>
-                <span className={styles.optionIcon}>
-                  <Icon name="heart" />
-                </span>
+                <CareSpot kind="candle" />
                 <b>{t.died}</b>
                 {t.diedHint}
               </Link>
               <button type="button" className={styles.option} data-kind="adopted" onClick={() => setAdopting(true)}>
-                <span className={styles.optionIcon}>
-                  <Icon name="heartHouse" />
-                </span>
+                <CareSpot kind="house" />
                 <b>{t.adopted(them)}</b>
                 {t.adoptedHint}
               </button>

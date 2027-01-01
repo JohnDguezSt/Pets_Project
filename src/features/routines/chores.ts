@@ -83,10 +83,23 @@ const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.sl
 /** Cuánto sigue ofreciéndose en Inicio después de su hora. */
 const GRACE = 120;
 
-/** La única que sale en Inicio: la de ahora o, sin hora cercana, una a cualquier hora. Lo que ya pasó no se reclama. */
+/** La que sale en Inicio para marcar: la de ahora o, sin hora cercana, una a cualquier hora. Lo que ya pasó no se reclama. */
 export function choreNow(chores: readonly Chore[], now: string): Chore | null {
   const open = chores.filter((chore) => !chore.done && chore.canMark);
   const timed = open.filter((chore) => chore.time && minutes(chore.time) >= minutes(now) - GRACE);
   const soon = timed.find((chore) => minutes(chore.time!) <= minutes(now) + GRACE);
   return soon ?? open.find((chore) => !chore.time) ?? timed[0] ?? null;
+}
+
+export const isWalk = ({ art }: Chore) => "kind" in art && art.kind === "walk";
+
+/**
+ * El paseo que falta hoy: siempre está a la mano en Inicio, para comenzarlo a cualquier
+ * hora (pedido del responsable, 31 dic 2026). Si ya pasó su hora, se ofrece sin decirla.
+ */
+export function walkNow(chores: readonly Chore[], now: string): Chore | null {
+  const open = chores.filter((chore) => isWalk(chore) && !chore.done && chore.canMark);
+  const next = open.find((chore) => !chore.time || minutes(chore.time) >= minutes(now) - GRACE);
+  const late = open.at(-1);
+  return next ?? (late ? { ...late, time: null, detail: late.pets } : null);
 }

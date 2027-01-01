@@ -4,6 +4,7 @@ import { Icon } from "@/design-system/icons";
 import { ScreenMotion } from "@/design-system/patterns";
 import { CharacterGroup, type Stage } from "@/features/characters/CharacterGroup";
 import type { CastMember } from "@/features/characters/cast";
+import type { ArtKind } from "@/features/health/CareArt";
 import { HomeSky } from "@/features/home/HomeSky";
 import { SkyClock } from "@/features/home/SkyClock";
 import { getMessages } from "@/i18n";
@@ -11,8 +12,8 @@ import styles from "./OutsidePage.module.css";
 
 type Kind = "welcome" | "notice" | "entry";
 
-/** Todavía no se sabe qué mascotas tiene la persona: salen estas. */
-const family: readonly CastMember[] = ["perro-caidas-miel", "perro-paradas-negroblanco", "perro-pomerania-naranja", "perro-rizado-blanco", "perro-husky-gris"].map(
+/** Todavía no se sabe qué mascotas tiene la persona: salen de varias especies. La primera va al centro, y sola donde solo cabe una. */
+const family: readonly CastMember[] = ["perro-golden-miel", "gato-corto-naranjablanco", "conejo-caidas-gris", "ave-curvo-verde"].map(
   (character) => ({ name: "", character }),
 );
 
@@ -62,6 +63,7 @@ export function OutsidePage({
   text,
   back,
   after,
+  art,
   children,
 }: {
   kind: Kind;
@@ -73,6 +75,8 @@ export function OutsidePage({
   back?: { href: "/" | "/entrar"; label: string };
   /** Debajo de todo, a lo ancho. */
   after?: ReactNode;
+  /** Un objeto junto a un solo personaje: de qué trata la pantalla. */
+  art?: ArtKind;
   /** Lo que va en la tarjeta. */
   children: ReactNode;
 }) {
@@ -100,7 +104,7 @@ export function OutsidePage({
         </header>
         <div className={styles.desk}>
           <div className={styles.cast}>
-            <CharacterGroup cast={family} stages={stages[kind]} />
+            <CharacterGroup cast={family} stages={stages[kind]} beside={art} />
           </div>
           <div className={styles.card}>{children}</div>
         </div>

@@ -23,6 +23,11 @@
     inline-size: 5.75rem;
   }
 
+  /* Con una sola, a su lado: no le tapa la cara. Con dos, entre ellas. */
+  .sceneFill:not([data-pair]) > .thing {
+    inset-inline-start: calc(50% + 5.75rem);
+  }
+
   .tub {
     inset-block-end: -3.75rem;
     inline-size: min(17rem, 80%);
@@ -174,6 +179,12 @@
     .thing {
       inset-block-end: -0.5rem;
       inline-size: 9rem;
+    }
+
+    .sceneFill:not([data-pair]) > .thing {
+      inset-block-end: 0.75rem;
+      inset-inline-start: 82%;
+      inline-size: 6rem;
     }
 
     .tub {

@@ -84,6 +84,8 @@
     --coat-rojo: #c8503f;
     --coat-verde: #6fa562;
     --coat-azul: #5f93c4;
+    --coat-arena: #d9b98a;
+    --coat-violeta: #8f7dc4;
     --color-art: color-mix(in srgb, var(--color-hill) 88%, var(--color-hill-soft)); /* fondo de los iconos 3D */
     --color-press-edge: color-mix(in oklab, var(--color-hill) 80%, var(--color-menu-bg)); /* orilla de los botones con volumen */
     --color-placeholder-line: var(--color-ink-400); /* contorno del lugar de una ilustración 3D */
@@ -427,6 +429,9 @@
     --motion-room: var(--duration-4600); /* luz de las velas en la pared */
     --motion-cloud: var(--duration-90000); /* una nube cruza el cielo en un celular */
     --motion-cloud-wide: var(--duration-180000); /* …y en una computadora, a la misma calma */
+    --motion-trees: var(--duration-90000); /* los árboles del paseo; los de cerca, al doble */
+    --motion-step: var(--duration-800); /* el paso de quien pasea */
+    --motion-flip: var(--duration-450); /* la hoja del cronómetro que cae */
     --motion-star: var(--duration-4600);
     --sky-drop: 0rem; /* cuánto baja el sol con un saludo de dos renglones (features/home/Greeting) */
     --motion-ambient: running; /* lo que se mueve sin parar (nubes, aves, estrellas); `paused` lo deja quieto */
@@ -574,6 +579,10 @@
       color-mix(in srgb, var(--theme-action) 34%, var(--theme-menu)) calc(var(--sky-night) * 100%),
       color-mix(in srgb, var(--theme-hill) calc(var(--sky-morning) * 100%), color-mix(in srgb, var(--theme-hill) 86%, var(--theme-menu)))
     );
+    --shadow-pages:
+      0 0.25rem 0 color-mix(in srgb, var(--color-surface-card) 62%, var(--color-wave)),
+      0 0.5rem 0 color-mix(in srgb, var(--color-surface-card) 34%, var(--color-wave)); /* las hojas que siguen en el cronómetro */
+
     --ink-until: calc(var(--theme-ink-until) + (var(--theme-ink-until-morning) - var(--theme-ink-until)) * var(--sky-morning));
 
     /* Tinta de día y blanco de noche: cambia de golpe donde los dos se leen igual. */
@@ -581,6 +590,13 @@
       in srgb,
       var(--color-ink-0) clamp(0%, (var(--sky-night) - var(--ink-until)) * 100000%, 100%),
       var(--color-ink-900)
+    );
+
+    /* Lo contrario: el texto de un botón del color de arriba. */
+    --color-sky-text-inverse: color-mix(
+      in srgb,
+      var(--color-ink-900) clamp(0%, (var(--sky-night) - var(--ink-until)) * 100000%, 100%),
+      var(--color-ink-0)
     );
     --color-dusk: var(--theme-dusk);
     --opacity-dusk: calc(var(--sky-dusk) * var(--theme-dusk-on) * 0.6);

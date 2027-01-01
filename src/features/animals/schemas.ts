@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { CivilDate } from "@/domain/animals/age";
 import { parseCivilDate, toIsoDate } from "@/domain/animals/age";
-import { isDogLook } from "@/domain/animals/character";
+import { isAnyLook } from "@/domain/animals/character";
 import { isPetColor } from "@/domain/animals/color";
 import { isValidMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
 import { getMessages } from "@/i18n";
@@ -182,7 +182,7 @@ export function animalSchema(today: CivilDate) {
         breed: breed.data || null,
         // Se eligen de una lista: cualquier otra cosa no se guarda.
         color: isPetColor(input.color) ? input.color : null,
-        looksLike: isDogLook(input.looksLike) ? input.looksLike : null,
+        looksLike: isAnyLook(input.looksLike) ? input.looksLike : null,
         marks: marks.data || null,
         microchip: microchip.data || null,
         /** undefined = el formulario no lo preguntó (alta): no se cambia. */

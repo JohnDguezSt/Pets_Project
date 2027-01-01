@@ -12,7 +12,7 @@ export function SentPage({ title, text, action, children }: { title: string; tex
     titleRef.current?.focus();
   }, []);
   return (
-    <OutsidePage kind="notice" title={title} titleRef={titleRef} text={text}>
+    <OutsidePage kind="notice" art="envelope" title={title} titleRef={titleRef} text={text}>
         <div className={outsideActions}>
           <FormLink look="main" href="/entrar">
             {action}

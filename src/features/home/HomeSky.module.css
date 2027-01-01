@@ -579,4 +579,70 @@
       --path-to: calc(0.68 * var(--sky-page));
     }
   }
+
+  /* ---------- En el paseo: llena la ventana. El sol, la luna y las nubes van entre el texto
+     (--text-end) y las copas de los árboles, que siguen a la loma (--land, WalkScene) ---------- */
+  .sky[data-place="walk"] {
+    --wave-height: 100%;
+    --air-height: 100%;
+    --hello-end: 1;
+    --hello-top: 0.5rem;
+    --hello-bottom: var(--text-end);
+    --sky-page: 100%;
+    --path-from: var(--sun-from, 10%);
+    --path-to: var(--sun-to, 90%);
+    --treetops: calc(100% - 0.84 * var(--land) - 10.25rem);
+    --path-low: calc(var(--treetops) + 1.75rem);
+    --path-top: var(--sun-top, calc(var(--text-end) + 2.375rem + 2.5%));
+    --sun-size: 3.75rem;
+    --moon-size: 3.25rem;
+  }
+
+  .sky[data-place="walk"] .light {
+    transition: inset-block-start var(--motion-hill) var(--easing-standard);
+  }
+
+  .sky[data-place="walk"] .birds {
+    --start: 0.4;
+
+    inset-block-start: 5%; /* arriba, sin cruzar el título ni el reloj */
+  }
+
+  .sky[data-place="walk"] .cloud {
+    --lane: 0.05;
+
+    inset-block-start: calc(var(--text-end) + (var(--clouds-end, var(--treetops)) - var(--text-end) - 3rem) * var(--lane));
+    opacity: 0.85;
+    transition: inset-block-start var(--motion-hill) var(--easing-standard);
+  }
+
+  .sky[data-place="walk"] .cloud[data-lane="2"] {
+    --lane: 0.4;
+
+    opacity: 0.7;
+  }
+
+  .sky[data-place="walk"] .cloud[data-lane="3"] {
+    --lane: 0.68;
+  }
+
+  .sky[data-place="walk"] .cloud[data-lane="4"] {
+    --lane: var(--last-cloud, 0.95);
+
+    opacity: 0.7;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="walk"] {
+      --hello-top: 0rem;
+      --hello-bottom: 0rem;
+      --path-from: var(--sun-from, 16%);
+      --path-to: var(--sun-to, 84%);
+    }
+
+    .sky[data-place="walk"] .cloud {
+      --cloud: 7rem;
+      --crossing: calc(var(--pace) * var(--motion-cloud));
+    }
+  }
 }

@@ -27,6 +27,13 @@
     }
   }
 
+  /* Y para la tarjeta del paseo en curso, encima del menú */
+  @media (width < 64rem) {
+    .main[data-tab-bar]:has(~ [data-walk-card="bottom"]:not([hidden])) {
+      padding-block-end: calc(12.5rem + env(safe-area-inset-bottom));
+    }
+  }
+
   @media (width >= 64rem) {
     .side {
       position: sticky;
@@ -66,6 +73,11 @@
     .sideNote {
       display: block;
     }
+  }
+
+  /* Mientras dura el paseo, su tarjeta toma el lugar del anuncio. */
+  [data-walk-card="side"]:not([hidden]) + .sideNote {
+    display: none;
   }
 
   /* En ventanas muy bajas se desplaza con la página, para que no se corte. */
