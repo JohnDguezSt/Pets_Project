@@ -17,17 +17,13 @@ import rows from "@/features/home/Rows.module.css";
 import styles from "./Register.module.css";
 import { usePress } from "./use-press";
 
-type Action = {
-  path: string;
-  kind: (typeof registerOptions)[number]["kind"] | "report";
-  icon: IconName;
-};
+type Action = (typeof registerOptions)[number];
 
-/** Lo mismo que ofrece «Registrar» en el perfil, más la ficha para el veterinario. */
-const actions: readonly Action[] = [...registerOptions, { path: "ficha", kind: "report", icon: "stethoscope" }];
+/** Lo mismo que ofrece «Registrar» en el perfil. La ficha PDF no registra nada: está en Documentos. */
+const actions = registerOptions;
 
-/** En Inicio van las que registran o agendan; la ficha se queda en «Registrar» y en el perfil. */
-const homeActions = actions.filter((action) => action.kind !== "report");
+/** En Inicio van ocho; «Desparasitar» se queda en «Registrar» y en su aviso. */
+const homeActions = actions.filter((action) => action.kind !== "parasite");
 
 /** Lo que va dentro de un botón con volumen: la cara que baja, con su icono y su nombre. */
 function Face({ action, label }: { action: Action; label: string }) {

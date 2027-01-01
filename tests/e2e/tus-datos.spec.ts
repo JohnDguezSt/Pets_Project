@@ -99,6 +99,10 @@ test("descargar una copia: hoja de cálculo, fotos y documentos; se puede elegir
   await crearCuentaConfirmada(page, correoDePrueba("copia"));
   const id = await conDatos(page);
   await conTratamientoYPeso(page, id);
+  await page.goto(`/mis-mascotas/${id}/registrar/desparasitar`);
+  await page.getByRole("checkbox", { name: "Lombrices" }).check();
+  await page.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(page.locator("[data-toast]")).toContainText("Guardado.");
   await page.goto("/cuenta");
   await page.getByRole("navigation", { name: "Secciones de tu cuenta" }).getByRole("link", { name: /Tus datos/ }).click();
   await expect(page).toHaveURL(/\/cuenta\/datos$/);
@@ -121,12 +125,13 @@ test("descargar una copia: hoja de cálculo, fotos y documentos; se puede elegir
   expect(mascotas).toContain("Ñandú &amp; Cía");
   // Como texto: Excel no lo redondea.
   expect(mascotas).toMatch(/t="inlineStr"><is><t xml:space="preserve">985112003456789</);
-  expect(libro.get("xl/worksheets/sheet11.xml")!.toString()).toContain("=1+1 &lt;b&gt;&quot;comió&quot; &amp; durmió&lt;/b&gt;\nmuy bien");
+  expect(libro.get("xl/worksheets/sheet12.xml")!.toString()).toContain("=1+1 &lt;b&gt;&quot;comió&quot; &amp; durmió&lt;/b&gt;\nmuy bien");
 
-  expect(libro.get("xl/worksheets/sheet5.xml")!.toString()).toMatch(/Dra\. Elena Prueba<.*Ñandú &amp; Cía</);
-  expect(libro.get("xl/worksheets/sheet8.xml")!.toString()).toContain("1 tableta 2 veces al día, a las 8:00 y 20:00");
-  expect(libro.get("xl/worksheets/sheet9.xml")!.toString().match(/>Pendiente</g)).toHaveLength(14);
-  expect(libro.get("xl/worksheets/sheet10.xml")!.toString()).toContain("<v>4.2</v>");
+  expect(libro.get("xl/worksheets/sheet5.xml")!.toString()).toMatch(/>Pastilla<.*>Lombrices</);
+  expect(libro.get("xl/worksheets/sheet6.xml")!.toString()).toMatch(/Dra\. Elena Prueba<.*Ñandú &amp; Cía</);
+  expect(libro.get("xl/worksheets/sheet9.xml")!.toString()).toContain("1 tableta 2 veces al día, a las 8:00 y 20:00");
+  expect(libro.get("xl/worksheets/sheet10.xml")!.toString().match(/>Pendiente</g)).toHaveLength(14);
+  expect(libro.get("xl/worksheets/sheet11.xml")!.toString()).toContain("<v>4.2</v>");
 
   // Al cambiar lo elegido, la copia lista ya no vale.
   await page.getByRole("switch", { name: "Incluir fotos" }).click();

@@ -1,5 +1,6 @@
 "use server";
 
+import { parasiteTargets } from "@/domain/parasites/parasites";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getMessages } from "@/i18n";
@@ -26,6 +27,7 @@ const reminderInput = z.object({
   action: z.enum(["read", "unread", "snooze", "unsnooze", "archive", "dismiss", "restore"]),
   doseIds: z.array(z.uuid()).min(1).max(100).optional(),
   recordId: z.uuid().optional(),
+  targets: z.array(z.enum(parasiteTargets)).min(1).optional(),
   until: z.iso.datetime().optional(),
 });
 
@@ -37,6 +39,8 @@ export async function setReminder(input: {
   action: ReminderAction;
   doseIds?: string[];
   recordId?: string;
+  /** Contra qué protege, si es de desparasitación. */
+  targets?: string[];
   until?: string;
 }): Promise<{ error: string | null }> {
   const parsed = reminderInput.safeParse(input);
@@ -47,6 +51,7 @@ export async function setReminder(input: {
     p_dose_ids: parsed.data.doseIds,
     p_record_id: parsed.data.recordId,
     p_until: parsed.data.until,
+    p_targets: parsed.data.targets,
   });
   if (error) return { error: t.errors.unexpected };
   revalidatePath("/agenda");

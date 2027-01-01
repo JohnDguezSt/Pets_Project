@@ -3,6 +3,7 @@ import {
   parseCivilDate,
   toIsoDate,
 } from "@/domain/animals/age";
+import { isParasiteForm, isParasiteLasts, parasiteTargets } from "@/domain/parasites/parasites";
 import { type VaccinePart, vaccineParts } from "@/domain/vaccines/schedule";
 import { getMessages } from "@/i18n";
 import type { HealthField, HealthFormValues, HealthKind } from "./form-state";
@@ -20,7 +21,7 @@ export type HealthInput = {
   occurredOn: string;
   precision: Precision;
   note: string | null;
-  details: Record<string, string | number | boolean | string[] | null>;
+  details: Record<string, string | number | boolean | string[] | null | { target: string; next_due_on: string | null; next_due_suggested: boolean }[]>;
 };
 
 export type HealthParse =
@@ -137,6 +138,22 @@ export function parseHealthForm(
     details.components = values.parts?.length ? [...values.parts] : null;
   }
 
+  if (kind === "parasite") {
+    const product = text(values.product, 80, {});
+    if (product.error) errors.product = product.error;
+    const targets = values.targets ?? [];
+    if (targets.length === 0) errors.targets = v.targetsRequired;
+    details.form = values.form ?? "tablet";
+    details.product = product.value;
+    details.lasts = targets.includes("fleas_ticks") ? (values.lasts ?? null) : null;
+    details.targets = targets.map((target) => {
+      const { date, suggested } = values.due?.[target] ?? { date: "", suggested: false };
+      if (date && !parseCivilDate(date)) errors.nextDue = v.nextDueInvalid;
+      else if (date && when.date && date <= when.date) errors.nextDue = v.nextDueAfterGiven;
+      return { target, next_due_on: date || null, next_due_suggested: Boolean(date) && suggested };
+    });
+  }
+
   if (kind === "weight") {
     const unit = UNITS.find((item) => item === values.unit) ?? "kg";
     const method = METHODS.find((item) => item === values.method) ?? "scale";
@@ -179,6 +196,13 @@ export function readHealthForm(formData: FormData): HealthFormValues {
     nextSuggested: formData.get("next_suggested") === "on",
     administeredBy: get("administered_by"),
     parts: (Object.keys(vaccineParts) as VaccinePart[]).filter((part) => formData.getAll("components").includes(part)),
+    form: isParasiteForm(formData.get("form")) ? (formData.get("form") as HealthFormValues["form"]) : undefined,
+    product: get("product"),
+    lasts: isParasiteLasts(formData.get("lasts")) ? (formData.get("lasts") as HealthFormValues["lasts"]) : undefined,
+    targets: parasiteTargets.filter((target) => formData.getAll("targets").includes(target)),
+    due: Object.fromEntries(
+      parasiteTargets.map((target) => [target, { date: get(`next_${target}`) ?? "", suggested: formData.get(`suggested_${target}`) === "on" }]),
+    ),
     note: get("note"),
     value: get("value"),
     unit: get("unit"),

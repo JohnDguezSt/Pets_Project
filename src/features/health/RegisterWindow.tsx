@@ -24,7 +24,7 @@ const WindowContext = createContext<OpenRegister | null>(null);
 /** Abre la ventana de registro si hay una en la pantalla; si devuelve false, quien llama sigue con sus páginas. */
 export const useRegisterWindow = (): OpenRegister => use(WindowContext) ?? (() => false);
 
-const TABS: readonly Tab[] = ["visit", "vaccine", "treatment", "weight", "document"];
+const TABS: readonly Tab[] = ["visit", "vaccine", "parasite", "treatment", "weight", "document"];
 const isTab = (kind: string): kind is Tab => (TABS as readonly string[]).includes(kind);
 
 /**

@@ -1,4 +1,5 @@
 import { daysBetween } from "@/domain/animals/age";
+import { parasiteStateKey, type ParasiteTarget } from "@/domain/parasites/parasites";
 import { vaccinePurpose } from "@/domain/vaccines/purpose";
 import { partsAs } from "@/domain/vaccines/suggest";
 import { formatDateShort, joinList, formatDayMonthShort, formatTime, localParts } from "@/features/treatments/format";
@@ -7,6 +8,7 @@ import { getMessages } from "@/i18n";
 import type { AgendaDose } from "@/server/agenda";
 import type { Appointment } from "@/server/appointments";
 import type { HealthRecord } from "@/server/health";
+import { targetsText } from "@/features/health/format";
 import type { ReminderState, ReminderStates } from "@/server/reminders";
 import type { Veterinarian } from "@/server/veterinarians";
 import { type AgendaAnimal, toDoseView, type TodayDose } from "./model";
@@ -65,6 +67,19 @@ export type VaccineReminder = Common & {
   purpose: string | null;
 };
 
+/** Lo que le toca contra parásitos: junta lo de un mismo registro que toca el mismo día. */
+export type ParasiteReminder = Common & {
+  kind: "parasite";
+  recordId: string;
+  targets: ParasiteTarget[];
+  /** Próxima fecha; en lo ya hecho, el día en que se le dio. */
+  date: string;
+  suggested: boolean;
+};
+
+/** Lo que toca un día, sin hora. */
+export type DayReminder = VaccineReminder | ParasiteReminder;
+
 /** Una cita: siempre a la vista hasta que se cancela o se cuenta cómo les fue. No se pospone ni se archiva. */
 export type VisitReminder = Common & {
   kind: "visit";
@@ -72,7 +87,7 @@ export type VisitReminder = Common & {
   date: string;
 };
 
-export type Reminder = DoseReminder | VaccineReminder | VisitReminder;
+export type Reminder = DoseReminder | VaccineReminder | ParasiteReminder | VisitReminder;
 
 /** Una cita que ya pasó no está atrasada: solo falta contar cómo les fue. */
 export const isPassedVisit = (item: Reminder) => item.kind === "visit" && item.days < 0;
@@ -98,8 +113,8 @@ const vaccineKey = (animalId: string, name: string) =>
 /** Todos los recordatorios de la persona, ya con lo que hizo con cada aviso. */
 export function buildReminders(input: {
   doses: readonly AgendaDose[];
-  /** Vigentes, de lo más reciente a lo más antiguo. */
-  vaccines: readonly HealthRecord[];
+  /** Vacunas y desparasitaciones vigentes, de lo más reciente a lo más antiguo. */
+  records: readonly HealthRecord[];
   /** Las pendientes. */
   visits: readonly Appointment[];
   states: ReminderStates;
@@ -171,7 +186,7 @@ export function buildReminders(input: {
 
   // De cada vacuna cuenta la aplicación más reciente: una dosis nueva reemplaza la fecha anterior.
   const seen = new Set<string>();
-  for (const record of input.vaccines) {
+  for (const record of input.records) {
     const animal = animals.get(record.animalId);
     if (!animal || !record.vaccine) continue;
     const common = { kind: "vaccine" as const, animalId: record.animalId, recordId: record.id, title: record.vaccine.name, purpose: vaccinePurpose(animal.speciesSlug, record.vaccine.name, record.vaccine.parts), tutor: animal.canMark, repeat: false };
@@ -197,6 +212,51 @@ export function buildReminders(input: {
     const state = saved?.dueOn === due ? saved : undefined;
     if (state?.dismissed) continue;
     list.push({ ...common, ...base(state, due), key: record.id, date: due, suggested: record.vaccine.nextDueSuggested, state: state?.archived ? "archived" : "pending" });
+  }
+
+  // De cada cosa que se previene cuenta lo último que se le dio.
+  const covered = new Set<string>();
+  for (const record of input.records) {
+    const animal = animals.get(record.animalId);
+    if (!animal || !record.parasite) continue;
+    const common = { kind: "parasite" as const, animalId: record.animalId, recordId: record.id, tutor: animal.canMark, repeat: false };
+    if (record.occurredOn <= today && daysBetween(record.occurredOn, today) <= VACCINE_DONE_DAYS)
+      list.push({
+        ...common,
+        key: `${record.id}:done`,
+        title: targetsText(record.parasite.targets),
+        targets: record.parasite.targets.map(({ target }) => target),
+        date: record.occurredOn,
+        suggested: false,
+        day: record.occurredOn,
+        days: daysBetween(today, record.occurredOn),
+        state: "done",
+        read: true,
+        snoozed: null,
+      });
+    const together = new Map<string, ParasiteReminder>();
+    for (const { target, nextDueOn: due, nextDueSuggested } of record.parasite.targets) {
+      const key = `${record.animalId}:${target}`;
+      if (covered.has(key)) continue;
+      covered.add(key);
+      if (!due) continue;
+      const saved = input.states.vaccines.get(parasiteStateKey(record.id, target));
+      const state = saved?.dueOn === due ? saved : undefined;
+      if (state?.dismissed) continue;
+      const own = { ...base(state, due), state: state?.archived ? ("archived" as const) : ("pending" as const) };
+      const group = `${due}:${own.state}:${own.day}:${own.snoozed?.time ?? ""}`;
+      const same = together.get(group);
+      if (same) {
+        same.targets.push(target);
+        same.title = targetsText(same.targets.map((item) => ({ target: item })));
+        same.suggested ||= nextDueSuggested;
+        same.read &&= own.read;
+        continue;
+      }
+      const reminder: ParasiteReminder = { ...common, ...own, key: `${record.id}:${target}`, title: targetsText([{ target }]), targets: [target], date: due, suggested: nextDueSuggested };
+      together.set(group, reminder);
+      list.push(reminder);
+    }
   }
 
   for (const visit of input.visits) {
@@ -249,12 +309,12 @@ export function reminderData(item: Reminder, petName: string, today: string): st
   return [petName, item.kind === "dose" ? item.dose : null, day, item.kind === "dose" ? joinList(item.times.map(formatTime)) : null].filter(Boolean).join(" · ");
 }
 
-/** Hasta dónde se posponen los avisos: minutos en una toma; días, a las 9:00, en una vacuna. */
+/** Hasta dónde se posponen los avisos: minutos en una toma; días, a las 9:00, en lo que no tiene hora. */
 export const SNOOZE = { dose: [30, 60, 120], vaccine: [1, 3, 7] } as const;
 
 /** El nuevo momento: cuenta desde la hora de la toma o desde ahora, lo que sea después. */
 export const snoozeDoseUntil = (item: DoseReminder, minutes: number, now: Date) =>
   new Date(Math.max(now.getTime(), Date.parse(item.at)) + minutes * 60_000).toISOString();
 
-export const snoozeVaccineDay = (item: VaccineReminder, days: number, today: string) =>
+export const snoozeVaccineDay = (item: DayReminder, days: number, today: string) =>
   addDays(item.day > today ? item.day : today, days);

@@ -1,7 +1,7 @@
 import styles from "./CareArt.module.css";
 
 /** Cuidados que ya tienen su imagen 3D (public/iconos-3d, 320 × 320 y apoyada abajo). Los demás salen con su icono de línea. */
-const drawn = ["visit", "vaccine", "treatment", "weight", "food", "diary", "document", "report"] as const;
+const drawn = ["visit", "vaccine", "parasite", "treatment", "weight", "food", "diary", "document", "report"] as const;
 export type CareArtKind = (typeof drawn)[number];
 
 /** Lo demás que tiene imagen: rutinas, altar, momentos, correo y contraseñas. */

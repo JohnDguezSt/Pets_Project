@@ -18,6 +18,8 @@ export type CarePet = {
   birthPrecision: DatePrecision | null;
   /** Vacunas vigentes, de la más reciente a la más antigua. */
   applied: readonly Dose[];
+  /** Ya tiene anotado un preventivo de gusano del corazón. */
+  heartwormGiven: boolean;
   /** Sus antecedentes vigentes. */
   conditions: readonly CareCondition[];
 };
@@ -79,6 +81,7 @@ export function suggestCare(pet: CarePet, state: CareState, today: string): Care
     size: sizeOfBreed(breed) ?? state.size,
     female: pet.female,
     notSterilized: pet.notSterilized,
+    heartwormGiven: pet.heartwormGiven,
     has: (trait) => state.traits.includes(trait),
     combined: lastCombined ? (lastCombined.parts?.length ? "known" : "unknown") : null,
   };

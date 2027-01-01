@@ -18,5 +18,6 @@ export const carePet = (
   applied: records.flatMap(({ id, vaccine, status, occurredOn: on, precision }) =>
     vaccine && status === "active" ? [{ id, name: vaccine.name, on, precision, parts: vaccine.parts }] : [],
   ),
+  heartwormGiven: records.some(({ parasite, status }) => status === "active" && parasite?.targets.some(({ target }) => target === "heartworm")),
   conditions,
 });

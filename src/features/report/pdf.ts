@@ -160,6 +160,7 @@ function cleaned(data: ReportData, clean: (text: string) => string): ReportData 
     conditions: data.conditions.map(({ title, lines }) => ({ title, lines: lines.map(clean) })),
     treatments: rows(data.treatments),
     vaccines: rows(data.vaccines),
+    parasites: rows(data.parasites),
     notes: rows(data.notes),
   };
 }

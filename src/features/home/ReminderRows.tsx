@@ -19,7 +19,7 @@ function rowWhen(item: Reminder, today: string): { text: string; due: boolean } 
   if (item.kind === "dose" && item.late) return { text: chip.now, due: true };
   if (item.days === 0) {
     const time = item.kind === "dose" ? item.times[0] : item.kind === "visit" ? item.visit.time : null;
-    return { text: time ? formatTime(time) : chip.today, due: item.kind === "vaccine" };
+    return { text: time ? formatTime(time) : chip.today, due: item.kind === "vaccine" || item.kind === "parasite" };
   }
   return { text: item.days === 1 ? chip.tomorrow : getMessages().home.after.inDays(item.days), due: false };
 }
@@ -51,7 +51,7 @@ export function ReminderRows({
           ? null
           : item.kind === "visit"
             ? (vetOf(item.visit, data.vets)?.name ?? item.visit.veterinarian)
-            : item.kind === "vaccine" && item.suggested
+            : (item.kind === "vaccine" || item.kind === "parasite") && item.suggested
               ? getMessages().health.summary.suggested
               : null;
         return (

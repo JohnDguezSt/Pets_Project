@@ -16,6 +16,7 @@ import { PetPage } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
+import { getCareState } from "@/server/care";
 import { activeConsult, listHealthRecords } from "@/server/health";
 import { listMyVeterinarians } from "@/server/veterinarians";
 
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Registrar vacuna, peso o nota (M-10 y selector M-09). */
+/** Registrar vacuna, desparasitación, peso o nota (M-10 y selector M-09). */
 export default function RegisterHealthPage(
   props: PageProps<"/mis-mascotas/[id]/registrar/[tipo]">,
 ) {
@@ -50,10 +51,11 @@ async function Register({
   if (!kind) notFound();
 
   const user = await requireUser(`/mis-mascotas/${id}/registrar/${tipo}`);
-  const [animal, records, timeZone] = await Promise.all([
+  const [animal, records, timeZone, care] = await Promise.all([
     getMyAnimal(id),
     kind === "note" ? [] : listHealthRecords(id),
     getMyTimeZone(user.id),
+    kind === "parasite" ? getMyTimeZone(user.id).then((zone) => getCareState(id, zone)) : null,
   ]);
   // Sin vínculo de tutor no se ofrece registrar; la base lo impediría de todos modos.
   if (!animal || !animal.canEdit) notFound();
@@ -73,12 +75,12 @@ async function Register({
           kind={kind}
           action={recordHealth.bind(null, animal.id, kind)}
           today={toIsoDate(todayIn(timeZone))}
-          aid={kind === "vaccine" ? vaccineAid(animal, records) : undefined}
+          aid={kind === "vaccine" || kind === "parasite" ? vaccineAid(animal, records, care) : undefined}
           initialValues={initial}
           pastWeights={pastWeights(records)}
         >
           {consult ? <input type="hidden" name="visit_id" value={consult.id} /> : null}
-          <p className={fieldNote}>{t.disclaimer}</p>
+          {kind === "parasite" ? null : <p className={fieldNote}>{t.disclaimer}</p>}
         </HealthForm>
       </PetPage>
     </VetNames>

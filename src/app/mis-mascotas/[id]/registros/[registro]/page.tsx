@@ -112,6 +112,7 @@ async function Detail({
                       : recordTitle({
                           kind: record.kind,
                           vaccine: version.vaccine,
+                          parasite: version.parasite,
                           weight: version.weight ? { ...version.weight, grams: 0 } : null,
                         })}
                   </p>

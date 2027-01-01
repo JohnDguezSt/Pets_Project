@@ -1,5 +1,7 @@
 import { isPetColor } from "@/domain/animals/color";
 import { todayIn, toIsoDate, type DatePrecision } from "@/domain/animals/age";
+import { isParasiteForm, parasiteTargets } from "@/domain/parasites/parasites";
+import { targetsText } from "@/features/health/format";
 import { type VaccinePart, vaccineParts } from "@/domain/vaccines/schedule";
 import { listParts } from "@/domain/vaccines/suggest";
 import { milestoneLabel } from "@/features/celebrations/labels";
@@ -62,7 +64,7 @@ export function copyData(
     const { date, time } = localParts(instant, zone);
     return `${date} ${time}`;
   };
-  const records = (kind: "vaccine" | "weight" | "note" | "visit") => data.records.filter((record) => record.kind === kind);
+  const records = (kind: "vaccine" | "parasite" | "weight" | "note" | "visit") => data.records.filter((record) => record.kind === kind);
   const medications = new Map(data.treatments.map((item) => [item.id, item]));
   const sheet = (key: keyof typeof t.sheets, rows: Cell[][]): SheetData => ({ ...t.sheets[key], rows });
 
@@ -150,6 +152,29 @@ export function copyData(
           record.note,
           t.recordStatus[record.status],
         ]),
+      ),
+      sheet(
+        "parasites",
+        // Un renglón por cada cosa de la que protege: cada una lleva su fecha.
+        records("parasite").flatMap(({ parasite, ...record }) =>
+          parasiteTargets.flatMap((target) => {
+            const item = parasite?.targets.find((one) => one.target === target);
+            if (!parasite || !item) return [];
+            return [
+              [
+                nameOf(record.animal_id),
+                record.occurred_on,
+                isParasiteForm(parasite.form) ? health.parasites.formNames[parasite.form] : null,
+                parasite.product,
+                targetsText([{ target }]),
+                item.next_due_on,
+                item.next_due_on ? t.nextDueOrigin[item.next_due_suggested ? "suggested" : "own"] : null,
+                record.note,
+                t.recordStatus[record.status],
+              ],
+            ];
+          }),
+        ),
       ),
       sheet(
         "vets",
