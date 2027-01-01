@@ -17,7 +17,8 @@ export function useToast() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => startTransition(() => setToast(null)), TOAST_MS);
+    // Solo se quita a sí mismo: otro puede estar por salir, y se perdería con su «Deshacer».
+    const timer = setTimeout(() => startTransition(() => setToast((shown) => (shown === toast ? null : shown))), TOAST_MS);
     return () => clearTimeout(timer);
   }, [toast]);
 
