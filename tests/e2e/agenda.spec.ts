@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, type Page, test } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
+import { givenInstant } from "../../src/features/agenda/zoned";
 import { correoDePrueba } from "./helpers/correo";
 import { registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
@@ -58,6 +59,19 @@ const estado = (page: Page, nombre: string) => page.getByRole("group", { name: "
 const cuidado = (page: Page, nombre: string) => page.getByRole("listitem").getByRole("button", { name: new RegExp(`^${nombre}`) });
 const sigue = (page: Page) => page.getByRole("region", { name: "Lo que sigue" });
 const opcion = (page: Page, nombre: string | RegExp) => page.getByRole("dialog").getByRole("button", { name: nombre });
+
+test("la hora que se dice de una toma cae en el día más cercano que ya pasó", () => {
+  const ahora = new Date("2027-01-02T20:00:00Z"); // 13:00 en Mazatlán
+  const toma = (date: string, time: string) => ({ date, time, timeZone: "America/Mazatlan" });
+  expect(givenInstant(toma("2027-01-02", "08:00"), "08:20", ahora)).toBe("2027-01-02T15:20:00.000Z");
+  // La de la noche, pasada la medianoche; la de medianoche, un poco antes.
+  expect(givenInstant(toma("2027-01-01", "22:00"), "00:20", ahora)).toBe("2027-01-02T07:20:00.000Z");
+  expect(givenInstant(toma("2027-01-02", "00:00"), "23:40", ahora)).toBe("2027-01-02T06:40:00.000Z");
+  // Muy tarde el mismo día sigue siendo ese día, no la noche anterior.
+  expect(givenInstant(toma("2027-01-01", "08:00"), "22:00", ahora)).toBe("2027-01-02T05:00:00.000Z");
+  // Una hora que aún no llega se conserva: el servidor la rechaza.
+  expect(givenInstant(toma("2027-01-02", "12:00"), "18:00", ahora)).toBe("2027-01-03T01:00:00.000Z");
+});
 
 test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya estaba registrada", async ({ page }) => {
   test.slow();
@@ -132,11 +146,12 @@ test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya es
   await expect(page.getByRole("dialog", { name: "Amoxicilina" })).toBeVisible();
   await sinViolaciones(page);
   await opcion(page, "Omitir esta toma").click();
-  const hoja = page.getByRole("dialog", { name: "Omitir la toma de las 0:00" });
+  const hoja = page.getByRole("dialog", { name: "Toma de Max" });
   await expect(hoja).toBeVisible();
   await sinViolaciones(page);
+  await expect(hoja.getByRole("radio", { name: "No se la di" })).toBeChecked();
   await hoja.getByRole("radio", { name: "Se me olvidó" }).check();
-  await hoja.getByRole("button", { name: "Omitir toma" }).click();
+  await hoja.getByRole("button", { name: "Guardar" }).click();
   await expect(hoja).toBeHidden();
   await estado(page, "Hechos").click();
   await expect(fila(page, "Amoxicilina").getByText("Omitida: se me olvidó")).toBeVisible();
@@ -144,9 +159,9 @@ test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya es
   // Corregir: sí la dio. La versión anterior queda guardada.
   await cuidado(page, "Amoxicilina").click();
   await opcion(page, "Corregir").click();
-  const corregir = page.getByRole("dialog", { name: "Corregir la toma de las 0:00" });
-  await corregir.getByRole("radio", { name: "La di", exact: true }).check();
-  await corregir.getByRole("button", { name: "Guardar corrección" }).click();
+  const corregir = page.getByRole("dialog", { name: "Corregir toma" });
+  await corregir.getByRole("radio", { name: "Sí se la di", exact: true }).check();
+  await corregir.getByRole("button", { name: "Guardar cambio" }).click();
   await expect(page.getByText("Toma corregida.")).toBeVisible();
   await expect(fila(page, "Amoxicilina").getByText("Administrada a las 0:00")).toBeVisible();
   await estado(page, "Pendientes").click();
@@ -161,10 +176,10 @@ test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya es
     .single();
   expect((await supabase.rpc("mark_dose", { p_dose_id: dosis!.id, p_status: "given" })).error).toBeNull();
   await sigue(page).filter({ hasText: "Gotas" }).getByRole("button", { name: "Marcar como dada" }).click();
-  const ya = page.getByRole("dialog", { name: "Esta toma ya está registrada" });
-  await expect(ya).toBeVisible();
+  const ya = page.getByRole("dialog", { name: "Toma de Luna" });
+  await expect(ya.getByText("¿Le diste otra aparte de esa?")).toBeVisible();
   await sinViolaciones(page);
-  await ya.getByRole("button", { name: "No, dejarla como estaba" }).click();
+  await ya.getByRole("button", { name: "No, dejarla así" }).click();
   await expect(ya).toBeHidden();
 
   // Filtro por mascota: queda en la dirección y se conserva al recargar.

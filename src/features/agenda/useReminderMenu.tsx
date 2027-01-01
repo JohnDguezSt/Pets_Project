@@ -393,7 +393,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
         {step === "delete" ? null : <p className={styles.removeText}>{[detail, visitVet].filter(Boolean).join(" · ")}</p>}
         {surface === "sheet" ? options : null}
       </PetSheet>
-      <DoseSheet sheet={doseSheet} what={what} onClose={() => setDoseSheet(null)} onDone={(text, id) => notify(text, id ? () => unmark(id) : undefined)} onSheet={setDoseSheet} />
+      <DoseSheet sheet={doseSheet} petName={(dose) => petName(dose.animalId)} onClose={() => setDoseSheet(null)} onDone={(text, id) => notify(text, id ? () => unmark(id) : undefined)} onSheet={setDoseSheet} />
       {visitWindow.element}
       <ToastArea toast={toast} />
     </>

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/design-system/primitives";
-import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import styles from "./LeaveGuard.module.css";
 import { hasUnsaved, leaveSafely, remember, setAsk } from "./unsaved";
@@ -109,7 +110,7 @@ export function LeaveGuard() {
   }, []);
 
   return (
-    <Sheet open={open} title={t.title} icon="pencil" onClose={() => setOpen(false)}>
+    <PetSheet open={open} art="diary" title={t.title} onClose={() => setOpen(false)}>
       <p className={styles.text}>{t.text}</p>
       <SheetFoot>
         <Button
@@ -123,6 +124,6 @@ export function LeaveGuard() {
         </Button>
         <Button onClick={() => setOpen(false)}>{t.stay}</Button>
       </SheetFoot>
-    </Sheet>
+    </PetSheet>
   );
 }

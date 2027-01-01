@@ -73,7 +73,6 @@ async function conTratamientoYPeso(page: Page, id: string) {
   await expect(page.locator("[data-toast]")).toHaveText("Peso guardado.");
   await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
   await campo(page, "¿Cómo se llama?").fill("Amoxicilina");
-  await campo(page, "Cantidad por toma").fill("1");
   await boton(page, "Activar tratamiento").click();
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
   await page.goto("/veterinarios");
@@ -162,8 +161,7 @@ test("eliminar la cuenta: pide contraseña y la palabra, y no queda nada", async
   await page.goto("/cuenta/datos");
   await boton(page, "Eliminar mi cuenta").click();
   await expect(page.getByRole("dialog", { name: "¿Eliminar tu cuenta?" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "1 foto y 1 documento" })).toBeVisible();
-  await expect(page.getByRole("dialog").getByRole("listitem").filter({ hasText: /^1 mascota$/ })).toBeVisible();
+  for (const cuanto of [/^1 mascota$/, /^1 foto$/, /^1 documento$/]) await expect(page.getByRole("dialog").getByRole("listitem").filter({ hasText: cuanto })).toBeVisible();
   await sinViolaciones(page);
 
   const eliminar = boton(page, "Eliminar cuenta");

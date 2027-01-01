@@ -1,7 +1,9 @@
 @layer components {
-  /* Pantalla completa de tinta: la foto manda. */
+  /* Pantalla completa, oscura: la foto manda. */
   .viewer {
     --viewer-strip: 3.25rem;
+    --viewer-raised: color-mix(in srgb, var(--color-menu-text) 16%, var(--color-menu-bg));
+    --focus-ring-color: var(--color-menu-text);
 
     inline-size: 100%;
     block-size: 100dvh;
@@ -11,6 +13,8 @@
     padding: 0;
     overflow: hidden;
     border: 0;
+    background-color: var(--color-menu-bg);
+    color: var(--color-menu-text);
   }
 
   .track {
@@ -64,8 +68,8 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-action-disabled-bg);
-    color: var(--color-text-primary);
+    background-color: var(--viewer-raised);
+    color: var(--color-menu-text);
     cursor: pointer;
   }
 
@@ -137,7 +141,7 @@
     overflow: hidden;
     border: 0;
     border-radius: 0.875rem;
-    background-color: var(--color-skeleton);
+    background-color: var(--viewer-raised);
     cursor: pointer;
   }
 
@@ -149,7 +153,7 @@
   }
 
   .thumb[aria-current="true"] {
-    outline: var(--border-width-thick) solid var(--color-text-link);
+    outline: var(--border-width-thick) solid var(--color-menu-text);
     outline-offset: var(--border-width-thick);
   }
 
@@ -159,7 +163,7 @@
     opacity: 0;
   }
 
-  /* Opciones y preguntas: hoja en el teléfono; en escritorio, menú o ventana. */
+  /* Opciones: hoja en el teléfono; en escritorio, menú. */
   .panel {
     inline-size: 100%;
     max-inline-size: 100%;
@@ -174,31 +178,26 @@
 
   .panelContent {
     display: grid;
-    gap: var(--space-3);
-    padding: var(--space-5) var(--space-5) var(--space-6);
+    padding: var(--space-5) var(--space-3) var(--space-6);
     animation: panel-in var(--motion-tab-in) var(--easing-standard) both;
   }
 
-  .panel[data-panel="options"] > .panelContent {
-    gap: 0;
-    padding-inline: var(--space-3);
-  }
-
-  .panelTitle {
-    font-size: var(--font-size-24);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-  }
-
   /* Recibe el foco solo para que el lector de pantalla empiece ahí. */
-  .panel:focus,
-  .panelTitle:focus {
+  .panel:focus {
     outline: none;
   }
 
   .detail {
-    color: var(--color-text-secondary);
-    font-weight: var(--font-weight-semibold);
+    padding-inline: var(--space-2-5);
+  }
+
+  /* La foto de la que se pregunta */
+  .lead {
+    flex: none;
+    inline-size: 3.75rem;
+    block-size: 3.75rem;
+    border-radius: 1.25rem;
+    object-fit: cover;
   }
 
   .error {
@@ -304,28 +303,18 @@
       inset-block: var(--space-8) auto;
     }
 
-    .panel {
-      max-inline-size: 28.75rem;
-      margin: auto;
-      border-radius: var(--radius-hero);
-    }
-
-    .panelContent {
-      padding: var(--space-6);
-    }
-
     /* Bajo su botón, sin oscurecer la foto. */
-    .panel[data-panel="options"] {
+    .panel {
       max-inline-size: 21rem;
       margin: calc(var(--size-round-button) + var(--space-8)) var(--space-6) auto auto;
       border-radius: 1.625rem;
     }
 
-    .panel[data-panel="options"]::backdrop {
+    .panel::backdrop {
       backdrop-filter: none;
     }
 
-    .panel[data-panel="options"] > .panelContent {
+    .panelContent {
       padding: var(--space-2-5);
     }
   }

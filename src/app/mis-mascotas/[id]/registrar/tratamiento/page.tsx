@@ -2,29 +2,32 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
-import { PageFormLoading } from "@/features/forms/FormLoading";
+import { consultHref } from "@/features/consults/consult-view";
+import { FormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
 import { createTreatment } from "@/features/treatments/actions";
 import { lastCivilDay } from "@/features/treatments/format";
 import type { TreatmentFormValues } from "@/features/treatments/schemas";
-import { TreatmentWizard } from "@/features/treatments/TreatmentWizard";
+import { TreatmentForm } from "@/features/treatments/TreatmentForm";
+import { VetNames } from "@/features/vets/VetField";
+import { PetPage } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
 import { activeConsult } from "@/server/health";
 import { getTreatment, listTreatments, type Treatment } from "@/server/treatments";
-
+import { listMyVeterinarians } from "@/server/veterinarians";
 
 export const metadata: Metadata = {
   title: getMessages().health.kinds.treatment.label,
   robots: { index: false },
 };
 
-/** Registrar un tratamiento por pasos; con ?desde=<id>, «Cambiar horario» de uno activo. */
+/** Registrar un tratamiento; con ?desde=<id>, «Cambiar horario» de uno activo. */
 export default function RegisterTreatmentPage(props: PageProps<"/mis-mascotas/[id]/registrar/tratamiento">) {
   return (
     <AppShell current="pets">
-      <Suspense fallback={<PageFormLoading />}>
+      <Suspense fallback={<FormLoading />}>
         <Register {...props} />
       </Suspense>
     </AppShell>
@@ -56,7 +59,7 @@ async function Register({ params, searchParams }: PageProps<"/mis-mascotas/[id]/
   const { id } = await params;
   const { desde, consulta } = await searchParams;
   const user = await requireUser(`/mis-mascotas/${id}/registrar/tratamiento`);
-  const [animal, timeZone, treatments] = await Promise.all([getMyAnimal(id), getMyTimeZone(user.id), listTreatments(id)]);
+  const [animal, timeZone, treatments, vets] = await Promise.all([getMyAnimal(id), getMyTimeZone(user.id), listTreatments(id), listMyVeterinarians()]);
   if (!animal || !animal.canEdit) notFound();
   const today = toIsoDate(todayIn(timeZone));
 
@@ -67,15 +70,26 @@ async function Register({ params, searchParams }: PageProps<"/mis-mascotas/[id]/
     .filter((item) => item.status === "active" && item.id !== replaces?.id)
     .map((item) => ({ id: item.id, medication: item.medication }));
 
+  const back = consult ? consultHref(consult) : replaces ? `/mis-mascotas/${animal.id}/tratamientos/${replaces.id}` : `/mis-mascotas/${animal.id}?vista=salud`;
   return (
-    <TreatmentWizard
-      key={replaces?.id ?? consult?.id ?? "new"}
-      action={createTreatment.bind(null, animal.id, replaces?.id ?? null, consult?.id ?? null)}
-      animal={{ id: animal.id, name: animal.name, photoUrl: animal.photoUrl }}
-      today={today}
-      active={active}
-      initialValues={replaces ? prefill(replaces, today) : consult ? { prescribedBy: consult.visit?.attendedBy ?? undefined } : undefined}
-      replacesName={replaces?.medication}
-    />
+    <VetNames vets={vets}>
+      <PetPage
+        wide
+        petId={animal.id}
+        art="treatment"
+        title={getMessages().health.windowTitles.treatment(animal.name)}
+        back={{ href: back, label: consult ? getMessages().consults.see : getMessages().health.backToProfile }}
+      >
+        <TreatmentForm
+          key={replaces?.id ?? consult?.id ?? "new"}
+          action={createTreatment.bind(null, animal.id, replaces?.id ?? null, consult?.id ?? null)}
+          animalId={animal.id}
+          today={today}
+          active={active}
+          initialValues={replaces ? prefill(replaces, today) : consult ? { prescribedBy: consult.visit?.attendedBy ?? undefined } : undefined}
+          replacesName={replaces?.medication}
+        />
+      </PetPage>
+    </VetNames>
   );
 }

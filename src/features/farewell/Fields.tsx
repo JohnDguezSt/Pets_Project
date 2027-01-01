@@ -19,6 +19,7 @@ export function DateFields({
   errors,
   today,
   brief = false,
+  boxed = false,
 }: {
   uid: string;
   /** Distingue los campos cuando un formulario pide dos fechas. */
@@ -29,6 +30,8 @@ export function DateFields({
   today: string;
   /** Empieza pidiendo solo el año; quien sepa más puede decirlo. */
   brief?: boolean;
+  /** Dentro de un cuadro que ya hace la pregunta: las cuatro opciones en un renglón. */
+  boxed?: boolean;
 }) {
   const t = getMessages().farewell.form;
   const months = getMessages().animalForm.months;
@@ -55,7 +58,7 @@ export function DateFields({
                 {...control}
                 name={`${prefix}month`}
                 defaultValue={values.month ?? ""}
-                placeholder={getMessages().animalForm.speciesListPlaceholder}
+                placeholder={boxed ? t.monthPick : getMessages().animalForm.speciesListPlaceholder}
                 options={months.map((month, index) => ({
                   value: String(index + 1),
                   label: month.charAt(0).toUpperCase() + month.slice(1),
@@ -97,14 +100,15 @@ export function DateFields({
       <RadioGroup
         id={id("precision")}
         name={`${prefix}precision`}
-        legend={brief ? legend : t.howMuch}
-        appearance="chips"
+        legend={boxed ? <span className="visuallyHidden">{legend}</span> : brief ? legend : t.howMuch}
+        appearance={boxed ? "boxes" : "chips"}
+        columns={boxed ? 4 : undefined}
         defaultValue={precision}
         onValueChange={(value) => setPrecision(PRECISIONS.find((option) => option === value) ?? "none")}
         options={PRECISIONS.map((value) => ({ value, label: t.precisions[value] }))}
       />
       {date ? (
-        <div key={precision} className={`${styles.date} enterCalm`}>
+        <div key={precision} className={`${boxed ? "" : styles.date} enterCalm`}>
           {date}
         </div>
       ) : null}
@@ -119,16 +123,21 @@ export function WordsField({
   placeholder,
   defaultValue,
   error,
+  boxed = false,
+  onChange,
 }: {
   id: string;
   label: string;
   placeholder?: string;
   defaultValue?: string;
   error?: string;
+  /** Dentro de un cuadro que ya las pide. */
+  boxed?: boolean;
+  onChange?: (words: string) => void;
 }) {
   const [length, setLength] = useState([...(defaultValue ?? "")].length);
   return (
-    <FormField id={id} label={<OptionalLabel>{label}</OptionalLabel>} hint={getMessages().farewell.form.wordsHint} error={error}>
+    <FormField id={id} label={boxed ? <span className="visuallyHidden">{label}</span> : <OptionalLabel>{label}</OptionalLabel>} hint={getMessages().farewell.form.wordsHint} error={error}>
       {(control) => (
         <Textarea
           {...control}
@@ -137,7 +146,10 @@ export function WordsField({
           maxLength={WORDS_MAX}
           count={length}
           defaultValue={defaultValue}
-          onChange={(event) => setLength([...event.target.value].length)}
+          onChange={(event) => {
+            setLength([...event.target.value].length);
+            onChange?.(event.target.value);
+          }}
         />
       )}
     </FormField>

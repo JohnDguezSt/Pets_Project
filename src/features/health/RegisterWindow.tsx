@@ -6,6 +6,8 @@ import type { DocumentKind } from "@/domain/documents/documents";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { SheetBack } from "@/features/documents/Sheet";
 import { ActionGrid } from "@/features/register/RegisterActions";
+import { createTreatment } from "@/features/treatments/actions";
+import { TreatmentForm } from "@/features/treatments/TreatmentForm";
 import { VisitForm } from "@/features/visits/VisitForm";
 import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
@@ -22,13 +24,13 @@ const WindowContext = createContext<OpenRegister | null>(null);
 /** Abre la ventana de registro si hay una en la pantalla; si devuelve false, quien llama sigue con sus páginas. */
 export const useRegisterWindow = (): OpenRegister => use(WindowContext) ?? (() => false);
 
-const TABS: readonly Tab[] = ["visit", "vaccine", "weight", "document"];
+const TABS: readonly Tab[] = ["visit", "vaccine", "treatment", "weight", "document"];
 const isTab = (kind: string): kind is Tab => (TABS as readonly string[]).includes(kind);
 
 /**
  * Registrar sin salir del perfil (maqueta aprobada el 31 dic 2026): primero
- * «¿Qué quieres registrar?» y luego su frase, en la misma ventana. Comida,
- * rutina y diario abren la suya; tratamiento y ficha, su página. Los enlaces a
+ * «¿Qué quieres registrar?» y luego sus cuadros, en la misma ventana. Comida,
+ * rutina y diario abren la suya; la ficha, su página. Los enlaces a
  * esas pantallas siguen siendo enlaces (sirven en otra pestaña del navegador);
  * al tocarlos aquí, abren la ventana.
  */
@@ -42,6 +44,7 @@ export function RegisterWindow({
   documents,
   vets,
   questions,
+  active,
   saved,
   fromCard = false,
   children,
@@ -59,6 +62,8 @@ export function RegisterWindow({
   vets: readonly Veterinarian[];
   /** Lo que marcó para preguntar, para la cita. */
   questions: readonly string[];
+  /** Sus tratamientos activos, para avisar si se repite uno. */
+  active: readonly { id: string; medication: string }[];
   /** Cuántos registros tiene: al cambiar, lo que se escribió ya se guardó. */
   saved: number;
   /** Se abre desde la pantalla Cartilla: lo que se guarda para ella regresa ahí. */
@@ -132,6 +137,8 @@ export function RegisterWindow({
       <VisitForm animalId={animalId} today={today} vets={vets} initial={{ questions }} onSaved={finish} hidden={hidden}>
         <p className={styles.disclaimer}>{getMessages().visits.form.note}</p>
       </VisitForm>
+    ) : kind === "treatment" ? (
+      <TreatmentForm action={createTreatment.bind(null, animalId, null, null)} animalId={animalId} today={today} active={active} hidden={hidden} />
     ) : (
       <HealthForm
         kind={kind}
@@ -152,7 +159,7 @@ export function RegisterWindow({
       </div>
       <PetSheet
         open={open}
-        wide
+        wide={tab === "treatment" ? "extra" : true}
         petId={animalId}
         art={tab && tab !== "note" ? tab : undefined}
         title={tab ? t.windowTitles[tab](name) : t.registerTitle}

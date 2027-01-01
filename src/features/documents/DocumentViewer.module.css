@@ -1,5 +1,6 @@
 @layer components {
   .viewer {
+    --viewer-raised: color-mix(in srgb, var(--color-menu-text) 16%, var(--color-menu-bg));
     --focus-ring-color: var(--color-menu-text);
 
     inline-size: 100%;
@@ -38,7 +39,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--color-menu-raised);
+    background-color: var(--viewer-raised);
     color: var(--color-menu-text);
     cursor: pointer;
     transition: opacity var(--motion-tab-in) var(--easing-standard);
@@ -156,7 +157,7 @@
     overflow: hidden;
     border: 0;
     border-radius: 0.375rem;
-    background-color: var(--color-menu-raised);
+    background-color: var(--viewer-raised);
     color: var(--color-menu-text);
     cursor: pointer;
   }
@@ -169,8 +170,12 @@
   }
 
   .thumb[aria-current="true"] {
-    outline: var(--border-width-thick) solid var(--color-text-link);
+    outline: var(--border-width-thick) solid var(--color-menu-text);
     outline-offset: var(--border-width-thick);
+  }
+
+  .ask {
+    padding-inline: var(--space-2-5);
   }
 
   .message {

@@ -1,0 +1,173 @@
+/* Registrar un tratamiento: cuadros alineados, en dos columnas cuando caben (maqueta aprobada el 1 ene 2027). */
+@layer components {
+  .form {
+    container-type: inline-size;
+  }
+
+  .columns,
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  /*
+   * Dos columnas, cada una a su ritmo: lo que sigue queda pegado a lo de arriba
+   * de su columna sin cambiar el orden en que se lee y se recorre.
+   */
+  @container (inline-size >= 37rem) {
+    .columns {
+      display: flow-root;
+      margin-block-end: calc(-1 * var(--space-3));
+    }
+
+    .part {
+      float: inline-start;
+      clear: inline-start;
+      inline-size: calc(50% - var(--space-1-5));
+      margin-block-end: var(--space-3);
+    }
+
+    .part[data-side="end"] {
+      float: inline-end;
+      clear: inline-end;
+    }
+  }
+
+  /* ---------- Cuánto por toma ---------- */
+  .amount {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    padding: var(--space-1-5);
+    border-radius: 1.25rem;
+    background-color: var(--color-surface-card);
+    text-align: center;
+  }
+
+  .step {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .step:disabled {
+    color: var(--color-text-muted);
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    .step:not(:disabled):hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .number > input {
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-field);
+    background: none;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-110);
+    text-align: center;
+  }
+
+  .number > input[aria-invalid] {
+    color: var(--color-field-error-text);
+  }
+
+  .number > small {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---------- Horario ---------- */
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .times {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: var(--space-2);
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: var(--space-1-5);
+  }
+
+  .weekday {
+    position: relative;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .weekday > input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .weekday > span {
+    display: grid;
+    place-items: center;
+    min-block-size: var(--size-target-touch);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator);
+  }
+
+  .weekday > :checked + span {
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+  }
+
+  .weekday > :focus-visible + span {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  .error {
+    display: flex;
+    gap: var(--space-1-5);
+    align-items: center;
+    padding: var(--space-2) var(--space-2) 0;
+    color: var(--color-field-error-text);
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-bold);
+  }
+}

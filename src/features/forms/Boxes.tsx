@@ -155,16 +155,19 @@ export function Picks({
   options,
   value,
   small = false,
+  thirds = false,
   onPick,
 }: {
   label: string;
   options: readonly { value: string; label: ReactNode; icon?: IconName }[];
   value: string;
   small?: boolean;
+  /** Tres por renglón, para palabras cortas. */
+  thirds?: boolean;
   onPick: (value: string) => void;
 }) {
   return (
-    <div className={styles.picks} role="group" aria-label={label} data-small={small || undefined}>
+    <div className={styles.picks} role="group" aria-label={label} data-small={small || undefined} data-thirds={thirds || undefined}>
       {options.map((option) => (
         <button key={option.value} type="button" className={styles.pick} aria-pressed={value === option.value} onClick={() => onPick(option.value)}>
           {option.icon ? (

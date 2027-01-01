@@ -111,11 +111,14 @@ test("vacuna, peso y diario se registran sin salir del perfil", async ({ page })
   await page.keyboard.press("Escape");
   await expect(diario).toBeHidden();
 
-  // El tratamiento conserva su página.
+  // El tratamiento también se registra aquí, sin salir del perfil.
   await page.getByRole("button", { name: "Registrar un cuidado" }).click();
   await ventana(page).getByRole("link", { name: "Tratamiento" }).click();
-  await expect(page).toHaveURL(new RegExp(`${id}/registrar/tratamiento$`));
-  await expect(ventana(page)).toBeHidden();
+  const tratamiento = page.getByRole("dialog", { name: /^Tratamiento de / });
+  await expect(tratamiento.getByLabel("¿Cómo se llama?")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`${id}$`));
+  await page.keyboard.press("Escape");
+  await expect(tratamiento).toBeHidden();
 });
 
 test("documento: se sueltan o eligen las hojas y queda en su pestaña", async ({ page }) => {

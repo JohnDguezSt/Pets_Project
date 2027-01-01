@@ -1,41 +1,30 @@
 import { Icon } from "@/design-system/icons";
 import { Alert } from "@/design-system/patterns";
-import { BigNumber } from "@/features/animals/DetailPage";
 import { getMessages } from "@/i18n";
-import { formatDateShort, formatDayShort, formatDose, formatTime } from "./format";
+import { formatDayLong, formatDayShort, formatTime } from "./format";
 import { slotsByDay, type TreatmentFormValues } from "./schemas";
 import styles from "./TreatmentSummary.module.css";
 
 /** Días que se dibujan; los demás se cuentan. */
 const SHOWN = 14;
 
-/** Cómo queda el tratamiento: cuántas tomas, a qué horas y qué días. Va sobre el color del panel. */
+/** Cómo queda el tratamiento mientras se llena: cuántas tomas, cuándo termina y qué días. */
 export function TreatmentSummary({ values, today, replacesName }: { values: TreatmentFormValues; today: string; replacesName?: string }) {
   const t = getMessages().treatments;
   const days = slotsByDay(values, today) ?? [];
   const total = days.reduce((sum, [, times]) => sum + times.length, 0);
-  const times = [...new Set(days.flatMap(([, list]) => list))].sort();
-  const amount = Number((values.doseAmount ?? "").replace(",", "."));
-  const dose = [amount > 0 ? formatDose(amount, values.doseUnit ?? "tablet", values.doseUnitOther ?? null) : "", t.routesLower[values.route ?? ""] ?? ""];
+  const last = days.at(-1)?.[0];
   return (
-    <div className={styles.summary}>
-      <div aria-live="polite">
-        <BigNumber value={String(total)}>{t.page.dosesTotal(total)}</BigNumber>
-      </div>
-      <div>
-        <h3 className={styles.name}>{values.medication?.trim() || t.page.noName}</h3>
-        <p className={styles.dose}>{dose.filter(Boolean).join(", ")}</p>
-      </div>
-      {total > 0 ? (
+    <section className={styles.summary} aria-label={t.result.title}>
+      {last ? (
         <>
-          <ul role="list" className={styles.times} aria-label={t.page.times}>
-            {times.map((time) => (
-              <li key={time}>
-                <Icon name="clock" size="sm" />
-                {formatTime(time)}
-              </li>
-            ))}
-          </ul>
+          <p className={styles.total} aria-live="polite">
+            <b>{total}</b>
+            <span>
+              {t.result.dosesTotal(total)}
+              <small>{t.result.ends(formatDayLong(last))}</small>
+            </span>
+          </p>
           <ul role="list" className={styles.days} aria-label={t.reviewDays}>
             {days.slice(0, SHOWN).map(([date, list]) => (
               <li key={date}>
@@ -51,19 +40,21 @@ export function TreatmentSummary({ values, today, replacesName }: { values: Trea
                 </span>
               </li>
             ))}
-            {days.length > SHOWN ? (
-              <li data-more>
-                <b>+{days.length - SHOWN}</b>
-                <span>{t.daysSuffix}</span>
-              </li>
-            ) : null}
           </ul>
-          <p>{t.page.span(formatDateShort(days[0]![0]), formatDateShort(days.at(-1)![0]))}</p>
+          {days.length > SHOWN ? (
+            <p className={styles.rest}>
+              +{days.length - SHOWN} {t.daysSuffix}
+            </p>
+          ) : null}
         </>
       ) : (
-        <p>{t.page.noDoses}</p>
+        <p>{t.result.noDoses}</p>
       )}
       {replacesName ? <Alert tone="warning" title={t.replaceNotice(replacesName)} /> : null}
-    </div>
+      <p className={styles.warning}>
+        <Icon name="bell" />
+        {t.reviewWarning}
+      </p>
+    </section>
   );
 }

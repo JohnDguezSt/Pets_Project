@@ -19,4 +19,34 @@
     flex: none;
     color: var(--color-point-icon, var(--color-text-link));
   }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2-5);
+    padding: 0;
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-130);
+    list-style: none;
+  }
+
+  .tiles > li {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    padding: var(--space-3-5);
+    border-radius: 1.5rem;
+    background-color: var(--color-surface-sunken);
+    overflow-wrap: anywhere;
+  }
+
+  .tiles svg {
+    --icon-size: var(--size-5);
+
+    box-sizing: content-box;
+    padding: var(--space-2-5);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+  }
 }
