@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type ReactNode, type SubmitEvent, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
+import type { IconName } from "@/design-system/icons";
 import { Alert, FormField } from "@/design-system/patterns";
 import { Button, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
 import type { ConsultSource } from "@/features/consults/actions";
@@ -10,9 +11,10 @@ import { ConsultForm } from "@/features/consults/ConsultForm";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { SheetFoot } from "@/features/documents/Sheet";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { Extras, Phrase } from "@/features/forms/Phrase";
+import { Boxes, Picks } from "@/features/forms/Boxes";
+import { Extras } from "@/features/forms/Extras";
 import phrase from "@/features/forms/Phrase.module.css";
-import { VetPanel } from "@/features/forms/PhrasePanels";
+import { VetPanel } from "@/features/forms/BoxPanels";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { formatTime } from "@/features/treatments/format";
 import { addDays } from "@/features/treatments/schemas";
@@ -32,13 +34,23 @@ const TIMES = Array.from({ length: 28 }, (_, index) => `${String(7 + (index >> 1
 /** Las que más se usan, con un toque. */
 const USUAL_TIMES = ["09:00", "10:00", "11:00", "12:00", "16:00", "17:00", "18:00", "19:00"];
 
+const reasonIcons = {
+  checkup: "stethoscope",
+  vaccines: "syringe",
+  sick: "firstAid",
+  follow_up: "repeat",
+  studies: "microscope",
+  surgery: "hospital",
+  other: "circleHelp",
+} as const satisfies Record<VisitReason, IconName>;
+
 const civil = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const longDay = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const shortWeekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
-/** «el sábado 2 de enero», y el año si es otro. */
+/** «sábado 2 de enero», y el año si es otro. */
 function visitDay(day: string, today: string): string {
   const year = day.slice(0, 4);
-  return getMessages().phrase.onDay(`${longDay.format(civil(day)).replace(",", "")}${year === today.slice(0, 4) ? "" : ` de ${year}`}`);
+  return `${longDay.format(civil(day)).replace(",", "")}${year === today.slice(0, 4) ? "" : ` de ${year}`}`;
 }
 
 type VisitFormProps = {
@@ -173,25 +185,24 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
       {!visit && props.initial?.consult ? <input type="hidden" name="from_visit" value={props.initial.consult.id} /> : null}
       {problem.status === "error" ? <FormMessage state={problem} /> : null}
       <VetNames vets={vets}>
-        <Phrase
+        <Boxes
           problem={problem}
-          words={[
-            t.phrase.start,
+          boxes={[
             {
               key: "reason",
               icon: "firstAid",
               label: t.form.reason,
-              text: t.reasons[reason].toLowerCase(),
-              quick: true,
+              text: reason,
+              open: true,
               panel: (
                 <RadioGroup
                   id={`${id}reason`}
                   name="reason"
-                  legend={t.form.reason}
-                  appearance="chips"
+                  legend={<span className="visuallyHidden">{t.form.reason}</span>}
+                  appearance="boxes"
                   defaultValue={reason}
                   onValueChange={(value) => setReason(VISIT_REASONS.find((item) => item === value) ?? "checkup")}
-                  options={VISIT_REASONS.map((value) => ({ value, label: t.reasons[value] }))}
+                  options={VISIT_REASONS.map((value) => ({ value, label: t.reasons[value], icon: reasonIcons[value] }))}
                 />
               ),
             },
@@ -199,14 +210,13 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
               key: "day",
               icon: "calendar",
               label: t.form.day,
-              text: day ? visitDay(day, today) : t.phrase.whichDay,
-              missing: !day,
+              short: t.boxes.day,
+              text: day && visitDay(day, today),
               invalid: !past && errors.day !== undefined,
               panel: (finish) => (
                 <>
-                  <h3 className={phrase.question}>{t.form.day}</h3>
                   <ul role="list" className={styles.strip}>
-                    {Array.from({ length: 12 }, (_, index) => addDays(start, index)).map((date) => (
+                    {Array.from({ length: 8 }, (_, index) => addDays(start, index)).map((date) => (
                       <li key={date}>
                         <button
                           type="button"
@@ -225,7 +235,7 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
                       </li>
                     ))}
                   </ul>
-                  <FormField id={`${id}day`} label={t.phrase.otherDay} hint={past ? t.form.pastDay : undefined} error={past ? undefined : errors.day} required>
+                  <FormField id={`${id}day`} label={t.boxes.otherDay} hint={past ? t.form.pastDay : undefined} error={past ? undefined : errors.day} required>
                     {(control) => (
                       <DatePicker key={picker} {...control} name="day" min={visit ? today : "1900-01-01"} max={last} today={today} defaultValue={day || undefined} onValueChange={setDay} />
                     )}
@@ -237,27 +247,22 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
               key: "time",
               icon: "clock",
               label: t.form.time,
-              text: time ? t.phrase.at(formatTime(time), time.startsWith("01")) : t.phrase.noTime,
+              short: t.boxes.time,
+              text: time && formatTime(time),
+              optional: true,
               panel: (finish) => (
                 <>
-                  <h3 className={phrase.question}>{t.form.time}</h3>
-                  <div className={phrase.chips} role="group" aria-label={t.phrase.usualTimes}>
-                    {["", ...USUAL_TIMES].map((one) => (
-                      <button
-                        key={one}
-                        type="button"
-                        className={phrase.chip}
-                        aria-pressed={time === one}
-                        onClick={() => {
-                          setTime(one);
-                          finish();
-                        }}
-                      >
-                        {one ? formatTime(one) : t.form.noTime}
-                      </button>
-                    ))}
-                  </div>
-                  <FormField id={`${id}time`} label={t.phrase.otherTime}>
+                  <Picks
+                    small
+                    label={t.boxes.usualTimes}
+                    value={time}
+                    options={USUAL_TIMES.map((one) => ({ value: one, label: formatTime(one) }))}
+                    onPick={(one) => {
+                      setTime(one === time ? "" : one);
+                      finish();
+                    }}
+                  />
+                  <FormField id={`${id}time`} label={t.boxes.otherTime}>
                     {(control) => (
                       <Select
                         {...control}
@@ -274,12 +279,13 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
                 </>
               ),
             },
-            t.phrase.with,
             {
               key: "vet",
               icon: "stethoscope",
               label: t.form.vet,
-              text: vet.trim() || t.phrase.noVet,
+              short: t.boxes.vet,
+              text: vet.trim(),
+              optional: true,
               invalid: errors.vet !== undefined,
               panel: (finish) => (
                 <VetPanel
@@ -305,7 +311,7 @@ function Fields({ markSaved, ...props }: VisitFormProps & { markSaved: () => voi
         items={[
           {
             key: "detail",
-            label: t.phrase.addDetail,
+            label: t.boxes.addDetail,
             shown: Boolean(first.detail) || errors.detail !== undefined,
             content: (
               <FormField id={`${id}detail`} label={<OptionalLabel>{t.form.detail}</OptionalLabel>} error={errors.detail}>

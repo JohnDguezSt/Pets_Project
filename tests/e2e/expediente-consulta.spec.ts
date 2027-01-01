@@ -169,7 +169,7 @@ test("corregir: la vacuna llega con lo guardado y valida igual que al registrar"
   });
 
   await page.goto(`/mis-mascotas/${id}/registros/${vacuna}/corregir`);
-  await expect(page.getByRole("button", { name: "Vacuna: Triple felina" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Triple felina", exact: true })).toHaveAttribute("aria-pressed", "true");
   await proximaFecha(page, "2026-05-01");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(page.getByRole("combobox", { name: /^Próxima fecha/ })).toHaveAccessibleDescription(/posterior a la aplicación/);

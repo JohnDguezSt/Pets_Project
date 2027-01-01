@@ -110,6 +110,7 @@ test("editar mascota: los antecedentes se abren encima y lo escrito sigue ahí",
   // Anotar uno no toca el formulario de atrás; dejarlo a medias pregunta.
   await ventana.getByRole("button", { name: /Agregar/ }).first().click();
   const nuevo = page.getByRole("dialog", { name: "Antecedente de Hela" });
+  await nuevo.getByRole("button", { name: "Escribirlo" }).click();
   await nuevo.getByRole("combobox").first().fill("Otitis");
   await nuevo.getByRole("button", { name: "Cerrar" }).click();
   await seguir(page);

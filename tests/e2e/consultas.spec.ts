@@ -81,7 +81,7 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
   await page.getByRole("link", { name: "Vacuna aplicada" }).click();
   await expect(page.locator('input[name="date_day"]')).toHaveValue(hoy());
   await expect(page.getByRole("button", { name: "Clínica o veterinario: Dra. Elena Prueba" })).toBeVisible();
-  await parte(page, "Vacuna");
+  await parte(page, "¿Cuál le pusieron?");
   await page.getByRole("combobox", { name: /vacuna/i }).first().fill("Rabia");
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(page).toHaveURL(new RegExp(consulta));
@@ -89,7 +89,7 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
 
   // La próxima cita también queda unida, con el mismo veterinario.
   await page.getByRole("link", { name: "Próxima cita" }).filter({ visible: true }).click();
-  await expect(page.getByRole("button", { name: "¿A qué va?: seguimiento" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Seguimiento" })).toBeChecked();
   await expect(page.getByRole("button", { name: "¿Con quién?: Dra. Elena Prueba" })).toBeVisible();
   await fechaEnFrase(page, "¿Qué día?", dentroDe(10), "Otro día");
   await page.getByRole("button", { name: "Agendar cita" }).filter({ visible: true }).click();
@@ -100,9 +100,9 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
   // Una afección que le encontraron ahí, con quien los atendió ya puesto.
   await page.getByRole("button", { name: "Afección que le encontraron" }).click();
   const afeccion = page.getByRole("dialog", { name: "Antecedente de Thor" });
-  await parte(afeccion, "¿Qué tiene?");
-  await afeccion.getByRole("combobox", { name: "O escríbelo con tus palabras" }).fill("Otitis");
-  await expect(afeccion.getByRole("button", { name: /: según Dra\. Elena Prueba$/ })).toBeVisible();
+  await afeccion.getByRole("button", { name: "Escribirlo" }).click();
+  await afeccion.getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Otitis");
+  await expect(afeccion.getByRole("button", { name: "¿Quién lo dijo?: Dra. Elena Prueba" })).toBeVisible();
   await afeccion.getByRole("button", { name: "Guardar" }).click();
   await expect(bloque(page, "De esta consulta").getByRole("link", { name: /Otitis/ })).toHaveAttribute("href", /antecedentes$/);
   const { data: afecciones } = await supabase.from("animal_conditions").select("name, visit_id, veterinarian_name");

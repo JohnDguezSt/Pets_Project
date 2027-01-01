@@ -6,7 +6,7 @@ import { Button, Input, Textarea } from "@/design-system/primitives";
 import { OptionalLabel } from "@/features/animals/KindFields";
 import { SheetFoot } from "@/features/documents/Sheet";
 import { FormMessage } from "@/features/forms/FormMessage";
-import { Extras } from "@/features/forms/Phrase";
+import { Extras } from "@/features/forms/Extras";
 import phrase from "@/features/forms/Phrase.module.css";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { WeightField } from "@/features/health/HealthForm";

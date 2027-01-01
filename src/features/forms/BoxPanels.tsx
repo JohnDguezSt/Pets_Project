@@ -7,15 +7,16 @@ import { addDays } from "@/features/treatments/schemas";
 import { formatRecordDate } from "@/features/health/format";
 import { VetField, useVetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
-import styles from "./Phrase.module.css";
+import { Picks } from "./Boxes";
+import { Extras } from "./Extras";
 
-/** «hoy», «ayer» o «el 12 de marzo de 2026», como sigue en la frase; vacío si no hay día. */
+/** «Hoy», «Ayer» o «12 de marzo de 2026»; vacío si no hay día. */
 export function dayWords(day: string, today: string): string {
-  const t = getMessages().phrase;
+  const t = getMessages().boxes;
   if (!day) return "";
   if (day === today) return t.today;
   if (day === addDays(today, -1)) return t.yesterday;
-  return t.onDay(formatRecordDate(day, "day"));
+  return formatRecordDate(day, "day");
 }
 
 /** Un día que ya pasó: hoy y ayer con un toque; cualquier otro, en el calendario. */
@@ -41,32 +42,25 @@ export function DayPanel({
   /** Se eligió con un toque: no hay más que hacer aquí. */
   finish: () => void;
 }) {
-  const t = getMessages().phrase;
+  const t = getMessages().boxes;
   /** El calendario guarda su propio valor: cambia al elegir con un toque. */
   const [picker, setPicker] = useState(0);
   return (
     <>
-      <div className={styles.chips} role="group" aria-label={label}>
-        {[
-          { day: today, text: t.todayChip },
-          { day: addDays(today, -1), text: t.yesterdayChip },
-        ].map(({ day, text }) => (
-          <button
-            key={day}
-            type="button"
-            className={styles.chip}
-            aria-pressed={value === day}
-            onClick={() => {
-              onChange(day);
-              setPicker((count) => count + 1);
-              finish();
-            }}
-          >
-            {text}
-          </button>
-        ))}
-      </div>
-      <FormField id={id} label={label} error={error} required={!clearable}>
+      <Picks
+        label={label}
+        value={value}
+        options={[
+          { value: today, label: t.today },
+          { value: addDays(today, -1), label: t.yesterday },
+        ]}
+        onPick={(day) => {
+          onChange(day);
+          setPicker((count) => count + 1);
+          finish();
+        }}
+      />
+      <FormField id={id} label={<span className="visuallyHidden">{label}</span>} error={error} required={!clearable}>
         {(control) => (
           <DatePicker key={picker} {...control} name={name} min="1900-01-01" max={today} today={today} clearable={clearable} defaultValue={value || undefined} onValueChange={onChange} />
         )}
@@ -98,26 +92,24 @@ export function VetPanel({
   finish: () => void;
 }) {
   const saved = useVetNames().slice(0, 4);
-  const [field, setField] = useState(0);
+  const [typed, setTyped] = useState(0);
+  /** Ya traía uno que no está entre los de un toque. */
+  const [other] = useState(value !== "" && !saved.includes(value));
   const pick = (next: string) => {
     onChange(next);
-    setField((count) => count + 1);
+    setTyped((count) => count + 1);
     finish();
   };
+  const field = (
+    <FormField id={id} label={<span className="visuallyHidden">{label}</span>} hint={hint} error={error}>
+      {(control) => <VetField key={typed} {...control} name={name} placeholder={placeholder} defaultValue={value} onValueChange={onChange} />}
+    </FormField>
+  );
+  if (saved.length === 0) return field;
   return (
     <>
-      {saved.length > 0 ? (
-        <div className={styles.chips} role="group" aria-label={getMessages().vets.field.heading}>
-          {saved.map((vet) => (
-            <button key={vet} type="button" className={styles.chip} aria-pressed={value === vet} onClick={() => pick(value === vet ? "" : vet)}>
-              {vet}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <FormField id={id} label={label} hint={hint} error={error}>
-        {(control) => <VetField key={field} {...control} name={name} placeholder={placeholder} defaultValue={value} onValueChange={onChange} />}
-      </FormField>
+      <Picks label={getMessages().vets.field.heading} value={value} options={saved.map((vet) => ({ value: vet, label: vet }))} onPick={(vet) => pick(value === vet ? "" : vet)} />
+      <Extras wide items={[{ key: "other", label: getMessages().boxes.otherVet, shown: other || error !== undefined, content: field }]} />
     </>
   );
 }

@@ -1,4 +1,4 @@
-/* La frase que se completa tocando sus partes (maquetas aprobadas el 28 y el 31 dic 2026). */
+/* La frase de las rutinas, que se completa tocando sus partes, y lo que comparten las ventanas. */
 @layer components {
   .sentence {
     display: flex;
@@ -199,6 +199,14 @@
 
   .panel .more {
     background-color: var(--color-surface-card);
+  }
+
+  /* Dentro de un cuadro, del mismo ancho que sus opciones. */
+  .more[data-wide] {
+    justify-content: center;
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    border-radius: 1.25rem;
   }
 
   @media (hover: hover) {

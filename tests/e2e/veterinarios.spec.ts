@@ -116,7 +116,7 @@ test("lo escrito en una vacuna se recuerda y se sugiere en un documento", async 
   await page.screenshot({ path: info.outputPath("vacio.png"), fullPage: true });
 
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await parte(page, "Vacuna");
+  await parte(page, "¿Cuál le pusieron?");
   await page.getByRole("combobox", { name: "Vacuna" }).fill("Mixomatosis");
   await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-03-12");
   await parte(page, "Clínica o veterinario");

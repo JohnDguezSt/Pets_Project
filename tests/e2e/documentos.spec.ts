@@ -90,7 +90,7 @@ test("cartilla con fotos: se guardan sin metadatos, se ven en grande y se elimin
   await page.getByRole("button", { name: "Agregar documento" }).click();
   await sinViolaciones(page);
   await elegirArchivos(page, /Elegir fotos/, [await foto("1.jpg"), await foto("2.jpg", "#36aaa3")]);
-  await expect(page.getByRole("button", { name: "¿Qué es?: su cartilla" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Cartilla" })).toBeChecked();
   await expect(page.getByText("2 de 10.")).toBeVisible();
   // Una cartilla no pide nombre ni fecha.
   await expect(page.getByRole("button", { name: /^Fecha del documento/ })).toHaveCount(0);
@@ -159,13 +159,13 @@ test("cartilla: agregar hojas y anotar una vacuna sin salir de la pantalla; nadi
   await page.getByRole("button", { name: "Agregar la primera hoja" }).click();
   const ventana = page.getByRole("dialog").filter({ visible: true });
   await elegirArchivos(page, /Arrastra aquí fotos/, [await foto("1.jpg"), await foto("2.jpg", "#36aaa3")]);
-  await expect(ventana.getByRole("button", { name: "¿Qué es?: su cartilla" })).toBeVisible();
+  await expect(ventana.getByRole("radio", { name: "Cartilla" })).toBeChecked();
   await ventana.getByRole("button", { name: "Guardar documento" }).click();
   await expect(page).toHaveURL(/\/cartilla\?documento=/);
   await expect(page.getByRole("button", { name: /^Hoja 2/ })).toBeVisible();
 
   await page.getByRole("link", { name: "Anotar una vacuna" }).click();
-  await parte(ventana, "Vacuna");
+  await parte(ventana, "¿Cuál le pusieron?");
   await ventana.getByRole("combobox", { name: "Vacuna" }).fill("Rabia");
   await page.keyboard.press("Tab");
   await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-01-10");
@@ -198,7 +198,7 @@ test("receta desde «Registrar»: girar, editar sus datos y hojas, y filtrar", a
   await elegirArchivos(page, /Elegir fotos/, [{ name: "roto.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no es foto") }]);
   await expect(page.getByText(/No pudimos leer «roto\.jpg»/)).toBeVisible();
   await elegirArchivos(page, /Elegir fotos/, [await foto("receta.jpg")]);
-  await expect(page.getByRole("button", { name: "¿Qué es?: una receta" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Receta" })).toBeChecked();
   await page.getByRole("button", { name: "Hoja 1" }).click();
   await page.getByRole("button", { name: "Girar" }).click();
   await expect(page.getByRole("button", { name: "Guardar documento" })).toBeEnabled();

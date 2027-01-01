@@ -144,13 +144,25 @@ export async function elegirFecha(page: Page, etiqueta: string | RegExp, fecha: 
   await expect(calendario).toBeHidden();
 }
 
-/** Abre una parte de la frase de una ventana («Vacuna», «¿Qué día?»…), si está cerrada, y devuelve su pastilla. */
+/**
+ * Deja a la vista un cuadro de una ventana de salud («¿Qué día?»…), con su campo
+ * para escribir, y lo devuelve. Los principales siempre están abiertos.
+ */
 export async function parte(donde: Page | Locator, nombre: string) {
+  const abierto = donde.locator(`[data-box="${nombre}"]`).filter({ visible: true });
   const inicio = nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const pastilla = donde.getByRole("button", { name: new RegExp(`^${inicio}: `) }).filter({ visible: true });
-  if ((await pastilla.getAttribute("aria-expanded")) !== "true") await pastilla.click();
-  await expect(pastilla).toHaveAttribute("aria-expanded", "true");
-  return pastilla;
+  await expect(abierto.or(pastilla)).toBeVisible();
+  const fijo = (await abierto.count()) > 0;
+  if (!fijo) {
+    if ((await pastilla.getAttribute("aria-expanded")) !== "true") await pastilla.click();
+    await expect(pastilla).toHaveAttribute("aria-expanded", "true");
+  }
+  // «Otra vacuna», «Otro veterinario»: el campo aparece al pedirlo.
+  const panel = fijo ? abierto : donde.locator(`[id="${await pastilla.getAttribute("aria-controls")}"]`);
+  const otro = panel.locator("button[data-wide]");
+  if ((await otro.count()) > 0) await otro.click();
+  return fijo ? abierto : pastilla;
 }
 
 /** Elige la fecha de una parte de la frase; `campo` es la etiqueta del calendario cuando no es la misma. */

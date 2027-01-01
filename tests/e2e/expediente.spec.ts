@@ -54,6 +54,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   await abrirRegistro(page, "Vacuna");
   const ventana = page.getByRole("dialog", { name: "Vacuna de Max" });
   const nombre = ventana.getByRole("combobox", { name: "Vacuna" });
+  await parte(ventana, "¿Cuál le pusieron?");
   await nombre.fill("rab");
   await page.getByRole("option", { name: "Rabia" }).click();
   await expect(nombre).toHaveValue("Rabia");
@@ -69,8 +70,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   // Peso: hoy por defecto, en libras y aproximado.
   await abrirRegistro(page, "Peso");
   await page.getByRole("textbox", { name: "Peso", exact: true }).fill("10,5");
-  await parte(page, "Unidad");
-  await page.getByRole("radio", { name: "Libras (lb)" }).check();
+  await page.getByRole("radio", { name: "lb", exact: true }).check();
   await parte(page, "¿Cómo lo pesaste?");
   await page.getByRole("radio", { name: "Aproximado" }).check();
   await page.getByRole("button", { name: "Guardar peso" }).click();
