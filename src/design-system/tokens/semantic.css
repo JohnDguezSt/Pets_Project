@@ -103,6 +103,8 @@
     --radius-photo-hero: 2.5rem;
 
     /* Luz suave en los contenedores: va sobre su color, que aún cambia al pasar el cursor */
+    --shadow-card: 0 0.25rem 1.375rem rgb(20 30 30 / 8%); /* tarjeta suave sobre una hoja blanca */
+    --gradient-card: linear-gradient(165deg, var(--color-surface-card) 30%, color-mix(in srgb, var(--color-hill-soft) 42%, var(--color-surface-card)));
     --gradient-surface: linear-gradient(
       165deg,
       transparent 40%,

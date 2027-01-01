@@ -109,9 +109,10 @@ test("editar mascota: los antecedentes se abren encima y lo escrito sigue ahí",
 
   // Anotar uno no toca el formulario de atrás; dejarlo a medias pregunta.
   await ventana.getByRole("button", { name: /Agregar/ }).first().click();
-  const nuevo = page.getByRole("dialog", { name: "Agregar antecedente" });
+  const nuevo = page.getByRole("dialog", { name: "Antecedente de Hela" });
+  await nuevo.getByRole("button", { name: "Escribirlo" }).click();
   await nuevo.getByRole("combobox").first().fill("Otitis");
-  await nuevo.getByRole("button", { name: "Cancelar" }).click();
+  await nuevo.getByRole("button", { name: "Cerrar" }).click();
   await seguir(page);
   await nuevo.getByRole("button", { name: "Guardar" }).click();
   await expect(ventana.getByRole("heading", { name: "Otitis" })).toBeVisible();
@@ -125,7 +126,7 @@ test("editar mascota: los antecedentes se abren encima y lo escrito sigue ahí",
   await expect(page.getByText("Caro Ejemplo").filter({ visible: true }).first()).toBeVisible();
 });
 
-test("en el teléfono, una ventana pregunta al tocar fuera, con la X, «Cancelar» y atrás; al salir se vacía", async ({ page }) => {
+test("en el teléfono, una ventana pregunta al tocar fuera, con la X, Escape y atrás; al salir se vacía", async ({ page }) => {
   test.slow();
   await crearCuentaConfirmada(page, correoDePrueba("ventana-sin-guardar"));
   const id = await registrarMascota(page, { nombre: "Hela", especie: "Perro" });
@@ -147,7 +148,6 @@ test("en el teléfono, una ventana pregunta al tocar fuera, con la X, «Cancelar
   for (const cerrar of [
     () => page.mouse.click(200, 8),
     () => ventana.getByRole("button", { name: "Cerrar" }).click(),
-    () => ventana.getByRole("button", { name: "Cancelar" }).filter({ visible: true }).click(),
     () => page.keyboard.press("Escape"),
     () => page.goBack(),
   ]) {

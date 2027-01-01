@@ -3,12 +3,14 @@
 import { useRouter } from "next/navigation";
 import { type ReactNode, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, Block } from "@/design-system/patterns";
+import { Alert } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { consultHref } from "@/features/consults/consult-view";
 import { ConsultForm } from "@/features/consults/ConsultForm";
-import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
 import { Points } from "@/features/farewell/Points";
+import { PetSheet } from "@/features/windows/PetSheet";
+import phrase from "@/features/forms/Phrase.module.css";
 import { getMessages } from "@/i18n";
 import type { Appointment } from "@/server/appointments";
 import type { Veterinarian } from "@/server/veterinarians";
@@ -66,12 +68,13 @@ export function useVisitWindow({
 
   const element = (
     <>
-      <Sheet
+      <PetSheet
         open={open === "tell"}
         wide
+        petId={visit?.animalId}
+        art="diary"
         kicker={target ? getMessages().consults.form.of(target.petName) : undefined}
         title={getMessages().consults.form.title}
-        icon="stethoscope"
         onClose={hide("tell")}
       >
         {visit ? (
@@ -80,54 +83,50 @@ export function useVisitWindow({
             target={{ animalId: visit.animalId, appointmentId: visit.id }}
             values={{ vet: vetOf(visit, vets)?.name ?? visit.veterinarian, questions: visit.questions.map((question) => ({ question, answer: "" })) }}
             vets={vets}
-            cancel={() => setOpen(null)}
             onSaved={(id) => {
               setOpen(null);
               router.push(`${consultHref({ animalId: visit.animalId, id })}?aviso=guardada`);
             }}
           />
         ) : null}
-      </Sheet>
-      <Sheet open={open === "change"} wide kicker={target?.petName} title={t.changeWindow.title} icon="calendar" onClose={hide("change")}>
+      </PetSheet>
+      <PetSheet open={open === "change"} wide petId={visit?.animalId} art="visit" kicker={target?.petName} title={t.changeWindow.title} onClose={hide("change")}>
         {visit ? (
           <VisitForm
             key={session}
             visit={visit}
             today={today}
             vets={vets}
-            cancel={() => setOpen(null)}
             onSaved={() => {
               setOpen(null);
               notify(t.changeWindow.done);
             }}
           />
         ) : null}
-      </Sheet>
-      <Sheet
+      </PetSheet>
+      <PetSheet
         open={open === "cancel"}
+        petId={visit?.animalId}
         kicker={target?.petName}
         title={past ? t.cancelWindow.missedTitle : t.cancelWindow.title}
-        icon="ban"
         locked={pending}
         onClose={hide("cancel")}
       >
-        <Block tone="tint">
-          <Points items={past ? t.cancelWindow.points : [...t.cancelWindow.points, t.cancelWindow.tellClinic]} icons={["bell", "bookOpen", "phone"]} />
-          {problem ? <Alert tone="danger" title={problem} announce="polite" /> : null}
-        </Block>
+        <Points items={past ? t.cancelWindow.points : [...t.cancelWindow.points, t.cancelWindow.tellClinic]} icons={["bell", "bookOpen", "phone"]} />
+        <button type="button" className={phrase.more} disabled={pending} onClick={() => target && change(target.visit, target.petName)}>
+          <Icon name="calendar" />
+          {t.cancelWindow.changeDate}
+        </button>
+        {problem ? <Alert tone="danger" title={problem} announce="polite" /> : null}
         <SheetFoot>
           <Button variant="ghost" disabled={pending} onClick={() => setOpen(null)}>
             {t.cancelWindow.keep}
-          </Button>
-          <Button variant="secondary" disabled={pending} onClick={() => target && change(target.visit, target.petName)}>
-            <Icon name="calendar" />
-            {t.cancelWindow.changeDate}
           </Button>
           <Button variant="danger" loading={pending} loadingLabel={t.cancelWindow.working} onClick={confirm}>
             {past ? t.cancelWindow.confirmMissed : t.cancelWindow.confirm}
           </Button>
         </SheetFoot>
-      </Sheet>
+      </PetSheet>
     </>
   );
 

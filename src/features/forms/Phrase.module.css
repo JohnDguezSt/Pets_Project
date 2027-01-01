@@ -1,0 +1,217 @@
+/* La frase de las rutinas, que se completa tocando sus partes, y lo que comparten las ventanas. */
+@layer components {
+  .sentence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2-5) var(--space-2);
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    letter-spacing: -0.02em;
+  }
+
+  /* Lo que se cambia al tocar: pastilla con su dibujo y su flecha. */
+  .part {
+    --icon-size: 1.25rem;
+
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    max-inline-size: 100%;
+    min-block-size: var(--size-target-touch);
+    padding: var(--space-1) var(--space-2-5);
+    border: var(--border-width-thick) solid transparent;
+    border-radius: var(--radius-soft);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: 1.1875rem;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  /* Le falta o no se puede guardar así. */
+  .part[data-wrong] {
+    border-color: var(--color-field-error-text);
+  }
+
+  .part[aria-expanded="true"] {
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+  }
+
+  .part > svg {
+    flex: none;
+  }
+
+  .part > .arrow {
+    --icon-size: 1rem;
+
+    transition: rotate var(--motion-indicator) var(--easing-standard);
+  }
+
+  .part[aria-expanded="true"] > .arrow {
+    rotate: 180deg;
+  }
+
+  /* Lo que se va y lo que llega comparten lugar. */
+  .place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .place > * {
+    grid-area: 1 / 1;
+  }
+
+  /* Sin nada abierto, no deja hueco. */
+  .place:not(:has(> :not([hidden]))) {
+    margin-block-end: calc(-1 * var(--space-4));
+  }
+
+  .panel {
+    --pick-surface: var(--color-surface-card);
+    --chip-bg: var(--color-surface-card);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: 1.75rem;
+    background-color: var(--color-surface-sunken);
+  }
+
+  /* Entran con `enter` y se van con un fundido. */
+  .panel[hidden],
+  .extra[hidden] {
+    display: none;
+    opacity: 0;
+    transition:
+      opacity var(--motion-card-out) var(--easing-exit),
+      display var(--motion-card-out) allow-discrete;
+  }
+
+  .question {
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .chip {
+    min-block-size: var(--size-target-touch);
+    padding: 0 var(--space-3-5);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--chip-bg, var(--color-surface-card));
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .chip[data-face] {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding-inline-start: var(--space-1-5);
+    overflow-wrap: anywhere;
+  }
+
+  @media (hover: hover) {
+    .chip[aria-pressed="false"]:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .chip[aria-pressed="true"] {
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+  }
+
+  /* ---------- Un formulario de frase: aire entre sus partes ---------- */
+  .form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    padding-inline: var(--space-1);
+  }
+
+  .note {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    line-height: var(--line-height-130);
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2-5);
+  }
+
+  .heading {
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+  }
+
+  /* ---------- Lo opcional, que se agrega si se quiere ---------- */
+  .more {
+    --icon-size: 1.125rem;
+
+    justify-self: start;
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-block-size: 2.875rem;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  .panel .more {
+    background-color: var(--color-surface-card);
+  }
+
+  /* Dentro de un cuadro, del mismo ancho que sus opciones. */
+  .more[data-wide] {
+    justify-content: center;
+    inline-size: 100%;
+    min-block-size: 3.25rem;
+    border-radius: 1.25rem;
+  }
+
+  @media (hover: hover) {
+    .more:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+}

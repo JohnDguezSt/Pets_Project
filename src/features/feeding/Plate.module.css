@@ -328,7 +328,7 @@
 
   @media (width >= 43.75rem) {
     .sceneBowl {
-      inset-block-end: 0.75rem;
+      inset-block-end: -0.75rem;
       inline-size: 9.5rem;
     }
   }

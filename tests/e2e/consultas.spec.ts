@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegirFecha, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { fechaEnFrase, parte, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
  * Consultas con el veterinario (hito 6, paso 4) contra Supabase LOCAL. Crean
@@ -54,6 +54,7 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
   const ventana = page.getByRole("dialog", { name: "¿Cómo les fue?" });
   await expect(ventana.getByRole("combobox", { name: /¿Quién los atendió\?/ })).toHaveValue("Dra. Elena Prueba");
   await ventana.getByLabel(/^¿Qué te indicó\?/).fill("Limpiar el oído.\nVolver en 10 días.");
+  await ventana.getByRole("button", { name: "Cuánto pesó" }).click();
   await ventana.getByLabel(/^¿Cuánto pesó\?/).fill("mucho");
   await ventana.getByRole("textbox", { name: "¿Puede bañarse?" }).fill("Sí, sin mojarle el oído.");
   await ventana.getByRole("button", { name: "Guardar consulta" }).click();
@@ -79,7 +80,8 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
   // Una vacuna desde la consulta trae su día y quién la puso, y regresa aquí.
   await page.getByRole("link", { name: "Vacuna aplicada" }).click();
   await expect(page.locator('input[name="date_day"]')).toHaveValue(hoy());
-  await expect(page.getByRole("combobox", { name: /Clínica o veterinario/ })).toHaveValue("Dra. Elena Prueba");
+  await expect(page.getByRole("button", { name: "Clínica o veterinario: Dra. Elena Prueba" })).toBeVisible();
+  await parte(page, "¿Cuál le pusieron?");
   await page.getByRole("combobox", { name: /vacuna/i }).first().fill("Rabia");
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(page).toHaveURL(new RegExp(consulta));
@@ -88,8 +90,8 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
   // La próxima cita también queda unida, con el mismo veterinario.
   await page.getByRole("link", { name: "Próxima cita" }).filter({ visible: true }).click();
   await expect(page.getByRole("radio", { name: "Seguimiento" })).toBeChecked();
-  await expect(page.getByRole("combobox", { name: /¿Con quién\?/ })).toHaveValue("Dra. Elena Prueba");
-  await elegirFecha(page, "¿Qué día?", dentroDe(10));
+  await expect(page.getByRole("button", { name: "¿Con quién?: Dra. Elena Prueba" })).toBeVisible();
+  await fechaEnFrase(page, "¿Qué día?", dentroDe(10), "Otro día");
   await page.getByRole("button", { name: "Agendar cita" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/citas\//);
   await page.goto(consulta);
@@ -97,9 +99,10 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
 
   // Una afección que le encontraron ahí, con quien los atendió ya puesto.
   await page.getByRole("button", { name: "Afección que le encontraron" }).click();
-  const afeccion = page.getByRole("dialog", { name: "Agregar" });
-  await afeccion.getByRole("combobox", { name: /tiene/ }).fill("Otitis");
-  await expect(afeccion.getByRole("combobox", { name: /veterinario/i })).toHaveValue("Dra. Elena Prueba");
+  const afeccion = page.getByRole("dialog", { name: "Antecedente de Thor" });
+  await afeccion.getByRole("button", { name: "Escribirlo" }).click();
+  await afeccion.getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Otitis");
+  await expect(afeccion.getByRole("button", { name: "¿Quién lo dijo?: Dra. Elena Prueba" })).toBeVisible();
   await afeccion.getByRole("button", { name: "Guardar" }).click();
   await expect(bloque(page, "De esta consulta").getByRole("link", { name: /Otitis/ })).toHaveAttribute("href", /antecedentes$/);
   const { data: afecciones } = await supabase.from("animal_conditions").select("name, visit_id, veterinarian_name");
@@ -107,9 +110,7 @@ test("de la cita a la consulta: contarla, unirle lo que salió, corregirla y anu
 
   // Un tratamiento, y un documento con la consulta ya elegida.
   await expect(page.getByRole("link", { name: "Tratamiento", exact: true }).filter({ visible: true })).toHaveAttribute("href", /tratamiento\?consulta=/);
-  await page.getByRole("link", { name: "Receta o estudio" }).click();
-  await expect(page.getByText("Consulta: Se rasca el oído").or(page.getByRole("combobox", { name: /registro/ })).first()).toBeVisible();
-  await page.goto(consulta);
+  await expect(page.getByRole("link", { name: "Receta o estudio" }).filter({ visible: true })).toHaveAttribute("href", /nuevo\?registro=/);
   await page.waitForTimeout(800);
   await page.screenshot({ path: info.outputPath("consulta.png"), fullPage: true });
 
@@ -160,9 +161,10 @@ test("en el teléfono: un día que ya pasó se registra como consulta", async ({
   await crearCuentaConfirmada(page, correoDePrueba("consulta-directa"));
   const michi = await registrarMascota(page, { nombre: "Michi", especie: "Gato" });
   await page.goto(`/mis-mascotas/${michi}/registrar/cita`);
+  await parte(page, "¿A qué va?");
   await page.getByRole("radio", { name: "Revisión general" }).check();
-  await elegirFecha(page, "¿Qué día?", dentroDe(-3));
-  await expect(page.getByText("Esa fecha ya pasó.")).toBeVisible();
+  await fechaEnFrase(page, "¿Qué día?", dentroDe(-3), "Otro día");
+  await expect(page.getByText("Esa fecha ya pasó.").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText("Preguntas para el veterinario")).toHaveCount(0);
   await page.getByRole("button", { name: "Seguir" }).click();
   const ventana = page.getByRole("dialog", { name: "¿Cómo les fue?" });

@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegir, elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { elegir, fechaEnFrase, parte, proximaFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Registrar vacuna, peso y nota (hito 2, maqueta sección 14) contra Supabase
@@ -31,7 +31,7 @@ const TELEFONO = { width: 390, height: 844 };
 async function abrirRegistro(page: Page, tipo: "Vacuna" | "Peso") {
   await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("dialog", { name: "¿Qué quieres registrar?" }).getByRole("link", { name: tipo }).click();
-  await expect(page.getByRole("dialog", { name: "Registrar para Max" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `${tipo} de Max` })).toBeVisible();
 }
 
 test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente", async ({ page }) => {
@@ -52,14 +52,16 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
 
   // Vacuna: nombre con sugerencia, fecha exacta y próxima fecha indicada.
   await abrirRegistro(page, "Vacuna");
-  const ventana = page.getByRole("dialog", { name: "Registrar para Max" });
+  const ventana = page.getByRole("dialog", { name: "Vacuna de Max" });
   const nombre = ventana.getByRole("combobox", { name: "Vacuna" });
+  await parte(ventana, "¿Cuál le pusieron?");
   await nombre.fill("rab");
   await page.getByRole("option", { name: "Rabia" }).click();
   await expect(nombre).toHaveValue("Rabia");
-  await elegirFecha(page, "¿Cuándo se la pusieron?", "2026-03-12");
-  await elegirFecha(page, /^Próxima fecha/, "2027-03-12");
-  await page.getByLabel(/Clínica o veterinario/).fill("Clínica Patitas");
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-03-12");
+  await proximaFecha(page, "2027-03-12");
+  await parte(ventana, "Clínica o veterinario");
+  await ventana.getByRole("combobox", { name: "Clínica o veterinario" }).fill("Clínica Patitas");
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
@@ -69,6 +71,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   await abrirRegistro(page, "Peso");
   await page.getByRole("textbox", { name: "Peso", exact: true }).fill("10,5");
   await page.getByRole("radio", { name: "lb", exact: true }).check();
+  await parte(page, "¿Cómo lo pesaste?");
   await page.getByRole("radio", { name: "Aproximado" }).check();
   await page.getByRole("button", { name: "Guardar peso" }).click();
   await expect(page.locator("[data-toast]")).toHaveText(/Peso guardado\./);
@@ -76,6 +79,7 @@ test("registrar: vacuna con próxima fecha, peso y nota quedan en el expediente"
   // Nota con solo mes y año: lo nuevo va en el diario, pero su página sigue.
   await page.goto(`/mis-mascotas/${maxId}/registrar/nota`);
   await page.getByLabel("¿Qué pasó?").fill("Le cortaron las uñas.\nSe portó muy bien.");
+  await parte(page, "Fecha");
   await page.getByRole("button", { name: "¿No sabes el día? Usa solo mes o año" }).click();
   await elegir(page, /^Mes/, "Noviembre");
   await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).fill("2026");
@@ -126,7 +130,9 @@ test("registrar: los errores se marcan en su campo y conservan lo escrito", asyn
   const nombre = page.getByRole("combobox", { name: "Vacuna" });
   await expect(nombre).toBeFocused();
   await expect(nombre).toHaveAccessibleDescription(/Escribe el nombre de la vacuna\./);
-  await expect(page.getByLabel("¿Cuándo se la pusieron?")).toHaveAccessibleDescription(/Escribe la fecha\./);
+  await sinViolaciones(page);
+  await parte(page, "¿Cuándo se la pusieron?");
+  await expect(page.getByRole("combobox", { name: "¿Cuándo se la pusieron?" })).toHaveAccessibleDescription(/Escribe la fecha\./);
   await sinViolaciones(page);
 
   await page.goto(`/mis-mascotas/${id}/registrar/peso`);

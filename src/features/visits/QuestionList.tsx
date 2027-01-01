@@ -94,7 +94,7 @@ export function QuestionList({
               placeholder={questions.length > 0 ? t.another : t.first}
               onKeyDown={onKeyDown}
             />
-            <Button disabled={full} onClick={add}>
+            <Button variant="neutral" disabled={full} onClick={add}>
               <Icon name="plus" />
               {t.add}
             </Button>

@@ -6,9 +6,9 @@ import { Icon, type IconName } from "@/design-system/icons";
 import { Button } from "@/design-system/primitives";
 import { FormButton } from "@/features/forms/FormShell";
 import { useRegisterWindow } from "@/features/health/RegisterWindow";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { leavePendingFiles } from "./pending-files";
-import { Sheet } from "./Sheet";
 import { SourceOptions } from "./SourceOptions";
 
 /** Botón que pregunta de dónde sale el documento y pasa las hojas al formulario. */
@@ -59,7 +59,7 @@ export function AddDocument({
           {label}
         </Button>
       )}
-      <Sheet open={open} icon="fileText" title={getMessages().documents.add} onClose={() => setOpen(false)}>
+      <PetSheet open={open} petId={animalId} art="document" title={getMessages().documents.add} onClose={() => setOpen(false)}>
         <SourceOptions
           onFiles={(files) => {
             leavePendingFiles(files);
@@ -67,7 +67,7 @@ export function AddDocument({
             router.push(`/mis-mascotas/${animalId}/documentos/nuevo${query ? `?${query}` : ""}`);
           }}
         />
-      </Sheet>
+      </PetSheet>
     </>
   );
 }

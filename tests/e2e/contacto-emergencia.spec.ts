@@ -55,6 +55,8 @@ test("se agregan desde el perfil, se ven ahí con su llamada y se reutilizan en 
 
   // Quitar el primero sube al segundo.
   await page.goto(`/mis-mascotas/${id}/editar?dato=contacts`);
+  // En una máquina lenta, un toque antes de que la pantalla responda se pierde.
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Quitar el primer contacto" }).click();
   await expect(nombre).toHaveValue("Leo Ejemplo");
   await page.getByRole("button", { name: "Guardar cambios" }).filter({ visible: true }).click();
@@ -64,6 +66,7 @@ test("se agregan desde el perfil, se ven ahí con su llamada y se reutilizan en 
   // En otra mascota no hay que escribirlo de nuevo.
   const otra = await registrarMascota(page, { nombre: "Max", especie: "Gato" });
   await page.goto(`/mis-mascotas/${otra}/editar?dato=contacts`);
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Usar los mismos de Luna" }).click();
   await expect(telefono).toHaveValue("555 000 0102");
   await page.getByRole("button", { name: "Guardar cambios" }).filter({ visible: true }).click();

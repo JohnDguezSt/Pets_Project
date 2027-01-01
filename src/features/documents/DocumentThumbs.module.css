@@ -1,0 +1,79 @@
+@layer components {
+  .documents {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2-5);
+  }
+
+  .documents > h3 {
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--space-3) var(--space-2-5);
+  }
+
+  .item,
+  .add {
+    display: grid;
+    gap: var(--space-1-5);
+    align-content: start;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem;
+    background-color: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  .sheet {
+    --icon-size: 2rem;
+
+    display: grid;
+    place-items: center;
+    block-size: 7.5rem;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background-color: var(--color-surface-sunken);
+  }
+
+  .item[data-fresh] > .sheet {
+    background-color: var(--color-hill-soft);
+  }
+
+  .sheet > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .add {
+    --icon-size: 1.5rem;
+
+    place-content: center;
+    justify-items: center;
+    min-block-size: 7.5rem;
+    background-color: var(--color-surface-sunken);
+    transition:
+      background-color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
+  }
+
+  @media (hover: hover) {
+    .add:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+}

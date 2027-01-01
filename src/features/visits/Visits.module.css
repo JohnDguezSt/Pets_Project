@@ -1,20 +1,56 @@
 @layer components {
-  .form {
+  /* ---------- Los próximos días, de un toque ---------- */
+  .strip {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
   }
 
-  .fields {
+  .stripDay {
+    position: relative;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15.625rem, 34%)), 1fr));
-    gap: 1.125rem var(--space-5);
-    align-items: start;
+    place-content: center;
+    inline-size: 100%;
+    block-size: 4.375rem;
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color var(--motion-indicator),
+      color var(--motion-indicator),
+      scale var(--motion-press) var(--easing-standard);
   }
 
-  .full {
-    grid-column: 1 / -1;
-    min-inline-size: 0;
+  .stripDay > b {
+    font-family: var(--font-display);
+    font-size: 1.4375rem;
+    line-height: 1.1;
+  }
+
+  @media (hover: hover) {
+    .stripDay[aria-pressed="false"]:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .stripDay[aria-pressed="true"] {
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+  }
+
+  /* En la ventana, sobre blanco. */
+  .ask {
+    --question-bg: var(--color-surface-sunken);
   }
 
   /* ---------- Preguntas ---------- */
@@ -31,7 +67,7 @@
     align-items: center;
     padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
     border-radius: 1.875rem;
-    background-color: var(--color-surface-card);
+    background-color: var(--question-bg, var(--color-surface-card));
     font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-130);
   }

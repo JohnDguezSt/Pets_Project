@@ -147,7 +147,7 @@ export function Sheet({ open, onClose, locked = false, wide = false, scene, scen
         if (event.target === event.currentTarget && !locked) dismiss();
       }}
     >
-      <div className={styles.content} data-scene={scene ? (sceneSmall ? "small" : "full") : undefined}>
+      <div className={styles.content} data-scene={scene ? (sceneSmall ? "small" : "full") : undefined} data-side={(scene && wide) || undefined}>
         {scene ? <div className={styles.scene}>{scene}</div> : null}
         <Frame
           {...heading}
@@ -177,9 +177,15 @@ export function Sheet({ open, onClose, locked = false, wide = false, scene, scen
 }
 
 /** Lo mismo que la ventana, como página: a donde llegan los enlaces directos. */
-export function WindowPage({ back, children, ...heading }: Heading & { back: { href: string; label: string }; children: ReactNode }) {
+export function WindowPage({
+  back,
+  scene,
+  children,
+  ...heading
+}: Heading & { back: { href: string; label: string }; scene?: ReactNode; children: ReactNode }) {
   return (
-    <div className={`${styles.page} enter`}>
+    <div className={`${scene ? styles.content : ""} ${styles.page} enter`} data-scene={scene ? "full" : undefined} data-side={scene ? "" : undefined}>
+      {scene ? <div className={styles.scene}>{scene}</div> : null}
       <Frame
         {...heading}
         titleId={useId()}
@@ -197,9 +203,9 @@ export function WindowPage({ back, children, ...heading }: Heading & { back: { h
 }
 
 /** «Atrás» en el encabezado, cuando la ventana tiene más de una pantalla. */
-export function SheetBack({ label, onClick }: { label: string; onClick: () => void }) {
+export function SheetBack({ label, leaves = false, onClick }: { label: string; /** Se perdería lo escrito: pregunta antes. */ leaves?: boolean; onClick: () => void }) {
   return (
-    <button type="button" className={styles.back} aria-label={label} onClick={onClick}>
+    <button type="button" className={styles.back} aria-label={label} data-leaves={leaves ? "" : undefined} onClick={onClick}>
       <Icon name="arrowLeft" />
     </button>
   );

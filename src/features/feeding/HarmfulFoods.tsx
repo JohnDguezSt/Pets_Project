@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { type Harmful, harmfulFor } from "@/domain/feeding/harmful";
 import type { DiaryPet } from "@/features/diary/DiaryScene";
-import { Sheet } from "@/features/documents/Sheet";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { FoodArt } from "./FoodArt";
 import { Sources } from "./Sources";
@@ -43,7 +43,7 @@ export function HarmfulFoods({ pet }: { pet: DiaryPet }) {
         {t.open}
         <Icon name="chevronRight" />
       </button>
-      <Sheet open={open} title={t.title(pet.name)} onClose={() => setOpen(false)}>
+      <PetSheet open={open} pet={pet} art="food" title={t.title(pet.name)} onClose={() => setOpen(false)}>
         <div className={styles.lists}>
           {group(t.never, list.never)}
           {group(t.avoid, list.avoid)}
@@ -57,7 +57,7 @@ export function HarmfulFoods({ pet }: { pet: DiaryPet }) {
           <p className={styles.soft}>{t.partial}</p>
           <Sources list={list.sources} />
         </div>
-      </Sheet>
+      </PetSheet>
     </>
   );
 }

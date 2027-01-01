@@ -147,7 +147,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
                 <FormLink look="outline" href={`/mis-mascotas/${animal.id}/registrar/tratamiento?desde=${treatment.id}`}>
                   {t.detail.changeSchedule}
                 </FormLink>
-                <FinishButton medication={treatment.medication} finish={finishTreatment.bind(null, animal.id, treatment.id)} />
+                <FinishButton petId={animal.id} medication={treatment.medication} finish={finishTreatment.bind(null, animal.id, treatment.id)} />
               </div>
             </>
           ) : null}
@@ -175,6 +175,7 @@ async function Detail({ params, searchParams }: PageProps<"/mis-mascotas/[id]/tr
           >
             {canAct ? (
               <CalendarButton
+                petId={animal.id}
                 href={`/mis-mascotas/${animal.id}/tratamientos/${treatment.id}/calendario`}
                 medication={treatment.medication}
                 remaining={remaining}

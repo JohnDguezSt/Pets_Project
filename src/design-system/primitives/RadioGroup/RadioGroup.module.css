@@ -16,6 +16,12 @@
     line-height: var(--text-label-line-height);
   }
 
+  /* La pregunta ya está arriba, en su cuadro. */
+  .group:has(> .options[data-appearance="boxes"]) > .legend {
+    padding: 0;
+    margin: 0;
+  }
+
   .hint,
   .optionHint {
     padding-inline-start: var(--space-2);
@@ -128,15 +134,36 @@
     align-items: center;
     min-block-size: var(--size-12);
     padding-inline: 1.125rem;
-    border: var(--border-width-field) solid var(--color-border-strong);
+    border: var(--border-width-field) solid var(--chip-line, var(--color-border-strong));
     border-radius: var(--radius-pill);
-    background-color: var(--color-surface-card);
+    background-color: var(--chip-bg, var(--color-surface-card));
     color: var(--color-text-primary);
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-bold);
     transition:
       background-color var(--motion-indicator) var(--easing-standard),
       border-color var(--motion-indicator) var(--easing-standard),
+      color var(--motion-indicator) var(--easing-standard);
+  }
+
+  .options[data-appearance="boxes"] .label {
+    display: flex;
+    flex: 1;
+    gap: var(--space-2-5);
+    align-items: center;
+    align-self: stretch;
+    min-inline-size: 0;
+    min-block-size: 3.5rem;
+    padding: var(--space-1-5) var(--space-2);
+    border-radius: 1.25rem;
+    background-color: var(--chip-bg, var(--color-surface-card));
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    transition:
+      background-color var(--motion-indicator) var(--easing-standard),
       color var(--motion-indicator) var(--easing-standard);
   }
 
@@ -170,14 +197,14 @@
 
   @media (hover: hover) {
     .options[data-appearance="chips"] .option:hover .label {
-      border-color: var(--color-action-primary-bg);
+      border-color: var(--chip-on, var(--color-action-primary-bg));
     }
   }
 
   .options[data-appearance="chips"] .radio:checked + .label {
-    border-color: var(--color-action-primary-bg);
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    border-color: var(--chip-on, var(--color-action-primary-bg));
+    background-color: var(--chip-on, var(--color-action-primary-bg));
+    color: var(--chip-on-text, var(--color-action-primary-text));
   }
 
   /* El relleno marca la elección; en contraste forzado, un borde. */
@@ -286,6 +313,76 @@
 
   @media (forced-colors: active) {
     .options[data-appearance="segments"] .radio:checked + .label {
+      outline: var(--border-width-thick) solid Highlight;
+    }
+  }
+
+  /* Cuadros iguales, dos por renglón; el icono cambia a una palomita al elegirlo */
+  .options[data-appearance="boxes"] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .options[data-appearance="boxes"] .option {
+    position: relative;
+    padding: 0;
+  }
+
+  /* La que queda sola ocupa todo el renglón. */
+  .options[data-appearance="boxes"] .option:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .options[data-appearance="boxes"] .radio {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .boxIcon {
+    --icon-size: var(--size-5);
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.375rem;
+    block-size: 2.375rem;
+    border-radius: 0.875rem;
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
+  }
+
+  .boxIcon > :last-child,
+  .options[data-appearance="boxes"] .radio:checked + .label .boxIcon > :first-child {
+    display: none;
+  }
+
+  .options[data-appearance="boxes"] .radio:checked + .label .boxIcon > :last-child {
+    display: block;
+  }
+
+  @media (hover: hover) {
+    .options[data-appearance="boxes"] .option:hover .label {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .options[data-appearance="boxes"] .radio:checked + .label {
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+  }
+
+  .options[data-appearance="boxes"] .radio:focus-visible + .label {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @media (forced-colors: active) {
+    .options[data-appearance="boxes"] .radio:checked + .label {
       outline: var(--border-width-thick) solid Highlight;
     }
   }

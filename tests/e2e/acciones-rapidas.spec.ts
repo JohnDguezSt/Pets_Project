@@ -53,13 +53,17 @@ test("Inicio: las acciones rápidas llevan a cada formulario de la mascota elegi
   const hoja = page.getByRole("dialog", { name: "¿Para qué mascota?" });
   await expect(hoja).toContainText("Registrar peso");
   await expect(hoja.getByRole("link")).toHaveCount(2);
-  // Lo que se desplaza va sin esquinas redondas: recortaban la primera línea («egistrar peso»).
-  const esquinas = await hoja.getByText("Registrar peso").evaluate((texto) => {
+  // Las esquinas redondas no recortan la primera línea («egistrar peso»): empieza más adentro que la curva a esa altura.
+  const sobra = await hoja.getByText("Registrar peso").evaluate((texto) => {
     let caja = texto.parentElement;
     while (caja && getComputedStyle(caja).overflowY !== "auto") caja = caja.parentElement;
-    return caja && getComputedStyle(caja).borderRadius;
+    if (!caja) return -1;
+    const [a, b] = [texto.getBoundingClientRect(), caja.getBoundingClientRect()];
+    const radio = parseFloat(getComputedStyle(caja).borderTopLeftRadius);
+    const falta = Math.max(0, radio - (a.top - b.top));
+    return a.left - b.left - (radio - Math.sqrt(radio ** 2 - falta ** 2));
   });
-  expect(esquinas).toBe("0px");
+  expect(sobra).toBeGreaterThan(0);
   await sinViolaciones(page);
   await page.keyboard.press("Escape");
   await expect(hoja).toBeHidden();

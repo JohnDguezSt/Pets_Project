@@ -57,7 +57,7 @@ const estado = (page: Page, nombre: string) => page.getByRole("group", { name: "
 /** Lo que se toca de un cuidado de la lista para ver sus opciones. */
 const cuidado = (page: Page, nombre: string) => page.getByRole("listitem").getByRole("button", { name: new RegExp(`^${nombre}`) });
 const sigue = (page: Page) => page.getByRole("region", { name: "Lo que sigue" });
-const opcion = (page: Page, nombre: string) => page.getByRole("dialog").getByRole("button", { name: nombre });
+const opcion = (page: Page, nombre: string | RegExp) => page.getByRole("dialog").getByRole("button", { name: nombre });
 
 test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya estaba registrada", async ({ page }) => {
   test.slow();
@@ -74,9 +74,9 @@ test("la Agenda agrupa, filtra, marca, desmarca, omite, corrige y avisa si ya es
   await expect(page.getByText("Hoy no tienes cuidados")).toBeVisible();
   await expect(page.getByRole("region", { name: "Lo que sigue" })).toContainText("Su primer cuidado");
   await page.getByRole("main").getByRole("button", { name: "Registrar cuidado" }).click();
-  await page.getByRole("dialog", { name: "¿Qué quieres registrar?" }).getByRole("button", { name: /Tratamiento/ }).click();
-  const elegir = page.getByRole("dialog", { name: "¿Para qué mascota?" });
-  await expect(elegir.getByRole("link", { name: "Luna" })).toHaveAttribute("href", `/mis-mascotas/${luna}/registrar/tratamiento`);
+  const elegir = page.getByRole("dialog", { name: "¿Qué quieres registrar?" });
+  await elegir.getByRole("group", { name: "¿Para qué mascota?" }).getByRole("button", { name: "Luna" }).click();
+  await expect(elegir.getByRole("link", { name: /Tratamiento/ })).toHaveAttribute("href", `/mis-mascotas/${luna}/registrar/tratamiento`);
   await sinViolaciones(page);
   await page.keyboard.press("Escape");
   await expect(elegir).toBeHidden();
@@ -254,8 +254,8 @@ test("las opciones de un aviso: leer, posponer, archivar, restaurar, eliminar y 
   // Pospuesto: cambia el aviso, no la fecha de la vacuna.
   await rabia.click();
   await opcion(page, "Posponer").click();
-  await expect(page.getByRole("dialog", { name: "Posponer aviso" })).toBeVisible();
-  await opcion(page, "3 días").click();
+  await expect(page.getByRole("dialog", { name: "¿Cuándo te avisamos?" })).toBeVisible();
+  await opcion(page, /^En 3 días/).click();
   await expect(rabia).toContainText("Pospuesto:");
   await page.getByRole("button", { name: "Deshacer" }).click();
   await expect(rabia).toContainText("4 días");

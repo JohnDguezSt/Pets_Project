@@ -38,14 +38,13 @@ import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
 import { CareSpot } from "@/features/health/CareArt";
 import { HealthSummaryCards, HistoryList, SectionTitle } from "@/features/health/HealthParts";
-import { formatRecordDate, formatWeight } from "@/features/health/format";
 import { recordViews } from "@/features/health/record-view";
 import { RecordWindow } from "@/features/health/RecordWindow";
 import { HealthTabs, type View } from "@/features/health/HealthTabs";
 import { ActiveCare, AddCare } from "@/features/treatments/CareList";
 import { RegisterMenu } from "@/features/health/RegisterMenu";
 import { RegisterWindow } from "@/features/health/RegisterWindow";
-import { summarize } from "@/features/health/summary";
+import { pastWeights, summarize } from "@/features/health/summary";
 import { DocumentsTab } from "@/features/documents/DocumentsTab";
 import { linkOptions } from "@/features/documents/links";
 import { documentView, documentViews, placeholderTitles } from "@/features/documents/views";
@@ -254,7 +253,6 @@ async function Profile({
   const active = treatments.filter((item) => item.status === "active").length;
   const documented = new Set(documents.flatMap((item) => item.recordId ?? []));
   const summary = summarize(records);
-  const { lastWeight } = summary;
   const entries = diary.map((entry) => entryView(entry, { timeZone, today: todayIso, sex: animal.sex }));
   /** Lo que come ahora, y lo que ya no: de quien ya no está, todo. */
   const plan = foods.find((food) => !food.endedOn) ?? null;
@@ -292,7 +290,7 @@ async function Profile({
     const list = kind ? records.filter((record) => record.kind === kind) : records;
     const [shown, eaten] = kind ? [[], []] : [finished, pastFoods];
     return list.length + shown.length + eaten.length > 0 ? (
-      <HistoryList records={list} treatments={shown} foods={eaten} canEdit={animal.canEdit} documented={documented} today={todayIso} />
+      <HistoryList animalId={animal.id} records={list} treatments={shown} foods={eaten} canEdit={animal.canEdit} documented={documented} today={todayIso} />
     ) : (
       <p className={styles.note}>{health.history.emptyFiltered}</p>
     );
@@ -357,10 +355,10 @@ async function Profile({
         vacunas: history("vaccine"),
         peso: history("weight"),
         ...(pastFoods.length > 0
-          ? { comida: <HistoryList records={[]} treatments={[]} foods={pastFoods} canEdit={animal.canEdit} documented={documented} today={todayIso} /> }
+          ? { comida: <HistoryList animalId={animal.id} records={[]} treatments={[]} foods={pastFoods} canEdit={animal.canEdit} documented={documented} today={todayIso} /> }
           : {}),
         notas: history("note"),
-        ...(finished.length > 0 ? { tratamientos: <HistoryList records={[]} treatments={finished} documented={documented} today={todayIso} /> } : {}),
+        ...(finished.length > 0 ? { tratamientos: <HistoryList animalId={animal.id} records={[]} treatments={finished} documented={documented} today={todayIso} /> } : {}),
       }}
       emptyHistory={
         records.length + finished.length + pastFoods.length > 0 ? null : animal.canEdit ? (
@@ -368,7 +366,7 @@ async function Profile({
             <CareSpot kind="report" />
             <b>{health.history.emptyTitle(animal.name)}</b>
             {health.history.emptyText}
-            <RegisterMenu animalId={animal.id} block={false} label={health.history.emptyAction} />
+            <RegisterMenu label={health.history.emptyAction} />
           </div>
         ) : (
           <p className={styles.note}>{health.history.emptyReadOnly}</p>
@@ -539,11 +537,7 @@ async function Profile({
               photoUrl={animal.photoUrl}
               today={todayIso}
               aid={aid}
-              previousWeight={
-                lastWeight?.weight
-                  ? health.previousWeight(formatWeight(lastWeight.weight), formatRecordDate(lastWeight.occurredOn, "day", "short"))
-                  : undefined
-              }
+              pastWeights={pastWeights(records)}
               documents={{
                 hasCard: documents.some((item) => item.kind === "vaccination_card"),
                 links: linkOptions({ records, treatments }, ""),

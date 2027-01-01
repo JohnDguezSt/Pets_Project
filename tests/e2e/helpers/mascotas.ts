@@ -135,13 +135,46 @@ export async function elegir(page: Page, etiqueta: string | RegExp, opcion: stri
 /** Elige una fecha (AAAA-MM-DD) con el calendario propio: año, mes y día. */
 export async function elegirFecha(page: Page, etiqueta: string | RegExp, fecha: string) {
   const [anio, mes, dia] = fecha.split("-").map(Number) as [number, number, number];
-  await page.getByLabel(etiqueta, { exact: true }).filter({ visible: true }).click();
+  await page.getByRole("combobox", { name: etiqueta, exact: true }).filter({ visible: true }).click();
   const calendario = page.getByRole("dialog", { name: "Elegir fecha" });
   await expect(calendario).toBeVisible();
   await elegir(page, "Año del calendario", String(anio));
   await elegir(page, "Mes del calendario", nombreDeMes(mes));
   await calendario.getByRole("button", { name: `${dia} de ${MESES[mes - 1]} de ${anio}`, exact: true }).click();
   await expect(calendario).toBeHidden();
+}
+
+/**
+ * Deja a la vista un cuadro de una ventana de salud («¿Qué día?»…), con su campo
+ * para escribir, y lo devuelve. Los principales siempre están abiertos.
+ */
+export async function parte(donde: Page | Locator, nombre: string) {
+  const abierto = donde.locator(`[data-box="${nombre}"]`).filter({ visible: true });
+  const inicio = nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pastilla = donde.getByRole("button", { name: new RegExp(`^${inicio}: `) }).filter({ visible: true });
+  await expect(abierto.or(pastilla)).toBeVisible();
+  const fijo = (await abierto.count()) > 0;
+  if (!fijo) {
+    if ((await pastilla.getAttribute("aria-expanded")) !== "true") await pastilla.click();
+    await expect(pastilla).toHaveAttribute("aria-expanded", "true");
+  }
+  // «Otra vacuna», «Otro veterinario»: el campo aparece al pedirlo.
+  const panel = fijo ? abierto : donde.locator(`[id="${await pastilla.getAttribute("aria-controls")}"]`);
+  const otro = panel.locator("button[data-wide]");
+  if ((await otro.count()) > 0) await otro.click();
+  return fijo ? abierto : pastilla;
+}
+
+/** Elige la fecha de una parte de la frase; `campo` es la etiqueta del calendario cuando no es la misma. */
+export async function fechaEnFrase(page: Page, nombre: string, fecha: string, campo = nombre) {
+  await parte(page, nombre);
+  await elegirFecha(page, campo, fecha);
+}
+
+/** Escribe la próxima fecha de una vacuna: el campo aparece al pedirlo. */
+export async function proximaFecha(page: Page, fecha: string) {
+  await page.getByRole("button", { name: /^(Anotar la próxima fecha|Poner otra fecha|Cambiar la fecha)$/ }).filter({ visible: true }).click();
+  await elegirFecha(page, /^Próxima fecha/, fecha);
 }
 
 /** Toca un interruptor y espera a que el servidor lo guarde: se ve cambiado antes de guardarse. */

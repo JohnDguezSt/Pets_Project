@@ -16,7 +16,7 @@ import { HealthForm } from "@/features/health/HealthForm";
 import { recordHref } from "@/features/health/HealthParts";
 import { recordViews } from "@/features/health/record-view";
 import { RecordWindow } from "@/features/health/RecordWindow";
-import { summarize } from "@/features/health/summary";
+import { pastWeights, summarize } from "@/features/health/summary";
 import { FewWeights, WeightChart, type WeightPoint } from "@/features/health/WeightChart";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -138,11 +138,11 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
             <HealthForm
               key={weights.length}
               kind="weight"
-              look="short"
+              look="inline"
               action={recordWeightHere.bind(null, animal.id)}
               today={today}
               initialValues={{ unit }}
-              previousWeight={last?.weight ? t.previousWeight(formatWeight(last.weight), formatRecordDate(last.occurredOn, "day", "short")) : undefined}
+              pastWeights={pastWeights(records)}
             />
           </Block>
         ) : null}

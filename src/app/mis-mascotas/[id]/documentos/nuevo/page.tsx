@@ -5,11 +5,11 @@ import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { consultHref } from "@/features/consults/consult-view";
 import { DocumentForm } from "@/features/documents/DocumentForm";
 import { linkOptions, linkView, recordLink, treatmentLink } from "@/features/documents/links";
-import { WindowPage } from "@/features/documents/Sheet";
 import { placeholderTitles } from "@/features/documents/views";
 import { FormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
 import { VetNames } from "@/features/vets/VetField";
+import { PetPage } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { requireUser } from "@/server/auth";
@@ -64,7 +64,7 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
     : { href: `/mis-mascotas/${animal.id}?vista=documentos`, label: t.form.back };
   return (
     <VetNames vets={await listMyVeterinarians()}>
-      <WindowPage kicker={t.form.title} title={animal.name} icon="fileText" back={back}>
+      <PetPage petId={animal.id} art="document" title={getMessages().health.windowTitles.document(animal.name)} back={back}>
         <DocumentForm
           animalId={animal.id}
           name={animal.name}
@@ -75,9 +75,8 @@ async function NewDocument({ params, searchParams }: PageProps<"/mis-mascotas/[i
           initialLink={link}
           origin={origin}
           placeholders={placeholderTitles(today)}
-          cancel={back.href}
         />
-      </WindowPage>
+      </PetPage>
     </VetNames>
   );
 }

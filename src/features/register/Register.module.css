@@ -1,8 +1,8 @@
 @layer components {
   .step {
     display: grid;
-    gap: var(--space-3);
-    container-type: inline-size;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
   }
 
   /* ---------- Tarjetas chicas: tres por fila ---------- */
@@ -92,6 +92,13 @@
     transition: transform var(--motion-release) var(--easing-pop);
   }
 
+  /* En la ventana, sobre blanco: un poco de color y su orilla. */
+  .sheet .face {
+    background-image: var(--gradient-card);
+    outline: var(--border-width-control) solid color-mix(in srgb, var(--color-hill-soft) 70%, transparent);
+    outline-offset: calc(-1 * var(--border-width-control));
+  }
+
   @media (hover: hover) {
     .push:hover .face {
       background-color: color-mix(in srgb, var(--color-hill-soft) 35%, var(--color-surface-card));
@@ -127,52 +134,70 @@
     }
   }
 
-  .visit {
+  .sheet {
+    gap: var(--space-3-5) var(--space-3);
+  }
+
+
+  /* ---------- ¿De quién? ---------- */
+  .faces {
     display: flex;
-    gap: var(--space-2-5);
-    align-items: center;
-    justify-content: center;
-    inline-size: 100%;
-    min-block-size: 3.625rem;
-    padding: 0 var(--space-5);
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-1-5);
+    margin: 0;
+    list-style: none;
+  }
+
+  .pet {
+    display: grid;
+    gap: var(--space-1-5);
+    justify-items: center;
+    max-inline-size: 6rem;
+    padding: 0;
     border: 0;
-    border-radius: 2rem;
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
+    border-radius: 1.5rem;
+    background: none;
+    color: var(--color-text-primary);
     font-family: inherit;
-    font-size: var(--font-size-17);
+    font-size: var(--font-size-15);
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    text-align: center;
     text-decoration: none;
+    overflow-wrap: anywhere;
     cursor: pointer;
-    transition:
-      background-color var(--motion-card-out),
-      translate var(--motion-indicator);
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  .photo {
+    --initial-size: var(--font-size-26);
+
+    inline-size: 4.5rem;
+    block-size: 4.5rem;
+    border-radius: 1.5rem;
+    outline: 0.1875rem solid transparent;
+    outline-offset: 0.1875rem;
+    transition: outline-color var(--motion-indicator);
+  }
+
+  a.pet > .photo {
+    inline-size: 5.5rem;
+    block-size: 5.5rem;
   }
 
   @media (hover: hover) {
-    .visit:hover {
-      translate: 0 -0.125rem;
-      background-color: var(--color-action-primary-bg-hover);
+    .pet:hover > .photo {
+      outline-color: var(--color-hill);
     }
   }
 
-  /* En la hoja, la ficha llena la última fila. */
-  .last {
-    grid-column: span 2;
-  }
-
-  @container (width >= 35rem) {
-    .tiles {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .last {
-      grid-column: auto;
-    }
+  .pet[aria-pressed="true"] > .photo {
+    outline-color: var(--color-text-primary);
   }
 
   .note {
-    padding-inline: var(--space-2-5);
+    padding-inline: var(--space-1-5);
     color: var(--color-text-secondary);
     font-weight: var(--font-weight-semibold);
   }

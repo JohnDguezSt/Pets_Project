@@ -1,14 +1,16 @@
 "use client";
 
 import { useActionState, useId, useRef, useState } from "react";
-import { Block, FormField } from "@/design-system/patterns";
+import { FormField } from "@/design-system/patterns";
 import { Button, Input, RadioGroup } from "@/design-system/primitives";
 import { OptionalLabel } from "@/features/animals/KindFields";
-import { Sheet, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
 import { Points } from "@/features/farewell/Points";
 import { FormMessage } from "@/features/forms/FormMessage";
 import { SubmitButton } from "@/features/forms/SubmitButton";
+import phrase from "@/features/forms/Phrase.module.css";
 import { useFocusResult } from "@/features/forms/useFocusResult";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { VoidFormState } from "./actions";
 import type { HealthRecord } from "@/server/health";
@@ -19,7 +21,7 @@ const visitReasons = ["mistake", "wrong_animal", "repeated", "other"] as const;
 export type VoidAction = (state: VoidFormState, formData: FormData) => Promise<VoidFormState>;
 
 /** «¿Anular esta vacuna?»: pide el motivo. Nada se borra: el registro queda en el Historial como anulado. */
-export function VoidDialog({ kind, action: submit, open, onClose }: { kind: HealthRecord["kind"]; action: VoidAction; open: boolean; onClose: () => void }) {
+export function VoidDialog({ kind, petId, action: submit, open, onClose }: { kind: HealthRecord["kind"]; petId: string; action: VoidAction; open: boolean; onClose: () => void }) {
   const t = getMessages().health;
   const visit = kind === "visit" ? getMessages().consults : null;
   const id = useId();
@@ -28,9 +30,8 @@ export function VoidDialog({ kind, action: submit, open, onClose }: { kind: Heal
   const [reason, setReason] = useState<string>("");
   useFocusResult(formRef, state);
   return (
-    <Sheet open={open} title={t.voidDialog.title[kind]} icon="ban" onClose={onClose}>
-      <form ref={formRef} id={id} action={action} noValidate>
-        <Block tone="tint">
+    <PetSheet open={open} petId={petId} title={t.voidDialog.title[kind]} onClose={onClose}>
+      <form ref={formRef} id={id} action={action} noValidate className={phrase.form}>
           <Points items={visit?.voidPoints ?? t.voidDialog.points} icons={visit ? ["archive", "pill"] : ["eyeOff", "archive"]} />
           <FormMessage state={state} />
           <RadioGroup
@@ -55,7 +56,6 @@ export function VoidDialog({ kind, action: submit, open, onClose }: { kind: Heal
               </FormField>
             </div>
           ) : null}
-        </Block>
         <SheetFoot>
           <Button variant="ghost" data-leaves="" onClick={onClose}>
             {t.voidDialog.cancel}
@@ -65,6 +65,6 @@ export function VoidDialog({ kind, action: submit, open, onClose }: { kind: Heal
           </SubmitButton>
         </SheetFoot>
       </form>
-    </Sheet>
+    </PetSheet>
   );
 }

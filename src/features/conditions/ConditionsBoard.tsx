@@ -7,11 +7,11 @@ import { Button } from "@/design-system/primitives";
 import { conditionCare } from "@/domain/care/conditions";
 import { splitAlerts } from "@/domain/conditions/conditions";
 import { DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@/features/animals/DetailPage";
-import { PetPhoto } from "@/features/animals/PetPhoto";
-import { Sheet, sheetFace, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
 import { FormButton, FormLink } from "@/features/forms/FormShell";
 import { CareSpot } from "@/features/health/CareArt";
 import { ArtDot } from "@/features/health/EntryRow";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { Condition } from "@/server/conditions";
 import { declareNoConditions } from "./actions";
@@ -74,12 +74,13 @@ export function ConditionsWindow({ open, onClose, ...data }: ConditionsData & { 
   const { add, content, element, empty } = useConditions(data);
   return (
     <>
-      <Sheet
+      <PetSheet
         open={open}
         wide
+        petId={pet.id}
+        art="report"
         kicker={pet.name}
         title={t.title}
-        lead={<PetPhoto id={pet.id} name={pet.name} url={pet.photoUrl} className={sheetFace} />}
         onClose={onClose}
       >
         {content}
@@ -92,7 +93,7 @@ export function ConditionsWindow({ open, onClose, ...data }: ConditionsData & { 
           )}
           <Button variant={empty ? "neutral" : "primary"} onClick={onClose}>{t.backToEdit}</Button>
         </SheetFoot>
-      </Sheet>
+      </PetSheet>
       {element}
     </>
   );

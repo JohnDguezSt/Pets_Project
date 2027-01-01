@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
 import { CONTRASENA, crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { proximaFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Consultar el expediente (hito 2, PR C; maqueta sección 14): Resumen,
@@ -101,9 +101,11 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   // Detalle y corrección: la versión anterior queda guardada.
   await page.goto(`/mis-mascotas/${id}/registros/${peso}`);
   await expect(page.getByRole("heading", { level: 1, name: /24 kg$/ })).toBeVisible();
-  await expect(page.getByText(/^Lo registraste tú el /)).toBeVisible();
-  await expect(page.getByText("Sin correcciones")).toBeVisible();
   await sinViolaciones(page);
+  const origen = page.getByRole("button", { name: /De dónde viene/ }).filter({ visible: true });
+  await origen.click();
+  await expect(page.getByText(/^Lo registraste tú el .*Sin correcciones/).filter({ visible: true })).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Corregir" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Corregir 24 kg" })).toBeVisible();
   const valor = page.getByRole("textbox", { name: "Peso", exact: true });
@@ -112,7 +114,8 @@ test("resumen, historial, detalle, corregir y anular", async ({ page }) => {
   await page.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(page.locator("[data-toast]")).toHaveText(/Corrección guardada/);
   await expect(page.getByRole("heading", { level: 1, name: /24\.1 kg$/ })).toBeVisible();
-  await expect(page.getByText("Corregido 1 vez")).toBeVisible();
+  await origen.click();
+  await expect(page.getByText(/Corregido 1 vez/).filter({ visible: true })).toBeVisible();
   await page.getByText("Ver versión anterior").click();
   await expect(page.getByText(/Versión 1 · reemplazada el/)).toBeVisible();
   await expect(page.getByText("24 kg", { exact: true })).toBeVisible();
@@ -166,8 +169,8 @@ test("corregir: la vacuna llega con lo guardado y valida igual que al registrar"
   });
 
   await page.goto(`/mis-mascotas/${id}/registros/${vacuna}/corregir`);
-  await expect(page.getByRole("combobox", { name: "Vacuna" })).toHaveValue("Triple felina");
-  await elegirFecha(page, /^Próxima fecha/, "2026-05-01");
+  await expect(page.getByRole("button", { name: "Triple felina", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await proximaFecha(page, "2026-05-01");
   await page.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(page.getByRole("combobox", { name: /^Próxima fecha/ })).toHaveAccessibleDescription(/posterior a la aplicación/);
 });

@@ -2,17 +2,16 @@
 
 import { type ReactNode, useState } from "react";
 import { Icon } from "@/design-system/icons";
-import { Alert, Block, Facts, InfoName } from "@/design-system/patterns";
+import { Alert, InfoName } from "@/design-system/patterns";
 import { Button, ButtonLink } from "@/design-system/primitives";
-import { LinkedDocuments } from "@/features/documents/LinkedDocuments";
-import { SheetFoot, sheetColumns } from "@/features/documents/Sheet";
-import { Points } from "@/features/farewell/Points";
+import { DocumentThumbs } from "@/features/documents/DocumentThumbs";
+import { SheetFoot } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
 import styles from "./RecordDetail.module.css";
 import type { RecordView } from "./record-view";
 import { type VoidAction, VoidDialog } from "./VoidDialog";
 
-/** Un registro: sus datos, de dónde viene y sus documentos. Igual en la ventana y en su página. */
+/** Un registro: lo que sigue en grande, sus datos y sus documentos. Igual en la ventana y en su página. */
 export function RecordDetail({
   animalId,
   petName,
@@ -49,59 +48,67 @@ export function RecordDetail({
       {t.correct}
     </>
   );
-  const main = (
-    <div className={styles.column}>
-      <Block tone="tint">
-        {record.words ? <p className={styles.words}>{record.words}</p> : null}
-        <Facts
-          rows={[
-            ...(record.about ? [{ label: t.vaccine, value: <InfoName {...record.about} label={t.purpose(record.about.name)} /> }] : []),
-            ...record.rows,
-          ]}
-        />
-      </Block>
-      <Block title={t.provenance} id="provenance-title">
-        <Points
-          items={[
-            record.origin,
-            ...(documents === "none"
-              ? []
-              : [record.documents.length > 0 ? t.withDocuments(record.documents.length) : t.noDocument]),
-            corrections > 0 ? t.correctedTimes(corrections) : t.neverCorrected,
-          ]}
-          icons={documents === "none" ? ["user", "history"] : ["user", "fileText", "history"]}
-        />
-        {versions}
-      </Block>
-    </div>
-  );
   return (
-    <>
+    <div className={styles.detail}>
       {voided ? (
         <Alert tone="warning" title={t.voidedTitle} announce="polite">
           {record.voided}
         </Alert>
       ) : null}
-      {documents === "none" ? (
-        main
-      ) : (
-        <div className={sheetColumns}>
-          {main}
-          <LinkedDocuments
-            animalId={animalId}
-            petName={petName}
-            documents={record.documents}
-            canEdit={documents === "add"}
-            attach={documents === "add" && !voided ? (onAttach ?? `registro=${record.id}`) : undefined}
-            freshId={freshDocument}
-          />
+      {record.next ? (
+        <div className={styles.next}>
+          <Icon name="calendarCheck" />
+          <p>
+            <small>{record.next.past ? t.wasDue : t.dueAgain}</small>
+            <b>{record.next.date}</b>
+            {record.next.note ? <small>{record.next.note}</small> : null}
+          </p>
         </div>
+      ) : null}
+      {record.words ? <p className={styles.words}>{record.words}</p> : null}
+      <dl className={styles.rows}>
+        {record.about ? (
+          <div className={styles.row}>
+            <Icon name="syringe" />
+            <dt>{t.vaccine}</dt>
+            <dd>
+              <InfoName {...record.about} label={t.purpose(record.about.name)} />
+            </dd>
+          </div>
+        ) : null}
+        {record.rows
+          .filter((row) => !row.big)
+          .map((row) => (
+            <div key={row.label} className={styles.row}>
+              <Icon name={row.icon} />
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+      </dl>
+      {documents === "none" ? null : (
+        <DocumentThumbs
+          animalId={animalId}
+          petName={petName}
+          documents={record.documents}
+          canEdit={documents === "add"}
+          attach={documents === "add" && !voided ? (onAttach ?? `registro=${record.id}`) : undefined}
+          freshId={freshDocument}
+        />
       )}
+      <div className={styles.origin}>
+        <InfoName
+          name={t.provenance}
+          label={t.provenanceOf}
+          text={`${record.origin}. ${corrections > 0 ? t.correctedTimes(corrections) : t.neverCorrected}.`}
+        />
+        {versions}
+      </div>
       {onVoid ? (
         <>
           {voided ? null : (
-            <SheetFoot apart>
-              <Button variant="ghost" className={styles.danger} aria-haspopup="dialog" onClick={() => setVoiding(true)}>
+            <SheetFoot>
+              <Button variant="dangerOutline" aria-haspopup="dialog" onClick={() => setVoiding(true)}>
                 <Icon name="ban" />
                 {t.void}
               </Button>
@@ -112,9 +119,9 @@ export function RecordDetail({
               )}
             </SheetFoot>
           )}
-          <VoidDialog kind={record.kind} action={onVoid} open={voiding && !voided} onClose={() => setVoiding(false)} />
+          <VoidDialog kind={record.kind} petId={animalId} action={onVoid} open={voiding && !voided} onClose={() => setVoiding(false)} />
         </>
       ) : null}
-    </>
+    </div>
   );
 }

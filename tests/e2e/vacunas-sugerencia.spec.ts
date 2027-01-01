@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegirFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
+import { fechaEnFrase, parte, proximaFecha, registrarMascota, sinViolaciones } from "./helpers/mascotas";
 
 /*
  * Próxima fecha sugerida según la vacuna, contra Supabase LOCAL. Crean cuentas
@@ -23,8 +23,11 @@ const texto = (iso: string) =>
   new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`)).replace(/\./g, "");
 
 const nombre = (page: Page) => page.getByRole("combobox", { name: "Vacuna" });
+const escribir = async (page: Page, vacuna: string) => {
+  await parte(page, "¿Cuál le pusieron?");
+  await nombre(page).fill(vacuna);
+};
 const usar = (page: Page) => page.getByRole("button", { name: "Usar esta fecha" });
-const proxima = (page: Page) => page.getByRole("combobox", { name: /^Próxima fecha/ });
 
 async function mascota(page: Page, prefijo: string, especie: string, name = "Nala") {
   await crearCuentaConfirmada(page, correoDePrueba(prefijo));
@@ -35,13 +38,13 @@ test("se acepta la fecha sugerida y se marca así en el perfil, el registro y la
   const id = await mascota(page, "vacuna-sugerida", "Perro");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await expect(page.getByText("Si no la tienes, escribe la vacuna y te sugerimos una.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Anotar la próxima fecha" })).toBeVisible();
 
-  await nombre(page).fill("rab");
+  await escribir(page, "rab");
   await expect(page.getByRole("option", { name: "Rabia Suele ir cada año" })).toBeVisible();
   await page.getByRole("option", { name: "Rabia" }).click();
   await expect(page.getByText("Dinos cuándo se la pusieron")).toBeVisible();
-  await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", APLICADA);
   await expect(page.getByText(texto(enAnios(1)))).toBeVisible();
   await expect(usar(page)).toBeInViewport();
   await expect(page.getByRole("link", { name: /Norma oficial mexicana/ })).toHaveAttribute("href", /dof\.gob\.mx/);
@@ -50,7 +53,7 @@ test("se acepta la fecha sugerida y se marca así en el perfil, el registro y la
   // Nada se elige solo: hay que aceptarla, y se puede quitar.
   await expect(page.locator('input[name="next_due"]')).toHaveValue("");
   await usar(page).click();
-  await expect(proxima(page)).toBeFocused();
+  await expect(page.locator(":focus")).toContainText("la suya manda");
   await expect(page.locator('input[name="next_due"]')).toHaveValue(enAnios(1));
   await expect(page.getByText("la suya manda")).toBeVisible();
   await sinViolaciones(page);
@@ -68,8 +71,8 @@ test("se acepta la fecha sugerida y se marca así en el perfil, el registro y la
 test("la fecha del veterinario manda, y al corregir deja de ser sugerencia", async ({ page }) => {
   const id = await mascota(page, "vacuna-manual", "Perro");
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await nombre(page).fill("Rabia");
-  await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
+  await escribir(page, "Rabia");
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", APLICADA);
   await usar(page).click();
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
   const sigue = page.getByRole("region", { name: "Lo que sigue" });
@@ -83,11 +86,11 @@ test("la fecha del veterinario manda, y al corregir deja de ser sugerencia", asy
   await ventana.getByRole("button", { name: "Corregir" }).click();
   await expect(ventana.getByText("la suya manda")).toBeVisible();
   const otra = `${Number(ANIO) + 1}-${MES}-15`;
-  await elegirFecha(page, /^Próxima fecha/, otra);
-  await expect(ventana.getByText("Queda la fecha que tú pusiste")).toBeVisible();
+  await proximaFecha(page, otra);
   await expect(ventana.getByText(`Nuestra sugerencia era el ${texto(enAnios(1))}.`)).toBeVisible();
   await sinViolaciones(page);
   await ventana.getByRole("button", { name: "Guardar corrección" }).click();
+  await expect(ventana.getByText("Le toca otra vez")).toBeVisible();
   await expect(ventana.getByText(texto(otra), { exact: true })).toBeVisible();
   await expect(ventana.getByText("(sugerida)")).toHaveCount(0);
   // La versión anterior conserva que era una sugerencia.
@@ -101,8 +104,8 @@ test("la fecha del veterinario manda, y al corregir deja de ser sugerencia", asy
 test("si no se sabe si es la primera, pregunta; la frecuencia se puede cambiar", async ({ page }) => {
   const id = await mascota(page, "vacuna-pregunta", "Gato", "Michi");
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await nombre(page).fill("Triple felina");
-  await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
+  await escribir(page, "Triple felina");
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", APLICADA);
   await expect(page.getByText("¿Es la primera de Michi?")).toBeVisible();
   await sinViolaciones(page);
   await page.getByRole("button", { name: "No, es refuerzo" }).click();
@@ -114,12 +117,13 @@ test("si no se sabe si es la primera, pregunta; la frecuencia se puede cambiar",
 
   // Al cambiar la vacuna, lo aceptado ya no corresponde.
   await usar(page).click();
-  await nombre(page).fill("Giardia");
+  await escribir(page, "Giardia");
   await expect(page.locator('input[name="next_due"]')).toHaveValue("");
   await expect(page.getByText("Esta la decide tu veterinario")).toBeVisible();
 
   // Solo el año no alcanza; el mes, sí, aproximado.
-  await nombre(page).fill("Rabia");
+  await escribir(page, "Rabia");
+  await parte(page, "¿Cuándo se la pusieron?");
   await page.getByRole("button", { name: "¿No sabes el día? Usa solo mes o año" }).click();
   await page.getByRole("textbox", { name: "Año" }).fill("2020");
   await expect(page.getByText("Falta el mes")).toBeVisible();
@@ -146,8 +150,8 @@ test("en la Agenda avisa que falta confirmarla", async ({ page }) => {
     return new Date(Date.UTC(y + anios, m - 1, d + delta)).toISOString().slice(0, 10);
   };
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
-  await nombre(page).fill("Rabia");
-  await elegirFecha(page, "¿Cuándo se la pusieron?", dia(3, -1));
+  await escribir(page, "Rabia");
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", dia(3, -1));
   await usar(page).click();
   await page.getByRole("button", { name: "Guardar vacuna" }).click();
   await expect(page.locator("[data-toast]")).toHaveText("Vacuna guardada.");
@@ -162,13 +166,15 @@ test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`/mis-mascotas/${id}/registrar/vacuna`);
   const incluye = page.getByRole("group", { name: "¿Qué incluye?" });
-  const parte = (name: string) => incluye.getByRole("checkbox", { name });
-  await nombre(page).fill("Rabia");
+  const opcion = (name: string) => incluye.getByRole("checkbox", { name });
+  await escribir(page, "Rabia");
   await expect(incluye).toHaveCount(0);
-  await nombre(page).fill("Múltiple");
+  await escribir(page, "Múltiple");
   await nombre(page).press("Tab");
-  await expect(parte("No sé")).toBeChecked();
-  await elegirFecha(page, "¿Cuándo se la pusieron?", APLICADA);
+  // Está a la vista, sin abrir nada.
+  await expect(incluye).toBeVisible();
+  await expect(opcion("No sé")).toBeChecked();
+  await fechaEnFrase(page, "¿Cuándo se la pusieron?", APLICADA);
   await page.getByRole("button", { name: "No, es refuerzo" }).click();
   await expect(page.getByText(texto(enAnios(1)))).toBeVisible();
   await sinViolaciones(page);
@@ -184,15 +190,17 @@ test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de 
   await lepto.getByRole("link", { name: "Marcar qué incluye: Múltiple" }).click();
 
   // Sin lo que va cada año se puede espaciar: ofrece la nueva fecha y conserva la aceptada.
-  await parte("Moquillo").check({ force: true });
-  await expect(parte("No sé")).not.toBeChecked();
+  await parte(page, "¿Qué incluye?");
+  await opcion("Moquillo").check({ force: true });
+  await expect(opcion("No sé")).not.toBeChecked();
   await expect(page.locator('input[name="next_due"]')).toHaveValue(enAnios(1));
-  await parte("Leptospirosis").check({ force: true });
+  await opcion("Leptospirosis").check({ force: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await sinViolaciones(page);
   await page.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(page.getByText("Moquillo y leptospirosis")).toBeVisible();
-  await expect(page.getByText(`${texto(enAnios(1))} (sugerida)`).first()).toBeVisible();
+  await expect(page.getByText(texto(enAnios(1)), { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/Fecha sugerida por la app/).filter({ visible: true })).toBeVisible();
 
   await page.goto(`/mis-mascotas/${id}/preguntar`);
   await expect(page.getByText("Leptospirosis, venía en «Múltiple»")).toBeVisible();
@@ -202,7 +210,8 @@ test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de 
   // «No sé» quita lo marcado.
   await page.goBack();
   await page.getByRole("link", { name: "Corregir" }).click();
-  await expect(parte("Leptospirosis")).toBeChecked();
-  await parte("No sé").check({ force: true });
-  await expect(parte("Leptospirosis")).not.toBeChecked();
+  await parte(page, "¿Qué incluye?");
+  await expect(opcion("Leptospirosis")).toBeChecked();
+  await opcion("No sé").check({ force: true });
+  await expect(opcion("Leptospirosis")).not.toBeChecked();
 });

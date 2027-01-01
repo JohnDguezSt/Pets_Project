@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
-import { Sheet } from "@/features/documents/Sheet";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import styles from "./Account.module.css";
 import { PasswordForm } from "./PasswordForm";
@@ -25,7 +25,7 @@ export function PasswordCard({ email }: { email: string | null }) {
       <div className={styles.notOnPhone}>
         <PasswordForm email={email} onDone={notify} />
       </div>
-      <Sheet open={open} icon="lock" title={t.passwordChange} locked={pending} onClose={() => setOpen(false)}>
+      <PetSheet open={open} title={t.passwordChange} locked={pending} onClose={() => setOpen(false)}>
         {/* Solo mientras está abierta: al volver a abrirla empieza vacía. */}
         {open ? (
           <PasswordForm
@@ -37,7 +37,7 @@ export function PasswordCard({ email }: { email: string | null }) {
             }}
           />
         ) : null}
-      </Sheet>
+      </PetSheet>
       <ToastArea toast={toast} />
     </>
   );

@@ -4,6 +4,7 @@ import { Icon } from "@/design-system/icons";
 import { ScreenMotion, SkyMotion } from "@/design-system/patterns";
 import { AccountRegister, RegisterPlaceholder } from "@/features/register/QuickCard";
 import { AccountColors } from "@/features/theme/AccountColors";
+import { WindowPets } from "@/features/windows/WindowPets";
 import { WalkAccount } from "@/features/walks/WalkAccount";
 import { WalkCard } from "@/features/walks/WalkCard";
 import { WalkWindow } from "@/features/walks/WalkWindow";
@@ -94,6 +95,7 @@ export function AppShell({ current, tabBar = false, form = false, bleed = false,
             <Suspense fallback={<RegisterPlaceholder look="side" />}>
               {/* Junto con lo que ya se espera: si apareciera antes por su cuenta, React retrasaría 300 ms lo demás. */}
               <AccountColors />
+              <WindowPets />
               <WalkAccount />
               <AccountRegister look="side" />
             </Suspense>
