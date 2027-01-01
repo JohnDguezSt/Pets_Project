@@ -1319,6 +1319,13 @@ export const esMX = {
     one: (time: string, length: string) => `${time} · ${length}`,
     length: (minutes: number) => (minutes < 60 ? `${minutes} min` : minutes % 60 === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`),
     with: (names: string) => `Paseo con ${names}`,
+    /** El título del reloj: «De paseo con», y los nombres en uno o dos renglones. */
+    along: "De paseo con",
+    names: (names: readonly string[]) => {
+      if (names.length < 2) return [...names];
+      if (names.length === 2) return [`${names[0]}`, `y ${names[1]}`];
+      return [`${names[0]}, ${names[1]}`, names.length === 3 ? `y ${names[2]}` : `y ${names.length - 2} más`];
+    },
     label: "Paseo",
     paused: "En pausa",
     rest: "Descansen lo que quieran",

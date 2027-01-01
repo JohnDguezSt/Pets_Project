@@ -239,9 +239,9 @@
 
   /* El lugar de quienes van, bajo el reloj: lo que mide la loma más su altura (WalkScene). */
   .heads {
-    --heads: min(10.75rem, 41vw, 27dvh);
+    --heads: min(12.25rem, 47vw, 24dvh);
 
-    flex: 0 0 calc(0.84 * max(11.5rem, 25dvh) + var(--heads) - 5.75rem);
+    flex: 0 0 calc(0.84 * 31dvh + var(--heads) - 5.5rem);
   }
 
   .content:has([data-count="1"]) .heads {
@@ -252,35 +252,50 @@
     --heads: min(8rem, 31vw, 23dvh);
   }
 
-  /* Justo encima del reloj: con quién es el paseo o, en pausa, el descanso. */
-  .above {
+  /* El título, a la orilla izquierda del reloj: los nombres, en grande. */
+  .along {
     display: grid;
-    align-items: end;
-    margin-block-end: var(--space-4);
+    flex: none;
+    inline-size: 100%;
+    max-inline-size: min(22.25rem, 86vw);
+    margin-inline: auto;
     font-family: var(--font-display);
-    font-size: var(--font-size-24);
+    font-size: min(3rem, 6dvh);
     font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-    text-align: center;
-    text-wrap: balance;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
   }
 
-  .above > * {
+  .along[data-long] {
+    font-size: min(2.25rem, 5dvh);
+  }
+
+  .state {
+    display: grid;
+    margin-block-end: var(--space-1);
+    font-family: var(--font-body);
+    font-size: var(--font-size-20);
+    letter-spacing: normal;
+    line-height: var(--line-height-120);
+  }
+
+  /* En pausa, el mismo renglón invita a descansar. */
+  .state > span {
     grid-area: 1 / 1;
-    font: inherit;
     transition:
       opacity var(--motion-indicator) var(--easing-standard),
       translate var(--motion-indicator) var(--easing-standard),
       display var(--motion-indicator) allow-discrete;
   }
 
-  .above > [hidden] {
+  .state > [hidden] {
     display: none;
     opacity: 0;
   }
 
   @starting-style {
-    .above > :not([hidden]) {
+    .state > :not([hidden]) {
       opacity: 0;
       translate: 0 var(--motion-rise);
     }
@@ -429,8 +444,8 @@
     color: var(--on);
   }
 
-  .foot[data-row] > .main {
-    min-inline-size: 10rem;
+  .foot[data-row] > * {
+    flex: 1;
   }
 
   .plain {
@@ -576,8 +591,12 @@
 
     /* Todo junto y al centro: sin un hueco entre lo de arriba y los botones. */
     .panel > .title,
-    .panel > .above {
+    .panel > .along {
       margin-block-start: auto;
+    }
+
+    .panel > .along {
+      max-inline-size: 23.75rem;
     }
 
     .panel > .heads {

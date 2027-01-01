@@ -114,7 +114,7 @@ export function WalkWindow() {
                 {last.who ? <Who step={last.who} /> : null}
               </Panel>
               <Panel shown={name === "walk"} close={t.minimize} onClose={dismiss} icon="chevronDown">
-                {last.walk ? <Going title={titleOf(last.walk)} paused={last.walk.since === null} shown={name === "walk"} /> : null}
+                {last.walk ? <Going names={last.walk.pets.map((pet) => pet.name)} paused={last.walk.since === null} shown={name === "walk"} /> : null}
               </Panel>
               <Panel shown={name === "done"} close={t.close} onClose={dismiss}>
                 {last.done ? (
@@ -216,15 +216,24 @@ function Who({ step }: { step: Extract<WalkStep, { name: "who" }> }) {
   );
 }
 
-function Going({ title, paused, shown }: { title: string; paused: boolean; shown: boolean }) {
+/** Letras por renglón con las que los nombres ya van más chicos. */
+const LONG = 9;
+
+function Going({ names, paused, shown }: { names: readonly string[]; paused: boolean; shown: boolean }) {
+  const lines = t.names(names);
   return (
     <>
       <div className={styles.space} />
-      {/* En pausa, el mismo lugar invita a descansar. */}
-      <div className={styles.above} aria-live="polite">
-        <h2 hidden={paused}>{title}</h2>
-        <p hidden={!paused}>{t.rest}</p>
-      </div>
+      <h2 className={styles.along} data-long={lines.some((line) => line.length > LONG) || undefined}>
+        <span className={styles.state} aria-live="polite">
+          <span hidden={paused}>{t.along} </span>
+          <span hidden={!paused}>{t.rest} </span>
+        </span>
+        {lines.map((line) => (
+          <span key={line}>{line} </span>
+        ))}
+      </h2>
+      <div className={styles.space} />
       <Clock running={shown} />
       <div className={styles.heads} />
       <div className={styles.foot} data-row="">

@@ -1,7 +1,7 @@
 @layer components {
   .clock {
-    --leaf: min(10.5rem, 42vw, 23dvh);
-    --tall: calc(var(--leaf) * 0.88);
+    --leaf: min(10.75rem, 41.5vw);
+    --tall: min(var(--leaf) * 0.88, 19dvh);
     --paper: var(--color-surface-card);
     --fold: color-mix(in srgb, var(--paper) 90%, var(--color-wave));
 
@@ -11,14 +11,14 @@
     justify-content: center;
     color: var(--color-text-primary);
     font-family: var(--font-display);
-    font-size: calc(var(--leaf) * 0.72);
+    font-size: min(var(--leaf) * 0.72, 17.5dvh);
     font-variant-numeric: tabular-nums;
     font-weight: var(--font-weight-bold);
     letter-spacing: -0.045em;
   }
 
   .clock[data-long] {
-    --leaf: min(7.25rem, 28vw, 20dvh);
+    --leaf: min(7.25rem, 28vw);
   }
 
   /* Debajo asoman las orillas de las hojas que siguen. */
@@ -122,10 +122,11 @@
   @media (width >= 43.75rem) {
     .clock {
       --leaf: 11.5rem;
+      --tall: calc(var(--leaf) * 0.88);
     }
 
     .clock[data-long] {
-      --leaf: 8.25rem;
+      --leaf: 7.5rem;
     }
   }
 }

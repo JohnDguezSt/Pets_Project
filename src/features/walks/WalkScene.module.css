@@ -2,7 +2,7 @@
   /* --land: de la orilla de abajo a lo más alto de la loma, según lo que va escrito en ella.
      --text-end: dónde termina el texto de arriba; de ahí para abajo, el cielo. */
   .scene {
-    --land: max(11.5rem, 25%);
+    --land: 31%;
     --text-end: 1rem;
     --walker: min(10.75rem, 41vw, calc(27dvh - 0.6 * var(--today, 0rem)));
     --trees: 60rem; /* lo ancho de la hilera; de alto llegan a las cabezas de quienes van */
@@ -17,6 +17,16 @@
   .scene[data-step="who"] {
     --land: calc(26.5rem + var(--today, 0rem));
     --text-end: 1rem;
+  }
+
+  /* El título va a la izquierda: el sol cruza por la derecha y las nubes, a su altura. */
+  .scene[data-step="walk"] {
+    --walker: min(12.25rem, 47vw, 24dvh);
+    --sun-from: 58%;
+    --sun-to: 88%;
+    --sun-top: 11dvh;
+    --clouds-end: 30dvh;
+    --last-cloud: 0.25;
   }
 
   .scene[data-step="done"] {
@@ -168,6 +178,11 @@
       --land: 40%;
       --text-end: 1rem;
       --walker: 9.75rem;
+      --sun-from: 16%;
+      --sun-to: 84%;
+      --sun-top: initial;
+      --clouds-end: initial;
+      --last-cloud: initial;
     }
 
     .scene[data-count="1"] {
