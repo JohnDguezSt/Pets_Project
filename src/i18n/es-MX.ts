@@ -129,25 +129,25 @@ export const esMX = {
       labels: {
         visit: "Agendar cita",
         vaccine: "Vacuna",
+        parasite: "Desparasitar",
         treatment: "Tratamiento",
         weight: "Peso",
         food: "Comida",
         routine: "Rutina",
         diary: "Diario",
         document: "Documento",
-        report: "Ficha PDF",
       },
       /** Qué se va a hacer, al elegir la mascota. */
       titles: {
         visit: "Agendar cita",
         vaccine: "Registrar vacuna",
+        parasite: "Desparasitar",
         treatment: "Registrar tratamiento",
         weight: "Registrar peso",
         food: "Armar su plato",
         routine: "Agregar una rutina",
         diary: "Anotar cómo está",
         document: "Agregar documento",
-        report: "Ficha para el veterinario",
       },
       noPetsTitle: "Primero, tu mascota",
       noPetsText: (action: string) => `Regístrala con su nombre y especie. Después podrás usar «${action}» desde aquí.`,
@@ -453,6 +453,10 @@ export const esMX = {
             name: "Vacunas",
             columns: ["Mascota", "Vacuna", "Qué incluye", "Fecha", "Próxima fecha", "Origen de la próxima fecha", "Clínica o veterinario", "Nota", "Estado"],
           },
+          parasites: {
+            name: "Desparasitación",
+            columns: ["Mascota", "Fecha", "Qué se le dio", "Producto", "Contra qué", "Próxima fecha", "Origen de la próxima fecha", "Nota", "Estado"],
+          },
           vets: {
             name: "Veterinarios",
             columns: ["Nombre", "Clínica", "Teléfono", "Horario", "Dirección", "Atiende urgencias", "Habitual de"],
@@ -500,7 +504,7 @@ export const esMX = {
       profile: "Tu perfil y tu acceso a la app",
       pets: (n: number, past: number) =>
         `${n === 1 ? "1 mascota" : `${n} mascotas`}${past === 0 ? "" : n === 1 ? ", que está en Recuerdos" : ", también las de Recuerdos"}`,
-      records: "Vacunas, consultas, tratamientos, antecedentes, peso, comida, notas, diario y tus veterinarios",
+      records: "Vacunas, desparasitaciones, consultas, tratamientos, antecedentes, peso, comida, notas, diario y tus veterinarios",
       files: (photos: number, documents: number) =>
         [
           photos > 0 ? (photos === 1 ? "1 foto" : `${photos} fotos`) : null,
@@ -1546,6 +1550,7 @@ export const esMX = {
     kinds: {
       visit: { label: "Cita", hint: "El día que van al veterinario" },
       vaccine: { label: "Vacuna", hint: "Copia lo de su cartilla" },
+      parasite: { label: "Desparasitar", hint: "Lombrices, pulgas y garrapatas" },
       weight: { label: "Peso", hint: "En kg, g o lb" },
       food: { label: "Comida", hint: "Qué come, cuánto y a qué hora" },
       routine: { label: "Rutina", hint: "Paseo, baño, cepillado y más" },
@@ -1556,6 +1561,7 @@ export const esMX = {
     windowTitles: {
       visit: (name: string) => `Cita para ${name}`,
       vaccine: (name: string) => `Vacuna de ${name}`,
+      parasite: (name: string) => `Desparasitar a ${name}`,
       weight: (name: string) => `Peso de ${name}`,
       document: (name: string) => `Documento de ${name}`,
       note: (name: string) => `Nota sobre ${name}`,
@@ -1572,6 +1578,60 @@ export const esMX = {
       how: "Cómo",
       inYear: (year: string) => `En ${year}`,
       addNote: "Agregar una nota",
+    },
+    /** Desparasitar: lombrices, pulgas y garrapatas, gusano del corazón. */
+    parasites: {
+      form: "¿Qué fue?",
+      formNames: { tablet: "Pastilla", pipette: "Pipeta", collar: "Collar", syrup: "Jarabe", injection: "Inyección" },
+      targets: "¿Para qué sirve?",
+      targetsHelp: "Marca todo lo que diga la caja.",
+      /** Cada cosa por separado; al juntarlas: «lombrices, pulgas y garrapatas». */
+      targetWords: { worms: ["lombrices"], fleas_ticks: ["pulgas", "garrapatas"], heartworm: ["gusano del corazón"] },
+      given: "¿Qué día se lo diste?",
+      lasts: "¿Cuánto protege?",
+      lastsHelp: "Viene en la caja: es de pulgas y garrapatas.",
+      lastsNames: { m1: "1 mes", w12: "12 semanas", m8: "8 meses", unknown: "No sé" },
+      product: "Nombre del producto",
+      productHint: "Como dice la caja",
+      addProduct: "Agregar el producto",
+      next: (target: string) => `${target}, la próxima`,
+      /** Con una fecha que ya pasó. */
+      was: (target: string) => `${target}, ya le tocaba`,
+      noDate: "Sin fecha por ahora",
+      newTab: "(se abre en otra pestaña)",
+      change: (target: string) => `Cambiar la fecha: ${target}`,
+      waiting: "Falta decir cuánto protege",
+      waitingText: "Lo encuentras en la caja.",
+      own: "La fecha que pusiste.",
+      superseded: (date: string) => `Tiene uno más reciente, del ${date}`,
+      reasons: {
+        baby: "A su edad suele ir cada 2 semanas.",
+        young: "Hasta los 6 meses suele ir cada mes.",
+        adult: "Suele ir cada 3 meses. Donde hace calor puede ser cada mes.",
+        indoors: "Porque no sale de casa: suele ir 1 o 2 veces al año.",
+        horse: "Suele ir 1 o 2 veces al año, según su estudio de heces.",
+        foal: "En potros la decide su veterinario.",
+        exam: "No se hace por costumbre. Pregunta por un estudio de heces.",
+        lasts: "Es lo que protege, según su caja.",
+        unknownLasts: "Búscalo en la caja y agrégalo después.",
+        vet: "La fecha te la da su veterinario.",
+        monthly: "Suele ir cada mes, sin saltarse ninguno.",
+      },
+      warnings: {
+        permethrin: "Nunca le pongas uno para perro: la permetrina puede matar a un gato.",
+        fipronil: "Los productos con fipronil son tóxicos para los conejos.",
+        species: "Usa solo uno que diga que es para su especie.",
+        age: "Revisa en la caja desde qué edad y peso se puede usar. Si no lo dice, pregunta antes a su veterinario.",
+      },
+      note: "Las fechas son una guía general: la de su veterinario manda. No calculamos la dosis, porque depende de su peso.",
+      protection: {
+        title: "Protección",
+        last: (date: string) => `La última: ${date}`,
+        none: "Sin registrar",
+        now: "Ya es hora",
+        exam: "Pregunta por un estudio de heces",
+        ask: "Para preguntar en su próxima cita",
+      },
     },
     weightDial: {
       now: "ahora",
@@ -1657,6 +1717,7 @@ export const esMX = {
     note: "Nota",
     notePlaceholders: {
       vaccine: "Cómo reaccionó, lote, lo que quieras recordar",
+      parasite: "Cómo le cayó, lo que quieras recordar",
       weight: "Por ejemplo, después de comer",
       note: "Cómo durmió, comió o se sintió. Algo que quieras contarle al veterinario.",
     },
@@ -1670,9 +1731,9 @@ export const esMX = {
     method: "¿Cómo lo pesaste?",
     methods: { scale: "Báscula", vet: "En el veterinario", estimate: "Aproximado" },
     disclaimer: "Guardamos lo que tú escribes. No sustituye la cartilla oficial ni la opinión de tu veterinario.",
-    save: { vaccine: "Guardar vacuna", weight: "Guardar peso", note: "Guardar nota" },
+    save: { vaccine: "Guardar vacuna", parasite: "Guardar", weight: "Guardar peso", note: "Guardar nota" },
     saving: "Guardando…",
-    saved: { vaccine: "Vacuna guardada.", weight: "Peso guardado.", note: "Nota guardada." },
+    saved: { vaccine: "Vacuna guardada.", parasite: "Guardado. Te avisamos cuando le toque otra vez.", weight: "Peso guardado.", note: "Nota guardada." },
     validation: {
       formTitle: "Revisa los datos marcados.",
       vaccineNameRequired: "Escribe el nombre de la vacuna.",
@@ -1688,6 +1749,9 @@ export const esMX = {
       valueRequired: "Escribe el peso con números, por ejemplo 4.5.",
       valueRange: "Revisa el peso: debe ser mayor que cero y razonable para un animal.",
       noteRequired: "Escribe la nota.",
+      targetsRequired: "Marca para qué sirve.",
+      nextDueInvalid: "Revisa la próxima fecha.",
+      nextDueAfterGiven: "La próxima fecha debe ser después del día en que se lo diste.",
     },
     errors: {
       unexpected: "No pudimos guardar. Vuelve a intentarlo en un momento.",
@@ -1728,7 +1792,7 @@ export const esMX = {
     },
     history: {
       filterLabel: "Filtrar por tipo",
-      filters: { todo: "Todo", consultas: "Consultas", vacunas: "Vacunas", peso: "Peso", comida: "Comida", notas: "Notas", tratamientos: "Tratamientos" },
+      filters: { todo: "Todo", consultas: "Consultas", vacunas: "Vacunas", parasitos: "Desparasitación", peso: "Peso", comida: "Comida", notas: "Notas", tratamientos: "Tratamientos" },
       corrected: "Corregido",
       voided: "Anulado",
       withDocument: "Con documento",
@@ -1740,7 +1804,7 @@ export const esMX = {
       emptyFiltered: "No hay registros de este tipo.",
     },
     detail: {
-      kinds: { vaccine: "Vacuna", weight: "Peso", note: "Nota", visit: "Consulta", treatment: "Tratamiento" },
+      kinds: { vaccine: "Vacuna", parasite: "Desparasitación", weight: "Peso", note: "Nota", visit: "Consulta", treatment: "Tratamiento" },
       backToHistory: "Volver al historial",
       backToRecord: "Volver al registro",
       method: "Cómo se pesó",
@@ -1763,6 +1827,11 @@ export const esMX = {
       correct: "Corregir",
       void: "Anular",
       applied: "Aplicada",
+      givenOn: "Se le dio",
+      product: "Qué fue",
+      lasts: "Protege",
+      noNext: "Sin próxima fecha",
+      nextOn: (date: string) => `Próxima: ${date}`,
       includes: "Incluye",
       vaccine: "Vacuna",
       purpose: (name: string) => `${name}: para qué sirve`,
@@ -1772,7 +1841,7 @@ export const esMX = {
     },
     voidReasons: { mistake: "Lo registré por error", wrong_animal: "Era de otra mascota", other: "Otro motivo" },
     voidDialog: {
-      title: { vaccine: "¿Anular esta vacuna?", weight: "¿Anular este peso?", note: "¿Anular esta nota?", visit: "¿Anular esta consulta?" },
+      title: { vaccine: "¿Anular esta vacuna?", parasite: "¿Anular esta desparasitación?", weight: "¿Anular este peso?", note: "¿Anular esta nota?", visit: "¿Anular esta consulta?" },
       points: ["Deja de contar en su historial y en los avisos", "No se borra: queda tachado, con la fecha en que lo anulaste"],
       why: "¿Qué pasó?",
       note: "Cuéntanos el motivo",
@@ -1900,7 +1969,7 @@ export const esMX = {
       link: "¿De qué registro es?",
       linkChoose: "Elegir",
       linkNone: "Ninguno",
-      linkGroups: { treatment: "Tratamientos", visit: "Consultas", vaccine: "Vacunas", note: "Notas", weight: "Peso" },
+      linkGroups: { treatment: "Tratamientos", visit: "Consultas", vaccine: "Vacunas", parasite: "Desparasitación", note: "Notas", weight: "Peso" },
       optional: "Opcional",
       save: "Guardar documento",
       saveCard: "Agregar a la cartilla",
@@ -1965,6 +2034,7 @@ export const esMX = {
     previewHint: "Cambia al elegir",
     options: {
       vaccines: "Vacunas",
+      parasites: "Desparasitación",
       treatments: "Tratamientos activos",
       weight: "Peso",
       notes: "Notas recientes",
@@ -2018,6 +2088,11 @@ export const esMX = {
         title: "Vacunas",
         columns: ["Vacuna", "Aplicada", "Próxima fecha", "Clínica o veterinario", "Respaldo"],
         none: "Sin vacunas registradas.",
+      },
+      parasites: {
+        title: "Desparasitación",
+        columns: ["Contra qué", "Qué se le dio", "Fecha", "Próxima fecha"],
+        none: "Sin desparasitaciones registradas.",
       },
       /** «Múltiple (moquillo, parvovirus y leptospirosis)». */
       vaccineWith: (name: string, parts: string) => `${name} (${parts.toLocaleLowerCase("es-MX")})`,
@@ -2602,9 +2677,9 @@ export const esMX = {
     type: "Tipo",
     /** Botón de solo icono, en celular. */
     filterType: "Filtrar por tipo",
-    types: { all: "Todos", dose: "Tratamientos", vaccine: "Vacunas", visit: "Citas", routine: "Rutinas" },
+    types: { all: "Todos", dose: "Tratamientos", vaccine: "Vacunas", parasite: "Desparasitación", visit: "Citas", routine: "Rutinas" },
     /** Cada recordatorio dice qué es: el nombre solo («Leptospirosis») no lo explica. */
-    kinds: { dose: "Tratamiento", vaccine: "Vacuna", visit: "Cita" },
+    kinds: { dose: "Tratamiento", vaccine: "Vacuna", parasite: "Desparasitación", visit: "Cita" },
     kindOf: (kind: string, pet: string) => `${kind} de ${pet}`,
     stateLabel: "Estado",
     states: { pending: "Pendientes", done: "Hechos", archived: "Archivados" },
@@ -2637,6 +2712,10 @@ export const esMX = {
     menu: {
       given: "Marcar como aplicada",
       vaccineGiven: "Registrar como aplicada",
+      parasiteGiven: "Ya se lo di",
+      parasiteOther: "Le di otra cosa",
+      /** `next`: «31 ene 2027», o nada si no hay fecha. */
+      parasiteDone: (next: string | null) => (next ? `Listo. La próxima: ${next}` : "Listo, quedó registrado."),
       markableFrom: {
         today: (time: string) => `Podrás marcarla desde las ${time}.`,
         otherDay: "Podrás marcarla el día que toca.",
@@ -2646,6 +2725,7 @@ export const esMX = {
       snoozeDoseText: "Solo mueve el aviso. No cambia el horario del tratamiento.",
       suggestedDate: "Fecha sugerida. Confírmala con tu veterinario.",
       snoozeVaccineText: "Solo mueve el aviso. No cambia la fecha de la vacuna.",
+      snoozeParasiteText: "Solo mueve el aviso. No cambia la fecha.",
       snoozeMinutes: { 30: "En 30 minutos", 60: "En 1 hora", 120: "En 2 horas" },
       snoozeDays: { 1: "En 1 día", 3: "En 3 días", 7: "En 1 semana" },
       snoozed: "Aviso pospuesto",
@@ -2665,6 +2745,7 @@ export const esMX = {
       remove: "Eliminar",
       removeTitle: (title: string) => `¿Eliminar «${title}»?`,
       removeText: "Se quita el recordatorio. Las vacunas ya registradas siguen en su expediente.",
+      removeParasiteText: "Se quita el recordatorio. Lo ya registrado sigue en su expediente.",
       removeDoseText: "Es parte de un tratamiento. Puedes quitar solo este recordatorio o terminar el tratamiento completo. El historial se conserva.",
       removeOnly: "Quitar solo el recordatorio",
       removeConfirm: "Eliminar recordatorio",

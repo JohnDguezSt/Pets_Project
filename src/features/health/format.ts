@@ -1,3 +1,4 @@
+import { type ParasiteForm, type ParasiteTarget, parasiteTargets } from "@/domain/parasites/parasites";
 import type { DatePrecision } from "@/domain/animals/age";
 import { getMessages, locale } from "@/i18n";
 import type { HealthRecord, WeightDetails } from "@/server/health";
@@ -142,9 +143,32 @@ export function weightChange(from: HealthRecord, to: HealthRecord): { value: num
   };
 }
 
+/** «Lombrices, pulgas y garrapatas», siempre en el mismo orden. */
+export function targetsText(targets: readonly { target: ParasiteTarget }[], capital = true): string {
+  const words = getMessages().health.parasites.targetWords;
+  const found = parasiteTargets.filter((target) => targets.some((item) => item.target === target)).flatMap((target) => words[target]);
+  const text = new Intl.ListFormat(locale, { type: "conjunction" }).format(found);
+  return capital ? text.charAt(0).toLocaleUpperCase(locale) + text.slice(1) : text;
+}
+
+/** Lo que le toca primero, de una vacuna o de una desparasitación. */
+export function nextDueOf(record: Pick<HealthRecord, "vaccine" | "parasite">): { nextDueOn: string | null; nextDueSuggested: boolean } | null {
+  if (record.vaccine) return record.vaccine;
+  return record.parasite?.targets.filter((item) => item.nextDueOn).toSorted((a, b) => a.nextDueOn!.localeCompare(b.nextDueOn!))[0] ?? null;
+}
+
+/** «Pastilla» o «Pastilla, NombreDeCaja». */
+export const givenText = ({ form, product }: { form: ParasiteForm; product: string | null }) =>
+  [getMessages().health.parasites.formNames[form], product].filter(Boolean).join(", ");
+
+/** El de su ventana: ahí contra qué protege va en sus renglones, y el título largo tapaba al personaje. */
+export const windowTitle = (record: Parameters<typeof recordTitle>[0]): string =>
+  record.parasite ? getMessages().health.parasites.formNames[record.parasite.form] : recordTitle(record);
+
 /** Título del registro: el nombre de la vacuna, el peso o «Nota». */
-export function recordTitle(record: Pick<HealthRecord, "kind" | "vaccine" | "weight">): string {
+export function recordTitle(record: Pick<HealthRecord, "kind" | "vaccine" | "weight" | "parasite">): string {
   if (record.kind === "vaccine" && record.vaccine) return record.vaccine.name;
+  if (record.kind === "parasite" && record.parasite) return targetsText(record.parasite.targets);
   if (record.kind === "weight" && record.weight) return formatWeight(record.weight);
   return getMessages().health.detail.kinds[record.kind];
 }

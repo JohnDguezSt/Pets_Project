@@ -26,7 +26,7 @@ type Group = { key: string; title: string; items: Reminder[]; chores?: Chore[] }
 type Menu = ReturnType<typeof useReminderMenu>;
 
 const STATES: readonly State[] = ["pending", "done", "archived"];
-const KINDS: readonly Kind[] = ["all", "dose", "vaccine", "visit", "routine"];
+const KINDS: readonly Kind[] = ["all", "dose", "vaccine", "parasite", "visit", "routine"];
 
 const capital = (text: string) => text.charAt(0).toLocaleUpperCase("es-MX") + text.slice(1);
 const plain = (text: string) =>
@@ -50,7 +50,7 @@ function VetsLink({ wide = false }: { wide?: boolean }) {
 
 /** La hora a la que toca o a la que se hizo; null si no tiene. */
 function timeOf(item: Reminder): string | null {
-  if (item.kind === "vaccine") return null;
+  if (item.kind === "vaccine" || item.kind === "parasite") return null;
   if (item.kind === "visit") return item.visit.time;
   return item.state === "done" ? (item.view.givenTime ?? item.view.time) : (item.snoozed?.time ?? item.times[0] ?? null);
 }
@@ -423,7 +423,7 @@ function metaOf(item: Reminder, pet: string, today: string, ofDay: boolean): str
 function resultOf(item: Reminder): string | null {
   const t = getMessages().agenda;
   if (item.kind === "vaccine") return t.vaccineApplied;
-  if (item.kind === "visit") return null;
+  if (item.kind === "visit" || item.kind === "parasite") return null;
   const { status, givenTime, time, skipReason, extra } = item.view;
   const reasons = getMessages().treatments.detail.skipReasons;
   const result = status === "given" ? t.givenAt(formatTime(givenTime ?? time)) : t.skipped(skipReason ? reasons[skipReason] : null);
@@ -484,6 +484,13 @@ function checkOf(item: Reminder, menu: Menu): ReactNode {
       <Link href={vaccineHref(item)} className={styles.check} aria-label={`${t.menu.vaccineGiven}: ${item.title}`}>
         <Icon name="check" />
       </Link>
+    ) : null;
+  if (item.kind === "parasite")
+    // Antes de su día se marca desde sus opciones, para no hacerlo sin querer.
+    return item.state === "pending" && item.days <= 0 ? (
+      <button type="button" className={styles.check} aria-pressed={false} aria-label={t.markDone(item.title)} onClick={() => menu.give(item)}>
+        <Icon name="check" />
+      </button>
     ) : null;
   if (item.state === "done")
     return item.view.status === "given" && item.view.canCorrect && !item.view.extra ? (

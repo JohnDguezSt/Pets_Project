@@ -14,8 +14,8 @@ type CheckGroupProps<Value extends string> = {
   options: readonly { value: Value; label: string }[];
   value: readonly Value[];
   onValueChange: (value: Value[]) => void;
-  /** Opción que significa «ninguna»: marcada mientras no haya otra, y al tocarla quita las demás. No se envía. */
-  none: string;
+  /** Opción que significa «ninguna»: marcada mientras no haya otra, y al tocarla quita las demás. No se envía. Sin ella, puede quedar vacío. */
+  none?: string;
   /** `boxes`: cuadros iguales, dos por renglón. */
   appearance?: "chips" | "boxes";
 };
@@ -53,7 +53,7 @@ export function CheckGroup<Value extends string>({ id, name, legend, hint, optio
             { name, value: option.value },
           );
         })}
-        {box("none", none, value.length === 0, () => onValueChange([]))}
+        {none === undefined ? null : box("none", none, value.length === 0, () => onValueChange([]))}
       </div>
       {hint ? (
         <p id={hintId} className={styles.hint}>

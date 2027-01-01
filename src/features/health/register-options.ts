@@ -2,7 +2,7 @@ import type { IconName } from "@/design-system/icons";
 
 type Option = {
   path: string;
-  kind: "visit" | "vaccine" | "treatment" | "weight" | "food" | "routine" | "diary" | "document";
+  kind: "visit" | "vaccine" | "parasite" | "treatment" | "weight" | "food" | "routine" | "diary" | "document";
   icon: IconName;
 };
 
@@ -19,6 +19,7 @@ export const ROUTINE_PATH = "rutina";
 export const registerOptions: readonly Option[] = [
   { path: "registrar/cita", kind: "visit", icon: "calendarPlus" },
   { path: "registrar/vacuna", kind: "vaccine", icon: "syringe" },
+  { path: "registrar/desparasitar", kind: "parasite", icon: "shieldCheck" },
   { path: "registrar/tratamiento", kind: "treatment", icon: "pill" },
   { path: "registrar/peso", kind: "weight", icon: "weight" },
   { path: FOOD_PATH, kind: "food", icon: "bowlFood" },

@@ -19,6 +19,7 @@ export type Op =
 
 export type ReportOptions = {
   vaccines: boolean;
+  parasites: boolean;
   treatments: boolean;
   weight: boolean;
   notes: boolean;
@@ -238,6 +239,7 @@ export function layoutReport(data: ReportData, options: ReportOptions, measure: 
   };
   if (options.treatments) table(t.treatments, [22, 38, 24, 16], data.treatments);
   if (options.vaccines) table(t.vaccines, [23, 19, 19, 22, 17], data.vaccines);
+  if (options.parasites) table(t.parasites, [28, 32, 18, 22], data.parasites);
   if (options.notes) table(data.notesChosen ? { ...t.notes, title: t.chosenNotes } : t.notes, [16, 84], data.notes);
   if (options.diary) {
     const since = options.diary;

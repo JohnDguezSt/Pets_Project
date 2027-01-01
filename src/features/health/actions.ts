@@ -3,9 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { redirect } from "next/navigation";
-import { todayIn } from "@/domain/animals/age";
+import { daysBetween, todayIn, toIsoDate } from "@/domain/animals/age";
+import { suggestParasite } from "@/domain/parasites/parasites";
+import { ageInDays, shift } from "@/domain/vaccines/suggest";
 import { getMessages } from "@/i18n";
-import { getMyTimeZone } from "@/server/animals";
+import { getMyAnimal, getMyTimeZone } from "@/server/animals";
+import { getCareState } from "@/server/care";
+import { listHealthRecords } from "@/server/health";
 import { getCurrentUser } from "@/server/auth";
 import type { Json } from "@/server/database.types";
 import { createSupabaseServerClient } from "@/server/supabase";
@@ -17,6 +21,8 @@ import {
   type HealthKind,
   slugByKind,
 } from "./form-state";
+import { nextDueOf } from "./format";
+import { livesIndoors } from "./vaccine-aid";
 import { parseHealthForm, readHealthForm } from "./schemas";
 
 const t = getMessages().health;
@@ -98,7 +104,7 @@ async function save(
   });
   if (error) return { ...base, ...writeError(error.code, t.errors.notAllowed) };
 
-  await rememberVeterinarian(input.details.administered_by);
+  if (kind === "vaccine") await rememberVeterinarian(input.details.administered_by as string | null);
   // Salió de una consulta: queda unida a ella. Si ya no se puede, el registro igual se guardó.
   const visit = z.uuid().safeParse(formData.get("visit_id"));
   const linked = visit.success && !(await supabase.rpc("link_to_visit", { p_visit_id: visit.data, p_record_id: id })).error;
@@ -190,9 +196,56 @@ async function correct(
   });
   if (error) return { ...base, ...writeError(error.code, t.recordErrors.gone) };
 
-  await rememberVeterinarian(input.details.administered_by);
+  if (kind === "vaccine") await rememberVeterinarian(input.details.administered_by as string | null);
   revalidatePath("/mis-mascotas", "layout");
   return { status: "idle", values, attempt };
+}
+
+/**
+ * «Ya se lo di»: registra hoy lo mismo que la vez anterior. Cada próxima fecha
+ * vuelve a sugerirse; si la había puesto la persona, se respeta su intervalo.
+ */
+export async function giveAgain(animalId: string, recordId: string): Promise<{ id: string | null; next: string | null } | { error: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { error: t.errors.session };
+  const timeZone = await getMyTimeZone(user.id);
+  const [animal, records, care] = await Promise.all([getMyAnimal(animalId), listHealthRecords(animalId), getCareState(animalId, timeZone)]);
+  const record = records.find((item) => item.id === recordId);
+  if (!animal || !record?.parasite || record.status !== "active") return { error: t.recordErrors.gone };
+  const { parasite } = record;
+  const today = toIsoDate(todayIn(timeZone));
+  // Dos toques seguidos, o desde otro teléfono: ya quedó.
+  const already = records.find(
+    (item) => item.status === "active" && item.parasite && item.occurredOn === today && parasite.targets.every(({ target }) => item.parasite!.targets.some((one) => one.target === target)),
+  );
+  if (already) return { id: null, next: nextDueOf(already)?.nextDueOn ?? null };
+
+  const facts = { species: animal.speciesSlug, ageDays: ageInDays({ birthDate: animal.birthDate, birthPrecision: animal.birthDatePrecision }, today), indoors: livesIndoors(animal.speciesSlug, care) };
+  const targets = parasite.targets.map(({ target, nextDueOn, nextDueSuggested }) => {
+    const date = nextDueOn && !nextDueSuggested ? shift(today, { days: daysBetween(record.occurredOn, nextDueOn) }) : suggestParasite(facts, target, today, parasite.lasts).date;
+    return { target, next_due_on: date, next_due_suggested: date !== null };
+  });
+  const supabase = await createSupabaseServerClient();
+  const { data: id, error } = await supabase.rpc("record_health", {
+    p_animal_id: animalId,
+    p_kind: "parasite",
+    p_occurred_on: today,
+    p_occurred_precision: "day",
+    p_details: { form: parasite.form, product: parasite.product, lasts: parasite.lasts, targets } as Json,
+  });
+  if (error) return { error: writeError(error.code, t.errors.notAllowed).message ?? t.errors.unexpected };
+  revalidatePath("/", "layout");
+  return { id, next: targets.flatMap((item) => item.next_due_on ?? []).sort()[0] ?? null };
+}
+
+/** Deshacer «Ya se lo di»: se anula lo recién registrado y vuelve el aviso anterior. */
+export async function undoGiven(recordId: string): Promise<{ error: string | null }> {
+  if (!z.uuid().safeParse(recordId).success || !(await getCurrentUser())) return { error: t.errors.unexpected };
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("void_health", { p_record_id: recordId, p_reason: "mistake" });
+  if (error) return { error: t.errors.unexpected };
+  revalidatePath("/", "layout");
+  return { error: null };
 }
 
 export type VoidFormState = {

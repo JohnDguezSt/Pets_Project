@@ -433,6 +433,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"health_record_parasites": {
+                  Row: {
+                    "form": string,"lasts": string | null,"product": string | null,"record_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "form": string,"lasts"?: string | null,"product"?: string | null,"record_id": string
+                  }
+                  Update: {
+                    "form"?: string,"lasts"?: string | null,"product"?: string | null,"record_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_record_parasites_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: true
+      referencedRelation: "health_records"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"health_record_protections": {
+                  Row: {
+                    "next_due_on": string | null,"next_due_suggested": boolean,"record_id": string,"target": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "next_due_on"?: string | null,"next_due_suggested"?: boolean,"record_id": string,"target": string
+                  }
+                  Update: {
+                    "next_due_on"?: string | null,"next_due_suggested"?: boolean,"record_id"?: string,"target"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "health_record_protections_record_id_fkey"
+      columns: ["record_id"]
+isOneToOne: false
+      referencedRelation: "health_record_parasites"
+      referencedColumns: ["record_id"]
+    }
+                  ]
                 },"health_record_vaccines": {
                   Row: {
                     "administered_by": string | null,"components": (string)[] | null,"next_due_on": string | null,"next_due_suggested": boolean,"record_id": string,"vaccine_name": string
@@ -585,14 +625,14 @@ isOneToOne: false
                   ]
                 },"reminder_states": {
                   Row: {
-                    "archived_at": string | null,"dismissed_at": string | null,"dose_id": string | null,"due_on": string | null,"id": string,"party_id": string,"read_at": string | null,"record_id": string | null,"snoozed_until": string | null,"updated_at": string
+                    "archived_at": string | null,"dismissed_at": string | null,"dose_id": string | null,"due_on": string | null,"id": string,"party_id": string,"read_at": string | null,"record_id": string | null,"snoozed_until": string | null,"target": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"dismissed_at"?: string | null,"dose_id"?: string | null,"due_on"?: string | null,"id"?: string,"party_id": string,"read_at"?: string | null,"record_id"?: string | null,"snoozed_until"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"dismissed_at"?: string | null,"dose_id"?: string | null,"due_on"?: string | null,"id"?: string,"party_id": string,"read_at"?: string | null,"record_id"?: string | null,"snoozed_until"?: string | null,"target"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "archived_at"?: string | null,"dismissed_at"?: string | null,"dose_id"?: string | null,"due_on"?: string | null,"id"?: string,"party_id"?: string,"read_at"?: string | null,"record_id"?: string | null,"snoozed_until"?: string | null,"updated_at"?: string
+                    "archived_at"?: string | null,"dismissed_at"?: string | null,"dose_id"?: string | null,"due_on"?: string | null,"id"?: string,"party_id"?: string,"read_at"?: string | null,"record_id"?: string | null,"snoozed_until"?: string | null,"target"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1035,7 +1075,7 @@ isOneToOne: false
 { Args: { "p_animal_id": string,"p_milestone"?: Database["public"]['Enums']["photo_milestone"],"p_milestone_number"?: number,"p_photo_id": string }; Returns: undefined
                            },
 "set_reminder":
-{ Args: { "p_action": string,"p_dose_ids"?: (string)[],"p_record_id"?: string,"p_until"?: string }; Returns: undefined
+{ Args: { "p_action": string,"p_dose_ids"?: (string)[],"p_record_id"?: string,"p_targets"?: (string)[],"p_until"?: string }; Returns: undefined
                            },
 "update_appointment":
 { Args: { "p_appointment_id": string,"p_input": Json }; Returns: undefined
@@ -1066,7 +1106,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","appointment_status": "scheduled"|"completed"|"cancelled"|"missed","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","care_answer": "ask"|"done"|"declined","condition_kind": "condition"|"allergy"|"reaction"|"surgery","date_precision": "day"|"month"|"year","diary_mood": "usual"|"lively"|"low"|"off","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","food_kind": "kibble"|"wet"|"homemade"|"raw"|"other","health_record_kind": "vaccine"|"weight"|"note"|"visit","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","routine_schedule": "daily"|"weekdays"|"every","routine_unit": "day"|"week"|"month","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","visit_reason": "checkup"|"vaccines"|"sick"|"follow_up"|"studies"|"surgery"|"other","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
+            "administration_route": "oral"|"topical"|"ophthalmic"|"otic"|"injectable"|"other","animal_sex": "female"|"male"|"unknown","animal_status": "active"|"deceased"|"archived","appointment_status": "scheduled"|"completed"|"cancelled"|"missed","bond_kind": "tutor"|"co_tutor"|"caregiver"|"temporary_custody"|"rescuer"|"shelter"|"adopter","bond_origin": "creation"|"invitation"|"transfer"|"claim","bond_status": "proposed"|"active"|"disputed"|"ended","care_answer": "ask"|"done"|"declined","condition_kind": "condition"|"allergy"|"reaction"|"surgery","date_precision": "day"|"month"|"year","diary_mood": "usual"|"lively"|"low"|"off","document_kind": "vaccination_card"|"prescription"|"study"|"other","dose_skip_reason": "refused"|"forgot"|"vomited"|"other","dose_status": "pending"|"given"|"skipped"|"cancelled","dose_unit": "tablet"|"capsule"|"ml"|"drops"|"application"|"other","food_kind": "kibble"|"wet"|"homemade"|"raw"|"other","health_record_kind": "vaccine"|"weight"|"note"|"visit"|"parasite","party_kind": "person"|"organization","photo_milestone": "birthday"|"month"|"home","record_source": "tutor"|"co_tutor"|"caregiver"|"previous_tutor"|"organization"|"professional","record_status": "active"|"voided","routine_schedule": "daily"|"weekdays"|"every","routine_unit": "day"|"week"|"month","taxon_certainty": "certain"|"uncertain","taxon_rank": "kingdom"|"class"|"order"|"suborder"|"family"|"subfamily"|"genus"|"species"|"subspecies","treatment_schedule": "interval"|"times_per_day"|"weekdays","treatment_status": "active"|"finished"|"voided","tri_state": "yes"|"no"|"unknown","visit_reason": "checkup"|"vaccines"|"sick"|"follow_up"|"studies"|"surgery"|"other","void_reason": "wrong_animal"|"mistake"|"other","weight_method": "scale"|"vet"|"estimate","weight_unit": "kg"|"g"|"lb"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1182,7 +1222,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"appointment_status": ["scheduled", "completed", "cancelled", "missed"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"care_answer": ["ask", "done", "declined"],"condition_kind": ["condition", "allergy", "reaction", "surgery"],"date_precision": ["day", "month", "year"],"diary_mood": ["usual", "lively", "low", "off"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"food_kind": ["kibble", "wet", "homemade", "raw", "other"],"health_record_kind": ["vaccine", "weight", "note", "visit"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"routine_schedule": ["daily", "weekdays", "every"],"routine_unit": ["day", "week", "month"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"visit_reason": ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
+            "administration_route": ["oral", "topical", "ophthalmic", "otic", "injectable", "other"],"animal_sex": ["female", "male", "unknown"],"animal_status": ["active", "deceased", "archived"],"appointment_status": ["scheduled", "completed", "cancelled", "missed"],"bond_kind": ["tutor", "co_tutor", "caregiver", "temporary_custody", "rescuer", "shelter", "adopter"],"bond_origin": ["creation", "invitation", "transfer", "claim"],"bond_status": ["proposed", "active", "disputed", "ended"],"care_answer": ["ask", "done", "declined"],"condition_kind": ["condition", "allergy", "reaction", "surgery"],"date_precision": ["day", "month", "year"],"diary_mood": ["usual", "lively", "low", "off"],"document_kind": ["vaccination_card", "prescription", "study", "other"],"dose_skip_reason": ["refused", "forgot", "vomited", "other"],"dose_status": ["pending", "given", "skipped", "cancelled"],"dose_unit": ["tablet", "capsule", "ml", "drops", "application", "other"],"food_kind": ["kibble", "wet", "homemade", "raw", "other"],"health_record_kind": ["vaccine", "weight", "note", "visit", "parasite"],"party_kind": ["person", "organization"],"photo_milestone": ["birthday", "month", "home"],"record_source": ["tutor", "co_tutor", "caregiver", "previous_tutor", "organization", "professional"],"record_status": ["active", "voided"],"routine_schedule": ["daily", "weekdays", "every"],"routine_unit": ["day", "week", "month"],"taxon_certainty": ["certain", "uncertain"],"taxon_rank": ["kingdom", "class", "order", "suborder", "family", "subfamily", "genus", "species", "subspecies"],"treatment_schedule": ["interval", "times_per_day", "weekdays"],"treatment_status": ["active", "finished", "voided"],"tri_state": ["yes", "no", "unknown"],"visit_reason": ["checkup", "vaccines", "sick", "follow_up", "studies", "surgery", "other"],"void_reason": ["wrong_animal", "mistake", "other"],"weight_method": ["scale", "vet", "estimate"],"weight_unit": ["kg", "g", "lb"]
           }
         }
 } as const

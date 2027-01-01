@@ -14,7 +14,8 @@ import { getMessages } from "@/i18n";
 import { correctDose, type DoseResult, endTreatment, markDose, type ReminderAction, setReminder } from "./actions";
 import { DoseSheet, type Sheet as DoseSheetState } from "./DoseSheet";
 import type { TodayDose } from "./model";
-import { type DoseReminder, type Reminder, reminderMeta, type RemindersData, SNOOZE, snoozeDoseUntil, snoozeVaccineDay, type VaccineReminder, type VisitReminder } from "./reminders";
+import { type DoseReminder, type Reminder, reminderMeta, type RemindersData, SNOOZE, snoozeDoseUntil, snoozeVaccineDay, type ParasiteReminder, type DayReminder, type VisitReminder } from "./reminders";
+import { giveAgain, undoGiven } from "@/features/health/actions";
 import { zonedToUtc } from "./zoned";
 import styles from "./Reminders.module.css";
 
@@ -26,7 +27,7 @@ const VACCINE_HOUR = "09:00";
 type Step = "main" | "snooze" | "delete";
 type Surface = "popover" | "sheet";
 
-export const reminderIcons = { dose: "pill", vaccine: "syringe", visit: "calendarCheck" } as const satisfies Record<Reminder["kind"], IconName>;
+export const reminderIcons = { dose: "pill", vaccine: "syringe", parasite: "shieldCheck", visit: "calendarCheck" } as const satisfies Record<Reminder["kind"], IconName>;
 
 export const detailHref = (item: Reminder) =>
   item.kind === "visit"
@@ -37,6 +38,8 @@ export const detailHref = (item: Reminder) =>
 
 export const vaccineHref = (item: Reminder) =>
   `/mis-mascotas/${item.animalId}/registrar/vacuna?nombre=${encodeURIComponent(item.title)}` as const;
+
+export const parasiteHref = (item: Reminder) => `/mis-mascotas/${item.animalId}/registrar/desparasitar` as const;
 
 /** «8:00»: desde cuándo se puede marcar una toma que aún no toca (una hora antes). */
 export function markableFrom(item: DoseReminder): string {
@@ -95,8 +98,8 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
   const visitWindow = useVisitWindow({ today: data.today, vets: data.vets, notify });
 
   /** Hace algo con el aviso; `away` si deja de estar en esta lista. */
-  const change = (target: DoseReminder | VaccineReminder, action: ReminderAction, text: string, back: ReminderAction | null, { until, away = false }: { until?: string; away?: boolean } = {}) => {
-    const which = target.kind === "dose" ? { doseIds: target.ids } : { recordId: target.recordId };
+  const change = (target: DoseReminder | DayReminder, action: ReminderAction, text: string, back: ReminderAction | null, { until, away = false }: { until?: string; away?: boolean } = {}) => {
+    const which = target.kind === "dose" ? { doseIds: target.ids } : { recordId: target.recordId, targets: target.kind === "parasite" ? target.targets : undefined };
     close();
     run(async () => {
       if (away) leave(target.key);
@@ -118,6 +121,18 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
       if (result.ok) notify(t.toastGiven(what(target.view)), () => unmark(target.view.id));
       else if ("already" in result) startTransition(() => setDoseSheet({ kind: "already", dose: target.view, givenTime: result.already.givenAt }));
       else notify(result.message);
+    });
+  };
+
+  /** Se le dio lo mismo hoy: queda registrado y la próxima fecha se pone sola. */
+  const give = (target: ParasiteReminder) => {
+    close();
+    run(async () => {
+      leave(target.key);
+      const result = await giveAgain(target.animalId, target.recordId);
+      if ("error" in result) return notify(result.error);
+      const { id } = result;
+      notify(t.menu.parasiteDone(result.next && formatDateShort(result.next)), id ? () => undoGiven(id) : undefined);
     });
   };
 
@@ -225,7 +240,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     );
   };
 
-  const main = (current: DoseReminder | VaccineReminder) => {
+  const main = (current: DoseReminder | DayReminder) => {
     const dose = current.kind === "dose" ? current : null;
     const single = dose?.ids.length === 1 ? dose : null;
     return (
@@ -234,14 +249,20 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
           <>
             {single?.view.canMark ? option("circleCheck", t.menu.given, () => mark(single), { tone: "primary" }) : null}
             {dose?.tutor && !dose.view.canMark ? <p className={styles.hint}>{markableFrom(dose)}</p> : null}
-            {current.kind === "vaccine" && current.suggested ? <p className={styles.hint}>{t.menu.suggestedDate}</p> : null}
-            {!dose && current.tutor ? (
+            {current.kind !== "dose" && current.suggested ? <p className={styles.hint}>{t.menu.suggestedDate}</p> : null}
+            {current.kind === "parasite" && current.tutor ? (
+              <>
+                {option("circleCheck", t.menu.parasiteGiven, () => give(current), { tone: "primary" })}
+                {optionLink("pencil", t.menu.parasiteOther, parasiteHref(current))}
+              </>
+            ) : null}
+            {current.kind === "vaccine" && current.tutor ? (
               <Link href={vaccineHref(current)} className={styles.option} data-tone="primary" onClick={close}>
                 <Icon name="circleCheck" />
                 {t.menu.vaccineGiven}
               </Link>
             ) : null}
-            {!dose && current.tutor && current.date < data.today
+            {current.kind === "vaccine" && current.tutor && current.date < data.today
               ? optionLink("calendarPlus", getMessages().visits.form.submit, boosterHref(current.animalId, current.title))
               : null}
             {option("clock", t.menu.snooze, () => {
@@ -283,7 +304,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     );
   };
 
-  const snooze = (current: DoseReminder | VaccineReminder) => {
+  const snooze = (current: DoseReminder | DayReminder) => {
     const back = (until: string) => {
       const { date, time } = localParts(until, data.timeZone);
       return date === data.today ? formatTime(time) : formatDateShort(date);
@@ -307,12 +328,12 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     );
   };
 
-  const remove = (current: DoseReminder | VaccineReminder) => {
+  const remove = (current: DoseReminder | DayReminder) => {
     const dismiss = () => change(current, "dismiss", t.menu.removed, "restore", { away: true });
     const dose = current.kind === "dose" && current.tutor ? current : null;
     return (
       <>
-        <p className={styles.removeText}>{dose ? t.menu.removeDoseText : t.menu.removeText}</p>
+        <p className={styles.removeText}>{dose ? t.menu.removeDoseText : current.kind === "parasite" ? t.menu.removeParasiteText : t.menu.removeText}</p>
         <div className={styles.removeButtons}>
           {dose ? (
             <>
@@ -346,7 +367,9 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     ? step === "snooze"
       ? item.kind === "dose"
         ? t.menu.snoozeDoseText
-        : t.menu.snoozeVaccineText
+        : item.kind === "parasite"
+          ? t.menu.snoozeParasiteText
+          : t.menu.snoozeVaccineText
       : reminderMeta(item, petName(item.animalId), data.today)
     : "";
   const purpose = item?.kind === "vaccine" && step === "main" ? item.purpose : null;
@@ -403,6 +426,7 @@ export function useReminderMenu(data: Pick<RemindersData, "today" | "timeZone" |
     element,
     openMenu,
     mark,
+    give,
     reopen,
     petName,
     /** Contar cómo les fue en una cita que ya pasó. */

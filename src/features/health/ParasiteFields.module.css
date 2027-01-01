@@ -1,0 +1,113 @@
+@layer components {
+  .targets {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* En celular, una por renglón: «garrapatas» no cabe en la mitad. */
+  @media (width < 43.75rem) {
+    .targets [data-appearance] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dates,
+  .warnings {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  /* Cada cosa, en su tarjeta, con su fecha en grande */
+  .card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-3-5);
+    align-items: center;
+    padding: var(--space-4);
+    border-radius: 1.75rem;
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card > svg {
+    box-sizing: content-box;
+    padding: 0.6875rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+  }
+
+  .text {
+    display: grid;
+    min-inline-size: 0;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .date,
+  .none {
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .date {
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-26);
+    line-height: 1.2;
+  }
+
+  .kicker,
+  .note {
+    font-size: var(--text-hint-size);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .edit {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  .field {
+    grid-column: 1 / -1;
+  }
+
+  .warnings {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .warnings > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    border-radius: 1.25rem;
+    background-color: var(--color-hill-soft);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .source {
+    color: var(--color-text-link);
+    font-weight: var(--font-weight-bold);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .error {
+    color: var(--color-field-error-text);
+    font-weight: var(--font-weight-bold);
+  }
+}

@@ -26,7 +26,7 @@ function describe(item: Reminder, today: string): { big: string; size: "time" | 
   if (item.days < 0) return { big: time ? formatTime(time) : formatDayMonth(item.date), size: time ? "time" : "phrase", status: chip.late(-item.days), due: true };
   if (item.days > 0) return { big: day, size: "word", status: formatDayShort(item.day), due: false };
   // Hoy: una toma, desde su hora; una vacuna, todo el día.
-  const due = item.kind === "vaccine" || (item.kind === "dose" && item.late);
+  const due = item.kind === "vaccine" || item.kind === "parasite" || (item.kind === "dose" && item.late);
   return time
     ? { big: formatTime(time), size: "time", status: due ? chip.now : chip.today, due }
     : { big: chip.today, size: "word", status: due ? chip.now : null, due };
@@ -89,6 +89,10 @@ export function NextCard({
       <ButtonLink block variant="next" href={vaccineHref(item)}>
         {t.vaccine}
       </ButtonLink>
+    ) : item.kind === "parasite" && item.tutor && today ? (
+      <Button block variant="next" onClick={() => menu.give(item)}>
+        {getMessages().agenda.menu.parasiteGiven}
+      </Button>
     ) : item.kind === "visit" && item.tutor && item.days < 0 ? (
       <Button block variant="next" onClick={() => menu.tell(item)}>
         {t.visit}
@@ -147,7 +151,7 @@ export function NextCard({
         </div>
       ) : null}
       {waits ? <p className={styles.hint}>{markableFrom(item)}</p> : null}
-      {item.kind === "vaccine" && item.suggested ? <p className={styles.hint}>{getMessages().agenda.menu.suggestedDate}</p> : null}
+      {(item.kind === "vaccine" || item.kind === "parasite") && item.suggested ? <p className={styles.hint}>{getMessages().agenda.menu.suggestedDate}</p> : null}
       {action}
     </section>
   );

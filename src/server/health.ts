@@ -3,6 +3,7 @@ import { cache } from "react";
 import { z } from "zod";
 import type { DatePrecision } from "@/domain/animals/age";
 import { type VaccinePart, vaccineParts } from "@/domain/vaccines/schedule";
+import { isParasiteForm, isParasiteLasts, type ParasiteForm, type ParasiteLasts, type ParasiteTarget, parasiteTargets } from "@/domain/parasites/parasites";
 import type { Database } from "./database.types";
 import { createSupabaseServerClient } from "./supabase";
 
@@ -24,6 +25,16 @@ export type WeightDetails = {
   unit: Enums["weight_unit"];
   grams: number;
   method: Enums["weight_method"];
+};
+
+/** Lo que se le dio contra parásitos y cuándo le toca otra vez cada cosa. */
+export type ParasiteDetails = {
+  form: ParasiteForm;
+  product: string | null;
+  /** Cuánto protege de pulgas y garrapatas; null si no se sabe. */
+  lasts: ParasiteLasts | null;
+  /** Siempre en el mismo orden. */
+  targets: { target: ParasiteTarget; nextDueOn: string | null; nextDueSuggested: boolean }[];
 };
 
 /** Una consulta con el veterinario. */
@@ -55,6 +66,7 @@ export type HealthRecord = {
   vaccine: VaccineDetails | null;
   weight: WeightDetails | null;
   visit: VisitDetails | null;
+  parasite: ParasiteDetails | null;
   /** La consulta de la que salió, si la hay. */
   visitId: string | null;
 };
@@ -69,10 +81,11 @@ export type HealthRecordVersion = {
   vaccine: VaccineDetails | null;
   weight: Omit<WeightDetails, "grams"> | null;
   visit: VisitDetails | null;
+  parasite: ParasiteDetails | null;
 };
 
 const columns =
-  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, visit_id, visit:health_record_visits(reason, detail, attended_by, instructions, questions, answers), vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by, components), weight:health_record_weights(value, unit, grams, method)";
+  "id, animal_id, kind, occurred_on, occurred_precision, note, status, void_reason, void_note, voided_at, version, created_by, created_at, visit_id, visit:health_record_visits(reason, detail, attended_by, instructions, questions, answers), vaccine:health_record_vaccines(vaccine_name, next_due_on, next_due_suggested, administered_by, components), weight:health_record_weights(value, unit, grams, method), parasite:health_record_parasites(form, product, lasts, targets:health_record_protections(target, next_due_on, next_due_suggested))";
 
 type Row = {
   id: string;
@@ -110,7 +123,25 @@ type Row = {
     grams: number | null;
     method: Enums["weight_method"];
   } | null;
+  parasite: ParasiteRow | null;
 };
+
+type ParasiteRow = {
+  form: string;
+  product: string | null;
+  lasts: string | null;
+  targets: { target: string; next_due_on: string | null; next_due_suggested: boolean }[];
+};
+
+const toParasite = (row: ParasiteRow): ParasiteDetails => ({
+  form: isParasiteForm(row.form) ? row.form : "tablet",
+  product: row.product,
+  lasts: isParasiteLasts(row.lasts) ? row.lasts : null,
+  targets: parasiteTargets.flatMap((target) => {
+    const found = row.targets.find((item) => item.target === target);
+    return found ? [{ target, nextDueOn: found.next_due_on, nextDueSuggested: found.next_due_suggested }] : [];
+  }),
+});
 
 const toVisit = (row: NonNullable<Row["visit"]>): VisitDetails => ({
   reason: row.reason,
@@ -159,6 +190,7 @@ function toRecord(row: Row): HealthRecord {
         }
       : null,
     visit: row.visit && toVisit(row.visit),
+    parasite: row.parasite && toParasite(row.parasite),
     visitId: row.visit_id,
   };
 }
@@ -244,6 +276,10 @@ const snapshot = z.object({
       instructions: z.string().nullable().optional(),
       questions: z.array(z.string()).optional(),
       answers: z.array(z.string()).optional(),
+      form: z.string().optional(),
+      product: z.string().nullable().optional(),
+      lasts: z.string().nullable().optional(),
+      targets: z.array(z.object({ target: z.string(), next_due_on: z.string().nullable(), next_due_suggested: z.boolean() })).optional(),
     })
     .nullable(),
 });
@@ -285,24 +321,27 @@ function toVersion(
           answers: details.answers ?? [],
         })
       : null,
+    parasite: details.form
+      ? toParasite({ form: details.form, product: details.product ?? null, lasts: details.lasts ?? null, targets: details.targets ?? [] })
+      : null,
   };
 }
 
 /**
- * Vacunas vigentes de los animales activos de la persona (RLS limita a los
+ * Vacunas y desparasitaciones vigentes de los animales activos de la persona (RLS limita a los
  * suyos), lo más reciente arriba. Para «Próximos cuidados» en Inicio.
  */
-export async function listMyActiveVaccines(): Promise<HealthRecord[]> {
+export async function listMyRepeatingCare(): Promise<HealthRecord[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("health_records")
     .select(`${columns}, animal:animals!inner(status)` as const)
-    .eq("kind", "vaccine")
+    .in("kind", ["vaccine", "parasite"])
     .eq("status", "active")
     .eq("animal.status", "active")
     .order("occurred_on", { ascending: false })
     .order("created_at", { ascending: false });
-  if (error) throw new Error(`No se pudieron leer las vacunas: ${error.code}`);
+  if (error) throw new Error(`No se pudieron leer los cuidados que se repiten: ${error.code}`);
   return (data as unknown as Row[]).map(toRecord);
 }
 
@@ -313,13 +352,13 @@ export async function activeConsult(animalId: string, consultId: unknown): Promi
   return record?.visit && record.status === "active" ? record : null;
 }
 
-/** Las últimas vacunas, pesos y consultas de los animales activos de la persona (o de uno), lo más reciente arriba. */
+/** Las últimas vacunas, desparasitaciones, pesos y consultas de los animales activos de la persona (o de uno), lo más reciente arriba. */
 export async function listMyLatestCare(limit: number, animalId?: string): Promise<HealthRecord[]> {
   const supabase = await createSupabaseServerClient();
   let query = supabase
     .from("health_records")
     .select(`${columns}, animal:animals!inner(status)` as const)
-    .in("kind", ["vaccine", "weight", "visit"])
+    .in("kind", ["vaccine", "parasite", "weight", "visit"])
     .eq("status", "active")
     .eq("animal.status", "active");
   if (animalId) query = query.eq("animal_id", animalId);
