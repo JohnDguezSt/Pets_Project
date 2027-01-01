@@ -56,7 +56,9 @@ test("registrar en una página: la tarjeta se arma, la foto va incluida y «¡Li
   await expect(anio).toBeFocused();
   await expect(nombre).toHaveValue("Kira");
 
-  await anio.fill(String(new Date().getFullYear() - 3));
+  // El año de la cuenta, que en la noche de fin de año no es el de UTC.
+  const esteAnio = Number(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mazatlan", year: "numeric" }).format(new Date()));
+  await anio.fill(String(esteAnio - 3));
   await expect(page.getByText("Unos 3 años")).toBeVisible();
   // Enter guarda, como en cualquier formulario.
   await anio.press("Enter");

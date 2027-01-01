@@ -6,6 +6,9 @@ import { mealOf } from "@/domain/feeding/feeding";
 import { type Moment, type RoutineKind, routinesFor } from "@/domain/routines/routines";
 import { slotIcons } from "@/features/feeding/MomentPicker";
 import { formatTime } from "@/features/treatments/format";
+import { goWalk } from "@/features/walks/go";
+import type { WalkDone } from "@/features/walks/store";
+import { minutesOf } from "@/domain/walks/walks";
 import { getMessages } from "@/i18n";
 import { markRoutine } from "./actions";
 import { RoutineArt } from "./RoutineArt";
@@ -20,9 +23,9 @@ const IDEAS = 3;
 
 /**
  * «Sus rutinas» en «Día a día» (maqueta aprobada el 28 dic 2026): el dibujo la
- * marca y su nombre la cambia. Sin ninguna, propone las de su especie.
+ * marca y su nombre la cambia. El de «Paseo» abre el cronómetro. Sin ninguna, propone las de su especie.
  */
-export function RoutinesDay({ careGroup, routines }: { careGroup: string; routines: readonly RoutineView[] }) {
+export function RoutinesDay({ careGroup, routines, walks }: { careGroup: string; routines: readonly RoutineView[]; /** Los paseos de hoy de esta mascota. */ walks: readonly WalkDone[] }) {
   const window = useRoutines();
   const [shown, mark] = useOptimistic(routines, (list, { id, moment, done }: { id: string; moment: Moment; done: boolean }) =>
     list.map((item) => (item.id === id ? markedView(item, moment, done) : item)),
@@ -43,6 +46,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
     const next = open.find((part) => part.moment === now) ?? open[0];
     send(id, (next ?? parts.at(-1)!).moment, next !== undefined);
   };
+  const walked = walks.reduce((sum, one) => sum + one.seconds, 0);
   const ideas = routinesFor(careGroup)
     .filter((kind): kind is Exclude<RoutineKind, "other"> => kind !== "other")
     .slice(0, IDEAS);
@@ -78,6 +82,9 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
         <ul role="list" className={`${styles.row} enterList`}>
           {order.map((id) => {
             const item = shown.find((one) => one.id === id)!;
+            const when = item.kind === "walk" && walked > 0 ? `${item.when} · ${getMessages().walks.length(minutesOf(walked))}` : item.when;
+            // Marcado a mano y sin cronómetro, un toque lo desmarca, como a las demás.
+            const goes = item.kind === "walk" && !(item.done && walks.length === 0);
             const ring = (
               <RoutineRing progress={item.progress} done={item.done} parts={item.parts}>
                 <RoutineArt kind={item.kind} named />
@@ -88,7 +95,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
                 <li className={styles.item}>
                   {window ? (
                     <>
-                      <button type="button" className={styles.mark} aria-label={t.mark(item.title, item.when.toLocaleLowerCase("es-MX"))} aria-pressed={item.done} onClick={() => toggle(item)}>
+                      <button type="button" className={styles.mark} aria-label={t.mark(item.title, when.toLocaleLowerCase("es-MX"))} aria-pressed={goes ? undefined : item.done} aria-haspopup={goes ? "dialog" : undefined} onClick={() => (goes ? goWalk(window.pets, item.animalIds, walks) : toggle(item))}>
                         {ring}
                       </button>
                       <button type="button" className={styles.name} aria-haspopup="dialog" onClick={() => window.open({ routine: item })}>
@@ -97,7 +104,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
                           {item.title}
                           <Icon name="pencil" />
                         </span>
-                        <small>{item.when}</small>
+                        <small>{when}</small>
                       </button>
                       {item.parts.length > 0 ? (
                         <div role="group" aria-label={item.title} className={styles.parts}>
@@ -114,7 +121,7 @@ export function RoutinesDay({ careGroup, routines }: { careGroup: string; routin
                       {ring}
                       <span className={styles.name}>
                         {item.title}
-                        <small>{item.when}</small>
+                        <small>{when}</small>
                       </span>
                     </>
                   )}

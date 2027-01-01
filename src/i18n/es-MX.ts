@@ -479,6 +479,7 @@ export const esMX = {
             name: "Rutinas",
             columns: ["Mascotas", "Rutina", "Cada cuándo", "Hora", "Desde", "Última vez", "Recordatorio", "Estado"],
           },
+          walks: { name: "Paseos", columns: ["Mascotas", "Cuándo", "Minutos", "Estado"] },
           feeding: {
             name: "Comida",
             columns: ["Mascota", "Tipo", "Alimento", "Porción", "Horas", "Recordatorio", "Lo indicó su veterinario", "Nada de", "Desde", "Hasta", "Por qué", "Estado"],
@@ -1292,8 +1293,9 @@ export const esMX = {
     saved: "Su rutina quedó guardada",
     removed: "Se quitó su rutina",
     restored: "Su rutina volvió",
-    /** Inicio: solo una, la que sigue hoy. */
+    /** Inicio: la que sigue hoy y, aparte, el paseo que falta. */
     homeTitle: "Rutina de hoy",
+    homeTitles: "Rutinas de hoy",
     homeAll: "Ver todas",
     markDone: (name: string) => `Marcar como hecho: ${name}`,
     marked: (name: string) => `Listo: ${name}`,
@@ -1304,6 +1306,51 @@ export const esMX = {
       pets: "Elige para quién es.",
       weekdays: "Elige al menos un día.",
     },
+  },
+  walks: {
+    who: "¿Quién sale a pasear?",
+    more: "Ver más",
+    start: "Comenzar",
+    /** En Inicio, con uno en curso. */
+    back: "En curso",
+    noted: "Ya regresamos, anotar el tiempo",
+    today: "Paseos de hoy",
+    /** «18:05 · 28 min». */
+    one: (time: string, length: string) => `${time} · ${length}`,
+    length: (minutes: number) => (minutes < 60 ? `${minutes} min` : minutes % 60 === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`),
+    with: (names: string) => `Paseo con ${names}`,
+    /** El título del reloj: «De paseo con», y los nombres en uno o dos renglones. */
+    along: "De paseo con",
+    names: (names: readonly string[]) => {
+      if (names.length < 2) return [...names];
+      if (names.length === 2) return [`${names[0]}`, `y ${names[1]}`];
+      return [`${names[0]}, ${names[1]}`, names.length === 3 ? `y ${names[2]}` : `y ${names.length - 2} más`];
+    },
+    label: "Paseo",
+    paused: "En pausa",
+    rest: "Descansen lo que quieran",
+    minimize: "Minimizar",
+    open: "Volver al paseo",
+    pause: "Pausa",
+    resume: "Seguir",
+    finish: "Terminar",
+    /** Al terminar, al anotar uno que ya pasó y al ver uno guardado. */
+    title: { new: "¡Qué buen paseo!", noted: "¿Cuánto caminaron?", past: "Paseo" },
+    minutes: (count: number) => (count === 1 ? "minuto" : "minutos"),
+    seconds: (count: number) => (count === 1 ? "segundo" : "segundos"),
+    fix: "Corregir el tiempo",
+    less: "Menos tiempo",
+    moreTime: "Más tiempo",
+    todayAt: (time: string) => `Hoy, ${time}`,
+    waiting: "Sin conexión. Se guarda solo en cuanto vuelva.",
+    ready: "Listo",
+    discard: "No guardar",
+    remove: "Quitar paseo",
+    removed: "Se quitó el paseo",
+    restored: "El paseo volvió",
+    refused: "No se pudo guardar el paseo.",
+    undo: "Deshacer",
+    close: "Cerrar",
   },
   feeding: {
     /** Como se llama en Registrar y en el Historial. */

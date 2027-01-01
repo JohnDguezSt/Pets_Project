@@ -1,0 +1,207 @@
+@layer components {
+  /* --land: de la orilla de abajo a lo más alto de la loma, según lo que va escrito en ella.
+     --text-end: dónde termina el texto de arriba; de ahí para abajo, el cielo. */
+  .scene {
+    --land: 31%;
+    --text-end: 1rem;
+    --walker: min(10.75rem, 41vw, calc(27dvh - 0.6 * var(--today, 0rem)));
+    --trees: 60rem; /* lo ancho de la hilera; de alto llegan a las cabezas de quienes van */
+    --page-light: visible; /* aunque la pantalla de atrás tenga su propio sol */
+
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .scene[data-step="who"] {
+    --land: calc(26.5rem + var(--today, 0rem));
+    --text-end: 1rem;
+  }
+
+  /* El título va a la izquierda: el sol cruza por la derecha y las nubes, a su altura. */
+  .scene[data-step="walk"] {
+    --walker: min(12.25rem, 47vw, 24dvh);
+    --sun-from: 58%;
+    --sun-to: 88%;
+    --sun-top: 11dvh;
+    --clouds-end: 30dvh;
+    --last-cloud: 0.25;
+  }
+
+  .scene[data-step="done"] {
+    --land: 68%;
+    --text-end: 1rem;
+  }
+
+  .scene[data-count="1"] {
+    --walker: min(13rem, 52vw, 29dvh);
+  }
+
+  .scene[data-count="3"] {
+    --walker: min(8rem, 31vw, 23dvh);
+  }
+
+  .scene[data-step="done"][data-count] {
+    --walker: min(10rem, 31vw, 21dvh);
+  }
+
+  .land {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: var(--land);
+    transition: block-size var(--motion-hill) var(--easing-standard);
+  }
+
+  .hill {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* ---------- Árboles: tenues, para que no compitan con el tiempo ---------- */
+  .trees {
+    position: absolute;
+    inset-block-end: calc(84% - 0.5rem); /* sobre la loma, que se estira con --land */
+    inset-inline-start: 0;
+    inline-size: var(--trees);
+    max-inline-size: none;
+    fill: color-mix(in srgb, var(--color-wave-back) 48%, var(--color-wave));
+    animation: pass var(--motion-trees) linear infinite;
+    animation-play-state: paused;
+  }
+
+  .trees[data-near] {
+    inset-block-end: calc(84% - 3rem);
+    fill: color-mix(in srgb, var(--color-wave) 82%, var(--color-wave-low));
+    animation-duration: calc(var(--motion-trees) / 2);
+  }
+
+  .scene[data-walking] .trees {
+    animation-play-state: var(--motion-ambient);
+  }
+
+  @keyframes pass {
+    to {
+      translate: -50%;
+    }
+  }
+
+  /* ---------- Quienes van ---------- */
+
+  /* La loma se estira con su altura: lo que tapa va en la misma proporción, para que
+     el corte recto de abajo nunca se vea. */
+  .group {
+    position: absolute;
+    inset-block-end: calc(77% - 0.085 * var(--walker));
+    inset-inline: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Al caminar sube un poco con cada paso. */
+  .scene[data-step="walk"] .group {
+    inset-block-end: calc(75% - 0.15 * var(--walker));
+  }
+
+  /* Al elegirla sube detrás de la loma; al quitarla, se esconde y las otras se juntan. */
+  .walker {
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    inline-size: var(--walker);
+    transition:
+      inline-size var(--motion-hill) var(--easing-standard),
+      translate var(--motion-hill) var(--easing-standard),
+      opacity var(--motion-hill) var(--easing-standard),
+      display var(--motion-hill) allow-discrete;
+  }
+
+  .walker[hidden] {
+    display: none;
+    inline-size: 0;
+    opacity: 0;
+    translate: 0 6rem;
+  }
+
+  @starting-style {
+    .walker:not([hidden]) {
+      inline-size: 0;
+      opacity: 0;
+      translate: 0 6rem;
+    }
+  }
+
+  .body {
+    display: block;
+    inline-size: calc(var(--walker) * 1.04);
+    transition: inline-size var(--motion-hill) var(--easing-standard);
+    animation: step var(--motion-step) ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+
+  .face {
+    inline-size: 86%;
+    margin: 0 7% 12%;
+  }
+
+  .walker:nth-child(even) .body {
+    animation-delay: calc(var(--motion-step) / -2);
+  }
+
+  .scene[data-walking] .body {
+    animation-play-state: var(--motion-ambient);
+  }
+
+  @keyframes step {
+    to {
+      translate: 0 -3%;
+    }
+  }
+
+  /* En pausa el cielo se apaga un poco. */
+  .shade {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(color-mix(in srgb, var(--color-sky-text-inverse) 34%, transparent), transparent 62%);
+    opacity: 0;
+    transition: opacity var(--motion-hill);
+  }
+
+  .scene[data-step="walk"]:not([data-walking]) .shade {
+    opacity: 1;
+  }
+
+  /* En la ventana va a un lado: la loma no cambia de altura. */
+  @media (width >= 43.75rem) {
+    .scene,
+    .scene[data-step] {
+      --land: 40%;
+      --text-end: 1rem;
+      --walker: 9.75rem;
+      --sun-from: 16%;
+      --sun-to: 84%;
+      --sun-top: initial;
+      --clouds-end: initial;
+      --last-cloud: initial;
+    }
+
+    .scene[data-count="1"] {
+      --walker: 13rem;
+    }
+
+    .scene[data-count="3"] {
+      --walker: 6.75rem;
+    }
+  }
+
+  /* Teléfono bajo: lo que va escrito en la loma ocupa más. */
+  @media (width < 43.75rem) and (height < 45rem) {
+    .scene[data-step="who"] {
+      --land: calc(25.25rem + var(--today, 0rem));
+    }
+
+    .scene[data-step="done"] {
+      --land: 72%;
+    }
+  }
+}
