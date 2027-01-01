@@ -131,6 +131,8 @@ test("lo escrito en una vacuna se recuerda y se sugiere en un documento", async 
 
   await page.goto(`/mis-mascotas/${id}/documentos/nuevo`);
   const hoja = await sharp({ create: { width: 600, height: 800, channels: 3, background: "#5b3fc4" } }).jpeg().toBuffer();
+  // Un archivo puesto antes de que la pantalla responda se pierde.
+  await page.waitForLoadState("networkidle");
   await page.getByTestId("document-files").first().setInputFiles({ name: "receta.jpg", mimeType: "image/jpeg", buffer: hoja });
   await parte(page, "Veterinario o clínica");
   // Los guardados se eligen con un toque.
