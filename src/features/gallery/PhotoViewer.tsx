@@ -2,11 +2,12 @@
 
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/design-system/icons";
+import { Alert } from "@/design-system/patterns";
 import { Button, DatePicker } from "@/design-system/primitives";
 import { isStill } from "@/design-system/still";
 import { changePhotoDate, deleteGalleryPhoto, savePhoto } from "@/features/animals/photo-actions";
 import { appendPhoto, useFormPhoto } from "@/features/animals/useFormPhoto";
-import { hasUnsaved, leaveSafely } from "@/features/forms/unsaved";
+import { Sheet, SheetFoot } from "@/features/documents/Sheet";
 import { getMessages } from "@/i18n";
 import type { PhotoView } from "./gallery-context";
 import type { PickTarget } from "./PhotoPicker";
@@ -58,15 +59,11 @@ export function PhotoViewer({
   const uid = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDialogElement>(null);
-  const panelTitleRef = useRef<HTMLHeadingElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLUListElement>(null);
   /** Solo la foto, sin controles. */
   const [clean, setClean] = useState(false);
   const [panel, setPanel] = useState<Panel | null>(null);
-  // El contenido se conserva mientras la hoja se va.
-  const [lastPanel, setLastPanel] = useState<Panel>("options");
-  if (panel && panel !== lastPanel) setLastPanel(panel);
   const [date, setDate] = useState("");
   const [error, setError] = useState(false);
   const [saving, startSaving] = useTransition();
@@ -137,11 +134,9 @@ export function PhotoViewer({
   useLayoutEffect(() => {
     const dialog = panelRef.current;
     if (!dialog) return;
-    const asking = open && panel !== null;
+    const asking = open && panel === "options";
     if (asking && !dialog.open) dialog.showModal();
     if (!asking && dialog.open) dialog.close();
-    // En las opciones, el foco va a la primera.
-    if (asking && panel !== "options") panelTitleRef.current?.focus();
   }, [open, panel]);
 
   // Al ocultarse la página (Next la conserva), no queda nada abierto.
@@ -190,10 +185,6 @@ export function PhotoViewer({
     setPanel(null);
     setError(false);
   };
-  const dismissPanel = () => {
-    const dialog = panelRef.current;
-    if (dialog) leaveSafely(dialog, () => dialog.close());
-  };
   const confirmDelete = () => {
     if (!photo) return;
     // La siguiente; si era la última, la anterior.
@@ -221,12 +212,17 @@ export function PhotoViewer({
   };
 
   if (!photo) return null;
+  const lead = (
+    // Foto privada: no pasa por la optimización de Next.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={photo.thumbnail} alt="" className={styles.lead} />
+  );
   const headline = photo.milestone ? photo.title : photo.age;
   return (
     <>
       <dialog
         ref={dialogRef}
-        className={`${styles.viewer} toneInk`}
+        className={styles.viewer}
         aria-label={t.carousel(name)}
         data-clean={clean || undefined}
         onKeyDown={onKeyDown}
@@ -311,138 +307,119 @@ export function PhotoViewer({
         ref={panelRef}
         tabIndex={-1}
         className={styles.panel}
-        data-panel={lastPanel}
         aria-labelledby={`${uid}title`}
-        onCancel={(event) => {
-          if (event.target !== event.currentTarget) return;
-          if (!saving && !hasUnsaved(event.currentTarget)) return;
-          event.preventDefault();
-          if (!saving) dismissPanel();
-        }}
-        onClose={closePanel}
+        // Al pasar a una pregunta, esta hoja se cierra y su ventana sigue abierta.
+        onClose={() => setPanel((value) => (value === "options" ? null : value))}
         // Tocar fuera la cierra.
         onClick={(event) => {
-          if (event.target === event.currentTarget && !saving) dismissPanel();
+          if (event.target === event.currentTarget) event.currentTarget.close();
         }}
       >
-        <div key={lastPanel} className={styles.panelContent}>
-          <h2
-            id={`${uid}title`}
-            ref={panelTitleRef}
-            tabIndex={lastPanel === "options" ? undefined : -1}
-            className={lastPanel === "options" ? "visuallyHidden" : styles.panelTitle}
-          >
-            {{ options: t.optionsTitle, delete: t.deleteTitle, date: t.dateTitle }[lastPanel]}
+        <div className={styles.panelContent}>
+          <h2 id={`${uid}title`} className="visuallyHidden">
+            {t.optionsTitle}
           </h2>
-          {lastPanel === "options" ? (
-            <>
-              <button type="button" className={styles.option} disabled={reframer.opening} onClick={reframer.start}>
-                <Icon name="crop" />
-                <span>
-                  {reframer.opening ? getMessages().animalPhoto.opening : t.reframe}
-                  {reframer.failed ? <small role="alert">{getMessages().animalPhoto.reframeFailed}</small> : null}
-                </span>
-              </button>
-              <button
-                type="button"
-                className={styles.option}
-                onClick={() => {
-                  setDate(photo.iso);
-                  setPanel("date");
-                }}
-              >
-                <Icon name="calendar" />
-                <span>
-                  {t.change}
-                  {photo.ownDate ? null : <small>{t.noOwnDate}</small>}
-                </span>
-              </button>
-              {photo.id === mainId ? (
-                <p className={styles.option}>
-                  <Icon name="check" />
-                  {t.isMain}
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  className={styles.option}
-                  disabled={choosing}
-                  onClick={() => {
-                    onChoose(photo.id);
-                    // Este botón se convierte en un aviso.
-                    panelRef.current?.focus();
-                  }}
-                >
-                  <Icon name="check" />
-                  {t.useAsMain}
-                </button>
-              )}
-              {failed ? (
-                <p role="alert" className={styles.error}>
-                  {t.mainFailed}
-                </p>
-              ) : null}
-              {photo.milestone ? (
-                <button
-                  type="button"
-                  className={styles.option}
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    closePanel();
-                    onSwap({ milestone: photo.milestone!, label: photo.title });
-                  }}
-                >
-                  <Icon name="cake" />
-                  {t.eventPhotos(photo.title)}
-                </button>
-              ) : null}
-              <button type="button" className={styles.option} data-tone="danger" onClick={() => setPanel("delete")}>
-                <Icon name="trash" />
-                {t.delete}
-              </button>
-            </>
-          ) : lastPanel === "delete" ? (
-            <>
-              <p className={styles.detail}>
-                {t.deleteText}
-                {photo.id === mainId && many ? ` ${t.deleteMain}` : null}
-              </p>
-              {error ? (
-                <p role="alert" className={styles.error}>
-                  {t.deleteFailed}
-                </p>
-              ) : null}
-              <Button block variant="danger" loading={saving} loadingLabel={t.deleting} onClick={confirmDelete}>
-                <Icon name="trash" />
-                {t.deleteConfirm}
-              </Button>
-            </>
+          <button type="button" className={styles.option} disabled={reframer.opening} onClick={reframer.start}>
+            <Icon name="crop" />
+            <span>
+              {reframer.opening ? getMessages().animalPhoto.opening : t.reframe}
+              {reframer.failed ? <small role="alert">{getMessages().animalPhoto.reframeFailed}</small> : null}
+            </span>
+          </button>
+          <button
+            type="button"
+            className={styles.option}
+            onClick={() => {
+              setDate(photo.iso);
+              setPanel("date");
+            }}
+          >
+            <Icon name="calendar" />
+            <span>
+              {t.change}
+              {photo.ownDate ? null : <small>{t.noOwnDate}</small>}
+            </span>
+          </button>
+          {photo.id === mainId ? (
+            <p className={styles.option}>
+              <Icon name="check" />
+              {t.isMain}
+            </p>
           ) : (
-            <>
-              <p data-draft={date ?? ""} className={styles.detail}>
-                {t.dateText}
-              </p>
-              <label htmlFor={`${uid}date`} className="visuallyHidden">
-                {t.dateField}
-              </label>
-              <DatePicker id={`${uid}date`} defaultValue={photo.iso} max={today} today={today} disabled={saving} onValueChange={setDate} />
-              {error ? (
-                <p role="alert" className={styles.error}>
-                  {t.dateFailed}
-                </p>
-              ) : null}
-              <Button block loading={saving} loadingLabel={t.dateSaving} onClick={saveDate}>
-                {t.dateSave}
-              </Button>
-            </>
+            <button
+              type="button"
+              className={styles.option}
+              disabled={choosing}
+              onClick={() => {
+                onChoose(photo.id);
+                // Este botón se convierte en un aviso.
+                panelRef.current?.focus();
+              }}
+            >
+              <Icon name="check" />
+              {t.useAsMain}
+            </button>
           )}
-          {lastPanel === "options" ? null : (
-            <Button block variant="ghost" disabled={saving} onClick={dismissPanel}>
-              {getMessages().ui.cancel}
-            </Button>
-          )}
+          {failed ? (
+            <p role="alert" className={styles.error}>
+              {t.mainFailed}
+            </p>
+          ) : null}
+          {photo.milestone ? (
+            <button
+              type="button"
+              className={styles.option}
+              aria-haspopup="dialog"
+              onClick={() => {
+                closePanel();
+                onSwap({ milestone: photo.milestone!, label: photo.title });
+              }}
+            >
+              <Icon name="cake" />
+              {t.eventPhotos(photo.title)}
+            </button>
+          ) : null}
+          <button type="button" className={styles.option} data-tone="danger" onClick={() => setPanel("delete")}>
+            <Icon name="trash" />
+            {t.delete}
+          </button>
         </div>
       </dialog>
+
+      <Sheet open={open && panel === "delete"} title={t.deleteTitle} lead={lead} locked={saving} onClose={closePanel}>
+        <p className={styles.detail}>
+          {t.deleteText}
+          {photo.id === mainId && many ? ` ${t.deleteMain}` : null}
+        </p>
+        {error ? <Alert tone="danger" title={t.deleteFailed} announce="polite" /> : null}
+        <SheetFoot>
+          <Button variant="ghost" disabled={saving} onClick={closePanel}>
+            {getMessages().ui.cancel}
+          </Button>
+          <Button variant="danger" loading={saving} loadingLabel={t.deleting} onClick={confirmDelete}>
+            {t.deleteConfirm}
+          </Button>
+        </SheetFoot>
+      </Sheet>
+
+      <Sheet open={open && panel === "date"} title={t.dateTitle} lead={lead} locked={saving} onClose={closePanel}>
+        <p data-draft={date} className={styles.detail}>
+          {t.dateText}
+        </p>
+        <label htmlFor={`${uid}date`} className="visuallyHidden">
+          {t.dateField}
+        </label>
+        <DatePicker key={photo.id} id={`${uid}date`} defaultValue={photo.iso} max={today} today={today} disabled={saving} onValueChange={setDate} />
+        {error ? <Alert tone="danger" title={t.dateFailed} announce="polite" /> : null}
+        <SheetFoot>
+          <Button variant="ghost" data-leaves="" disabled={saving} onClick={closePanel}>
+            {getMessages().ui.cancel}
+          </Button>
+          <Button loading={saving} loadingLabel={t.dateSaving} onClick={saveDate}>
+            {t.dateSave}
+          </Button>
+        </SheetFoot>
+      </Sheet>
       {reframer.element}
     </>
   );

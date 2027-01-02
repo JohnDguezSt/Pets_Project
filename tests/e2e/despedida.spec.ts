@@ -74,12 +74,12 @@ test.describe("recorridos", () => {
     await page.getByLabel(/Lo que quieras decir/).filter({ visible: true }).fill("El mejor compañero.\nTe extrañamos.");
     await page.getByRole("radio", { name: "Año" }).check();
     await page.getByRole("textbox", { name: "Año", exact: true }).filter({ visible: true }).last().fill("2014");
-    await boton(page, "Guardar").click();
+    await boton(page, "Guardar su recuerdo").click();
     await expect(visible(page, /Revisa la fecha/)).toBeVisible();
     await expect(page.getByLabel(/Lo que quieras decir/).filter({ visible: true })).toHaveValue("El mejor compañero.\nTe extrañamos.");
     await page.getByRole("radio", { name: "Día" }).check();
     await elegirFecha(page, "Fecha", hoy());
-    await boton(page, "Guardar").click();
+    await boton(page, "Guardar su recuerdo").click();
 
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}$`));
     await expect(visible(page, `2015 – ${hoy().slice(0, 4)}`)).toBeVisible();
@@ -191,7 +191,7 @@ test.describe("recorridos", () => {
     await expect(boton(page, "Guardar altar")).toHaveCount(0);
     await page.goto(`/mis-mascotas/${id}/despedir`);
     await page.waitForLoadState("networkidle");
-    await boton(page, "Guardar").click();
+    await boton(page, "Guardar su recuerdo").click();
     await boton(page, "Ponerle un altar").click();
 
     const altar = page.getByRole("img", { name: /^Altar de Michi/ }).filter({ visible: true });
@@ -316,7 +316,12 @@ test.describe("recorridos", () => {
     await page.goto(`/mis-mascotas/${activa}`);
     await page.waitForLoadState("networkidle");
     await boton(page, "¿Zeus ya no está contigo?").click();
-    await expect(page.getByRole("dialog", { name: "¿Qué pasó con Zeus?" })).toBeVisible();
+    const ventana = page.getByRole("dialog", { name: "¿Qué pasó con Zeus?" });
+    await expect(ventana).toBeVisible();
+    // Las dos opciones se reparten todo el ancho, sin un hueco a la derecha.
+    await expect
+      .poll(() => ventana.getByRole("list").first().evaluate((lista) => lista.getBoundingClientRect().right - lista.lastElementChild!.getBoundingClientRect().right))
+      .toBeLessThan(2);
     await enlace(page, /Falleció/).click();
     await expect(page.getByRole("heading", { level: 1, name: "Despedir a Zeus" })).toBeVisible();
   });
@@ -363,7 +368,7 @@ test.describe("recorridos", () => {
     await page.goto(`/mis-mascotas/${id}/despedir`);
     await page.waitForLoadState("networkidle");
     await elegirFecha(page, "Fecha", hace(2));
-    await boton(page, "Guardar").click();
+    await boton(page, "Guardar su recuerdo").click();
     await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
 
     await page.goto("/");

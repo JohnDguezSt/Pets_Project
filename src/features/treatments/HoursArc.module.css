@@ -1,0 +1,67 @@
+@layer components {
+  .arc {
+    position: relative;
+    block-size: 9.375rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background-image: linear-gradient(to bottom, var(--color-surface-card), var(--color-hill-soft));
+  }
+
+  .arc > svg:first-child {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--color-hill);
+    stroke-dasharray: 2 7;
+    stroke-linecap: round;
+    stroke-width: 2.5;
+  }
+
+  .arc path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Asomada sobre la orilla de abajo, que tapa su corte. */
+  .character {
+    position: absolute;
+    inset-block-end: -1.25rem;
+    inset-inline-start: calc(50% - 2.75rem);
+    inline-size: 5.5rem;
+  }
+
+  .paw {
+    --icon-size: 3rem;
+
+    position: absolute;
+    inset-block-end: 0.75rem;
+    inset-inline-start: calc(50% - 1.5rem);
+    color: var(--color-hill);
+  }
+
+  .mark {
+    --icon-size: 1.25rem;
+
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+    translate: -50% -50%;
+    transition:
+      inset-inline-start var(--motion-indicator) var(--easing-standard),
+      inset-block-start var(--motion-indicator) var(--easing-standard);
+    animation: var(--animation-fade-in) var(--motion-calm-in) var(--easing-standard) backwards;
+  }
+
+  .arc[data-many] > .mark {
+    --icon-size: 0.875rem;
+
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+}

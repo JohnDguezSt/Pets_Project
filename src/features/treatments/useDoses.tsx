@@ -41,7 +41,7 @@ export function useDoses(animalName: string) {
     element: (
       <>
         <ToastArea toast={toast} />
-        <DoseSheet sheet={sheet} what={what} onClose={() => setSheet(null)} onDone={notify} onSheet={setSheet} />
+        <DoseSheet sheet={sheet} petName={() => animalName} onClose={() => setSheet(null)} onDone={notify} onSheet={setSheet} />
       </>
     ),
   };

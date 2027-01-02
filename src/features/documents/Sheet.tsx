@@ -23,8 +23,8 @@ type SheetProps = Heading & {
   onClose: () => void;
   /** Mientras algo se guarda no se puede cerrar. */
   locked?: boolean;
-  /** Ventana ancha en tableta y computadora. */
-  wide?: boolean;
+  /** Ventana ancha en tableta y computadora; `extra`, con lugar para dos columnas de cuadros junto a la ilustración. */
+  wide?: boolean | "extra";
   /** Una ilustración con el título encima; en la ventana ancha va a un lado, de arriba a abajo. */
   scene?: ReactNode;
   /** En celular la ilustración se encoge, para dejar lugar a lo demás. */
@@ -118,7 +118,7 @@ export function Sheet({ open, onClose, locked = false, wide = false, scene, scen
     <dialog
       ref={ref}
       className={styles.sheet}
-      data-wide={wide || undefined}
+      data-wide={wide === "extra" ? "extra" : wide || undefined}
       aria-labelledby={titleId}
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -180,11 +180,13 @@ export function Sheet({ open, onClose, locked = false, wide = false, scene, scen
 export function WindowPage({
   back,
   scene,
+  wide = false,
+  sky,
   children,
   ...heading
-}: Heading & { back: { href: string; label: string }; scene?: ReactNode; children: ReactNode }) {
+}: Heading & { back: { href: string; label: string }; scene?: ReactNode; /** Con lugar para dos columnas de cuadros. */ wide?: boolean; /** La escena no sigue la hora. */ sky?: "night"; children: ReactNode }) {
   return (
-    <div className={`${scene ? styles.content : ""} ${styles.page} enter`} data-scene={scene ? "full" : undefined} data-side={scene ? "" : undefined}>
+    <div className={`${scene ? styles.content : ""} ${styles.page} enter`} data-scene={scene ? "full" : undefined} data-side={scene ? "" : undefined} data-wide={wide || undefined} data-sky={sky}>
       {scene ? <div className={styles.scene}>{scene}</div> : null}
       <Frame
         {...heading}

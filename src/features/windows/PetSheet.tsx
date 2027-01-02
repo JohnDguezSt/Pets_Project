@@ -3,7 +3,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { type DiaryPet, DiaryScene } from "@/features/diary/DiaryScene";
 import { Sheet, WindowPage } from "@/features/documents/Sheet";
-import type { CareArtKind } from "@/features/health/CareArt";
+import { type ArtKind, artSrc } from "@/features/health/CareArt";
 import { useWindowPet } from "./pets";
 import styles from "./PetSheet.module.css";
 
@@ -15,7 +15,7 @@ type Look = {
   /** Todavía no se sabe para cuál es: salen las dos primeras. */
   together?: boolean;
   /** Lo que se registra, junto a su mascota. */
-  art?: CareArtKind;
+  art?: ArtKind;
 };
 
 /** El paisaje de Inicio con su personaje y, a su lado, el objeto de lo que se registra. Los dos se apoyan detrás de la orilla. */
@@ -28,7 +28,7 @@ function WindowScene({ petId, pet: given, art, together = false, shape }: Look &
       {art && !friend ? (
         // Ya viene en WebP y a su medida.
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={art} src={`/iconos-3d/${art}.webp`} alt="" width={320} height={320} className={styles.art} />
+        <img key={art} src={artSrc(art)} alt="" width={320} height={320} className={styles.art} />
       ) : null}
     </DiaryScene>
   );
@@ -40,6 +40,6 @@ export function PetSheet({ petId, pet, art, together, ...sheet }: Look & Omit<Co
 }
 
 /** Lo mismo, como página: a donde llegan los enlaces directos. */
-export function PetPage({ petId, art, ...page }: { petId: string; art?: CareArtKind; kicker?: string; title: ReactNode; back: { href: string; label: string }; children: ReactNode }) {
+export function PetPage({ petId, art, ...page }: { petId: string; art?: ArtKind; kicker?: string; title: ReactNode; wide?: boolean; back: { href: string; label: string }; children: ReactNode }) {
   return <WindowPage {...page} scene={<WindowScene petId={petId} art={art} shape="side" />} />;
 }

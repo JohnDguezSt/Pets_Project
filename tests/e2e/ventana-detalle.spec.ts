@@ -73,6 +73,8 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   await ventana.getByRole("button", { name: "Corregir" }).click();
   await parte(corregir, "¿Cuál le pusieron?");
   await corregir.getByRole("combobox", { name: "Vacuna" }).fill("");
+  // Su lista puede quedar sobre el botón de guardar.
+  await page.keyboard.press("Tab");
   await corregir.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(corregir.getByRole("combobox", { name: "Vacuna" })).toBeFocused();
   await corregir.getByRole("combobox", { name: "Vacuna" }).fill("Rabia");
@@ -82,6 +84,9 @@ test("vacuna: se ve, se corrige, se le adjunta un comprobante y se anula sin sal
   await corregir.getByRole("button", { name: "Guardar corrección" }).click();
   await expect(ventana.locator("[data-toast]")).toHaveText(/Corrección guardada/);
   await expect(ventana.getByText("Clínica Patitas")).toBeVisible();
+  // Igual que arriba: primero se llega al botón, y luego se toca.
+  await origen.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
   await origen.click();
   await expect(page.getByText(/Corregido 1 vez/)).toBeVisible();
 

@@ -194,7 +194,8 @@ async function Card({ params, searchParams }: PageProps<"/mis-mascotas/[id]/cart
             documents={{ hasCard: card !== null, links: linkOptions(linkable, ""), placeholders }}
             vets={vets}
             questions={questions}
-            saved={records.length}
+            active={linkable.treatments.filter((item) => item.status === "active").map(({ id, medication }) => ({ id, medication }))}
+            saved={records.length + linkable.treatments.length}
             fromCard
           >
             {page}

@@ -30,6 +30,8 @@ type RadioGroupProps = {
   appearance?: "radios" | "chips" | "segments" | "boxes";
   /** Con `chips`: cuadros con el icono arriba, a todo el ancho. */
   tiles?: boolean;
+  /** Con `boxes`: cuántos por renglón; si no se dice, dos. */
+  columns?: 1 | 4;
   /** Avisa del valor elegido; solo desde un Client Component (p. ej. para mostrar campos que dependen de él). */
   onValueChange?: (value: string) => void;
 };
@@ -48,6 +50,7 @@ export function RadioGroup({
   orientation = "vertical",
   appearance = "radios",
   tiles = false,
+  columns,
   onValueChange,
 }: RadioGroupProps) {
   const hintId = hint ? `${id}-hint` : undefined;
@@ -62,7 +65,7 @@ export function RadioGroup({
           {hint}
         </p>
       ) : null}
-      <div className={styles.options} data-orientation={orientation} data-appearance={appearance} data-tiles={tiles || undefined}>
+      <div className={styles.options} data-orientation={orientation} data-appearance={appearance} data-tiles={tiles || undefined} data-columns={columns}>
         {options.map((option, index) => {
           const optionId = `${id}-${index}`;
           const optionHintId = option.hint ? `${optionId}-hint` : undefined;

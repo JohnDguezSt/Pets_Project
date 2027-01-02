@@ -23,19 +23,15 @@ export default function DataPage() {
 
 async function Data() {
   const user = await requireUser("/cuenta/datos");
-  const [{ pets, past, photos, documents }, files] = await Promise.all([countMyData(), listMyFiles()]);
+  const [{ pets, past, photos, documents, records }, files] = await Promise.all([countMyData(), listMyFiles()]);
   const sizes = copySizes(files);
   const about = (bytes: number) => t.data.about(formatBytes(bytes));
-  const lost = [
-    t.deletion.profile,
-    ...(pets > 0 ? [t.deletion.pets(pets, past), t.deletion.records] : []),
-    ...(photos + documents > 0 ? [t.deletion.files(photos, documents)] : []),
-  ];
   const counts = [
     [pets, t.data.pets(pets)],
     [photos, t.data.photoCount(photos)],
     [documents, t.data.documentCount(documents)],
   ] as const;
+  const lost = [[pets, t.data.pets(pets)], [records, t.deletion.recordCount(records)], ...counts.slice(1)] as const;
   return (
     <>
       <AccountCard icon="download" title={t.data.copyTitle} info={t.data.copyText}>
@@ -51,7 +47,7 @@ async function Data() {
       <AccountCard icon="trash" title={t.data.deleteTitle}>
         <p className={styles.muted}>{t.data.deleteText}</p>
         <div className={styles.actions}>
-          <DeleteAccount email={user.email} items={lost} />
+          <DeleteAccount email={user.email} counts={lost} also={pets > 0 ? t.deletion.also(past) : t.deletion.profile} />
         </div>
       </AccountCard>
     </>

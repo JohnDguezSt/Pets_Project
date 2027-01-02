@@ -202,7 +202,7 @@ export async function listMyFiles(): Promise<StoredFile[]> {
 }
 
 /** Cuánto hay de cada cosa. */
-export async function countMyData(): Promise<{ pets: number; past: number; photos: number; documents: number }> {
+export async function countMyData(): Promise<{ pets: number; past: number; photos: number; documents: number; records: number }> {
   const db = await createSupabaseServerClient();
   const head = { count: "exact", head: true } as const;
   const results = await Promise.all([
@@ -210,10 +210,12 @@ export async function countMyData(): Promise<{ pets: number; past: number; photo
     db.from("animals").select("id", head).neq("status", "active"),
     db.from("animal_photos").select("id", head),
     db.from("animal_documents").select("id", head),
+    db.from("health_records").select("id", head),
+    db.from("treatments").select("id", head),
   ]);
-  const [pets = 0, past = 0, photos = 0, documents = 0] = results.map(({ count, error }) => {
+  const [pets = 0, past = 0, photos = 0, documents = 0, health = 0, treatments = 0] = results.map(({ count, error }) => {
     if (error) throw new Error(`No se pudo contar lo guardado: ${error.code}`);
     return count ?? 0;
   });
-  return { pets, past, photos, documents };
+  return { pets, past, photos, documents, records: health + treatments };
 }

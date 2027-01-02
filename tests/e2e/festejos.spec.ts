@@ -216,7 +216,7 @@ test("foto en grande: recorrer, principal, encuadre que conserva su festejo y el
   await page.setViewportSize({ width: 390, height: 844 });
   await opciones.getByRole("button", { name: "Eliminar" }).click();
   const pregunta = page.getByRole("dialog", { name: "¿Eliminar esta foto?" });
-  await expect(pregunta.getByRole("heading", { name: "¿Eliminar esta foto?" })).toBeFocused();
+  await expect(pregunta.getByRole("button", { name: "Cerrar" })).toBeFocused();
   await expect(pregunta.getByText(/la más reciente toma su lugar/)).toBeVisible();
   await sinViolaciones(page);
   await page.keyboard.press("Escape");

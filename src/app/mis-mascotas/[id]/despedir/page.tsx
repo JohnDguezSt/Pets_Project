@@ -6,7 +6,7 @@ import { speciesIcon } from "@/features/animals/species-icon";
 import { FarewellForm } from "@/features/farewell/FarewellForm";
 import type { FarewellValues } from "@/features/farewell/form-state";
 import { themOf } from "@/features/farewell/them";
-import { PageFormLoading } from "@/features/forms/FormLoading";
+import { FormLoading } from "@/features/forms/FormLoading";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
 import { type AnimalDetail, getMyAnimal, getMyTimeZone } from "@/server/animals";
@@ -17,8 +17,8 @@ export const metadata: Metadata = { title: getMessages().farewell.died, robots: 
 /** Despedir a una mascota, o corregir después la fecha y las palabras. */
 export default function FarewellPage(props: PageProps<"/mis-mascotas/[id]/despedir">) {
   return (
-    <AppShell current="pets" calm form>
-      <Suspense fallback={<PageFormLoading />}>
+    <AppShell current="pets" calm>
+      <Suspense fallback={<FormLoading />}>
         <Farewell {...props} />
       </Suspense>
     </AppShell>

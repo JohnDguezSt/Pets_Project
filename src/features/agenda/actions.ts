@@ -7,7 +7,7 @@ import { getMessages } from "@/i18n";
 import { getCurrentUser } from "@/server/auth";
 import type { Database } from "@/server/database.types";
 import { createSupabaseServerClient } from "@/server/supabase";
-import { zonedToUtc } from "./zoned";
+import { givenInstant } from "./zoned";
 
 type Enums = Database["public"]["Enums"];
 const t = getMessages().agenda;
@@ -90,22 +90,42 @@ function refresh() {
   revalidatePath("/");
 }
 
-/** «Administrada» (hora actual) u «Omitir» (motivo y nota opcionales); `extra` tras confirmar. */
+/** La hora que dijo la persona y la toma a la que se refiere: el día se deduce de las dos. */
+export type GivenTime = { date: string; scheduled: string; timeZone: string; time: string };
+const givenTime = z.object({ date: z.iso.date(), scheduled: z.string().regex(/^\d{2}:\d{2}$/), timeZone: z.string().min(1).max(64), time: z.string().regex(/^\d{2}:\d{2}$/) });
+
+/** El instante en UTC, o null si la hora no se entiende. */
+function readGiven(input: GivenTime | undefined): string | null {
+  const parsed = givenTime.safeParse(input);
+  if (!parsed.success) return null;
+  const { date, scheduled, timeZone, time } = parsed.data;
+  try {
+    return givenInstant({ date, time: scheduled, timeZone }, time, new Date());
+  } catch {
+    return null;
+  }
+}
+
+/** «Administrada» (ahora, o a la hora `given`) u «Omitir» (motivo y nota opcionales); `extra` tras confirmar. */
 export async function markDose(input: {
   doseId: string;
   status: "given" | "skipped";
   skipReason?: string | null;
   note?: string;
+  given?: GivenTime;
   extra?: boolean;
 }): Promise<DoseResult> {
   if (!(await getCurrentUser())) return { ok: false, message: t.errors.notAllowed };
   if (!uuid.safeParse(input.doseId).success) return { ok: false, message: t.errors.unexpected };
+  const givenAt = input.given ? readGiven(input.given) : undefined;
+  if (givenAt === null) return { ok: false, message: t.errors.time };
   const reason = reasons.find((item) => item === input.skipReason) ?? null;
   const cleanNote = note.safeParse(input.note);
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("mark_dose", {
     p_dose_id: input.doseId,
     p_status: input.status,
+    p_given_at: input.status === "given" ? givenAt : undefined,
     p_skip_reason: input.status === "skipped" ? (reason ?? undefined) : undefined,
     p_note: cleanNote.success && cleanNote.data ? cleanNote.data : undefined,
     p_extra: input.extra ?? false,
@@ -117,29 +137,19 @@ export async function markDose(input: {
 
 /**
  * «Corregir» o «Deshacer» (status «pending»). La hora llega como hora local
- * de la persona y se convierte con la zona del tratamiento.
+ * de la persona y se convierte con la zona del tratamiento (`readGiven`).
  */
 export async function correctDose(input: {
   doseId: string;
   status: "pending" | "given" | "skipped";
-  date?: string;
-  time?: string;
-  timeZone?: string;
+  given?: GivenTime;
   skipReason?: string | null;
   note?: string;
 }): Promise<DoseResult> {
   if (!(await getCurrentUser())) return { ok: false, message: t.errors.notAllowed };
   if (!uuid.safeParse(input.doseId).success) return { ok: false, message: t.errors.unexpected };
-  let givenAt: string | undefined;
-  if (input.status === "given") {
-    if (!input.date || !input.time || !input.timeZone || !/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !/^\d{2}:\d{2}$/.test(input.time))
-      return { ok: false, message: t.errors.time };
-    try {
-      givenAt = zonedToUtc(input.date, input.time, input.timeZone);
-    } catch {
-      return { ok: false, message: t.errors.time };
-    }
-  }
+  const givenAt = input.status === "given" ? readGiven(input.given) : undefined;
+  if (givenAt === null) return { ok: false, message: t.errors.time };
   const reason = reasons.find((item) => item === input.skipReason) ?? null;
   const cleanNote = note.safeParse(input.note);
   const supabase = await createSupabaseServerClient();

@@ -553,7 +553,8 @@ async function Profile({
               }}
               vets={vets}
               questions={questions}
-              saved={records.length + visits.length}
+              active={treatments.filter((item) => item.status === "active").map(({ id, medication }) => ({ id, medication }))}
+              saved={records.length + visits.length + treatments.length}
             >
               <DiaryWindow pet={diaryPet(animal)} today={todayIso}>
                 <PlateWindow

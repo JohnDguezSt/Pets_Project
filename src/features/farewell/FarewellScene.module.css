@@ -1,0 +1,104 @@
+@layer components {
+  .scene {
+    block-size: 100%;
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0 0 auto;
+    inline-size: 100%;
+    block-size: 46%;
+    fill: var(--color-moon);
+    opacity: 0.7;
+  }
+
+  /* En celular no cabe: ya lo dice el título. */
+  .who {
+    display: none;
+  }
+
+  /* Las velas y el marco se apoyan detrás de la hoja o de la orilla. */
+  .candle {
+    position: absolute;
+    inset-block-end: 1.125rem;
+    inline-size: 4.25rem;
+    block-size: auto;
+    animation: var(--animation-rise-in) var(--motion-indicator) var(--easing-standard) backwards;
+  }
+
+  .candle[data-side="start"] {
+    inset-inline-end: calc(50% + 3.5rem);
+  }
+
+  .candle[data-side="end"] {
+    inset-inline-start: calc(50% + 3.5rem);
+  }
+
+  .frame {
+    --icon-size: 3.25rem;
+
+    position: absolute;
+    inset-block-end: 1.25rem;
+    inset-inline-start: 50%;
+    display: grid;
+    place-items: center;
+    inline-size: 8.25rem;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 0.4375rem solid var(--color-surface-card);
+    border-radius: 1.75rem;
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
+    translate: -50%;
+  }
+
+  .frame > img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  @media (width >= 43.75rem) {
+    .stars {
+      block-size: 52%;
+    }
+
+    .who {
+      position: absolute;
+      inset: auto var(--space-4) 18rem;
+      display: grid;
+      gap: var(--space-1);
+      color: var(--color-sky-text);
+      font-weight: var(--font-weight-semibold);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .who > b {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-110);
+    }
+
+    .candle {
+      inset-block-end: -0.625rem;
+      inline-size: 6rem;
+    }
+
+    .candle[data-side="start"] {
+      inset-inline-end: calc(50% + 1.875rem);
+    }
+
+    .candle[data-side="end"] {
+      inset-inline-start: calc(50% + 1.875rem);
+    }
+
+    .frame {
+      inset-block-end: 4.25rem;
+      inline-size: 12.5rem;
+      border-width: 0.5rem;
+      border-radius: 2.5rem;
+    }
+  }
+}

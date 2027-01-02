@@ -1,5 +1,6 @@
 @layer components {
   .dial {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
@@ -8,6 +9,7 @@
   .number {
     display: grid;
     grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem;
+    gap: var(--space-2);
     align-items: center;
   }
 
@@ -45,7 +47,9 @@
     justify-content: center;
     min-inline-size: 0;
     font-family: var(--font-display);
-    font-size: 4rem;
+
+    /* Grande mientras cabe: con más cifras (gramos) se achica, sin cortarse entre los dos botones. */
+    font-size: min(4rem, (100cqi - 9.75rem) / (var(--dial-figures, 3) * 0.62));
     font-weight: var(--font-weight-bold);
     line-height: 1;
   }
@@ -118,7 +122,7 @@
 
   .change {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(calc(50% - var(--space-3) / 2), auto);
     gap: var(--space-3);
     align-items: center;
     padding: var(--space-4);
@@ -142,7 +146,7 @@
 
   .bars {
     display: grid;
-    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
     grid-auto-flow: column;
     gap: var(--space-2);
     block-size: 4.75rem;
