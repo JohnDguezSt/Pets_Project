@@ -140,6 +140,10 @@ test("registrar: los errores se marcan en su campo y conservan lo escrito", asyn
   await page.getByRole("button", { name: "Guardar peso" }).click();
   await expect(page.getByRole("textbox", { name: "Peso", exact: true })).toHaveAccessibleDescription(/razonable/);
   await expect(page.getByRole("textbox", { name: "Peso", exact: true })).toHaveValue("5000");
+  // En gramos son más cifras: la letra se achica y el número se ve completo.
+  const peso = page.getByRole("textbox", { name: "Peso", exact: true });
+  await peso.fill("125000");
+  await expect.poll(() => peso.evaluate((campo) => campo.scrollWidth - campo.clientWidth)).toBeLessThanOrEqual(1);
 
   await page.goto(`/mis-mascotas/${id}/registrar/otra-cosa`);
   await expect(page.getByRole("heading", { level: 1, name: "No encontramos este animal" })).toBeVisible();

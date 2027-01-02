@@ -316,7 +316,12 @@ test.describe("recorridos", () => {
     await page.goto(`/mis-mascotas/${activa}`);
     await page.waitForLoadState("networkidle");
     await boton(page, "¿Zeus ya no está contigo?").click();
-    await expect(page.getByRole("dialog", { name: "¿Qué pasó con Zeus?" })).toBeVisible();
+    const ventana = page.getByRole("dialog", { name: "¿Qué pasó con Zeus?" });
+    await expect(ventana).toBeVisible();
+    // Las dos opciones se reparten todo el ancho, sin un hueco a la derecha.
+    await expect
+      .poll(() => ventana.getByRole("list").first().evaluate((lista) => lista.getBoundingClientRect().right - lista.lastElementChild!.getBoundingClientRect().right))
+      .toBeLessThan(2);
     await enlace(page, /Falleció/).click();
     await expect(page.getByRole("heading", { level: 1, name: "Despedir a Zeus" })).toBeVisible();
   });
