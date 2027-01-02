@@ -42,7 +42,7 @@ export function CareRow({
     );
   }
   return always ? (
-    <EntryRow href={href} lead={<ArtDot icon="circleHelp" />} kicker={t.row.kicker} title={t.nothing}>
+    <EntryRow href={href} lead={<ArtDot icon="circleHelp" />} kicker={t.row.kicker} title={t.empty.title}>
       {t.row.review}
     </EntryRow>
   ) : null;

@@ -22,6 +22,10 @@ const visible = (page: Page, texto: string | RegExp) => page.getByText(texto).fi
 const boton = (page: Page, nombre: string) => page.getByRole("button", { name: nombre, exact: true }).filter({ visible: true });
 const enlace = (page: Page, nombre: string | RegExp) => page.getByRole("link", { name: nombre }).filter({ visible: true });
 
+/** El cuadro de una fecha, en los datos de su recuerdo. */
+const fecha = (page: Page, pregunta: string) => page.locator(`[data-box="${pregunta}"]`).filter({ visible: true });
+const palabras = (page: Page) => page.locator('textarea[name="words"]').filter({ visible: true });
+
 const nacio2015 = async (page: Page) => {
   await page.getByRole("radio", { name: "Mes y año" }).check();
   await elegir(page, "Mes", "Marzo");
@@ -82,9 +86,9 @@ test.describe("recorridos", () => {
     await boton(page, "Guardar su recuerdo").click();
 
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}$`));
-    await expect(visible(page, `2015 – ${hoy().slice(0, 4)}`)).toBeVisible();
+    await expect(visible(page, `2015 a ${hoy().slice(0, 4)}`)).toBeVisible();
     await expect(visible(page, /El mejor compañero/)).toBeVisible();
-    await expect(visible(page, /marzo de 2015/i)).toBeVisible();
+    await expect(visible(page, /mar(zo de)? 2015/i)).toBeVisible();
     // Ya no se registra ni hay publicidad.
     await expect(boton(page, "Registrar")).toHaveCount(0);
     await expect(visible(page, /Anúnciate/)).toHaveCount(0);
@@ -93,7 +97,7 @@ test.describe("recorridos", () => {
     await expect(visible(page, "Activo ahora")).toHaveCount(0);
 
     // Lo que solo es de una mascota activa ya no se abre.
-    for (const ruta of ["editar", "registrar/peso", "registrar/tratamiento", "ficha"]) {
+    for (const ruta of ["registrar/peso", "registrar/tratamiento", "ficha"]) {
       await page.goto(`/mis-mascotas/${id}/${ruta}`);
       await expect(page.locator("main form").filter({ visible: true })).toHaveCount(0);
     }
@@ -107,27 +111,31 @@ test.describe("recorridos", () => {
     await sinViolaciones(page);
     await enlace(page, "Ver su recuerdo").click();
 
-    // Corregir: solo el mes, sin palabras.
-    await enlace(page, "Editar fecha y palabras").click();
-    await expect(page.getByLabel(/Lo que quieras decir/).filter({ visible: true })).toHaveValue(/Te extrañamos/);
-    await page.getByLabel(/Lo que quieras decir/).filter({ visible: true }).fill("");
-    await page.getByRole("radio", { name: "Sin fecha" }).check();
-    await boton(page, "Guardar").click();
+    // Ahí no afecta en nada: se corrige todo, y sus antecedentes también.
+    await enlace(page, "Editar datos").first().click();
+    await expect(page.getByRole("heading", { level: 1, name: "Datos de Max" })).toBeVisible();
+    await expect(palabras(page)).toHaveValue(/Te extrañamos/);
+    await sinViolaciones(page);
+    await page.getByLabel("Su nombre").filter({ visible: true }).fill("Maximiliano");
+    await palabras(page).fill("");
+    await fecha(page, "¿Cuándo falleció?").getByRole("radio", { name: "Sin fecha" }).check();
+    await boton(page, "Guardar cambios").click();
     await expect(page).toHaveURL(new RegExp(`/mis-mascotas/${id}$`));
+    await expect(page.getByRole("heading", { level: 1, name: "Maximiliano" })).toBeVisible();
     await expect(visible(page, /El mejor compañero/)).toHaveCount(0);
 
     // Otra persona no lo ve.
     const otra = await (await browser.newContext()).newPage();
     await crearCuentaConfirmada(otra, correoDePrueba("despedir-otra"));
-    for (const ruta of ["", "/despedir", "/altar"]) {
+    for (const ruta of ["", "/editar", "/altar"]) {
       await otra.goto(`/mis-mascotas/${id}${ruta}`);
-      await expect(visible(otra, "Max")).toHaveCount(0);
+      await expect(visible(otra, /Max/)).toHaveCount(0);
     }
     await otra.context().close();
 
     await page.getByRole("button", { name: /Fue un error/ }).filter({ visible: true }).click();
     await page.getByRole("dialog", { name: "¿Deshacer la despedida?" }).getByRole("button", { name: "Regresar a Mis mascotas" }).click();
-    await expect(visible(page, "Max volvió a Mis mascotas")).toBeVisible();
+    await expect(visible(page, "Maximiliano volvió a Mis mascotas")).toBeVisible();
     await expect(page).toHaveURL(/\/mis-mascotas$/);
     await expect(enlace(page, /Max/)).toBeVisible();
     await expect(page.getByRole("link", { name: /Recuerdos.*Un lugar para quien ya no está/ })).toBeVisible();
@@ -166,14 +174,18 @@ test.describe("recorridos", () => {
     await sinViolaciones(page);
     await enlace(page, "Ver su ficha").click();
     await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
-    await expect(page.locator("main").filter({ visible: true }).getByText("Luna fue adoptada y está en su nuevo hogar")).toBeVisible();
+    await expect(visible(page, /^En su nuevo hogar desde el /)).toBeVisible();
     await expect(boton(page, "Registrar")).toHaveCount(0);
     await expect(boton(page, "Agregar foto")).toHaveCount(0);
     await sinViolaciones(page);
     await page.getByRole("tab", { name: "Salud" }).click();
     await expect(visible(page, "Amoxicilina")).toBeVisible();
 
-    await page.getByRole("button", { name: /^Volvió conmigo/ }).filter({ visible: true }).click();
+    await enlace(page, "Ficha en PDF").click();
+    await expect(page.getByRole("img", { name: /Vista previa/ })).toContainText("Luna");
+    await page.goBack();
+    await boton(page, "Volvió conmigo").click();
+    await page.getByRole("dialog", { name: "¿Luna volvió contigo?" }).getByRole("button", { name: "Regresar a Mis mascotas" }).click();
     await expect(visible(page, "Luna volvió a Mis mascotas")).toBeVisible();
     await page.goto(`/mis-mascotas/${id}?vista=salud`);
     await expect(visible(page, "Activo ahora")).toBeVisible();
@@ -196,6 +208,7 @@ test.describe("recorridos", () => {
 
     const altar = page.getByRole("img", { name: /^Altar de Michi/ }).filter({ visible: true });
     await expect(altar).toHaveAccessibleName(/2 velas encendidas, cempasúchil, estambre, ratón, papel picado/);
+    await boton(page, "Juguetes").click();
     // A un gato se le ofrecen primero el estambre y el ratón.
     await expect(page.getByRole("group", { name: /Juguetes/ }).getByRole("button").first()).toHaveText("Estambre");
     await sinViolaciones(page);
@@ -203,9 +216,11 @@ test.describe("recorridos", () => {
     await boton(page, "Cuerda").click();
     await expect(visible(page, "Caben tres juguetes. Quita uno para cambiarlo.")).toBeVisible();
     await expect(boton(page, "Cuerda")).toHaveAttribute("aria-pressed", "false");
+    await boton(page, "Velas").click();
     await boton(page, "Una").click();
+    await boton(page, "Flores").click();
     await boton(page, "Girasoles").click();
-    await expect(boton(page, "Quitar altar")).toHaveCount(0);
+    await expect(boton(page, "Quitar el altar")).toHaveCount(0);
     await boton(page, "Guardar altar").click();
 
     await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
@@ -233,6 +248,9 @@ test.describe("recorridos", () => {
     await enlace(page, "Ver su recuerdo").click();
 
     await boton(page, "Arreglar altar").click();
+    // Mientras se arregla, el altar se ve completo sin deslizar la página.
+    await expect(boton(page, "Guardar altar")).toBeInViewport({ ratio: 1 });
+    await expect(altar).toBeInViewport({ ratio: 1 });
     await page.getByRole("group", { name: "Velas" }).getByRole("button", { name: "Ninguna" }).click();
     await boton(page, "Guardar altar").click();
     await expect(page).toHaveURL(new RegExp(`${id}(\\?altar=1)?$`));
@@ -240,7 +258,8 @@ test.describe("recorridos", () => {
     await expect(page.getByRole("button", { name: /Encender/ }).filter({ visible: true })).toHaveCount(0);
 
     await boton(page, "Arreglar altar").click();
-    await boton(page, "Quitar altar").click();
+    await boton(page, "Quitar el altar").click();
+    await page.getByRole("dialog", { name: "¿Quitar el altar?" }).getByRole("button", { name: "Quitar altar" }).click();
     await expect(visible(page, /Quitaste el altar/)).toBeVisible();
     await expect(altar).toHaveCount(0);
     await expect(boton(page, "Ponerle un altar")).toBeVisible();
@@ -249,47 +268,29 @@ test.describe("recorridos", () => {
   test("registrar a quien ya no está: su recuerdo, sus fotos en el altar y el enlace del perfil", async ({ page }) => {
     test.slow();
     await crearCuentaConfirmada(page, correoDePrueba("recuerdo"));
-    // Los pasos son los del teléfono; en escritorio todo va en una página.
+    // También en el teléfono va todo en una página.
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/mis-mascotas/nueva");
     await enlace(page, /Ya no está contigo/).click();
-    await expect(page.getByRole("heading", { level: 1, name: "¿A quién recuerdas?" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Guardar un recuerdo" })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    await boton(page, "Seguir").click();
-    await expect(visible(page, /Paso 1 de 4/)).toBeVisible();
-    await page.getByLabel("Nombre").filter({ visible: true }).fill("Canela");
+    await page.getByLabel("Su nombre").filter({ visible: true }).fill("Canela");
     await page.getByRole("radio", { name: "Perro", exact: true }).check();
-    await boton(page, "Seguir").click();
-    await expect(visible(page, /Paso 2 de 4/)).toBeVisible();
+    await fecha(page, "¿Cuándo nació?").getByRole("textbox", { name: "Año" }).fill("2010");
+    await fecha(page, "¿Cuándo falleció?").getByRole("textbox", { name: "Año" }).fill("2022");
+    await palabras(page).fill("Siempre en la puerta.");
     await sinViolaciones(page);
-
-    // Falleció antes de nacer: vuelve a ese paso y conserva lo escrito.
-    const nacio = page.getByLabel(/^Nació/).filter({ visible: true });
-    const fallecio = page.getByLabel(/^Falleció/).filter({ visible: true });
-    await nacio.fill("2010");
-    await fallecio.fill("2009");
-    await boton(page, "Seguir").click();
-    await page.getByLabel(/Para su recuerdo/).filter({ visible: true }).fill("Siempre en la puerta.");
-    await boton(page, "Seguir").click();
-    await expect(visible(page, /Paso 4 de 4/)).toBeVisible();
-    await sinViolaciones(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
     const foto = (background: string) => sharp({ create: { width: 900, height: 900, channels: 3, background } }).jpeg().toBuffer();
-    await page.locator("form").filter({ visible: true }).getByTestId("form-photo").setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: await foto("#c98a3a") });
+    await page.locator("main").filter({ visible: true }).getByTestId("form-photo").first().setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: await foto("#c98a3a") });
     await usarFoto(page);
-    await boton(page, "Guardar").click();
-    await expect(visible(page, /Revisa la fecha/)).toBeVisible();
-    await expect(visible(page, /Paso 2 de 4/)).toBeVisible();
-    await expect(nacio).toHaveValue("2010");
-    await fallecio.fill("2022");
-    await boton(page, "Seguir").click();
-    await boton(page, "Seguir").click();
-    await boton(page, "Guardar").click();
+    await boton(page, "Guardar su recuerdo").click();
 
     // Sin «¡Listo!»: termina en su recuerdo.
     await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
     const id = new URL(page.url()).pathname.split("/")[2]!;
     await page.setViewportSize({ width: 1280, height: 720 });
-    await expect(visible(page, /2010 – 2022/)).toBeVisible();
+    await expect(visible(page, /2010 a 2022/)).toBeVisible();
     await expect(visible(page, /Siempre en la puerta\./)).toBeVisible();
     await subirFoto(page, id, await foto("#36aaa3"));
 
@@ -330,36 +331,59 @@ test.describe("recorridos", () => {
     await crearCuentaConfirmada(page, correoDePrueba("recuerdo-pagina"));
     await page.goto("/mis-mascotas/anteriores/agregar");
     await page.waitForLoadState("networkidle");
-    await expect(boton(page, "Seguir")).toHaveCount(0);
     await sinViolaciones(page);
-    await boton(page, "Guardar recuerdo").click();
-    const nombre = page.getByLabel("Nombre").filter({ visible: true });
+    await boton(page, "Guardar su recuerdo").click();
+    const nombre = page.getByLabel("Su nombre").filter({ visible: true });
     await expect(nombre).toBeFocused();
     await nombre.fill("Canela");
     await page.getByRole("radio", { name: "Perro", exact: true }).check();
-    const nacio = page.getByLabel(/^Nació/).filter({ visible: true });
-    const fallecio = page.getByLabel(/^Falleció/).filter({ visible: true });
+    const nacio = fecha(page, "¿Cuándo nació?").getByRole("textbox", { name: "Año" });
+    const fallecio = fecha(page, "¿Cuándo falleció?").getByRole("textbox", { name: "Año" });
     await nacio.fill("2010");
     await fallecio.fill("2009");
-    await page.getByLabel(/Para su recuerdo/).filter({ visible: true }).fill("Siempre en la puerta.");
-    await expect(visible(page, "«Siempre en la puerta.»")).toBeVisible();
+    await palabras(page).fill("Siempre en la puerta.");
     const buffer = await sharp({ create: { width: 900, height: 900, channels: 3, background: "#c98a3a" } }).jpeg().toBuffer();
-    await page.locator("form").filter({ visible: true }).getByTestId("form-photo").setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
+    await page.locator("main").filter({ visible: true }).getByTestId("form-photo").first().setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer });
     await boton(page, "Usar foto").click();
     await expect(boton(page, "Cambiar foto")).toBeVisible();
 
     // Lo que rechaza el servidor deja todo lo escrito, también la foto.
-    await boton(page, "Guardar recuerdo").click();
+    await boton(page, "Guardar su recuerdo").click();
     await expect(visible(page, /Revisa la fecha/)).toBeVisible();
     await expect(nombre).toHaveValue("Canela");
     await expect(boton(page, "Cambiar foto")).toBeVisible();
     await fallecio.fill("2022");
-    await expect(visible(page, "2010 – 2022")).toBeVisible();
+    await expect(visible(page, /2010 a 2022/)).toBeVisible();
     await sinViolaciones(page);
-    await boton(page, "Guardar recuerdo").click();
+    await boton(page, "Guardar su recuerdo").click();
     await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
-    await expect(visible(page, "2010 – 2022")).toBeVisible();
+    await expect(visible(page, /2010 a 2022/)).toBeVisible();
     await expect(page.locator("main img[src^='/fotos/']").filter({ visible: true }).first()).toBeVisible();
+
+    // Su ilustración se elige al editar, y del año se pasa a la fecha completa.
+    const ilustracion = page.locator("main img[src*='/personajes/']").filter({ visible: true });
+    await expect(ilustracion).toHaveCount(0);
+    await enlace(page, "Elegir su ilustración").click();
+    const suya = page.locator('[data-box="Su ilustración"]').filter({ visible: true });
+    await expect(suya).toBeInViewport();
+    await suya.getByRole("radio", { name: "Miel", exact: true }).check();
+    await suya.getByText("Orejas caídas", { exact: true }).click();
+    await expect(visible(page, "Así acompaña el recuerdo de Canela")).toBeVisible();
+    await fecha(page, "¿Cuándo nació?").getByRole("radio", { name: "Día" }).check();
+    await elegirFecha(page, "Fecha", "2010-05-14");
+    await sinViolaciones(page);
+    await boton(page, "Guardar cambios").click();
+    await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
+    await expect(ilustracion).toHaveAttribute("src", /perro-caidas-miel/);
+    await expect(visible(page, /14 (de )?may(o)?\.? (de )?2010/)).toBeVisible();
+    await expect(enlace(page, "Elegir su ilustración")).toHaveCount(0);
+    await sinViolaciones(page);
+    // Y se puede cambiar por otra.
+    await enlace(page, "Editar datos").first().click();
+    await suya.getByRole("radio", { name: "Chocolate", exact: true }).check();
+    await boton(page, "Guardar cambios").click();
+    await expect(page).toHaveURL(/\/mis-mascotas\/[0-9a-f-]{36}$/);
+    await expect(ilustracion).toHaveAttribute("src", /perro-caidas-chocolate/);
   });
 
   test("aniversario: apagado de entrada; al pedirlo, una tarjeta en Inicio", async ({ page }) => {

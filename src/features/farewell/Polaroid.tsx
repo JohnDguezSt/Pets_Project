@@ -3,8 +3,8 @@ import { getMessages } from "@/i18n";
 import type { Adopted } from "./past";
 import styles from "./Polaroid.module.css";
 
-/** Su foto instantánea, cuadrada y completa, con el sello «Adoptado». */
-export function Polaroid({ pet }: { pet: Pick<Adopted, "name" | "icon" | "photo" | "photoLarge" | "them" | "since"> }) {
+/** Su foto instantánea, cuadrada y completa, con el sello «Adoptado»; `plain`: solo con su nombre. */
+export function Polaroid({ pet, plain = false }: { plain?: boolean; pet: Pick<Adopted, "name" | "icon" | "photo" | "photoLarge" | "them" | "since"> }) {
   const t = getMessages().farewell.past;
   return (
     <span className={styles.polaroid}>
@@ -21,7 +21,7 @@ export function Polaroid({ pet }: { pet: Pick<Adopted, "name" | "icon" | "photo"
         <Seal them={pet.them} since={pet.since} />
       </span>
       <b className={styles.name}>{pet.name}</b>
-      <span className={styles.since}>{t.newHome}</span>
+      {plain ? null : <span className={styles.since}>{t.newHome}</span>}
     </span>
   );
 }

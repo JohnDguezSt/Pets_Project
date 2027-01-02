@@ -58,6 +58,8 @@ export type AnimalDetail = AnimalSummary & {
   deceasedOn: string | null;
   deceasedPrecision: DatePrecision | null;
   farewellWords: string | null;
+  /** Instante en que se marcó como adoptada. */
+  archivedAt: string | null;
   /** La persona es su tutora vigente. */
   isTutor: boolean;
   /** Tutora de un animal activo: puede cambiar sus datos y registrar. */
@@ -176,7 +178,7 @@ export const getMyAnimal = cache(async (id: string): Promise<AnimalDetail | null
     supabase
       .from("animals")
       .select(
-        "id, name, status, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, color, looks_like, distinguishing_marks, handling_notes, health_alerts, no_conditions_on, microchip, taxon:taxa(slug, common_name_es, care_group)",
+        "id, name, status, archived_at, deceased_on, deceased_precision, farewell_words, taxon_id, taxon_certainty, sex, sterilized, birth_date, birth_date_precision, arrived_on, celebrate_months, photo_path, updated_at, breed, color, looks_like, distinguishing_marks, handling_notes, health_alerts, no_conditions_on, microchip, taxon:taxa(slug, common_name_es, care_group)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -222,6 +224,7 @@ export const getMyAnimal = cache(async (id: string): Promise<AnimalDetail | null
     deceasedOn: row.deceased_on,
     deceasedPrecision: row.deceased_precision,
     farewellWords: row.farewell_words,
+    archivedAt: row.archived_at,
     isTutor,
     canEdit: isTutor && row.status === "active",
     canKeep: isTutor && row.status !== "archived",

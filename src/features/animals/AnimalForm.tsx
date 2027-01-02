@@ -4,7 +4,7 @@ import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useActionState, useEffect, useId, useRef, useState } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
 import { FormField } from "@/design-system/patterns";
-import { Checkbox, DatePicker, Input, RadioGroup, Select, Textarea } from "@/design-system/primitives";
+import { Checkbox, DatePicker, Input, RadioGroup, Select } from "@/design-system/primitives";
 import { ageFrom, type DatePrecision, parseCivilDate } from "@/domain/animals/age";
 import { isPetColor } from "@/domain/animals/color";
 import { formatMicrochip, normalizeMicrochip } from "@/domain/animals/microchip";
@@ -20,6 +20,7 @@ import { getMessages } from "@/i18n";
 import type { SpeciesCatalog } from "@/server/animals";
 import type { Veterinarian } from "@/server/veterinarians";
 import { EmergencyFields, type ReusableContacts } from "./EmergencyFields";
+import { CountedField } from "./CountedField";
 import { type AnimalField, type AnimalFormState, type AnimalFormValues, type Extra, HANDLING_MAX, MARKS_MAX, OTHER_SPECIES } from "./form-state";
 import { formatAge } from "./format-age";
 import { KindFields, kindErrors, OptionalLabel } from "./KindFields";
@@ -666,42 +667,4 @@ function ageOf(values: AnimalFormValues, today: string): string | null {
   const birth = birthDate(values, today);
   const now = parseCivilDate(today);
   return birth && now ? formatAge(ageFrom(birth.date, birth.precision, now)) : null;
-}
-
-/** Texto de varios renglones con lo que lleva escrito: señas o alergias. */
-function CountedField({
-  id,
-  name,
-  label,
-  placeholder,
-  hint,
-  max,
-  defaultValue = "",
-  error,
-}: {
-  id: string;
-  name: string;
-  label: string;
-  placeholder: string;
-  hint?: string;
-  max: number;
-  defaultValue?: string;
-  error?: string;
-}) {
-  const [length, setLength] = useState(defaultValue.replace(/\r\n?/g, "\n").length);
-  return (
-    <FormField id={id} label={<OptionalLabel>{label}</OptionalLabel>} hint={hint} error={error}>
-      {(control) => (
-        <Textarea
-          {...control}
-          name={name}
-          placeholder={placeholder}
-          maxLength={max}
-          count={length}
-          defaultValue={defaultValue}
-          onChange={(event) => setLength(event.target.value.length)}
-        />
-      )}
-    </FormField>
-  );
 }

@@ -1,11 +1,8 @@
-import type { IconName } from "@/design-system/icons";
 import type { AnimalField, AnimalFormValues } from "@/features/animals/form-state";
 import type { FarewellFormState, FarewellValues } from "./form-state";
 
-/** Pasos de «Guardar su recuerdo»; la foto (el 4) va en su pantalla, con la mascota ya guardada. */
-export const REMEMBER_ICONS: readonly IconName[] = ["pawPrint", "calendar", "heart", "camera"];
-
-export type RememberFormState = {
+/** Los datos de quien falleció: al guardar su recuerdo y al corregirlos. */
+export type MemoryFormState = {
   status: "idle" | "error";
   message?: string;
   errors: {
@@ -17,6 +14,8 @@ export type RememberFormState = {
   birth: FarewellValues;
   /** Cuándo falleció y las palabras. */
   death: FarewellValues;
+  /** Otra mascota suya con el mismo microchip: se avisa una vez. */
+  repeatedMicrochip?: string;
   /** Cambia en cada envío: el formulario se vuelve a montar con lo que se escribió. */
   attempt: number;
 };

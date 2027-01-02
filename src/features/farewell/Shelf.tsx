@@ -142,7 +142,7 @@ export function OneShelf({ pet }: { pet: Remembered }) {
             <ButtonLink href={`/mis-mascotas/${pet.id}`} variant="neutral">
               {t.seeMemory}
             </ButtonLink>
-            {pet.candles ? <LightCandles animalId={pet.id} candles={pet.candles.count} lit={pet.candles.lit} light /> : null}
+            {pet.candles ? <LightCandles animalId={pet.id} candles={pet.candles.count} lit={pet.candles.lit} /> : null}
           </div>
         </div>
       </div>

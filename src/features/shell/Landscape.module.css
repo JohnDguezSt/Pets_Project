@@ -1,0 +1,231 @@
+@layer components {
+  .page {
+    --bleed: var(--space-4);
+    --sheet-round: 2.375rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top {
+    position: relative;
+    z-index: var(--layer-raised);
+    display: flex;
+    gap: var(--space-3-5);
+    align-items: center;
+    min-block-size: 3.125rem;
+    color: var(--color-sky-text);
+  }
+
+  .back {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 3.125rem;
+    block-size: 3.125rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  @media (hover: hover) {
+    .back:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .title {
+    min-inline-size: 0;
+    font-size: 1.8125rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-110);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .title:focus {
+    outline: none;
+  }
+
+  .action {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  .scene {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  /* ---------- La hoja ---------- */
+  .sheet,
+  .beside {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3-5);
+    align-content: start;
+    min-inline-size: 0;
+    margin-inline: calc(-1 * var(--bleed));
+    padding: var(--space-6) var(--bleed) 0;
+    border-radius: var(--sheet-round) var(--sheet-round) 0 0;
+    background-color: var(--color-surface-page);
+  }
+
+  .beside + .sheet {
+    padding-block-start: var(--space-4);
+    border-radius: 0;
+  }
+
+  /* Tapa el final de la colina aunque lleve poco. */
+  .page:not([data-editing]) > .sheet {
+    min-block-size: 20rem;
+  }
+
+  .column {
+    display: contents;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3-5);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .page[data-kind="pet"] > .scene {
+    margin-block-start: -2rem;
+  }
+
+  @media (width >= 43.75rem) {
+    .page {
+      --bleed: 1.75rem;
+      --sheet-round: 2.75rem;
+    }
+
+    .title {
+      font-size: var(--font-size-32);
+    }
+
+    .sheet,
+    .beside {
+      gap: 1.125rem;
+    }
+
+    .beside {
+      justify-items: center;
+    }
+
+    .beside > * {
+      inline-size: 100%;
+      max-inline-size: 36rem;
+    }
+
+    .page[data-editing] > .beside > * {
+      max-inline-size: none;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .page {
+      --bleed: var(--space-8);
+    }
+
+    .title {
+      font-size: 2.375rem;
+    }
+
+    .sheet {
+      padding-block-start: 1.75rem;
+    }
+
+    .column {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      min-inline-size: 0;
+    }
+
+    .columns,
+    .column {
+      gap: 1.125rem;
+    }
+
+    .columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .columns[data-wide] {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    }
+
+    .page[data-kind="pet"] {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      column-gap: var(--space-6);
+    }
+
+    .page[data-kind="pet"] > :is(.top, .sheet) {
+      grid-column: 1 / -1;
+    }
+
+    .page[data-kind="pet"] > .scene {
+      align-self: end;
+    }
+
+    .page[data-kind="pet"] > .beside {
+      align-self: end;
+      justify-items: stretch;
+      margin-inline: 0;
+      padding: 0 0 3.5rem;
+      border-radius: 0;
+      background-color: transparent;
+      color: var(--color-sky-text);
+    }
+
+    .page[data-kind="pet"] > .beside > * {
+      max-inline-size: none;
+    }
+
+    .page[data-kind="pet"] > .beside + .sheet {
+      padding-block-start: 1.75rem;
+      border-radius: var(--sheet-round) var(--sheet-round) 0 0;
+    }
+
+    /* Al arreglar el altar, la pantalla es justo la ventana: el altar en grande, siempre
+       completo y de pie en la hoja; lo que se elige, a su lado. Nada que deslizar. */
+    .page[data-editing][data-kind="pet"] {
+      grid-template-rows: auto minmax(0, 1fr) 3.5rem;
+      grid-template-columns: minmax(0, 1.5fr) minmax(20.5rem, 1fr);
+      block-size: calc(100dvh - 1.75rem);
+      min-block-size: 31rem;
+      margin-block-end: calc(-1 * var(--space-10));
+    }
+
+    .page[data-editing] > .top {
+      grid-column: 1;
+      align-self: start;
+    }
+
+    .page[data-editing] > .scene {
+      grid-area: 2 / 1;
+      align-self: stretch;
+      margin-block-start: 0;
+    }
+
+    .page[data-editing][data-kind="pet"] > .beside {
+      grid-area: 1 / 2 / span 2;
+      align-self: center;
+      margin-block-end: var(--space-5);
+      padding: clamp(1.125rem, 1.8vw, 1.625rem);
+      border-radius: 2.5rem;
+      background-color: var(--color-surface-page);
+      color: var(--color-text-primary);
+    }
+  }
+}

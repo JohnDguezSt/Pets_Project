@@ -24,13 +24,12 @@ export function kindErrors(data: FormData): Partial<Record<KindField, string>> {
   return errors;
 }
 
-/** Nombre, especie y raza: al registrar, al editar y al guardar un recuerdo. */
+/** Nombre, especie y raza: al registrar y al editar. */
 export function KindFields({
   uid,
   values,
   errors,
   catalog,
-  remembered = false,
   split,
 }: {
   /** Prefijo de los ids, único por formulario. */
@@ -38,13 +37,10 @@ export function KindFields({
   values: Pick<AnimalFormValues, "name" | "taxonChoice" | "taxonListed" | "uncertain" | "breed" | "color" | "looksLike">;
   errors: Partial<Record<KindField, string>>;
   catalog: SpeciesCatalog;
-  /** Quien ya no está: se pregunta en pasado. */
-  remembered?: boolean;
   /** Quién es y cómo es, en dos grupos; el segundo espera a que haya especie. */
   split?: (who: ReactNode, how: ReactNode | null) => ReactNode;
 }) {
   const t = getMessages().animalForm;
-  const past = getMessages().farewell.remember;
   const id = (name: string) => `${uid}${name}`;
   const [species, setSpecies] = useState(values.taxonChoice ?? "");
   const [listedTaxon, setListedTaxon] = useState(values.taxonListed ?? "");
@@ -87,7 +83,6 @@ export function KindFields({
       <FormField
         id={id("name")}
         label={t.name}
-        hint={remembered ? past.nameHint : undefined}
         error={errors.name}
         required
       >
@@ -100,7 +95,7 @@ export function KindFields({
         <RadioGroup
           id={id("taxon")}
           name="taxon"
-          legend={remembered ? past.species : t.species}
+          legend={t.species}
           appearance="chips"
           tiles
           options={speciesOptions}
@@ -165,7 +160,7 @@ export function KindFields({
         className={styles.uncertain}
         defaultChecked={values.uncertain}
       />
-      {species && !remembered ? (
+      {species ? (
         <LooksFields
           key={`${looksSpecies}-looks`}
           uid={uid}

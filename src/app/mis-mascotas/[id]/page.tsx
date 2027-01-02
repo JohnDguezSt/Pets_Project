@@ -9,6 +9,7 @@ import {
   todayIn,
   toIsoDate,
 } from "@/domain/animals/age";
+import { AdoptedPet } from "@/features/farewell/AdoptedPet";
 import { ArrivalToast } from "@/features/farewell/ArrivalToast";
 import { AdSlot } from "@/features/ads/AdSlot";
 import { SHOW_HOUSE_AD } from "@/features/ads/campaigns";
@@ -31,8 +32,6 @@ import { localParts } from "@/features/treatments/format";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { livedText } from "@/features/farewell/lived";
 import { Memory } from "@/features/farewell/Memory";
-import { RestoreButton } from "@/features/farewell/RestoreButton";
-import { themOf } from "@/features/farewell/them";
 import { GalleryProvider } from "@/features/gallery/Gallery";
 import { PhotosTab } from "@/features/gallery/PhotosTab";
 import { gallerySections, photoViews } from "@/features/gallery/views";
@@ -133,16 +132,18 @@ export default function AnimalProfilePage(
   );
 }
 
-/** El cielo de Inicio, en tableta y computadora; el recuerdo de quien ya no está no lo lleva. */
+/** El cielo de Inicio, en tableta y computadora; en un recuerdo es de noche, y en una adopción, de mañana. */
 async function ProfileSky({ params }: Pick<PageProps<"/mis-mascotas/[id]">, "params">) {
   const { id } = await params;
   await requireUser(`/mis-mascotas/${id}`);
-  return (await getMyAnimal(id))?.status === "active" ? (
+  const animal = await getMyAnimal(id);
+  if (!animal) return null;
+  return (
     <>
-      <HomeSky place="profile" />
+      {animal.status === "active" ? <HomeSky place="profile" /> : <HomeSky place="pet" at={animal.status === "deceased" ? "night" : "morning"} />}
       <SkyClock />
     </>
-  ) : null;
+  );
 }
 
 /** El anuncio, debajo del menú si cabe; nunca con quien ya no está. */
@@ -399,27 +400,16 @@ async function Profile({
         {pending}
       </Alert>
     ) : null}
-    {gone ? (
-      <div className={styles.archived}>
-        <span>{getMessages().farewell.past.profileNotice(animal.name, themOf(animal))}</span>
-        {animal.isTutor ? <RestoreButton variant="neutral" animalId={animal.id} name={animal.name} size="sm" /> : null}
-      </div>
-    ) : null}
     <div className={`${styles.profile} ${appear}`}>
       <StickyColumn className={styles.side}>
         <PetHero
           animal={animal}
           age={age}
-          back={
-            gone
-              ? { href: "/mis-mascotas/anteriores?ver=adoptados", label: getMessages().farewell.memory.back }
-              : { href: "/mis-mascotas", label: t.back }
-          }
+          back={{ href: "/mis-mascotas", label: t.back }}
         />
-        <PetFacts animal={animal} contacts={gone ? [] : contacts} />
+        <PetFacts animal={animal} contacts={contacts} />
       </StickyColumn>
       <div className={styles.content}>
-        {gone ? null : (
           <div className={styles.next}>
             <div key={character} className={styles.character} aria-hidden="true">
               {character ? <CharacterGroup cast={[{ name: animal.name, character }]} stages={stages} /> : null}
@@ -443,7 +433,6 @@ async function Profile({
               )}
             </NextUp>
           </div>
-        )}
         <section aria-labelledby="health-title" className={styles.tabs}>
           <h2 id="health-title" className="visuallyHidden">
             {health.sections}
@@ -478,13 +467,20 @@ async function Profile({
           )}
         </section>
       </div>
-      {gone ? null : (
-        <div className={styles.ad}>
-          <AdSlot slot="petProfile" today={todayIso} quiet />
-        </div>
-      )}
+      <div className={styles.ad}>
+        <AdSlot slot="petProfile" today={todayIso} quiet />
+      </div>
     </div>
     </>
+  );
+
+  const goneTabs = (
+    <section aria-labelledby="health-title">
+      <h2 id="health-title" className="visuallyHidden">
+        {health.sections}
+      </h2>
+      {tabs(null)}
+    </section>
   );
 
   const questions = animal.canEdit ? (await visitQuestions(animal, timeZone)).questions : [];
@@ -529,14 +525,17 @@ async function Profile({
               pending={pending}
               lived={livedText(animal)}
               startEditing={query.altar === "1"}
-              tabs={
-                <section aria-labelledby="health-title">
-                  <h2 id="health-title" className="visuallyHidden">
-                    {health.sections}
-                  </h2>
-                  {tabs(null)}
-                </section>
-              }
+              tabs={goneTabs}
+            />
+          ) : animal.status === "archived" ? (
+            <AdoptedPet
+              animal={animal}
+              conditions={conditions}
+              photos={views}
+              counts={{ records: records.length + treatments.length, photos: views.length, documents: documents.length }}
+              timeZone={timeZone}
+              pending={pending}
+              tabs={goneTabs}
             />
           ) : animal.canEdit ? (
             <RegisterWindow

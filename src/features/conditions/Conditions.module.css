@@ -1,80 +1,359 @@
 @layer components {
   /* ---------- Página ---------- */
-  .section,
-  .list {
+  .alone {
+    display: grid;
+    gap: var(--space-3-5);
+    inline-size: 100%;
+    max-inline-size: 39rem;
+    margin-inline: auto;
+  }
+
+  /* En una sola columna: lo que no le den, lo que tiene, lo que ya pasó y agregar. */
+  .past {
+    order: 1;
+    min-inline-size: 0;
+  }
+
+  .last {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
+    gap: var(--space-3-5);
+    order: 2;
   }
 
-  .row,
-  .written {
-    border-radius: 2rem;
-    background-color: var(--row-bg, var(--color-surface-card));
-  }
-
-  .row {
+  .head {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: flex-start;
-    padding: var(--space-4);
+    gap: 0 var(--space-3);
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .text {
-    display: grid;
-    flex: 1 1 0;
-    justify-items: start;
-    min-inline-size: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-15);
-    font-weight: var(--font-weight-semibold);
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .text > h3 {
-    margin-block-end: var(--space-0-5);
-    color: var(--color-text-primary);
-    font-size: var(--font-size-20);
+  .head > h2 {
+    font-size: 1.3125rem;
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-120);
   }
 
+  .head > p {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .below {
+    flex-basis: 100%;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3-5);
+  }
+
+  .row,
+  .ask,
+  .written,
+  .tile {
+    border: 0;
+    border-radius: 1.75rem;
+    background-color: var(--color-surface-card);
+    box-shadow: var(--shadow-card);
+    color: var(--color-text-primary);
+    font-family: inherit;
+  }
+
+  .row,
+  .ask,
+  .tile,
+  .moment {
+    cursor: pointer;
+    transition: scale var(--motion-press) var(--easing-standard);
+  }
+
+  .row {
+    display: grid;
+    gap: var(--space-3);
+    inline-size: 100%;
+    padding: var(--space-4);
+    text-align: start;
+  }
+
+  .line,
+  .ask {
+    display: flex;
+    gap: var(--space-3-5);
+    align-items: center;
+    min-inline-size: 0;
+  }
+
+  .ask {
+    padding: var(--space-4);
+    text-decoration: none;
+  }
+
+  .icon {
+    --icon-size: 1.3125rem;
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.625rem;
+    block-size: 2.625rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+    color: var(--color-text-primary);
+  }
+
+  .text {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .text > b {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-120);
+  }
+
+  .ask b {
+    font-size: var(--font-size-18);
+  }
+
+  .text > small {
+    display: block;
+    margin-block-start: var(--space-0-5);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.35;
+  }
+
   .suspected {
-    margin-block-start: var(--space-1-5);
+    flex: none;
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-pill);
-    background-color: var(--color-highlight-soft);
-    color: var(--color-highlight-text);
+    background-color: var(--color-surface-sunken);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-bold);
   }
 
-  /* Lo que cambia en sus revisiones: en su renglón y, mientras se escribe, en la ventana */
+  /* Lo que cambia en sus revisiones */
   .effect {
     display: flex;
-    flex: 1 0 100%;
     gap: var(--space-2-5);
+    align-items: center;
     padding: var(--space-3) var(--space-3-5);
-    border-radius: 1.375rem;
-    background-color: var(--color-tint);
+    border-radius: 1.125rem;
+    background-color: color-mix(in srgb, var(--color-hill-soft) 42%, var(--color-surface-card));
     font-size: var(--font-size-15);
     font-weight: var(--font-weight-semibold);
-    line-height: 1.35;
+    line-height: 1.3;
     overflow-wrap: anywhere;
   }
 
   .effect > svg {
     flex: none;
-    color: var(--color-action-primary-bg);
   }
 
-  .effect[data-quiet] {
+  /* ---------- El camino de lo que ya pasó ---------- */
+  .path {
+    --pill: 3.25rem;
+
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+    gap: var(--space-5) 0;
+    padding-block-start: var(--space-1);
+  }
+
+  .path > li {
+    position: relative;
+  }
+
+  .path > li::before {
+    position: absolute;
+    inset-block-start: calc(var(--pill) / 2 - 0.1875rem);
+    inset-inline: 0;
+    block-size: 0.375rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+    content: "";
+  }
+
+  .moment {
+    position: relative;
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: start;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0 var(--space-3) 0 0;
+    border: 0;
     background-color: transparent;
-    padding-block: 0;
+    color: var(--color-text-primary);
+    font-family: inherit;
+    text-align: start;
   }
 
+  .moment > i {
+    display: grid;
+    place-items: center;
+    block-size: var(--pill);
+    padding-inline: 1.125rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-hill-soft);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-style: normal;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .moment > span {
+    min-inline-size: 0;
+    line-height: var(--line-height-120);
+    overflow-wrap: anywhere;
+  }
+
+  .moment b {
+    font-size: var(--font-size-16);
+  }
+
+  .moment small {
+    display: block;
+    margin-block-start: var(--space-0-5);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ---------- Agregar ---------- */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2-5);
+    inline-size: 100%;
+  }
+
+  .tile {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: center;
+    padding: var(--space-3-5) var(--space-1);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .row:active,
+  .ask:active,
+  .tile:active,
+  .moment:active {
+    scale: 0.98;
+  }
+
+  .empty {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: center;
+    padding-block: var(--space-2);
+    text-align: center;
+  }
+
+  .empty > h2 {
+    font-size: 1.5625rem;
+    line-height: var(--line-height-120);
+  }
+
+  .empty > p {
+    max-inline-size: 34ch;
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .empty > .icon {
+    --icon-size: 1.75rem;
+
+    inline-size: 3.75rem;
+    block-size: 3.75rem;
+  }
+
+  @media (width >= 43.75rem) {
+    .head > h2 {
+      font-size: var(--font-size-24);
+    }
+
+    .last,
+    .alone {
+      gap: 1.125rem;
+    }
+  }
+
+  /* ---------- Lo que falta clasificar ---------- */
+  .round {
+    --icon-size: var(--size-5);
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--size-11);
+    block-size: var(--size-11);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .round:hover {
+    background-color: var(--color-hill-soft);
+  }
+
+  .written {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2-5);
+    align-items: center;
+    padding: var(--space-3) var(--space-3) var(--space-3-5) var(--space-4);
+  }
+
+  .written > p {
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+  }
+
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: var(--space-2);
+  }
+
+  .answers > button {
+    flex: 1 1 auto;
+    min-block-size: 2.875rem;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  .answers > button:hover {
+    background-color: var(--color-hill-soft);
+  }
+
+  /* ---------- Ventana ---------- */
   .preview {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -106,98 +385,6 @@
     text-underline-offset: 0.25em;
   }
 
-  .round {
-    --icon-size: var(--size-5);
-
-    display: grid;
-    flex: none;
-    place-items: center;
-    inline-size: var(--size-11);
-    block-size: var(--size-11);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-tint);
-    color: var(--color-text-primary);
-    cursor: pointer;
-    transition: background-color var(--motion-indicator);
-  }
-
-  .round:hover {
-    background-color: var(--color-tint-strong);
-  }
-
-  .written {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-2-5);
-    align-items: center;
-    padding: var(--space-3) var(--space-3) var(--space-3-5) var(--space-4);
-  }
-
-  .written > p {
-    font-weight: var(--font-weight-bold);
-    overflow-wrap: anywhere;
-  }
-
-  .answers {
-    display: flex;
-    flex-wrap: wrap;
-    grid-column: 1 / -1;
-    gap: var(--space-2);
-  }
-
-  .answers > button,
-  .more > button {
-    --icon-size: 1.1875rem;
-
-    display: flex;
-    flex: 1 1 auto;
-    gap: var(--space-1-5);
-    align-items: center;
-    justify-content: center;
-    min-block-size: 2.875rem;
-    padding: 0 var(--space-3);
-    border: var(--border-width-thick) solid var(--color-action-primary-bg);
-    border-radius: var(--radius-pill);
-    background-color: transparent;
-    color: var(--color-action-primary-bg);
-    font: inherit;
-    font-weight: var(--font-weight-bold);
-    cursor: pointer;
-    transition:
-      background-color var(--motion-indicator),
-      color var(--motion-indicator);
-  }
-
-  .answers > button:hover,
-  .more > button:hover {
-    background-color: var(--color-action-primary-bg);
-    color: var(--color-action-primary-text);
-  }
-
-  .more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .empty {
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .empty > h2 {
-    font-size: var(--font-size-24);
-    line-height: var(--line-height-120);
-  }
-
-  .emptyActions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  /* ---------- Ventana ---------- */
   .form {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -227,6 +414,22 @@
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: var(--space-2);
     align-items: start;
+  }
+
+  /* ---------- Lo que no le den, en grande ---------- */
+  .row[data-big] .icon {
+    --icon-size: 1.5rem;
+
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    background-color: var(--color-text-primary);
+    color: var(--color-surface-card);
+  }
+
+  .row[data-big] .text > b {
+    font-size: 1.6875rem;
+    line-height: var(--line-height-110);
+    letter-spacing: -0.03em;
   }
 
   .danger.danger.danger {

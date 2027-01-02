@@ -35,6 +35,14 @@
     background-color: var(--color-adopted-soft);
   }
 
+  /* Tarjeta con un degradado suave, sobre la hoja de una pantalla */
+  .block[data-tone="soft"] {
+    padding: 1.125rem;
+    border-radius: 2rem;
+    background-image: var(--gradient-card);
+    box-shadow: var(--shadow-card);
+  }
+
   .block[data-tone="ink"] {
     --focus-ring-color: var(--color-memory-text);
 
@@ -88,6 +96,10 @@
   @media (width >= 43.75rem) {
     .block {
       padding: 1.625rem;
+    }
+
+    .block[data-tone="soft"] {
+      padding: 1.375rem;
     }
   }
 }

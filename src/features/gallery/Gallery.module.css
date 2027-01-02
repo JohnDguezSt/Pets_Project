@@ -449,6 +449,34 @@
     cursor: pointer;
   }
 
+  .addStrip {
+    display: grid;
+    gap: var(--space-1-5);
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .addStrip > span {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 1.875rem;
+    background-color: color-mix(in srgb, var(--color-hill-soft) 50%, var(--color-surface-card));
+    color: var(--color-text-primary);
+    transition: background-color var(--motion-indicator);
+  }
+
+  @media (hover: hover) {
+    .addStrip:hover > span {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
   .blank {
     background-color: var(--color-surface-sunken);
   }

@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { updateAnimal } from "@/features/animals/actions";
 import { AnimalForm } from "@/features/animals/AnimalForm";
+import { MemoryForm } from "@/features/farewell/MemoryForm";
+import { dateValues } from "@/features/farewell/form-values";
+import { speciesIcon } from "@/features/animals/species-icon";
 import { FarewellOptions } from "@/features/farewell/FarewellOptions";
 import { themOf } from "@/features/farewell/them";
 import { EXTRAS } from "@/features/animals/form-state";
@@ -38,16 +41,27 @@ export default function EditAnimalPage(
       current="pets"
       form
       backdrop={
-        <>
-          <HomeSky place="form" />
-          <SkyClock />
-        </>
+        <Suspense>
+          <EditSky params={props.params} />
+        </Suspense>
       }
     >
       <Suspense fallback={<PageFormLoading />}>
         <Edit {...props} />
       </Suspense>
     </AppShell>
+  );
+}
+
+/** El cielo de Inicio; los datos de quien falleció ya llevan su propia noche. */
+async function EditSky({ params }: Pick<PageProps<"/mis-mascotas/[id]/editar">, "params">) {
+  const { id } = await params;
+  await requireUser(`/mis-mascotas/${id}/editar`);
+  return (await getMyAnimal(id))?.status === "deceased" ? null : (
+    <>
+      <HomeSky place="form" />
+      <SkyClock />
+    </>
   );
 }
 
@@ -66,7 +80,9 @@ async function Edit({ params, searchParams }: PageProps<"/mis-mascotas/[id]/edit
     listMyVeterinarians(),
   ]);
   // Sin vínculo de tutor tampoco se ofrece editar; la base lo impediría de todos modos.
-  if (!animal || !animal.canEdit) notFound();
+  // Quien falleció sí se puede corregir; quien fue adoptada, no.
+  const remembered = animal?.status === "deceased" && animal.canKeep;
+  if (!animal || !(animal.canEdit || remembered)) notFound();
 
   // Para reencuadrar aquí mismo: la original si existe; si no, la grande.
   const original = animal.photoPath
@@ -74,6 +90,42 @@ async function Edit({ params, searchParams }: PageProps<"/mis-mascotas/[id]/edit
     : undefined;
   const today = todayIn(timeZone);
   const initialValues = formValuesFrom(animal, contacts, catalog, today);
+  const photo = animal.photoUrl ? { url: animal.photoUrl, source: original ?? animal.photoUrl } : undefined;
+  const health = {
+    pet: {
+      id: animal.id,
+      name: animal.name,
+      photoUrl: animal.photoUrl,
+      speciesSlug: animal.speciesSlug,
+      them: themOf(animal),
+      vet: vets.find((vet) => vet.animalIds.includes(animal.id))?.name ?? null,
+      gone: remembered,
+    },
+    conditions,
+    alerts: animal.alerts,
+    declaredOn: animal.noConditionsOn && formatRecordDate(animal.noConditionsOn, "day", "short"),
+    vets,
+  };
+  if (remembered) {
+    return (
+      <MemoryForm
+        key={animal.updatedAt}
+        catalog={catalog}
+        today={toIsoDate(today)}
+        pet={{
+          id: animal.id,
+          name: animal.name,
+          them: themOf(animal),
+          icon: speciesIcon(animal.careGroup),
+          photo,
+          kind: initialValues,
+          birth: dateValues(animal.birthDate, animal.birthDatePrecision, "none"),
+          death: { ...dateValues(animal.deceasedOn, animal.deceasedPrecision, "none"), words: animal.farewellWords ?? undefined },
+          health,
+        }}
+      />
+    );
+  }
   return (
     // Otra versión de los datos = formulario nuevo, aunque Next conserve la página anterior.
     // Solo los de este formulario: anotar un antecedente no debe borrar lo que se lleva escrito.
@@ -87,21 +139,8 @@ async function Edit({ params, searchParams }: PageProps<"/mis-mascotas/[id]/edit
       page={{
         title: t.editTitle(animal.name),
         back: `/mis-mascotas/${animal.id}`,
-        photo: animal.photoUrl ? { url: animal.photoUrl, source: original ?? animal.photoUrl } : undefined,
-        conditions: {
-          pet: {
-            id: animal.id,
-            name: animal.name,
-            photoUrl: animal.photoUrl,
-            speciesSlug: animal.speciesSlug,
-            them: themOf(animal),
-            vet: vets.find((vet) => vet.animalIds.includes(animal.id))?.name ?? null,
-          },
-          conditions,
-          alerts: animal.alerts,
-          declaredOn: animal.noConditionsOn && formatRecordDate(animal.noConditionsOn, "day", "short"),
-          vets,
-        },
+        photo,
+        conditions: health,
         open,
         reuse,
         foot: <FarewellOptions animal={animal} />,

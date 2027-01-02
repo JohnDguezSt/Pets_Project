@@ -72,7 +72,7 @@ test("antecedentes y ficha con lo que se elige", async ({ page }) => {
 
   // «Agregarlas» lleva a sus antecedentes.
   await page.getByRole("link", { name: "Agregarlas" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Afecciones y antecedentes" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Antecedentes de Max" })).toBeVisible();
 
   const supabase = await comoPersona(correo);
   for (const antecedente of [

@@ -56,6 +56,15 @@
       overflow: clip;
       isolation: isolate;
     }
+
+    /* El papel picado y el hilo de las fotos siguen más allá del contenido, por detrás del menú. */
+    .main:has([data-spills]) {
+      overflow: visible;
+    }
+
+    .side:has(~ .main [data-spills]) {
+      z-index: var(--layer-sticky);
+    }
   }
 
   .sideMenu {

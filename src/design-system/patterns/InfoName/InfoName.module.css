@@ -41,6 +41,26 @@
     }
   }
 
+  .round {
+    display: grid;
+    place-items: center;
+    inline-size: 3.125rem;
+    block-size: 3.125rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    transition: background-color var(--motion-indicator);
+  }
+
+  @media (hover: hover) {
+    .round:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
   /* Sus propias letras: puede ir dentro de un título. */
   .balloon {
     inline-size: max-content;

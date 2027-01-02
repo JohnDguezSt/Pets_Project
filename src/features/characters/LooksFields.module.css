@@ -157,7 +157,7 @@
   }
 
   @media (width >= 64rem) {
-    .peek {
+    .peek:not([data-always]) {
       display: none;
     }
   }
@@ -177,6 +177,10 @@
     .peek + .says {
       padding-block-start: var(--space-5);
     }
+  }
+
+  .peek[data-always] + .says {
+    padding-block-start: var(--space-5);
   }
 
   .title {

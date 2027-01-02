@@ -4,14 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { todayIn, toIsoDate } from "@/domain/animals/age";
 import { getMessages } from "@/i18n";
-import { getMyTimeZone } from "@/server/animals";
+import { findMyAnimalByMicrochip, getMyAnimal, getMyTimeZone } from "@/server/animals";
 import { getCurrentUser, requireUser } from "@/server/auth";
 import { createSupabaseServerClient } from "@/server/supabase";
 import { animalSchema, readAnimalForm } from "@/features/animals/schemas";
 import { saveFormPhoto } from "@/features/animals/store-photo";
-import { type ActionError, type FarewellFormState, type FarewellPrecision, WORDS_MAX } from "./form-state";
+import { type ActionError, type FarewellFormState, type FarewellPrecision, type FarewellValues, WORDS_MAX } from "./form-state";
 import { cleanWords, type ParsedDate, parseDate, readDateForm } from "./form-values";
-import type { RememberFormState } from "./remember-state";
+import type { MemoryFormState } from "./remember-state";
 
 const t = getMessages().farewell;
 
@@ -58,28 +58,24 @@ function isBefore(date: ParsedDate, precision: FarewellPrecision, other: ParsedD
   return date.iso.slice(0, width) < other.iso.slice(0, width);
 }
 
-/**
- * «Guardar su recuerdo»: registra a quien falleció antes de tener cuenta y lo
- * despide en seguida. En el teléfono sigue con su foto, sin festejo; desde la
- * página única de escritorio (`one_page`) la foto llega con los datos.
- */
-export async function rememberAnimal(prev: RememberFormState, formData: FormData): Promise<RememberFormState> {
-  const user = await requireUser("/mis-mascotas/anteriores/agregar");
+/** Lee y revisa los datos de quien falleció; con algo que corregir, el estado que lo dice. */
+async function readMemory(userId: string, prev: MemoryFormState, formData: FormData, animalId?: string) {
   const kind = readAnimalForm(formData);
   const birth = readDateForm(formData, "birth_");
   const death = readDateForm(formData);
-  const fail = (message: string, errors: RememberFormState["errors"] = {}): RememberFormState => ({
+  const fail = (message?: string, more: Partial<MemoryFormState> = {}): MemoryFormState => ({
     status: "error",
     message,
-    errors,
+    errors: {},
     kind,
     birth,
     death,
     attempt: prev.attempt + 1,
+    ...more,
   });
 
-  const today = todayIn(await getMyTimeZone(user.id));
-  const errors: RememberFormState["errors"] = {};
+  const today = todayIn(await getMyTimeZone(userId));
+  const errors: MemoryFormState["errors"] = {};
   const animal = animalSchema(today).safeParse({ ...kind, birthPrecision: "unknown" });
   if (!animal.success) {
     errors.kind = Object.fromEntries(animal.error.issues.map((issue) => [String(issue.path[0]), issue.message]));
@@ -94,22 +90,54 @@ export async function rememberAnimal(prev: RememberFormState, formData: FormData
   const words = cleanWords(death.words);
   if ([...words].length > WORDS_MAX) deathErrors.words = t.form.wordsTooLong;
   if (Object.keys(deathErrors).length > 0) errors.death = deathErrors;
-  if (!animal.success || errors.birth || errors.death) return fail(getMessages().health.validation.formTitle, errors);
+  const invalid = getMessages().health.validation.formTitle;
+  if (!animal.success || errors.birth || errors.death) return { ok: false as const, state: fail(invalid, { errors }) };
+
+  // Microchip repetido: se avisa una vez y, si vuelve a guardar, se acepta.
+  const { microchip } = animal.data;
+  if (microchip && kind.microchipSeen !== microchip) {
+    const repeatedMicrochip = await findMyAnimalByMicrochip(microchip, animalId);
+    if (repeatedMicrochip) {
+      return { ok: false as const, state: fail(undefined, { repeatedMicrochip, kind: { ...kind, microchipSeen: microchip } }) };
+    }
+  }
+  const precise = (date: ParsedDate, { precision }: FarewellValues) => (date.iso && precision !== "none" ? precision : null);
+  return {
+    ok: true as const,
+    fail,
+    input: animal.data,
+    born: { date: born.iso, precision: precise(born, birth) },
+    died: { date: died.iso, precision: precise(died, death) },
+    words,
+  };
+}
+
+/** «Guardar un recuerdo»: registra a quien falleció antes de tener cuenta y lo despide en seguida, con su foto. */
+export async function rememberAnimal(prev: MemoryFormState, formData: FormData): Promise<MemoryFormState> {
+  const user = await requireUser("/mis-mascotas/anteriores/agregar");
+  const read = await readMemory(user.id, prev, formData);
+  if (!read.ok) return read.state;
+  const { input, born, died, words, fail } = read;
 
   const supabase = await createSupabaseServerClient();
   const { data: animalId, error } = await supabase.rpc("create_animal", {
-    p_name: animal.data.name,
-    p_taxon_id: animal.data.taxonId,
-    p_taxon_certainty: animal.data.taxonCertainty,
-    p_birth_date: born.iso ?? undefined,
-    p_birth_date_precision: born.iso && birth.precision !== "none" ? birth.precision : undefined,
-    p_breed: animal.data.breed ?? undefined,
+    p_name: input.name,
+    p_taxon_id: input.taxonId,
+    p_taxon_certainty: input.taxonCertainty,
+    p_sex: input.sex ?? undefined,
+    p_birth_date: born.date ?? undefined,
+    p_birth_date_precision: born.precision ?? undefined,
+    p_breed: input.breed ?? undefined,
+    p_distinguishing_marks: input.marks ?? undefined,
+    p_microchip: input.microchip ?? undefined,
+    p_color: input.color ?? undefined,
+    p_looks_like: input.looksLike ?? undefined,
   });
   if (error) return fail(t.failed);
   const { error: farewellError } = await supabase.rpc("farewell_animal", {
     p_animal_id: animalId,
-    p_deceased_on: died.iso ?? undefined,
-    p_deceased_precision: died.iso && death.precision !== "none" ? death.precision : undefined,
+    p_deceased_on: died.date ?? undefined,
+    p_deceased_precision: died.precision ?? undefined,
     p_words: words || undefined,
   });
   const photoSaved = await saveFormPhoto(animalId, formData);
@@ -118,6 +146,60 @@ export async function rememberAnimal(prev: RememberFormState, formData: FormData
   // Ya se registró: si faltó despedirlo, se termina en su pantalla y no se registra dos veces.
   if (farewellError) redirect(`${memory}/despedir`);
   redirect(photoSaved ? memory : `${memory}?aviso=guardado-sin-foto`);
+}
+
+/**
+ * «Editar datos» de quien ya falleció. Los permisos los decide la base: la
+ * política animals_update_tutor y farewell_animal(), que aquí solo corrige la
+ * fecha y las palabras.
+ */
+export async function updateMemory(animalId: string, prev: MemoryFormState, formData: FormData): Promise<MemoryFormState> {
+  const user = await requireUser(`/mis-mascotas/${animalId}/editar`);
+  const read = await readMemory(user.id, prev, formData, animalId);
+  if (!read.ok) return read.state;
+  const { input, born, died, words, fail } = read;
+  const animal = await getMyAnimal(animalId);
+  if (!animal?.canKeep || animal.status !== "deceased") return fail(getMessages().animalForm.errors.notAllowed);
+
+  const supabase = await createSupabaseServerClient();
+  const saveData = async () => {
+    const { data, error } = await supabase
+      .from("animals")
+      .update({
+        name: input.name,
+        taxon_id: input.taxonId,
+        taxon_certainty: input.taxonCertainty,
+        sex: input.sex,
+        birth_date: born.date,
+        birth_date_precision: born.precision,
+        breed: input.breed,
+        distinguishing_marks: input.marks,
+        microchip: input.microchip,
+        color: input.color,
+        looks_like: input.looksLike,
+      })
+      .eq("id", animalId)
+      .eq("status", "deceased")
+      .select("id");
+    return !error && data.length > 0;
+  };
+  const saveFarewell = async () => {
+    const { error } = await supabase.rpc("farewell_animal", {
+      p_animal_id: animalId,
+      p_deceased_on: died.date ?? undefined,
+      p_deceased_precision: died.precision ?? undefined,
+      p_words: words || undefined,
+    });
+    return !error;
+  };
+  // La base revisa las dos fechas en cada paso: primero la que no choca con la que aún está guardada.
+  const deathFirst = Boolean(born.date && animal.deceasedOn && born.date > animal.deceasedOn);
+  const saved = deathFirst ? (await saveFarewell()) && (await saveData()) : (await saveData()) && (await saveFarewell());
+  if (!saved) return fail(t.failed);
+
+  const photoSaved = await saveFormPhoto(animalId, formData);
+  revalidatePath("/", "layout");
+  redirect(`/mis-mascotas/${encodeURIComponent(animalId)}?aviso=${photoSaved ? "guardado" : "guardado-sin-foto"}`);
 }
 
 async function change(name: "archive_animal" | "restore_animal", animalId: string): Promise<ActionError> {

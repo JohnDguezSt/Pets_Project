@@ -7,7 +7,10 @@ import { DetailLoading } from "@/features/animals/DetailPage";
 import { carePet } from "@/features/care/care-pet";
 import { ConditionsBoard } from "@/features/conditions/ConditionsBoard";
 import { themOf } from "@/features/farewell/them";
+import { diaryPet } from "@/features/diary/diary-pet";
 import { formatRecordDate } from "@/features/health/format";
+import { HomeSky } from "@/features/home/HomeSky";
+import { SkyClock } from "@/features/home/SkyClock";
 import { AppShell } from "@/features/shell/AppShell";
 import { VetNames } from "@/features/vets/VetField";
 import { getMessages } from "@/i18n";
@@ -23,7 +26,16 @@ export const metadata: Metadata = { title: getMessages().conditions.title, robot
 /** Lo que tiene, sus alergias y lo que ya pasó, cada cosa por separado. */
 export default function ConditionsPage(props: PageProps<"/mis-mascotas/[id]/antecedentes">) {
   return (
-    <AppShell current="pets" tabBar>
+    <AppShell
+      current="pets"
+      tabBar
+      backdrop={
+        <>
+          <HomeSky place="health" />
+          <SkyClock />
+        </>
+      }
+    >
       <Suspense fallback={<DetailLoading />}>
         <Conditions {...props} />
       </Suspense>
@@ -47,6 +59,7 @@ async function Conditions({ params }: PageProps<"/mis-mascotas/[id]/antecedentes
   return (
     <VetNames vets={vets}>
       <ConditionsBoard
+        looks={diaryPet(animal)}
         pet={{
           id: animal.id,
           name: animal.name,

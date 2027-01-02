@@ -4,12 +4,14 @@ import { type CSSProperties, useEffect, useId, useState } from "react";
 import { type IconName, IconShape } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import type { AltarDesign } from "@/domain/animals/altar";
+import { CharacterImage } from "@/features/characters/CharacterGroup";
+import { BELOW_CUT } from "@/features/characters/images";
 import { getMessages } from "@/i18n";
 import styles from "./Altar.module.css";
 import { Bouquet, Candle, detailArt, Garland, Tables, toyArt } from "./drawings";
 
 /** Lo que cambia de una mascota a otra en el dibujo. Con varias fotos, el marco las va cambiando. */
-export type AltarPet = { name: string; photos: readonly string[]; icon: IconName };
+export type AltarPet = { name: string; photos: readonly string[]; icon: IconName; /** Su ilustración, si ya se sabe cuál. */ character: string | null };
 
 /** Dónde va cada juguete según cuántos hay: siempre centrados. */
 const TOY_PLACES = [[], [400], [355, 445], [310, 400, 490]] as const;
@@ -17,6 +19,8 @@ const TOY_PLACES = [[], [400], [355, 445], [310, 400, 490]] as const;
 const ARCH = "M310 275V205Q310 118 400 118T490 205V275Q490 283 482 283H318Q310 283 310 275Z";
 /** Cada cuánto cambia la foto. */
 const TURN_MS = 6000;
+/** Su ilustración, en medidas del dibujo: a la izquierda de las velas y con el corte detrás de la orilla de la hoja. */
+const COMPANION = { x: -14, width: 196, sink: 5 };
 
 /**
  * El altar dibujado (maqueta aprobada): su foto en el arco, y las velas,
@@ -51,7 +55,7 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
   ]);
   return (
     <div className={styles.scene}>
-      <div className={styles.canvas}>
+      <div className={styles.canvas} data-accompanied={pet.character ? "" : undefined}>
         <svg className={styles.drawing} data-lit={(lit && candles > 0) || undefined} viewBox="0 0 800 460" role="img" aria-label={label}>
           <defs>
             <clipPath id={`${uid}arch`}>
@@ -64,11 +68,7 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
               <stop offset="1" stopColor="#ff9a1f" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <g className={styles.glow}>
-            <circle cx="400" cy="235" r="330" fill="#262344" />
-            <circle cx="400" cy="235" r="255" fill="#332b50" />
-            <circle cx="400" cy="235" r="185" fill="#463656" />
-          </g>
+          <circle className={styles.glow} cx="400" cy="235" r="300" fill={`url(#${uid}halo)`} />
           {details.includes("papel_picado") ? <Garland /> : null}
           <Tables />
 
@@ -121,10 +121,22 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
             </g>
           ))}
 
-          <rect x="-400" y="446" width="1600" height="20" fill="#121124" />
-          {details.includes("plato") ? <g transform="translate(272 454) scale(1.45)">{detailArt.plato}</g> : null}
+          {details.includes("plato") ? <g transform="translate(272 446) scale(1.45)">{detailArt.plato}</g> : null}
           {details.includes("collar") ? <g transform="translate(528 454)">{detailArt.collar}</g> : null}
         </svg>
+        {pet.character ? (
+          <span
+            key={pet.character}
+            className={`${styles.companion} enterCalm`}
+            style={{
+              insetInlineStart: `${(COMPANION.x / 800) * 100}%`,
+              inlineSize: `${(COMPANION.width / 800) * 100}%`,
+              insetBlockEnd: `${((-BELOW_CUT * COMPANION.width - COMPANION.sink) / 460) * 100}%`,
+            }}
+          >
+            <CharacterImage character={pet.character} />
+          </span>
+        ) : null}
         {many ? (
           <button
             type="button"

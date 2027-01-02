@@ -580,6 +580,70 @@
     }
   }
 
+  /* ---------- El altar y quien fue adoptado: el cielo llega hasta la hoja (Landscape), con su astro quieto a la derecha ---------- */
+  .sky[data-place="pet"] {
+    --wave-height: 31rem;
+    --air-height: calc(0.8 * var(--wave-height));
+    --hello-end: -1;
+    --path-from: calc(0.84 * var(--sky-page));
+    --path-to: calc(0.84 * var(--sky-page));
+    --path-low: 5rem;
+    --path-top: 5rem;
+  }
+
+  .sky[data-place="pet"][data-sky="night"] [data-sun],
+  .sky[data-place="pet"][data-sky="morning"] .moon {
+    display: none;
+  }
+
+  @media (width >= 43.75rem) {
+    .sky[data-place="pet"] {
+      --wave-height: 39rem;
+      --sun-size: 4rem;
+      --moon-size: 4rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="pet"] {
+      --wave-height: var(--pet-wave, 42rem);
+      --path-from: calc(0.9 * var(--sky-page));
+      --path-to: calc(0.9 * var(--sky-page));
+      --path-low: 5.5rem;
+      --path-top: 5.5rem;
+    }
+  }
+
+  /* ---------- Su personaje a un lado del texto, sobre una hoja (antecedentes y preguntas) ---------- */
+  .sky[data-place="health"] {
+    --wave-height: 19.5rem;
+    --air-height: 15.5rem;
+    --hello-end: 0.6;
+    --hello-top: 0.5rem;
+    --hello-bottom: 9rem;
+    --path-from: calc(0.5 * var(--sky-page));
+    --path-to: calc(0.52 * var(--sky-page));
+    --path-low: 14rem;
+    --path-top: 6.25rem;
+  }
+
+  .sky[data-place="health"] .birds {
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .sky[data-place="health"] {
+      --wave-height: 25rem;
+      --air-height: 18.5rem;
+      --path-from: calc(0.66 * var(--sky-page));
+      --path-to: calc(0.68 * var(--sky-page));
+      --path-low: 16rem;
+      --path-top: 5rem;
+      --sun-size: 5rem;
+      --moon-size: 4rem;
+    }
+  }
+
   /* ---------- En el paseo: llena la ventana. El sol, la luna y las nubes van entre el texto
      (--text-end) y las copas de los árboles, que siguen a la loma (--land, WalkScene) ---------- */
   .sky[data-place="walk"] {

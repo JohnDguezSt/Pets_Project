@@ -191,7 +191,7 @@ test.describe("con cuenta", () => {
     await expect(page.getByRole("button", { name: /Thor/ })).toHaveCount(0);
     await page.getByRole("button", { name: /Nala/ }).click();
     await enlace(page, "Ver su ficha").click();
-    await expect(page.getByText("Nala fue adoptado y está en su nuevo hogar").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText(/^En su nuevo hogar desde el /).filter({ visible: true })).toBeVisible();
     await enlace(page, "Volver a Recuerdos").click();
     await expect(boton(page, "Adoptados · 10")).toHaveAttribute("aria-pressed", "true");
   });

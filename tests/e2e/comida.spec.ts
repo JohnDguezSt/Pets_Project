@@ -173,7 +173,7 @@ test("BARF y varios alimentos en el mismo plato", async ({ page }, info) => {
   await expect(tipo("Húmedo")).toHaveAttribute("aria-pressed", "true");
   await tipo("BARF").click();
   await expect(ventana(page).getByText("Crudo con croquetas")).toBeVisible();
-  await expect(ventana(page).getByRole("link", { name: /^WSAVA/ })).toBeVisible();
+  await expect(ventana(page).getByRole("link", { name: /^Fuente: WSAVA/ })).toBeVisible();
   await tipo("Croquetas").click();
   await expect(ventana(page).getByText("Crudo con croquetas")).toBeHidden();
   await expect(ventana(page).getByText("su dieta esté balanceada")).toBeVisible();
@@ -200,7 +200,7 @@ test("Qué le hace daño depende de la especie", async ({ page }) => {
   await expect(lista.getByRole("region", { name: "Nunca" }).getByText("Huesos cocidos")).toBeVisible();
   await expect(lista.getByRole("region", { name: "Con cuidado" }).getByText("Patas deshidratadas")).toBeVisible();
   await expect(lista.getByText("Aguacate")).toHaveCount(0);
-  await expect(lista.getByRole("link", { name: /^Manual Veterinario Merck/ })).toBeVisible();
+  await expect(lista.getByRole("link", { name: /^Fuente: Manual Veterinario Merck/ })).toBeVisible();
   await sinViolaciones(page);
 
   const conejo = await registrarMascota(page, { nombre: "Copo", especie: "Conejo" });

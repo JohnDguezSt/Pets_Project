@@ -1,31 +1,32 @@
 @layer components {
   .name {
-    font-size: 2.625rem;
+    font-size: 2.5rem;
     font-weight: var(--font-weight-bold);
     line-height: var(--line-height-110);
+    letter-spacing: -0.04em;
     overflow-wrap: anywhere;
   }
 
   .years {
-    font-size: var(--font-size-17);
-    font-weight: var(--font-weight-bold);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
   }
 
   .words {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--font-size-20);
-    font-weight: var(--font-weight-semibold);
+    font-size: 1.1875rem;
+    font-weight: var(--font-weight-bold);
     line-height: var(--line-height-130);
+    letter-spacing: -0.01em;
     text-wrap: pretty;
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
 
-  .chip {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+  .words[data-long] {
+    font-size: var(--font-size-17);
+    font-weight: var(--font-weight-semibold);
   }
 
   /* Sin altar: su foto en el mismo lugar */
@@ -36,39 +37,327 @@
     block-size: 100%;
   }
 
-  .photosHead {
+  /* ---------- Tarjetas de la hoja ---------- */
+  .cardHead {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2-5);
+    gap: var(--space-3);
     align-items: center;
-    justify-content: space-between;
+    min-block-size: 2.75rem;
   }
 
-  .heading {
-    padding-inline-start: var(--space-2);
-    font-size: 1.375rem;
+  .cardHead > h2 {
+    flex: 1;
+    min-inline-size: 0;
+    padding-inline-start: var(--space-1);
+    font-size: 1.3125rem;
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
   }
 
-  .noPhotos {
-    padding-inline: var(--space-2);
+  .cardHead > small {
+    padding-inline-end: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .round {
+    --icon-size: var(--size-5);
+
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-sunken);
+    color: var(--color-text-primary);
+    transition: background-color var(--motion-indicator);
+  }
+
+  @media (hover: hover) {
+    .round:hover {
+      background-color: var(--color-hill-soft);
+    }
+  }
+
+  .note {
+    padding-inline: var(--space-1);
     color: var(--color-text-secondary);
     font-weight: var(--font-weight-semibold);
   }
 
-  .photos {
+  .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(46%, 9.375rem), 1fr));
-    gap: var(--space-3);
-    font-size: var(--font-size-15);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2-5);
+    margin: 0;
+  }
+
+  .facts > div {
+    min-inline-size: 0;
+    padding: var(--space-3) var(--space-3-5);
+    border-radius: 1.375rem;
+    background-color: var(--color-surface-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .facts > [data-wide] {
+    grid-column: 1 / -1;
+  }
+
+  .facts dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .facts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--font-size-17);
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-120);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block: calc(-1 * var(--space-2));
+  }
+
+  /* La tira sigue hasta la orilla de la tarjeta. */
+  .strip {
+    --edge: 1.125rem;
+
+    display: flex;
+    gap: var(--space-3);
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0 var(--edge) var(--space-1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .strip > li {
+    display: grid;
+    flex: 0 0 7.25rem;
+    gap: var(--space-1-5);
+    align-content: start;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-130);
     text-align: center;
   }
 
-  .photos > li {
+  .strip > .stripNote {
+    flex: 1 1 10rem;
+    align-content: center;
+    font-size: var(--font-size-15);
+    text-align: start;
+  }
+
+  /* En una sola columna, después de sus datos. */
+  .tabs {
+    order: 1;
+    min-inline-size: 0;
+  }
+
+  /* Y esto, antes de sus fotos. */
+  .kept {
+    container-type: inline-size;
+    order: -1;
+    min-inline-size: 0;
+  }
+
+  .undo {
     display: grid;
-    gap: var(--space-1-5);
-    align-content: start;
+    order: 2;
+    justify-items: center;
+  }
+
+  /* ---------- Quien fue adoptada ---------- */
+  .hung {
+    --photo: 13.5rem;
+    --round: 2.125rem;
+
+    position: relative;
+    padding-block: 1.375rem 2.75rem;
+  }
+
+  /* El hilo, de orilla a orilla */
+  .hung::before {
+    position: absolute;
+    inset: 1.5rem -100vw auto;
+    block-size: 0.1875rem;
+    background-color: var(--color-altar-frame);
+    content: "";
+  }
+
+  .swing {
+    position: relative;
+    display: block;
+    transform-origin: 50% 0;
+    rotate: -3deg;
+    animation: swing var(--motion-room) ease-in-out infinite;
+  }
+
+  /* La pinza */
+  .swing::before {
+    position: absolute;
+    inset-block-start: -0.875rem;
+    inset-inline-start: calc(50% - 0.375rem);
+    z-index: var(--layer-raised);
+    inline-size: 0.8125rem;
+    block-size: 2.125rem;
+    border-radius: 0.3125rem;
+    background-color: var(--color-altar-frame);
+    content: "";
+  }
+
+  @keyframes swing {
+    50% {
+      rotate: -1.4deg;
+    }
+  }
+
+  :root[data-motion="off"] .swing {
+    animation: none;
+  }
+
+  .home {
+    display: grid;
+    gap: var(--space-3);
+    text-align: center;
+  }
+
+  .since {
+    font-weight: var(--font-weight-semibold);
+    text-wrap: balance;
+  }
+
+  .homeActions {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-2-5);
+  }
+
+  .homeActions > * {
+    padding-inline: var(--space-3);
+  }
+
+  .counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2-5);
+    margin: 0;
+  }
+
+  .counts > div {
+    display: flex;
+    flex-direction: column-reverse;
+    min-inline-size: 0;
+    padding: var(--space-3-5) var(--space-3);
+    border-radius: 1.5rem;
+    background-color: var(--color-surface-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Angosta: cada una en su renglón. */
+  @container (inline-size < 19rem) {
+    .counts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .counts > div {
+      flex-direction: row-reverse;
+      gap: var(--space-2-5);
+      align-items: baseline;
+      justify-content: flex-end;
+    }
+  }
+
+  .counts dt {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .counts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2.125rem;
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-100);
+    letter-spacing: -0.04em;
+  }
+
+  @media (width < 64rem) {
+    /* Ya está en su foto. */
+    .homeName {
+      position: absolute;
+      inline-size: 0.0625rem;
+      block-size: 0.0625rem;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .strip {
+      --edge: 1.375rem;
+    }
+
+    .strip > li {
+      flex-basis: 8.25rem;
+    }
+
+    .cardHead > h2 {
+      font-size: var(--font-size-24);
+    }
+
+    .hung {
+      --photo: 17.5rem;
+
+      padding-block-end: 3.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .name {
+      font-size: 3.625rem;
+      line-height: var(--line-height-100);
+    }
+
+    .years {
+      color: inherit;
+      font-size: 1.125rem;
+    }
+
+    .words {
+      font-size: 1.4375rem;
+    }
+
+    .words[data-long] {
+      font-size: 1.125rem;
+    }
+
+    .home {
+      text-align: start;
+    }
+
+    .homeActions {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .homeActions > * {
+      padding-inline: var(--space-5);
+    }
   }
 }

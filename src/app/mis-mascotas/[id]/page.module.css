@@ -6,19 +6,6 @@
   }
 
   /* Está en el archivo: se consulta y se puede traer de vuelta */
-  .archived {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-3) var(--space-5);
-    border-radius: var(--radius-row);
-    background-color: var(--color-highlight-soft);
-    color: var(--color-highlight-text);
-    font-weight: var(--font-weight-semibold);
-  }
-
   .note {
     padding: var(--space-2) var(--space-3-5);
     color: var(--color-text-secondary);

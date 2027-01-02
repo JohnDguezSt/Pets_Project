@@ -11,7 +11,17 @@ import styles from "./InfoName.module.css";
  * responsable, 28 dic 2026: la explicación a la vista «es mucho texto»). Se
  * cierra al tocar en otro lado, al deslizar la página o con Escape.
  */
-export function InfoName({ name, label, text }: { name: string; /** Para quien no ve el icono; empieza con el nombre. */ label: string; text: string }) {
+export function InfoName({
+  name,
+  label,
+  text,
+}: {
+  /** Sin él queda solo el icono, en un botón redondo: lo que explica es la pantalla. */
+  name?: string;
+  /** Para quien no ve el icono; empieza con el nombre. */
+  label: string;
+  text: string;
+}) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -44,13 +54,13 @@ export function InfoName({ name, label, text }: { name: string; /** Para quien n
       <button
         ref={button}
         type="button"
-        className={styles.name}
+        className={name ? styles.name : styles.round}
         aria-label={label}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
         onClick={() => setOpen(!open)}
       >
-        <span className={styles.text}>{name}</span>
+        {name ? <span className={styles.text}>{name}</span> : null}
         <Icon name="info" />
       </button>
       <Popover id={id} open={open} anchorRef={button} onDismiss={() => setOpen(false)} role="status" className={styles.balloon}>

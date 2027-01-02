@@ -1,22 +1,23 @@
 "use client";
 
-import { type ReactNode, ViewTransition } from "react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ViewTransition } from "react";
 import { Icon } from "@/design-system/icons";
-import { Block, type BlockTone, SwapMotion } from "@/design-system/patterns";
+import { Block, InfoName, SwapMotion } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
-import { conditionCare } from "@/domain/care/conditions";
+import { conditionCare, inSentence } from "@/domain/care/conditions";
 import { splitAlerts } from "@/domain/conditions/conditions";
-import { DetailPage, detailHead, detailKicker, detailNote, detailTitle } from "@/features/animals/DetailPage";
+import type { DiaryPet } from "@/features/diary/DiaryScene";
 import { SheetFoot } from "@/features/documents/Sheet";
-import { FormButton, FormLink } from "@/features/forms/FormShell";
-import { CareSpot } from "@/features/health/CareArt";
-import { ArtDot } from "@/features/health/EntryRow";
+import { HealthScene, LongTitle } from "@/features/health/HealthScene";
+import { Landscape, LandscapeColumn, LandscapeColumns } from "@/features/shell/Landscape";
 import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import type { Condition } from "@/server/conditions";
 import { declareNoConditions } from "./actions";
 import styles from "./Conditions.module.css";
-import { conditionDetail, conditionIcons, groupConditions } from "./format";
+import { conditionDetail, conditionIcons, groupConditions, sinceText } from "./format";
 import { type ConditionPet, useConditionWindow } from "./useConditionWindow";
 
 export type ConditionsData = {
@@ -28,42 +29,65 @@ export type ConditionsData = {
   declaredOn: string | null;
 };
 
-/** Afecciones y antecedentes de una mascota (maqueta aprobada el 26 dic 2026). */
-export function ConditionsBoard({ toAsk, ...data }: ConditionsData & { /** Cuántas vacunas y revisiones hay para preguntar. */ toAsk: number }) {
+/**
+ * Antecedentes de una mascota (maqueta aprobada el 1 ene 2027): primero lo que
+ * no le pueden dar, en grande; luego lo que tiene y el camino de lo que ya pasó.
+ */
+export function ConditionsBoard({ toAsk, looks, ...data }: ConditionsData & { /** Cuántas vacunas y revisiones hay para preguntar. */ toAsk: number; looks: DiaryPet }) {
   const { pet } = data;
   const t = getMessages().conditions;
-  const { add, content, element } = useConditions(data);
+  const { summary, now, past, more, left, element } = useConditions(data);
+  const ask =
+    toAsk > 0 ? (
+      <Link key="ask" href={`/mis-mascotas/${pet.id}/preguntar`} className={styles.ask}>
+        <span className={styles.icon}>
+          <Icon name="circleHelp" />
+        </span>
+        <span className={styles.text}>
+          <b>{t.toAsk(toAsk)}</b>
+          <small>{t.toAskText}</small>
+        </span>
+        <Icon name="chevronRight" />
+      </Link>
+    ) : null;
 
   return (
-    <DetailPage
-      back={{ href: `/mis-mascotas/${pet.id}`, label: t.backToPet(pet.name) }}
-      pet={pet}
-      panel={
-        <>
-          <div>
-            <p className={detailKicker}>{t.healthOf(pet.name)}</p>
-            <h1 className={detailTitle}>{t.title}</h1>
+    <>
+      <Landscape
+        kind="health"
+        back={{ href: `/mis-mascotas/${pet.id}`, label: t.backToPet(pet.name) }}
+        title={<LongTitle short={t.page.title} rest={t.page.of(pet.name)} />}
+        action={<InfoName label={t.page.infoLabel} text={t.about} />}
+        scene={
+          <HealthScene pet={looks} art="report">
+            {summary}
+          </HealthScene>
+        }
+      >
+        {left === "empty" ? (
+          <div className={styles.alone}>
+            {more}
+            {ask}
           </div>
-          <p className={detailNote}>
-            <Icon name="info" />
-            <span>{t.about}</span>
-          </p>
-          <FormButton look="solid" onClick={() => add("condition")}>
-            <Icon name="plus" />
-            {t.add}
-          </FormButton>
-          {toAsk > 0 ? (
-            <FormLink look="outline" href={`/mis-mascotas/${pet.id}/preguntar`}>
-              <Icon name="listChecks" />
-              {t.toAsk(toAsk)}
-            </FormLink>
-          ) : null}
-        </>
-      }
-    >
-      {content}
+        ) : (
+          <LandscapeColumns>
+            {/* Lo que no le den y lo que ya pasó, a la izquierda; sin ninguno, lo que tiene. */}
+            <LandscapeColumn>
+              {left === "now" ? now : now.slice(0, -1)}
+              {past ? <div className={styles.past}>{past}</div> : null}
+            </LandscapeColumn>
+            <LandscapeColumn>
+              {left === "now" ? null : now.at(-1)}
+              <div className={styles.last}>
+                {more}
+                {ask}
+              </div>
+            </LandscapeColumn>
+          </LandscapeColumns>
+        )}
+      </Landscape>
       {element}
-    </DetailPage>
+    </>
   );
 }
 
@@ -71,7 +95,7 @@ export function ConditionsBoard({ toAsk, ...data }: ConditionsData & { /** Cuán
 export function ConditionsWindow({ open, onClose, ...data }: ConditionsData & { open: boolean; onClose: () => void }) {
   const { pet } = data;
   const t = getMessages().conditions;
-  const { add, content, element, empty } = useConditions(data);
+  const { now, past, more, element } = useConditions(data);
   return (
     <>
       <PetSheet
@@ -83,15 +107,11 @@ export function ConditionsWindow({ open, onClose, ...data }: ConditionsData & { 
         title={t.title}
         onClose={onClose}
       >
-        {content}
+        {now}
+        {past}
+        {more}
         <SheetFoot>
-          {empty ? null : (
-            <Button variant="neutral" onClick={() => add("condition")}>
-              <Icon name="plus" />
-              {t.add}
-            </Button>
-          )}
-          <Button variant={empty ? "neutral" : "primary"} onClick={onClose}>{t.backToEdit}</Button>
+          <Button onClick={onClose}>{t.backToEdit}</Button>
         </SheetFoot>
       </PetSheet>
       {element}
@@ -106,136 +126,180 @@ function useConditions({ pet, conditions, alerts, declaredOn }: ConditionsData) 
   const written = splitAlerts(alerts);
   const empty = conditions.length === 0 && written.length === 0;
 
-  const block = (key: "current" | "allergies" | "past", tone: BlockTone, items: readonly Condition[]) =>
-    items.length > 0 ? (
-      <Section key={key} id={key} tone={tone} title={t[key].title} text={t[key].text}>
+  const summary =
+    current.length + allergies.length > 0
+      ? t.count(allergies.filter(({ kind }) => kind === "allergy").length, allergies.filter(({ kind }) => kind === "reaction").length, current.length)
+      : written.length > 0
+        ? t.unsorted
+        : past.length > 0
+          ? t.pastOnly(past.length)
+          : declaredOn
+            ? t.profile.none
+            : t.notYet;
+
+  const tiles = (
+    <div className={styles.tiles}>
+      {(["allergy", "condition", "surgery"] as const).map((kind) => (
+        <button key={kind} type="button" aria-haspopup="dialog" className={styles.tile} onClick={() => add(kind)}>
+          <span className={styles.icon}>
+            <Icon name={conditionIcons[kind]} />
+          </span>
+          {t.kinds[kind]}
+        </button>
+      ))}
+    </div>
+  );
+
+  /** Con animación al entrar y al salir. */
+  const list = (items: readonly Condition[], row: (item: Condition) => ReactNode, className = styles.list) => (
+    <ul role="list" className={className}>
+      {items.map((item) => (
+        <ViewTransition key={item.id} enter="rowIn" exit="rowOut" default="none">
+          <li>{row(item)}</li>
+        </ViewTransition>
+      ))}
+    </ul>
+  );
+
+  /** Lo que está por clasificar, lo que no le den y, al final, lo que tiene. */
+  const now = [
+    written.length > 0 ? (
+      <Section key="written" id="written" title={t.written.title} text={t.written.text} below>
         <ul role="list" className={styles.list}>
-          {items.map((item) => (
-            <ViewTransition key={item.id} enter="rowIn" exit="rowOut" default="none">
-              <li>
-                <ConditionRow species={pet.speciesSlug} item={item} onEdit={() => edit(item)} />
+          {written.map((item, index) => (
+            <ViewTransition key={`${index}${item}`} enter="rowIn" exit="rowOut" default="none">
+              <li className={styles.written}>
+                <p>«{item}»</p>
+                <button type="button" className={styles.round} aria-label={t.written.drop(item)} onClick={() => drop(item)}>
+                  <Icon name="x" />
+                </button>
+                <div role="group" aria-label={t.written.what(item)} className={styles.answers}>
+                  {(["allergy", "condition", "past"] as const).map((answer) => (
+                    <button key={answer} type="button" onClick={() => classify(item, answer)}>
+                      {t.written.answers[answer]}
+                    </button>
+                  ))}
+                </div>
               </li>
             </ViewTransition>
           ))}
         </ul>
       </Section>
-    ) : null;
+    ) : null,
+    allergies.length > 0 ? (
+      <Section key="allergies" id="allergies" title={t.allergies.title} text={t.allergies.text}>
+        {list(allergies, (item) => (
+          <Row item={item} species={pet.speciesSlug} big onEdit={() => edit(item)}>
+            {[item.kind === "reaction" ? t.kinds.reaction : null, item.note, sinceText(item)].filter(Boolean).join(". ")}
+          </Row>
+        ))}
+      </Section>
+    ) : null,
+    current.length > 0 ? (
+      <Section key="current" id="current" title={t.current.title}>
+        {list(current, (item) => (
+          <Row item={item} species={pet.speciesSlug} onEdit={() => edit(item)}>
+            {[item.suspected ? t.toConfirm : null, conditionDetail(item), item.note].filter(Boolean).join(". ")}
+          </Row>
+        ))}
+      </Section>
+    ) : null,
+  ];
 
-  const content = (
-    <>
-      {written.length > 0 ? (
-        <Section id="written" tone="accent" title={t.written.title} text={t.written.text}>
-          <ul role="list" className={styles.list}>
-            {written.map((item, index) => (
-              <ViewTransition key={`${index}${item}`} enter="rowIn" exit="rowOut" default="none">
-                <li className={styles.written}>
-                  <p>«{item}»</p>
-                  <button type="button" className={styles.round} aria-label={t.written.drop(item)} onClick={() => drop(item)}>
-                    <Icon name="x" />
-                  </button>
-                  <div role="group" aria-label={t.written.what(item)} className={styles.answers}>
-                    {(["condition", "allergy", "past"] as const).map((answer) => (
-                      <button key={answer} type="button" onClick={() => classify(item, answer)}>
-                        {t.written.answers[answer]}
-                      </button>
-                    ))}
-                  </div>
-                </li>
-              </ViewTransition>
-            ))}
-          </ul>
+  return {
+    summary,
+    element,
+    now,
+    past:
+      past.length > 0 ? (
+        <Section id="past" title={t.past.title}>
+          {list(
+            // Del más antiguo al más reciente; sin fecha, primero.
+            past.toSorted((a, b) => (a.sinceOn ?? "").localeCompare(b.sinceOn ?? "")),
+            (item) => (
+              <button type="button" aria-haspopup="dialog" className={styles.moment} onClick={() => edit(item)}>
+                <i>{item.sinceOn?.slice(0, 4) ?? t.past.noYear}</i>
+                <span>
+                  <span className="visuallyHidden">{t.edit} </span>
+                  <b>{item.name}</b>
+                  {item.note ? <small>{item.note}</small> : null}
+                </span>
+              </button>
+            ),
+            styles.path,
+          )}
         </Section>
-      ) : null}
-      {empty ? (
-        <SwapMotion key={String(declaredOn)}>
-          <Block tone="tint" className={styles.empty}>
-            <CareSpot kind="treatment" />
-            <h2>{declaredOn ? t.empty.declaredTitle(pet.name) : t.empty.title(pet.name)}</h2>
-            <p>{declaredOn ? t.empty.declaredText(declaredOn) : t.empty.text}</p>
-            <div className={styles.emptyActions}>
-              <Button onClick={() => add("condition")}>
-                <Icon name="plus" />
-                {t.empty.add}
-              </Button>
+      ) : null,
+    more: empty ? (
+      <SwapMotion key={String(declaredOn)}>
+        <div>
+          <Block tone="soft">
+            <div className={styles.empty}>
+              {declaredOn ? (
+                <span className={styles.icon}>
+                  <Icon name="check" />
+                </span>
+              ) : null}
+              <h2>{declaredOn ? t.empty.declaredTitle(pet.name) : t.empty.title(pet.name)}</h2>
+              <p>{declaredOn ? t.empty.declaredText(declaredOn) : t.empty.text}</p>
+              {tiles}
               {declaredOn ? null : (
-                <Button variant="ghost" loading={pending} onClick={() => run(() => declareNoConditions(pet.id), t.empty.declared)}>
+                <Button variant="neutral" loading={pending} onClick={() => run(() => declareNoConditions(pet.id), t.empty.declared)}>
+                  <Icon name="check" />
                   {t.empty.none}
                 </Button>
               )}
             </div>
           </Block>
-        </SwapMotion>
-      ) : null}
-      {block("current", "tint", current)}
-      {block("allergies", "accent", allergies)}
-      {block("past", "cool", past)}
-      {conditions.length > 0 ? (
-        <Block tone="white" title={t.missing} id="missing">
-          <div className={styles.more}>
-            {(["allergy", "surgery"] as const).map((kind) => (
-              <button key={kind} type="button" aria-haspopup="dialog" onClick={() => add(kind)}>
-                <Icon name="plus" />
-                {t.kinds[kind]}
-              </button>
-            ))}
-          </div>
-        </Block>
-      ) : null}
-    </>
-  );
-  return { add, content, element, empty };
+        </div>
+      </SwapMotion>
+    ) : (
+      <Section id="more" title={t.add}>
+        {tiles}
+      </Section>
+    ),
+    /** Qué va en la primera columna. */
+    left: empty ? ("empty" as const) : written.length + allergies.length + past.length > 0 ? ("past" as const) : ("now" as const),
+  };
 }
 
-function Section({ id, tone, title, text, children }: { id: string; tone: BlockTone; title: string; text: string; children: ReactNode }) {
+function Section({ id, title, text, below = false, children }: { id: string; title: string; text?: string; /** El texto es largo: va en su propio renglón. */ below?: boolean; children: ReactNode }) {
   return (
-    <Block tone={tone}>
-      <section aria-labelledby={id} className={styles.section}>
-        <div className={detailHead}>
+    <section aria-labelledby={id}>
+      <Block tone="soft">
+        <div className={styles.head}>
           <h2 id={id}>{title}</h2>
-          <p>{text}</p>
+          {text ? <p className={below ? styles.below : undefined}>{text}</p> : null}
         </div>
         {children}
-      </section>
-    </Block>
+      </Block>
+    </section>
   );
 }
 
-function ConditionRow({ species, item, onEdit }: { species: string; item: Condition; onEdit: () => void }) {
+/** Se toca completa para cambiarla o quitarla. */
+function Row({ item, species, big = false, onEdit, children }: { item: Condition; species: string; /** Lo que no le den: su nombre, en grande. */ big?: boolean; onEdit: () => void; children: string }) {
   const t = getMessages().conditions;
-  const detail = conditionDetail(item);
   const care = conditionCare(species, item);
   return (
-    <div className={styles.row}>
-      <ArtDot icon={conditionIcons[item.kind]} />
-      <div className={styles.text}>
-        <h3>{item.name}</h3>
-        {detail ? <p>{detail}</p> : null}
-        {item.note ? <p>{item.note}</p> : null}
-        {item.suspected ? <span className={styles.suspected}>{t.suspected}</span> : null}
-      </div>
-      <button type="button" className={styles.round} aria-haspopup="dialog" aria-label={t.edit(item.name)} onClick={onEdit}>
-        <Icon name="pencil" />
-      </button>
-      {care ? (
-        <p className={styles.effect}>
+    <button type="button" aria-haspopup="dialog" className={styles.row} data-big={big || undefined} onClick={onEdit}>
+      <span className={styles.line}>
+        <span className={styles.icon}>
+          <Icon name={big ? "warning" : conditionIcons[item.kind]} />
+        </span>
+        <span className={styles.text}>
+          <span className="visuallyHidden">{t.edit} </span>
+          <b>{item.name}</b>
+          {children ? <small>{children}</small> : null}
+        </span>
+        {item.suspected ? <span className={styles.suspected}>{t.suspected}</span> : <Icon name="chevronRight" />}
+      </span>
+      {care && !care.toConfirm ? (
+        <span className={styles.effect}>
           <Icon name="listChecks" />
-          <span>
-            {care.toConfirm ? (
-              t.effect.toConfirm
-            ) : (
-              <>
-                <b>{care.name}</b>
-                {care.every ? t.effect.every(care.every) : t.effect.vetDecides}
-              </>
-            )}
-          </span>
-        </p>
-      ) : item.kind === "allergy" || item.kind === "reaction" ? (
-        <p className={styles.effect} data-quiet>
-          <Icon name="filePdf" />
-          <span>{t.effect.report}</span>
-        </p>
+          <span>{t.effect(inSentence(care.name), care.every)}</span>
+        </span>
       ) : null}
-    </div>
+    </button>
   );
 }
