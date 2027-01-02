@@ -136,7 +136,7 @@ export const detailArt: Record<Detail, ReactNode> = {
 const FLAG_COLORS = ["#ff9a1f", "#9b86e8", "#36aaa3", "#e06a5a", "#ffb84a"];
 const FLAGS = 30;
 
-/** Papel picado colgado de lado a lado; sigue más allá del dibujo para las pantallas anchas, donde además cuelga más arriba. */
+/** Papel picado colgado de lado a lado. Va arriba del marco y sigue más allá del dibujo para las pantallas anchas. */
 export function Garland() {
   return (
     <g className={styles.garland}>
@@ -165,9 +165,9 @@ const scallops = (path: string, count: number) => path.repeat(count);
 export function Tables() {
   return (
     <>
-      <rect x="250" y="300" width="300" height="74" fill="#5b3fc4" />
-      <rect x="238" y="286" width="324" height="20" rx="10" fill="#8c76e2" />
-      <path d={`M250 306h300v8${scallops("q-12.5 16-25 0", 12)}Z`} fill="#f7f5f0" />
+      <rect x="226" y="300" width="348" height="74" fill="#5b3fc4" />
+      <rect x="214" y="286" width="372" height="20" rx="10" fill="#8c76e2" />
+      <path d={`M226 306h348v8${scallops("q-12.4286 16-24.8571 0", 14)}Z`} fill="#f7f5f0" />
       {/* Sigue por detrás de la orilla redonda de la hoja. */}
       <rect x="130" y="384" width="540" height="140" fill="#4a32a6" />
       <rect x="116" y="369" width="568" height="20" rx="10" fill="#8c76e2" />

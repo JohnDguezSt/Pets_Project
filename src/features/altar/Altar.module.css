@@ -2,36 +2,35 @@
   /* ---------- Un recuerdo (Landscape) ---------- */
   .stage {
     position: relative;
-    block-size: 20rem;
+    block-size: 22.75rem;
   }
 
-  /* Sin altar: su foto enmarcada, de pie en la orilla de la hoja */
-  .stage[data-photo] {
-    --companion: 7rem;
-
-    display: flex;
-    align-items: end;
-    justify-content: center;
-  }
-
+  /* Su ilustración acompaña: nunca le quita tamaño al altar ni a la foto. */
   .companion {
+    position: absolute;
     display: block;
     pointer-events: none;
   }
 
-  /* Su ilustración, a un lado de la foto y un poco detrás del marco. */
+  /* Sin altar: su foto enmarcada, de pie en la orilla de la hoja */
+  .stage[data-photo] {
+    --photo: 17rem;
+    --companion: min(9rem, (100cqi - var(--photo)) / 2 + 1.25rem);
+
+    display: grid;
+    place-items: end center;
+    container-type: inline-size;
+  }
+
+  /* A un lado del marco, sobre lo que sobra; el corte queda detrás de la hoja. */
   .stage > .companion {
-    flex: none;
+    inset-block-end: calc(-0.1188 * var(--companion) - 0.25rem);
+    inset-inline-start: calc(50% - var(--photo) / 2 + 0.5rem - var(--companion));
     inline-size: var(--companion);
-    margin-block-end: calc(-0.1188 * var(--companion) - 0.25rem);
-    margin-inline-end: -0.625rem;
   }
 
   .portrait {
-    position: relative;
-    inline-size: 15.5rem;
-    min-inline-size: 0;
-    margin-block-end: -0.5rem;
+    inline-size: var(--photo);
     overflow: hidden;
     aspect-ratio: 1;
     border: 0.625rem solid var(--color-surface-card);
@@ -79,23 +78,21 @@
     container-type: size;
   }
 
+  /* La mesa de orilla a orilla, o tan alto como quepa con el papel picado (520 de alto). */
   .canvas {
     position: absolute;
     inset-block-end: 0;
     inset-inline-start: 50%;
-    inline-size: calc(100cqb * 800 / 460);
+    inline-size: min(100cqb * 800 / 520, (100cqi + 1.25rem) * 800 / 576);
     aspect-ratio: 800 / 460;
     transform: translateX(-50%);
   }
 
-  /* Con su ilustración a la izquierda: los dos caben y quedan al centro. */
-  .canvas[data-accompanied] {
-    inline-size: min(100cqb * 800 / 460, (100cqi + 1rem) * 800 / 702);
-    transform: translateX(-42.125%);
-  }
-
+  /* Chica, delante del mantel: debajo de las velas y antes de su plato. */
   .canvas > .companion {
-    position: absolute;
+    inset-block-end: calc(-100% * 15 / 460);
+    inset-inline-start: calc(100% * 124 / 800);
+    inline-size: calc(100% * 96 / 800);
   }
 
   .drawing {
@@ -219,6 +216,12 @@
     animation: none;
   }
 
+  /* Arriba del marco y debajo del botón de volver. */
+  .garland {
+    translate: 0 -10%;
+    transform-box: view-box;
+  }
+
   .photo {
     opacity: 0;
     transition: opacity var(--motion-glow) var(--easing-standard);
@@ -231,10 +234,10 @@
   /* El arco, en proporción al dibujo (800 × 460) */
   .frameButton {
     position: absolute;
-    inset-block-start: calc(100% * 118 / 460);
-    inset-inline-start: calc(100% * 310 / 800);
-    inline-size: calc(100% * 180 / 800);
-    block-size: calc(100% * 165 / 460);
+    inset-block-start: calc(100% * 63 / 460);
+    inset-inline-start: calc(100% * 290 / 800);
+    inline-size: calc(100% * 220 / 800);
+    block-size: calc(100% * 220 / 460);
     padding: 0;
     border: 0;
     border-radius: 50% 50% 5% 5%;
@@ -463,12 +466,6 @@
     display: none;
   }
 
-  @media (width < 43.75rem) {
-    .companion + .portrait {
-      inline-size: 13.5rem;
-    }
-  }
-
   @media (width < 64rem) {
     /* Toma el lugar del menú. */
     .save {
@@ -485,15 +482,11 @@
 
   @media (width >= 43.75rem) {
     .stage {
-      block-size: 25rem;
+      block-size: 30rem;
     }
 
     .stage[data-photo] {
-      --companion: 11rem;
-    }
-
-    .portrait {
-      inline-size: 20rem;
+      --photo: 23rem;
     }
 
     .rest {
@@ -508,9 +501,16 @@
     }
   }
 
+  /* El texto va a un lado y el altar es más chico: cuelga más arriba de su nombre. */
+  @media (64rem <= width < 70rem) {
+    .stage:not([data-editing]) .garland {
+      translate: 0 -32%;
+    }
+  }
+
   @media (width >= 64rem) {
     .stage {
-      block-size: 27rem;
+      block-size: 31rem;
     }
 
     .stage[data-editing] {
@@ -519,11 +519,7 @@
 
     /* Tan grande como quepa, a lo ancho y a lo alto: el dibujo trae aire a los lados. */
     .stage[data-editing] .canvas {
-      inline-size: min(150cqi, 100cqb * 800 / 460);
-    }
-
-    .stage[data-editing] .canvas[data-accompanied] {
-      inline-size: min(108cqi, 100cqb * 800 / 460);
+      inline-size: min(150cqi, 100cqb * 800 / 500);
     }
 
     /* El panel mide lo mismo en las cuatro pestañas: el altar y los botones no brincan. */
@@ -532,8 +528,8 @@
       min-block-size: 16.5rem;
     }
 
-    .portrait {
-      inline-size: 22.5rem;
+    .stage[data-photo] {
+      --photo: 24.5rem;
     }
 
     .about {
