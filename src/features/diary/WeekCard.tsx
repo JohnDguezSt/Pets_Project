@@ -1,20 +1,23 @@
+import Link from "next/link";
 import type { Mood } from "@/domain/diary/diary";
 import { artSrc } from "@/features/health/CareArt";
-import { RoutineArt } from "@/features/routines/RoutineArt";
 import { getMessages, locale } from "@/i18n";
+import { DoneArt } from "./DayDone";
+import type { Done } from "./days";
 import { Face, type FaceLook } from "./Face";
 import { moodLabel } from "./mood";
 import styles from "./Summary.module.css";
 
 export type WeekDay = { day: string; mood: Mood | null; minutes: number };
-export type WeekTotals = { minutes: number; walks: number; meals: number; chores: number };
+/** `walks`: los cronometrados; `untimed`: los que solo se marcaron. */
+export type WeekTotals = { minutes: number; walks: number; untimed: number; meals: number; chores: Done[][] };
 
 const letter = new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" });
 const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", timeZone: "UTC" });
 const date = (day: string) => new Date(`${day}T00:00:00Z`);
 
 /** Los últimos siete días de un vistazo: cuánto paseó, cómo estuvo y cuánto se hizo. Lo que no se marcó no se cuenta como falta. */
-export function WeekCard({ face, sex, days, totals, today }: { face: FaceLook; sex: string | null; days: readonly WeekDay[]; totals: WeekTotals; today: string }) {
+export function WeekCard({ petId, face, sex, days, totals, today }: { petId: string; face: FaceLook; sex: string | null; days: readonly WeekDay[]; totals: WeekTotals; today: string }) {
   const t = getMessages().diary.week;
   const most = Math.max(...days.map((day) => day.minutes));
   return (
@@ -40,14 +43,14 @@ export function WeekCard({ face, sex, days, totals, today }: { face: FaceLook; s
         ))}
       </ol>
       {most > 0 ? <p className={styles.source}>{t.hint}</p> : null}
-      {totals.walks + totals.meals + totals.chores > 0 ? (
+      {totals.walks + totals.untimed + totals.meals + totals.chores.length > 0 ? (
         <ul role="list" className={styles.totals}>
-          {totals.walks > 0 ? (
+          {totals.walks + totals.untimed > 0 ? (
             <li className={styles.total}>
               {/* eslint-disable-next-line @next/next/no-img-element -- dibujo propio, ya a su medida */}
               <img src={artSrc("leash")} alt="" />
-              <b>{t.total(totals.minutes)}</b>
-              {t.walks(totals.walks)}
+              <b>{totals.walks > 0 ? t.total(totals.minutes) : totals.untimed}</b>
+              {totals.walks === 0 ? t.untimed(totals.untimed) : totals.untimed > 0 ? t.andUntimed(t.walks(totals.walks), totals.untimed) : t.walks(totals.walks)}
             </li>
           ) : null}
           {totals.meals > 0 ? (
@@ -58,14 +61,19 @@ export function WeekCard({ face, sex, days, totals, today }: { face: FaceLook; s
               {t.meals(totals.meals)}
             </li>
           ) : null}
-          {totals.chores > 0 ? (
-            <li className={styles.total}>
-              <RoutineArt kind="brush" />
-              <b>{totals.chores}</b>
-              {t.chores(totals.chores)}
+          {totals.chores.map((items) => (
+            <li key={items[0]!.title} className={styles.total}>
+              <DoneArt done={items[0]!} />
+              <b>{items.length}</b>
+              {items[0]!.title}
             </li>
-          ) : null}
+          ))}
         </ul>
+      ) : null}
+      {totals.meals === 0 ? (
+        <p className={styles.source}>
+          {t.noMeals} <Link href={`/mis-mascotas/${petId}?vista=dia`}>{t.markMeals}</Link>
+        </p>
       ) : null}
     </section>
   );

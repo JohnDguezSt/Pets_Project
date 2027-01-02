@@ -67,20 +67,27 @@ export function doneByDay({
       at: meal.time,
     });
   }
+  // Un paseo cronometrado deja marcada su rutina: esa marca ya está contada, con su duración.
+  const timed = new Map([...days].map(([day, list]) => [day, list.length]));
   for (const chore of chores) {
     const kind = routineKind(chore.kind);
-    // El paseo cronometrado ya dice lo mismo, con su duración.
-    if (kind === "walk" && (days.get(chore.day) ?? []).some((done) => done.type === "walk")) continue;
+    const left = kind === "walk" ? (timed.get(chore.day) ?? 0) : 0;
+    if (left > 0) {
+      timed.set(chore.day, left - 1);
+      continue;
+    }
     const marked = localParts(chore.markedAt, timeZone);
     // Si se marcó otro día, su hora no dice cuándo pasó.
     const time = toIsoDate(todayIn(timeZone, new Date(chore.markedAt))) === chore.day ? marked.time : null;
+    // Un paseo marcado de un toque también es un paseo, aunque no se sepa cuánto duró.
+    const walk = kind === "walk";
     add(chore.day, {
       key: `chore-${chore.day}-${chore.moment}-${chore.markedAt}`,
-      type: "chore",
+      type: walk ? "walk" : "chore",
       kind,
       named: Boolean(chore.name),
-      title: routineTitle({ kind, name: chore.name }),
-      sub: t.chore,
+      title: walk ? t.walk : routineTitle({ kind, name: chore.name }),
+      sub: walk ? t.untimed : t.chore,
       value: time ? formatTime(time) : "",
       at: time ?? "99:99",
     });

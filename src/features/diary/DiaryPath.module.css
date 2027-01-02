@@ -181,6 +181,9 @@
     display: block;
     inline-size: 1.35rem;
     block-size: 1.35rem;
+
+    /* El dibujo de una rutina se sale un poco de su caja: no se recorta. */
+    overflow: visible;
     object-fit: contain;
   }
 
@@ -190,10 +193,9 @@
 
   .filters {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
-    padding-block: var(--space-1);
-    overflow-x: auto;
-    scrollbar-width: none;
+    justify-content: center;
   }
 
   .filter {
@@ -277,6 +279,7 @@
   .doneArt svg {
     inline-size: 2.25rem;
     block-size: 2.25rem;
+    overflow: visible;
     object-fit: contain;
   }
 

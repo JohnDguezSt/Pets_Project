@@ -148,16 +148,22 @@ function DaySheet({ pet, step, today, open, onClose, onEdit }: { pet: DiaryPet; 
   );
 }
 
-/** Lo del día, en pastillas: minutos de paseo, comidas y rutinas. */
+/** Lo del día, en pastillas: paseos, comidas y cada rutina con su dibujo. */
 function Chips({ done }: { done: readonly Done[] }) {
   const t = getMessages().diary;
   const walks = done.filter((item) => item.type === "walk");
+  const minutes = walks.reduce((sum, item) => sum + (item.minutes ?? 0), 0);
+  const untimed = walks.filter((item) => !item.minutes).length;
+  const meals = done.filter((item) => item.type === "meal");
+  const chores = [...Map.groupBy(done.filter((item) => item.type === "chore"), (item) => item.title)];
   const groups = [
-    { items: walks, text: t.day.minutes(walks.reduce((sum, item) => sum + (item.minutes ?? 0), 0)), name: t.filters.walk },
-    ...(["meal", "chore"] as const).map((type) => {
-      const items = done.filter((item) => item.type === type);
-      return { items, text: String(items.length), name: t.filters[type] };
-    }),
+    {
+      items: walks,
+      name: t.filters.walk,
+      text: minutes === 0 ? t.day.walks(walks.length) : untimed > 0 ? t.day.andMore(t.day.minutes(minutes), untimed) : t.day.minutes(minutes),
+    },
+    { items: meals, name: t.filters.meal, text: String(meals.length) },
+    ...chores.map(([title, items]) => ({ items, name: title, text: items.length > 1 ? `${title} ${items.length}` : title })),
   ].filter((group) => group.items.length > 0);
   return groups.length > 0 ? (
     <span className={styles.chips}>
@@ -166,7 +172,8 @@ function Chips({ done }: { done: readonly Done[] }) {
           <span aria-hidden="true">
             <DoneArt done={items[0]!} />
           </span>
-          <span className="visuallyHidden">{name}: </span>
+          {/* La de una rutina ya dice su nombre. */}
+          {items[0]!.type === "chore" ? null : <span className="visuallyHidden">{name}: </span>}
           {text}
         </span>
       ))}

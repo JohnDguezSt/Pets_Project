@@ -135,9 +135,10 @@ async function Diary({ params, searchParams }: PageProps<"/mis-mascotas/[id]/dia
   const weekDone = week.flatMap((day) => done.get(day) ?? []);
   const totals = {
     minutes: weekDone.reduce((sum, item) => sum + (item.minutes ?? 0), 0),
-    walks: weekDone.filter((item) => item.type === "walk").length,
+    walks: weekDone.filter((item) => item.type === "walk" && item.minutes).length,
+    untimed: weekDone.filter((item) => item.type === "walk" && !item.minutes).length,
     meals: weekDone.filter((item) => item.type === "meal").length,
-    chores: weekDone.filter((item) => item.type === "chore").length,
+    chores: [...Map.groupBy(weekDone.filter((item) => item.type === "chore"), (item) => item.title).values()],
   };
   const weekDays = week.map((day) => ({
     day,
@@ -145,8 +146,9 @@ async function Diary({ params, searchParams }: PageProps<"/mis-mascotas/[id]/dia
     minutes: (done.get(day) ?? []).reduce((sum, item) => sum + (item.minutes ?? 0), 0),
   }));
   const summary = summarize(entries, today);
-  const weekCard =
-    weekDone.length > 0 || weekDays.some((day) => day.mood) ? <WeekCard face={pet.face} sex={animal.sex} days={weekDays} totals={totals} today={today} /> : null;
+  const hasWeek = weekDone.length > 0 || weekDays.some((day) => day.mood);
+  /** Va en dos lugares según el ancho: cada una es suya, para que sus dibujos no compartan identificadores. */
+  const weekCard = () => <WeekCard petId={animal.id} face={pet.face} sex={animal.sex} days={weekDays} totals={totals} today={today} />;
   const headline = months.length > 0 ? t.summary.status[summary.status](animal.name) : animal.canEdit ? t.path.emptyTitle(animal.name) : t.path.emptyReadOnly;
   const content = (
     <div className={`${styles.page} ${appear}`}>
@@ -170,7 +172,7 @@ async function Diary({ params, searchParams }: PageProps<"/mis-mascotas/[id]/dia
       {months.length > 0 ? (
         <div className={styles.side}>
           {animal.canEdit ? <TodayCard pet={pet} now={first?.day === today && first.mood ? first : null} /> : null}
-          {weekCard}
+          {hasWeek ? weekCard() : null}
         </div>
       ) : null}
       <div className={styles.days}>
@@ -185,7 +187,7 @@ async function Diary({ params, searchParams }: PageProps<"/mis-mascotas/[id]/dia
                 canBook={animal.canEdit}
               />
             ) : null}
-            {weekCard ? <div className={styles.narrow}>{weekCard}</div> : null}
+            {hasWeek ? <div className={styles.narrow}>{weekCard()}</div> : null}
             {animal.canEdit ? <AddToDiary className={styles.add} /> : null}
             <DiaryPath pet={pet} months={months} today={today} />
             {steps.length > shown || horizon ? (

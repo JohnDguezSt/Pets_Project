@@ -198,6 +198,8 @@ test("un paseo guardado se ve en su diario, con su duración", async ({ page }) 
 
   await page.goto(`/mis-mascotas/${id}/diario`);
   await expect(page.getByRole("heading", { name: "Su semana" })).toBeVisible();
+  // «Su semana» va dos veces según el ancho: sus dibujos no pueden compartir identificadores, o salen cortados.
+  expect(await page.evaluate(() => [...document.querySelectorAll("svg [id]")].map((node) => node.id).filter((one, n, all) => all.indexOf(one) !== n))).toEqual([]);
   await page.getByRole("button", { name: /^Ver: .*Sin anotar cómo estuvo/ }).click();
   const dia = page.getByRole("dialog");
   await expect(dia.getByRole("listitem")).toContainText(["Paseo"]);
