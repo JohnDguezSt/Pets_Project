@@ -2,36 +2,34 @@
   .summary {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: 1.75rem;
+    background-color: var(--color-surface-card);
+    background-image: var(--gradient-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .total {
+    display: flex;
     gap: var(--space-3-5);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .name {
-    font-size: 1.6875rem;
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-120);
-    overflow-wrap: anywhere;
-  }
-
-  .dose {
-    margin-block-start: var(--space-1);
-  }
-
-  .times {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .times > li {
-    display: flex;
-    gap: var(--space-2);
     align-items: center;
-    min-block-size: var(--size-10);
-    padding-inline: var(--space-3) var(--space-4);
-    border-radius: 1.25rem;
-    background-color: var(--color-panel-deep);
     font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-125);
+  }
+
+  .total > b {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .total small {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
   }
 
   .days {
@@ -42,36 +40,51 @@
 
   .days > li {
     display: grid;
-    gap: var(--space-1);
+    gap: 0.1875rem;
     align-content: center;
     justify-items: center;
-    min-block-size: 4.75rem;
-    border-radius: 1.375rem;
-    background-color: var(--color-panel-deep);
-    font-size: var(--font-size-14);
+    padding-block: var(--space-1-5);
+    border-radius: 0.875rem;
+    background-color: var(--color-surface-card);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-semibold);
     line-height: var(--line-height-110);
   }
 
   .days b {
-    font-family: var(--font-family-display);
-    font-size: 1.1875rem;
-    font-weight: var(--font-weight-bold);
-  }
-
-  .days > li[data-more] {
-    border: var(--border-width-field) dashed var(--color-panel-text);
-    background: none;
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
   }
 
   .days i {
     display: flex;
     gap: 0.1875rem;
+    min-block-size: 0.375rem;
   }
 
   .days u {
     inline-size: 0.375rem;
     block-size: 0.375rem;
     border-radius: var(--radius-pill);
-    background-color: var(--color-panel-text);
+    background-color: var(--color-action-primary-bg);
+  }
+
+  .rest {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-15);
+  }
+
+  .warning {
+    display: flex;
+    gap: var(--space-2-5);
+    align-items: flex-start;
+    font-size: var(--font-size-15);
+    line-height: var(--line-height-130);
+  }
+
+  .warning > svg {
+    flex: none;
   }
 }

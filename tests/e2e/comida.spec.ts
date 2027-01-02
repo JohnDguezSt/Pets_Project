@@ -48,15 +48,22 @@ test("armar su plato, marcar, corregir, cambiar de alimento, quitar y deshacer",
   await expect(plato(page).getByRole("heading", { name: "Croquetas" })).toBeVisible();
 
   // Marcar y desmarcar, con un toque; sigue al recargar.
+  const guardando = new Set<unknown>();
+  page.on("request", (request) => request.method() === "POST" && guardando.add(request));
+  page.on("requestfinished", (request) => guardando.delete(request));
+  page.on("requestfailed", (request) => guardando.delete(request));
   const manana = plato(page).getByRole("button", { name: "Comida de las 8:00" });
   const noche = plato(page).getByRole("button", { name: "Comida de las 19:00" });
   await manana.click();
   await expect(manana).toHaveAttribute("aria-pressed", "true");
   await noche.click();
   await expect(noche).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => guardando.size).toBe(0);
   await noche.click();
   await expect(noche).toHaveAttribute("aria-pressed", "false");
-  await page.waitForLoadState("networkidle");
+  // Se ve de inmediato, pero se recarga hasta que quedó guardado.
+  await page.waitForTimeout(300);
+  await expect.poll(() => guardando.size).toBe(0);
   await page.reload();
   await expect(manana).toHaveAttribute("aria-pressed", "true");
   await expect(noche).toHaveAttribute("aria-pressed", "false");

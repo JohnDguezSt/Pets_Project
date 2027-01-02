@@ -1,10 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { crearCuentaConfirmada } from "./helpers/cuentas";
 import { correoDePrueba } from "./helpers/correo";
-import { elegir, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
+import { elegir, parte, registrarMascota, sinViolaciones, TELEFONO } from "./helpers/mascotas";
 
 /*
- * Tratamientos (hito 3, PR B; maqueta sección 16): crear por pasos, pestaña
+ * Tratamientos (hito 3, PR B; maqueta sección 16): crear, pestaña
  * Cuidados, detalle, calendario .ics, cambiar horario y terminar, contra
  * Supabase LOCAL. Crean cuentas con correo, así que corren solo en escritorio.
  */
@@ -14,11 +14,9 @@ test.beforeEach(({}, testInfo) => {
 
 test.use({ timezoneId: "America/Mazatlan" });
 
-const seguir = (page: Page) => page.getByRole("button", { name: "Seguir" }).filter({ visible: true }).click();
-const paso = (page: Page, texto: string) => expect(page.getByText(texto).filter({ visible: true }).first()).toBeVisible();
 const boton = (page: Page, nombre: string) => page.getByRole("button", { name: nombre, exact: true }).filter({ visible: true });
 
-test("teléfono: crear por pasos, consultar, calendario, cambiar horario y terminar", async ({ page, request, playwright }) => {
+test("teléfono: crear en su ventana, consultar, calendario, cambiar horario y terminar", async ({ page, request, playwright }) => {
   const correo = correoDePrueba("tratamiento");
   await crearCuentaConfirmada(page, correo);
   const id = await registrarMascota(page, { nombre: "Max", especie: "Perro" });
@@ -30,45 +28,33 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
   await expect(page.getByRole("link", { name: /Agrega un tratamiento/ })).toBeVisible();
   await page.getByRole("button", { name: "Registro rápido" }).click();
   await page.getByRole("link", { name: /Tratamiento/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "¿Qué va a tomar?" })).toBeVisible();
+  const registrar = page.getByRole("dialog", { name: "Tratamiento de Max" });
+  await expect(registrar).toBeVisible();
 
-  // Paso 1: el nombre y la cantidad son obligatorios.
-  await paso(page, "1 de 5");
-  await page.getByLabel("Cantidad por toma").fill("0");
-  await seguir(page);
-  await expect(page.getByText("Escribe el nombre del medicamento.")).toBeVisible();
-  await expect(page.getByText("La cantidad debe ser mayor que cero.")).toBeVisible();
-  await page.getByLabel("¿Cómo se llama?").fill("Amoxicilina 250 mg");
-  await page.getByLabel(/¿Quién lo indicó\?/).fill("Dra. Ruiz");
-  await page.getByLabel("Cantidad por toma").fill("1");
-  await elegir(page, "Vía Opcional", "Por la boca");
+  // Todo a la vista; el nombre y la cantidad son obligatorios.
+  await registrar.getByLabel("Cantidad por toma").fill("0");
+  await boton(page, "Activar tratamiento").click();
+  await expect(registrar.getByText("Escribe el nombre del medicamento.")).toBeVisible();
+  await expect(registrar.getByText("La cantidad debe ser mayor que cero.")).toBeVisible();
   await sinViolaciones(page);
-  await seguir(page);
+  await registrar.getByLabel("¿Cómo se llama?").fill("Amoxicilina 250 mg");
+  await registrar.getByLabel("Cantidad por toma").fill("1");
+  await parte(registrar, "¿Cómo se da?");
+  await registrar.getByRole("button", { name: "Por la boca", exact: true }).click();
+  await expect(registrar.getByRole("button", { name: /^¿Cómo se da\?: Por la boca/ })).toBeVisible();
+  await parte(registrar, "¿Quién lo indicó?");
+  await registrar.getByRole("combobox", { name: "¿Quién lo indicó?" }).fill("Dra. Ruiz");
 
-  // Paso 2: dos al día, a las 8:00 y 20:00.
-  await paso(page, "2 de 5");
-  await expect(page.getByLabel("Hora 1")).toHaveText(/8:00/);
-  await expect(page.getByLabel("Hora 2")).toHaveText(/20:00/);
+  // Ya trae lo más común: dos al día, a las 8:00 y 20:00, desde hoy y por 7 días.
+  await expect(registrar.getByLabel("Hora 1")).toHaveText(/8:00/);
+  await expect(registrar.getByLabel("Hora 2")).toHaveText(/20:00/);
+  await expect(registrar.getByRole("button", { name: /^¿Cuándo empieza\?: Hoy/ })).toBeVisible();
+  await expect(registrar.getByRole("button", { name: /^¿Cuánto dura\?: 7 días/ })).toBeVisible();
+  await expect(registrar.getByText(/^14\s*tomas en total/)).toBeVisible();
+  await registrar.getByRole("button", { name: "Agregar indicaciones" }).click();
+  await registrar.getByLabel("Algo que debas recordar").fill("Con comida.");
   await sinViolaciones(page);
-  await seguir(page);
-
-  // Paso 3: empieza hoy, 7 días.
-  await paso(page, "3 de 5");
-  await expect(page.getByRole("radio", { name: "7 días" })).toBeChecked();
-  await sinViolaciones(page);
-  await seguir(page);
-
-  // Paso 4: indicaciones, opcionales.
-  await paso(page, "4 de 5");
-  await page.getByLabel(/Algo que debas recordar/).fill("Con comida.");
-  await seguir(page);
-
-  // Paso 5: resumen; nada guardado aún.
-  await expect(page.getByRole("heading", { level: 1, name: "Revisa y activa" })).toBeVisible();
-  await expect(page.getByText("tomas en total").filter({ visible: true })).toBeVisible();
-  await expect(page.getByText("1 tableta, por la boca").filter({ visible: true })).toBeVisible();
-  await sinViolaciones(page);
-  await boton(page, "Activar").click();
+  await boton(page, "Activar tratamiento").click();
 
   // Detalle.
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
@@ -117,14 +103,10 @@ test("teléfono: crear por pasos, consultar, calendario, cambiar horario y termi
   await page.getByRole("link", { name: "Cambiar horario" }).click();
   await expect(page.getByLabel("¿Cómo se llama?")).toHaveValue("Amoxicilina 250 mg");
   await expect(page.getByText(/Ya hay un tratamiento activo/)).toBeHidden();
-  await seguir(page);
-  await page.getByRole("radio", { name: "Cada cierto tiempo" }).check();
-  await elegir(page, "Tiempo entre tomas", "8 horas");
-  await seguir(page);
-  await seguir(page);
-  await seguir(page);
+  await page.getByRole("radio", { name: "Cada X horas" }).check();
+  await page.getByRole("button", { name: "8 h", exact: true }).click();
   await expect(page.getByText(/Al activarlo terminará el tratamiento actual de «Amoxicilina 250 mg»/).filter({ visible: true })).toBeVisible();
-  await boton(page, "Activar").click();
+  await boton(page, "Activar tratamiento").click();
   await expect(page.getByText("Tratamiento activado.")).toBeVisible();
   await expect(page.getByText(/cada 8 horas/i).first()).toBeVisible();
 
@@ -146,7 +128,7 @@ test("escritorio: crear en una página, ver las tomas y marcarlas en el detalle"
   const id = await registrarMascota(page, { nombre: "Nala", especie: "Perro" });
   await page.goto(`/mis-mascotas/${id}/registrar/tratamiento`);
   const activar = boton(page, "Activar tratamiento");
-  const tomas = (n: number) => expect(page.getByText(new RegExp(`^${n}\\s*tomas en total$`)).filter({ visible: true })).toBeVisible();
+  const tomas = (n: number) => expect(page.getByText(new RegExp(`^${n}\\s*tomas en total`)).filter({ visible: true })).toBeVisible();
 
   // Lo que falta se marca aquí mismo; Enter no activa por descuido.
   await activar.click();
@@ -156,18 +138,22 @@ test("escritorio: crear en una página, ver las tomas y marcarlas en el detalle"
   await expect(page).toHaveURL(/registrar\/tratamiento$/);
 
   // El resumen acompaña cada cambio.
-  await expect(page.getByText("Amoxicilina", { exact: true }).filter({ visible: true })).toBeVisible();
   await tomas(14);
-  await page.getByRole("radio", { name: "10 días" }).check();
+  await parte(page, "¿Cuánto dura?");
+  await page.getByRole("button", { name: "10 días", exact: true }).click();
   await tomas(20);
-  await page.getByRole("radio", { name: "Otra", exact: true }).check();
+  await parte(page, "¿Cuánto dura?");
+  await page.getByRole("button", { name: "Otro número" }).click();
   await page.getByLabel("¿Cuántos días?").fill("9");
-  await page.getByRole("radio", { name: "Cada cierto tiempo" }).check();
-  await elegir(page, "Tiempo entre tomas", "8 horas");
+  await page.getByRole("radio", { name: "Cada X horas" }).check();
+  await page.getByRole("button", { name: "Otro tiempo" }).click();
+  await page.getByRole("combobox", { name: "Tiempo entre tomas" }).click();
+  await page.getByRole("option", { name: "8 horas", exact: true }).click();
   await elegir(page, "Primera toma", "0:00");
   await tomas(27);
-  await elegir(page, "Vía Opcional", "Por la boca");
-  await expect(page.getByText("1 tableta, por la boca").filter({ visible: true })).toBeVisible();
+  await page.getByRole("button", { name: "Más", exact: true }).click();
+  await expect(page.getByLabel("Cantidad por toma")).toHaveValue("1.5");
+  await page.getByRole("button", { name: "Menos", exact: true }).click();
   await sinViolaciones(page);
   await activar.click();
 
@@ -183,14 +169,16 @@ test("escritorio: crear en una página, ver las tomas y marcarlas en el detalle"
 
   // Tocar una toma: marcarla u omitirla, y después corregirla.
   await page.getByRole("button", { name: /0:00/ }).filter({ hasNotText: "Dar la" }).first().click();
-  await page.getByRole("dialog").getByRole("button", { name: "Omitir" }).click();
+  const toma = page.getByRole("dialog", { name: "Toma de Nala" });
+  await expect(toma.getByRole("radio", { name: "Sí, ahora" })).toBeChecked();
+  await toma.getByRole("radio", { name: "No se la di" }).check();
   await sinViolaciones(page);
-  await page.getByRole("dialog").getByRole("button", { name: "Omitir toma" }).click();
+  await toma.getByRole("button", { name: "Guardar" }).click();
   const omitida = page.getByRole("button", { name: /0:00.*omitida/i });
   await omitida.click();
-  const corregir = page.getByRole("dialog");
-  await corregir.getByRole("radio", { name: /pendiente/ }).check();
-  await corregir.getByRole("button", { name: "Guardar corrección" }).click();
+  const corregir = page.getByRole("dialog", { name: "Corregir toma" });
+  await corregir.getByRole("radio", { name: "Todavía no" }).check();
+  await corregir.getByRole("button", { name: "Guardar cambio" }).click();
   await expect(corregir).toBeHidden();
   await expect(omitida).toHaveCount(0);
 

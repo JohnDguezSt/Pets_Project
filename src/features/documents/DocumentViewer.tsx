@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { type KeyboardEvent, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { Icon, type IconName } from "@/design-system/icons";
-import { Block } from "@/design-system/patterns";
 import { Button } from "@/design-system/primitives";
 import { isStill } from "@/design-system/still";
 import menu from "@/features/health/RegisterMenu.module.css";
@@ -127,7 +126,7 @@ export function DocumentViewer({
     <>
       <dialog
         ref={dialogRef}
-        className={`${styles.viewer} toneInk`}
+        className={styles.viewer}
         aria-label={item.title}
         onKeyDown={onKeyDown}
         onClose={() => {
@@ -294,9 +293,7 @@ export function DocumentViewer({
         locked={deleting}
         onClose={() => setPanel((value) => (value === "delete" ? null : value))}
       >
-        <Block tone="tint">
-          <p>{t.deleteText(item.title, item.link?.text)}</p>
-        </Block>
+        <p className={styles.ask}>{t.deleteText(item.title, item.link?.text)}</p>
         {message ? (
           <p role="alert" className={styles.message}>
             {message}

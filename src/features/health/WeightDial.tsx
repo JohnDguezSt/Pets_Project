@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { Icon } from "@/design-system/icons";
 import { getMessages } from "@/i18n";
 import { formatAxisMonth, formatRecordDate, formatWeight, gramsTo } from "./format";
@@ -65,8 +65,12 @@ export function WeightDial({
   const low = Math.min(...bars.map((bar) => bar.value));
   const high = Math.max(...bars.map((bar) => bar.value));
 
+  const shown = text || (before === null ? "0" : before.toFixed(digits[unit]));
+  /** Cuántas cifras ocupa: da el ancho del campo y el tamaño de la letra. */
+  const figures = Math.max(2, shown.length);
+
   return (
-    <div className={styles.dial}>
+    <div className={styles.dial} style={{ "--dial-figures": figures } as CSSProperties}>
       <label htmlFor={id} className="visuallyHidden">
         {t.weightValue}
       </label>
@@ -86,7 +90,7 @@ export function WeightDial({
             aria-invalid={error ? true : undefined}
             aria-describedby={`${id}unit${error ? ` ${id}error` : ""}`}
             value={text}
-            style={{ inlineSize: `${Math.max(2, (text || (before === null ? "0" : before.toFixed(digits[unit]))).length) * 0.62}em` }}
+            style={{ inlineSize: `${figures * 0.62}em` }}
             onChange={(event) => write(event.currentTarget.value)}
           />
           <span id={`${id}unit`} className={styles.unit}>

@@ -1,11 +1,14 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { Alert, Block, FormField } from "@/design-system/patterns";
+import { Alert, FormField } from "@/design-system/patterns";
 import { Button, Input, RadioGroup, Select } from "@/design-system/primitives";
-import { OptionalLabel } from "@/features/animals/KindFields";
-import { Sheet as Window, SheetFoot } from "@/features/documents/Sheet";
+import { SheetFoot } from "@/features/documents/Sheet";
+import { Boxes } from "@/features/forms/Boxes";
+import { Extras } from "@/features/forms/Extras";
+import phrase from "@/features/forms/Phrase.module.css";
 import { formatTime } from "@/features/treatments/format";
+import { PetSheet } from "@/features/windows/PetSheet";
 import { getMessages } from "@/i18n";
 import { correctDose, type DoseResult, markDose } from "./actions";
 import type { TodayDose } from "./model";
@@ -13,12 +16,13 @@ import styles from "./DoseSheet.module.css";
 
 const REASONS = ["refused", "forgot", "vomited", "other"] as const;
 
-/** Horas cada 5 minutos para «Corregir» (el control de hora nativo está vetado). */
+/** Horas cada 5 minutos (el control de hora nativo está vetado). */
 const TIME_OPTIONS = Array.from({ length: 288 }, (_, n) => {
   const value = `${String(Math.floor(n / 12)).padStart(2, "0")}:${String((n % 12) * 5).padStart(2, "0")}`;
   return { value, label: formatTime(value) };
 });
 
+/** `skip` es la misma ventana que `mark`, ya con «No se la di». */
 export type Sheet = { kind: "mark" | "skip" | "correct" | "already"; dose: TodayDose; givenTime?: string | null } | null;
 
 /** «Deshacer» dentro del aviso breve. */
@@ -42,178 +46,261 @@ export function UndoButton({ doseId, onDone }: { doseId: string; onDone: (text: 
   );
 }
 
-/** Hojas «Marcar», «Omitir» y «Corregir», y la ventana «ya registrada». Una sola ventana. */
+/** Lo que pasó con una toma: se la dio (ahora o a otra hora), no se la dio, o todavía no. */
+type Answer = "now" | "given" | "skipped" | "pending";
+
+/** Decir qué pasó con una toma, corregirla, o avisar que alguien ya la registró. Una sola ventana. */
 export function DoseSheet({
   sheet,
-  what,
+  petName,
   onClose,
   onDone,
   onSheet,
 }: {
   sheet: Sheet;
-  what: (dose: TodayDose) => string;
+  petName: (dose: TodayDose) => string;
   onClose: () => void;
   onDone: (text: string, undo?: string) => void;
   onSheet: (sheet: Sheet) => void;
 }) {
   const t = getMessages().agenda;
-  const reasonsText = getMessages().treatments.detail.skipReasons;
+  const d = t.doseSheet;
   const uid = useId();
   const [pending, run] = useTransition();
-  const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"given" | "skipped" | "pending">("given");
-  const [seen, setSeen] = useState<Sheet>(null);
-
-  // Hoja nueva: el estado se fija ANTES de pintar, para que los radios nazcan con él.
-  if (sheet !== seen) {
-    setSeen(sheet);
-    setError(null);
-    if (sheet) setStatus(sheet.dose.status === "skipped" ? "skipped" : "given");
-  }
-
-  const submit = (formData: FormData) => {
-    if (!sheet) return;
-    const dose = sheet.dose;
-    const reason = String(formData.get("reason") ?? "") || null;
-    const note = String(formData.get("note") ?? "");
-    run(async () => {
-      setError(null);
-      let result: DoseResult;
-      let text: string;
-      let undo: string | undefined;
-      if (sheet.kind === "skip") {
-        result = await markDose({ doseId: dose.id, status: "skipped", skipReason: reason, note });
-        text = t.toastSkipped(what(dose));
-        undo = dose.id;
-      } else if (sheet.kind === "mark") {
-        result = await markDose({ doseId: dose.id, status: "given" });
-        text = t.toastGiven(what(dose));
-        undo = dose.id;
-      } else if (sheet.kind === "already") {
-        result = await markDose({ doseId: dose.id, status: "given", extra: true });
-        text = t.toastExtra;
-      } else {
-        const choice = String(formData.get("status") ?? "given") as "given" | "skipped" | "pending";
-        result = await correctDose({
-          doseId: dose.id,
-          status: choice,
-          date: dose.date,
-          time: String(formData.get("time") ?? ""),
-          timeZone: dose.timeZone,
-          skipReason: reason,
-          note,
-        });
-        text = choice === "pending" ? t.toastUndone : t.toastCorrected;
-      }
-      if (result.ok) {
-        onClose();
-        onDone(text, undo);
-      } else if ("already" in result) onSheet({ kind: "already", dose, givenTime: result.already.givenAt });
-      else setError(result.message);
-    });
-  };
-
   // Mientras la ventana se va, sigue mostrando la toma.
   const [last, setLast] = useState<Sheet>(null);
   if (sheet && sheet !== last) setLast(sheet);
   const dose = last?.dose;
-  const kind = last?.kind;
-  const title =
-    kind === "mark" && dose
-      ? t.markSheet.title(formatTime(dose.time))
-      : kind === "skip" && dose
-      ? t.skipSheet.title(formatTime(dose.time))
-      : kind === "correct" && dose
-        ? t.correctSheet.title(formatTime(dose.time))
-        : t.already.title;
-  const reasonGroup = (
-    <RadioGroup
-      id={`${uid}reason`}
-      name="reason"
-      legend={<OptionalLabel>{t.skipSheet.reason}</OptionalLabel>}
-      appearance="chips"
-      options={REASONS.map((value) => ({ value, label: reasonsText[value].charAt(0).toUpperCase() + reasonsText[value].slice(1) }))}
-      defaultValue={dose?.skipReason ?? undefined}
-    />
-  );
+  const close = () => {
+    if (!pending) onClose();
+  };
+  const finish = (result: DoseResult, text: string, undo?: string) => {
+    if (result.ok) {
+      onClose();
+      onDone(text, undo);
+    } else if ("already" in result && dose) onSheet({ kind: "already", dose, givenTime: result.already.givenAt });
+    return "message" in result ? result.message : null;
+  };
 
   return (
-    <Window
+    <PetSheet
       open={sheet !== null}
-      title={title}
-      kicker={dose ? what(dose) : undefined}
-      icon={kind === "skip" ? "ban" : kind === "correct" ? "pencil" : "pill"}
+      sceneSmall
+      petId={dose?.animalId}
+      art="treatment"
+      title={last?.kind === "correct" ? d.correctTitle : dose ? d.title(petName(dose)) : ""}
       locked={pending}
-      onClose={onClose}
+      onClose={close}
     >
-      {dose ? (
-        <form key={`${dose.id}-${kind}`} id={`${uid}form`} action={submit} noValidate>
-          <Block tone="tint">
-            {kind === "mark" ? (
-              <p>{t.markSheet.text}</p>
-            ) : kind === "skip" ? (
-              <>
-                <p>{t.skipSheet.text(what(dose))}</p>
-                {reasonGroup}
-                <FormField id={`${uid}note`} label={<OptionalLabel>{t.skipSheet.note}</OptionalLabel>}>
-                  {(control) => <Input {...control} name="note" maxLength={500} autoComplete="off" placeholder={t.skipSheet.notePlaceholder} />}
-                </FormField>
-              </>
-            ) : kind === "correct" ? (
-              <>
-                <RadioGroup
-                  id={`${uid}status`}
-                  name="status"
-                  legend={t.correctSheet.what}
-                  appearance="chips"
-                  options={
-                    dose.extra
-                      ? [{ value: "given", label: t.correctSheet.given }]
-                      : [
-                          { value: "given", label: t.correctSheet.given },
-                          { value: "skipped", label: t.correctSheet.skipped },
-                          { value: "pending", label: t.correctSheet.pending },
-                        ]
-                  }
-                  defaultValue={status}
-                  onValueChange={(value) => setStatus(value as typeof status)}
-                />
-                {status === "given" ? (
-                  <FormField id={`${uid}time`} label={t.correctSheet.time}>
+      {!last || !dose ? null : last.kind === "already" ? (
+        <Already key={`${dose.id}already`} dose={dose} givenTime={last.givenTime} pending={pending} run={run} onKeep={onClose} onFinish={(result) => finish(result, t.toastExtra)} />
+      ) : (
+        <Ask
+          key={`${dose.id}${last.kind}`}
+          id={uid}
+          dose={dose}
+          kind={last.kind}
+          pending={pending}
+          run={run}
+          onFinish={(result, answer) => {
+            const what = `${dose.medication} · ${petName(dose)}`;
+            if (last.kind === "correct") return finish(result, answer === "pending" ? t.toastUndone : t.toastCorrected);
+            return finish(result, answer === "skipped" ? t.toastSkipped(what) : t.toastGiven(what), dose.id);
+          }}
+        />
+      )}
+    </PetSheet>
+  );
+}
+
+function Ask({
+  id,
+  dose,
+  kind,
+  pending,
+  run,
+  onFinish,
+}: {
+  id: string;
+  dose: TodayDose;
+  kind: "mark" | "skip" | "correct";
+  pending: boolean;
+  run: (work: () => Promise<void>) => void;
+  /** Devuelve lo que hay que decir si no se guardó. */
+  onFinish: (result: DoseResult, answer: Answer) => string | null;
+}) {
+  const t = getMessages().agenda;
+  const d = t.doseSheet;
+  const correcting = kind === "correct";
+  const [answer, setAnswer] = useState<Answer>(correcting ? (dose.status === "skipped" ? "skipped" : "given") : kind === "skip" ? "skipped" : "now");
+  const [reason, setReason] = useState<string>(dose.skipReason ?? "");
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = (formData: FormData) =>
+    run(async () => {
+      setError(null);
+      const given = answer === "given" ? { date: dose.date, scheduled: dose.time, timeZone: dose.timeZone, time: String(formData.get("time") ?? "") } : undefined;
+      const more = { doseId: dose.id, skipReason: reason || null, note: String(formData.get("note") ?? ""), given };
+      const result = correcting
+        ? await correctDose({ ...more, status: answer === "now" ? "given" : answer })
+        : await markDose({ ...more, status: answer === "skipped" ? "skipped" : "given" });
+      setError(onFinish(result, answer));
+    });
+
+  const options = correcting
+    ? [
+        { value: "given", label: d.given, icon: "check" as const },
+        // Una dosis extra solo cambia de hora.
+        ...(dose.extra
+          ? []
+          : [
+              { value: "skipped", label: d.no, icon: "x" as const },
+              { value: "pending", label: d.pending, icon: "undo" as const },
+            ]),
+      ]
+    : [
+        { value: "now", label: d.now, icon: "check" as const },
+        { value: "given", label: d.other, icon: "clock" as const },
+        { value: "skipped", label: d.no, icon: "x" as const },
+      ];
+  const question = correcting ? d.past : d.ask;
+
+  return (
+    <form id={`${id}form`} action={submit} className={phrase.form} noValidate>
+      <div className={styles.when}>
+        <p className={styles.hour}>{formatTime(dose.time)}</p>
+        <p className={styles.what}>{d.what(dose.medication, dose.dose)}</p>
+      </div>
+      <Boxes
+        boxes={[
+          {
+            key: "answer",
+            icon: "pill",
+            label: question,
+            text: options.find((option) => option.value === answer)?.label ?? "",
+            open: true,
+            panel: (
+              <RadioGroup
+                id={`${id}answer`}
+                name="answer"
+                legend={<span className="visuallyHidden">{question}</span>}
+                appearance="boxes"
+                columns={1}
+                options={options}
+                defaultValue={answer}
+                onValueChange={(value) => setAnswer(value as Answer)}
+              />
+            ),
+          },
+          answer === "given"
+            ? {
+                key: "time",
+                icon: "clock",
+                label: d.time,
+                text: d.time,
+                open: true,
+                panel: (
+                  <FormField id={`${id}time`} label={<span className="visuallyHidden">{d.time}</span>}>
                     {(control) => <Select {...control} name="time" options={TIME_OPTIONS} defaultValue={roundTo5(dose.givenTime ?? dose.time)} />}
                   </FormField>
-                ) : status === "skipped" ? (
-                  reasonGroup
-                ) : null}
-                <p className={styles.hint}>{t.correctSheet.history}</p>
-              </>
-            ) : (
-              <p>
-                {t.already.text(
-                  `${what(dose)}, ${formatTime(dose.time)}`,
-                  last?.givenTime ? t.givenAt(formatTime(localTime(last.givenTime, dose.timeZone))).toLowerCase() : t.skipped(null).toLowerCase(),
-                )}
-              </p>
-            )}
-            {error ? <Alert tone="danger" announce="polite" title={error} /> : null}
-          </Block>
-          <SheetFoot>
-            {kind === "mark" ? (
-              <Button variant="ghost" disabled={pending} onClick={() => onSheet({ kind: "skip", dose })}>
-                {t.skip}
-              </Button>
-            ) : (
-              <Button variant="ghost" data-leaves="" disabled={pending} onClick={onClose}>
-                {kind === "already" ? t.already.keep : getMessages().ui.cancel}
-              </Button>
-            )}
-            <Button type="submit" form={`${uid}form`} loading={pending} loadingLabel={t.working}>
-              {kind === "mark" ? t.given : kind === "skip" ? t.skipSheet.confirm : kind === "correct" ? t.correctSheet.confirm : t.already.extra}
-            </Button>
-          </SheetFoot>
-        </form>
+                ),
+              }
+            : null,
+          answer === "skipped"
+            ? {
+                key: "reason",
+                icon: "circleHelp",
+                label: d.reason,
+                text: reason,
+                open: true,
+                optional: true,
+                panel: (
+                  <RadioGroup
+                    id={`${id}reason`}
+                    name="reason"
+                    legend={<span className="visuallyHidden">{d.reason}</span>}
+                    appearance="boxes"
+                    options={REASONS.map((value) => ({ value, label: d.reasons[value] }))}
+                    defaultValue={reason || undefined}
+                    onValueChange={setReason}
+                  />
+                ),
+              }
+            : null,
+        ]}
+      />
+      {answer === "skipped" ? (
+        <Extras
+          items={[
+            {
+              key: "note",
+              label: d.note,
+              content: (
+                <FormField id={`${id}note`} label={d.noteLabel}>
+                  {(control) => <Input {...control} name="note" maxLength={500} autoComplete="off" placeholder={d.notePlaceholder} />}
+                </FormField>
+              ),
+            },
+          ]}
+        />
       ) : null}
-    </Window>
+      {correcting ? <p className={phrase.note}>{d.history}</p> : null}
+      {error ? <Alert tone="danger" announce="polite" title={error} /> : null}
+      <SheetFoot>
+        <Button type="submit" block form={`${id}form`} loading={pending} loadingLabel={t.working}>
+          {correcting ? d.saveChange : d.save}
+        </Button>
+      </SheetFoot>
+    </form>
+  );
+}
+
+function Already({
+  dose,
+  givenTime,
+  pending,
+  run,
+  onKeep,
+  onFinish,
+}: {
+  dose: TodayDose;
+  givenTime?: string | null;
+  pending: boolean;
+  run: (work: () => Promise<void>) => void;
+  onKeep: () => void;
+  onFinish: (result: DoseResult) => string | null;
+}) {
+  const t = getMessages().agenda;
+  const d = t.doseSheet;
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className={phrase.form}>
+      <div className={`${phrase.panel} ${styles.when}`}>
+        <p className={styles.what}>{d.already(dose.medication, formatTime(dose.time))}</p>
+        <p className={styles.what}>{givenTime ? d.alreadyGiven : d.alreadySkipped}</p>
+        {givenTime ? <p className={styles.hour}>{formatTime(localTime(givenTime, dose.timeZone))}</p> : null}
+      </div>
+      <p className={styles.ask}>{d.alreadyAsk}</p>
+      {error ? <Alert tone="danger" announce="polite" title={error} /> : null}
+      <SheetFoot>
+        <Button
+          variant="ghost"
+          loading={pending}
+          loadingLabel={t.working}
+          onClick={() =>
+            run(async () => {
+              setError(null);
+              setError(onFinish(await markDose({ doseId: dose.id, status: "given", extra: true })));
+            })
+          }
+        >
+          {d.extra}
+        </Button>
+        <Button disabled={pending} onClick={onKeep}>
+          {d.keep}
+        </Button>
+      </SheetFoot>
+    </div>
   );
 }
 

@@ -12,9 +12,29 @@
     cursor: pointer;
   }
 
-  .hint {
-    padding-inline: var(--space-2);
-    color: var(--color-text-secondary);
-    font-size: var(--text-hint-size);
+  /* ---------- Su hora, en grande ---------- */
+  .when {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .hour {
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-110);
+  }
+
+  .what {
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .ask {
+    font-weight: var(--font-weight-bold);
+    text-align: center;
   }
 }

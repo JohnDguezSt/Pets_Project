@@ -1,8 +1,8 @@
 import { getMessages } from "@/i18n";
 
 /*
- * Reglas del formulario «Tratamiento». Se usan en el navegador (al pasar de
- * paso) y en el servidor (antes de llamar a la base), que vuelve a validarlo
+ * Reglas del formulario «Tratamiento». Se usan en el navegador (al
+ * guardar) y en el servidor (antes de llamar a la base), que vuelve a validarlo
  * todo en create_treatment().
  */
 
@@ -43,19 +43,6 @@ export type TreatmentField =
   | "weekdays"
   | "startsOn"
   | "end";
-
-/** Paso donde vive cada campo, para volver a él si tiene error. */
-export const stepOf: Record<TreatmentField, number> = {
-  medication: 1,
-  instructions: 4,
-  prescribedBy: 1,
-  doseAmount: 1,
-  doseUnitOther: 1,
-  times: 2,
-  weekdays: 2,
-  startsOn: 3,
-  end: 3,
-};
 
 /** Datos para create_treatment(). */
 export type TreatmentInput = {

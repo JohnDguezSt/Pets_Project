@@ -133,18 +133,20 @@ async function Weight({ params, searchParams }: PageProps<"/mis-mascotas/[id]/pe
       ) : null}
       <div className={detailPair}>
         {animal.canEdit ? (
-          <Block tone="tint" title={t.weightPage.registerWeight} id="weight-register" className={styles.form}>
-            {/* Al guardar empieza de cero. */}
-            <HealthForm
-              key={weights.length}
-              kind="weight"
-              look="inline"
-              action={recordWeightHere.bind(null, animal.id)}
-              today={today}
-              initialValues={{ unit }}
-              pastWeights={pastWeights(records)}
-            />
-          </Block>
+          <div className={styles.form}>
+            <Block tone="tint" title={t.weightPage.registerWeight} id="weight-register">
+              {/* Al guardar empieza de cero. */}
+              <HealthForm
+                key={weights.length}
+                kind="weight"
+                look="inline"
+                action={recordWeightHere.bind(null, animal.id)}
+                today={today}
+                initialValues={{ unit }}
+                pastWeights={pastWeights(records)}
+              />
+            </Block>
+          </div>
         ) : null}
         {weights.length < 2 ? (
           <Block tone="accent">

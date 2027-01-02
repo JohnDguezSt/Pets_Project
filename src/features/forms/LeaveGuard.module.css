@@ -1,6 +1,8 @@
 @layer components {
   .text {
     padding: 0 var(--space-2-5) var(--space-2);
-    color: var(--color-text-secondary);
+    font-size: var(--font-size-17);
+    text-align: center;
+    text-wrap: balance;
   }
 }

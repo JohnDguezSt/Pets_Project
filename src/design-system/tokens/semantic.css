@@ -254,8 +254,8 @@
      * el texto blanco cumple AA sobre foto blanca o negra.
      * Sin soporte de backdrop-filter, o con transparencia reducida, es sólido.
      */
-    --color-glass-bg: rgb(23 23 43 / 80%);
-    --color-glass-bg-solid: var(--color-night-900);
+    --color-glass-bg: rgb(26 26 30 / 80%);
+    --color-glass-bg-solid: var(--color-menu-bg);
     --color-glass-text: var(--color-ink-0);
     --blur-glass: 14px;
 

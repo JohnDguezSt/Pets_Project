@@ -9,7 +9,7 @@ import { type HealthKind, kindBySlug } from "./form-state";
 import { DIARY_PATH, FOOD_PATH, ROUTINE_PATH } from "./register-options";
 
 /** Lo que se llena en la ventana de registro; `null`: primero se elige qué. */
-export type Tab = HealthKind | "document" | "visit";
+export type Tab = HealthKind | "document" | "visit" | "treatment";
 export type OpenRegister = (tab: Tab | null, documentKind?: DocumentKind) => boolean;
 
 /** La ventana de la pantalla visible, para el menú flotante, que vive fuera de ella. */
@@ -28,6 +28,7 @@ export function offerHere(animalId: string, open: OpenRegister) {
 export function tabOf(path: string): Tab | null {
   if (path === "documentos/nuevo") return "document";
   if (path === "registrar/cita") return "visit";
+  if (path === "registrar/tratamiento") return "treatment";
   const slug = path.replace(/^registrar\//, "");
   return slug !== path && slug in kindBySlug ? kindBySlug[slug as keyof typeof kindBySlug] : null;
 }

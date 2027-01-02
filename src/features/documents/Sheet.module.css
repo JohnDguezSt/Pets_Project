@@ -298,6 +298,11 @@
       max-inline-size: 53.75rem;
     }
 
+    .sheet[data-wide="extra"],
+    .page[data-wide] {
+      max-inline-size: 66rem;
+    }
+
     .content {
       --sheet-gutter: var(--space-3-5);
     }
