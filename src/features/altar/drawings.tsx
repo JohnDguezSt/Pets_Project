@@ -22,7 +22,7 @@ export function Candle({ height, lit }: { height: number; lit: boolean }) {
       <rect x="-13" y={-height} width="26" height={height} rx="5" fill="#f7efdc" />
       <rect x="5" y={-height} width="8" height={height} rx="4" fill="#e3d6b8" />
       <path d={`M-13 ${5 - height}q0-5 5-5h16q5 0 5 5v10q-4 7-7 0-4-6-8 2-5 9-11-2Z`} fill="#fffaf0" />
-      <path d={`M0 ${-height}v-9`} stroke="#4a4a5e" strokeWidth="3" strokeLinecap="round" />
+      <path d={`M0 ${-height}v-9`} stroke="#8a8a9a" strokeWidth="3" strokeLinecap="round" />
       {lit ? (
         <g transform={`translate(0 ${-height - 5})`}>
           <g className={styles.flameIn}>
@@ -134,23 +134,28 @@ export const detailArt: Record<Detail, ReactNode> = {
 };
 
 const FLAG_COLORS = ["#ff9a1f", "#9b86e8", "#36aaa3", "#e06a5a", "#ffb84a"];
+const FLAGS = 30;
 
-/** Papel picado colgado de lado a lado; sigue más allá del dibujo para las pantallas anchas. */
+/** Papel picado colgado de lado a lado. Va arriba del marco y sigue más allá del dibujo para las pantallas anchas. */
 export function Garland() {
   return (
-    <>
-      <path d="M-300 26Q400 52 1100 26" stroke="#f7f5f0" strokeWidth="2.5" fill="none" />
-      {Array.from({ length: 14 }, (_, index) => (
-        <path
-          key={index}
-          // Cuelga más en el centro, como el hilo.
-          transform={`translate(${-194 + index * 85} ${(33 + (6.5 - Math.abs(index - 6.5)) * 0.9).toFixed(1)})`}
-          d="M0 0h70v50l-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9Zm35 12 5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1Z"
-          fillRule="evenodd"
-          fill={FLAG_COLORS[index % FLAG_COLORS.length]}
-        />
-      ))}
-    </>
+    <g className={styles.garland}>
+      <path d="M-900 10Q400 60 1700 10" stroke="#f7f5f0" strokeWidth="2.5" fill="none" />
+      {Array.from({ length: FLAGS }, (_, index) => {
+        const x = 400 + (index - (FLAGS - 1) / 2) * 85;
+        // A la altura del hilo, que cuelga más en el centro.
+        const along = (x + 900) / 2600;
+        return (
+          <path
+            key={index}
+            transform={`translate(${x - 35} ${(10 + 100 * along * (1 - along)).toFixed(1)})`}
+            d="M0 0h70v50l-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9-8.75-9-8.75 9Zm35 12 5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1Z"
+            fillRule="evenodd"
+            fill={FLAG_COLORS[index % FLAG_COLORS.length]}
+          />
+        );
+      })}
+    </g>
   );
 }
 
@@ -160,10 +165,11 @@ const scallops = (path: string, count: number) => path.repeat(count);
 export function Tables() {
   return (
     <>
-      <rect x="250" y="300" width="300" height="74" fill="#5b3fc4" />
-      <rect x="238" y="286" width="324" height="20" rx="10" fill="#8c76e2" />
-      <path d={`M250 306h300v8${scallops("q-12.5 16-25 0", 12)}Z`} fill="#f7f5f0" />
-      <rect x="130" y="384" width="540" height="76" fill="#4a32a6" />
+      <rect x="226" y="300" width="348" height="74" fill="#5b3fc4" />
+      <rect x="214" y="286" width="372" height="20" rx="10" fill="#8c76e2" />
+      <path d={`M226 306h348v8${scallops("q-12.4286 16-24.8571 0", 14)}Z`} fill="#f7f5f0" />
+      {/* Sigue por detrás de la orilla redonda de la hoja. */}
+      <rect x="130" y="384" width="540" height="140" fill="#4a32a6" />
       <rect x="116" y="369" width="568" height="20" rx="10" fill="#8c76e2" />
       <path d={`M130 389h540v10${scallops("q-13.5 18-27 0", 20)}Z`} fill="#ffad32" />
     </>

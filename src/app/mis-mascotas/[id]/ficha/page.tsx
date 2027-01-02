@@ -52,7 +52,8 @@ async function Maker({ params, searchParams }: PageProps<"/mis-mascotas/[id]/fic
     listDiary(id, { limit: DIARY_ROWS, days: DIARY_PERIODS.at(-1)! }),
     listFeeding(id),
   ]);
-  if (!animal || !animal.canEdit) notFound();
+  // De quien fue adoptada también: se conserva y se puede compartir.
+  if (!animal || !(animal.canEdit || (animal.isTutor && animal.status === "archived"))) notFound();
 
   const today = todayIn(timeZone);
   // La cita desde la que se abrió; si no, la próxima.

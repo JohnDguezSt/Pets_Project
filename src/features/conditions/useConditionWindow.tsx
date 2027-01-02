@@ -41,6 +41,8 @@ export type ConditionPet = {
   vet: string | null;
   /** La consulta desde la que se anota: queda unida a ella. */
   visitId?: string;
+  /** Falleció: ya no hay revisiones que ajustar. */
+  gone?: boolean;
 };
 
 type Values = {
@@ -228,7 +230,7 @@ function ConditionForm({
         });
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSave(new FormData(event.currentTarget), care !== null && !care.toConfirm);
+    onSave(new FormData(event.currentTarget), !pet.gone && care !== null && !care.toConfirm);
   };
 
   const suggestions = kind === "condition" ? commonConditions(pet.speciesSlug) : COMMON_NAMES[kind];
@@ -383,9 +385,11 @@ function ConditionForm({
             : null,
         ]}
       />
-      <div aria-live="polite">
-        <Preview kind={kind} started={written.length >= 3} care={care} />
-      </div>
+      {pet.gone ? null : (
+        <div aria-live="polite">
+          <Preview kind={kind} started={written.length >= 3} care={care} />
+        </div>
+      )}
       <Extras
         items={[
           {

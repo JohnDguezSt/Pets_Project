@@ -588,14 +588,14 @@
     /* Tinta de día y blanco de noche: cambia de golpe donde los dos se leen igual. */
     --color-sky-text: color-mix(
       in srgb,
-      var(--color-ink-0) clamp(0%, (var(--sky-night) - var(--ink-until)) * 100000%, 100%),
+      var(--color-ink-0) clamp(0%, (var(--sky-night) - var(--ink-until)) * 10000000%, 100%),
       var(--color-ink-900)
     );
 
     /* Lo contrario: el texto de un botón del color de arriba. */
     --color-sky-text-inverse: color-mix(
       in srgb,
-      var(--color-ink-900) clamp(0%, (var(--sky-night) - var(--ink-until)) * 100000%, 100%),
+      var(--color-ink-900) clamp(0%, (var(--sky-night) - var(--ink-until)) * 10000000%, 100%),
       var(--color-ink-0)
     );
     --color-dusk: var(--theme-dusk);

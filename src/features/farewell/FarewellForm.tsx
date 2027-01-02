@@ -21,20 +21,16 @@ import type { Them } from "./them";
 export type FarewellPet = { id: string; name: string; them: Them; icon: IconName; photo?: string; birthDate: string | null };
 
 /**
- * «Despedir a…» y, después, «Editar fecha y palabras» (maqueta aprobada el
- * 1 ene 2027): una noche con su foto entre dos velas. Todo es opcional; sus
- * años aparecen mientras se escriben.
+ * «Despedir a…» (maqueta aprobada el 1 ene 2027): una noche con su foto entre
+ * dos velas. Todo es opcional; sus años aparecen mientras se escriben.
  */
 export function FarewellForm({
   pet,
   initial,
-  editing,
   today,
 }: {
   pet: FarewellPet;
   initial: FarewellValues;
-  /** Ya se despidió: solo corrige los datos. */
-  editing: boolean;
   /** Hoy para la persona (AAAA-MM-DD). */
   today: string;
 }) {
@@ -59,18 +55,18 @@ export function FarewellForm({
       if (formRef.current) setLive(describe(readDateForm(new FormData(formRef.current))));
     });
 
-  const back = { href: `/mis-mascotas/${pet.id}`, label: editing ? t.backToMemory : t.back };
+  const back = { href: `/mis-mascotas/${pet.id}`, label: t.back };
   const { values, fieldErrors: errors } = state;
 
   return (
     <WindowPage
       sky="night"
-      title={editing ? t.editTitle : t.title(pet.name)}
+      title={t.title(pet.name)}
       back={back}
       scene={<FarewellScene name={pet.name} years={live.years} photo={pet.photo} icon={pet.icon} />}
     >
       <form ref={formRef} id={`${uid}form`} action={action} className={phrase.form} onChange={refresh} onClick={refresh} onKeyUp={refresh} noValidate>
-        {editing ? null : <p>{t.intro}</p>}
+        <p>{t.intro}</p>
         <FormMessage state={state} />
         <Boxes
           key={state.attempt}
@@ -97,14 +93,14 @@ export function FarewellForm({
             },
           ]}
         />
-        {editing ? null : <Points tiles items={t.next} icons={["archive", "bell"]} />}
+        <Points tiles items={t.next} icons={["archive", "bell"]} />
       </form>
       <SheetFoot>
         <ButtonLink variant="ghost" href={back.href}>
           {getMessages().ui.cancel}
         </ButtonLink>
         <Button type="submit" form={`${uid}form`} loading={pending} loadingLabel={t.saving}>
-          {editing ? t.save : t.saveFirst}
+          {t.saveFirst}
         </Button>
       </SheetFoot>
     </WindowPage>

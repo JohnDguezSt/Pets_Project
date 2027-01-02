@@ -162,7 +162,7 @@
     display: flex;
     gap: 0;
     max-block-size: none;
-    overflow: hidden;
+    overflow: clip;
     border-radius: 2.75rem;
   }
 

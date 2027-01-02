@@ -1,0 +1,52 @@
+@layer components {
+  .ground {
+    display: contents;
+  }
+
+  .scene {
+    position: relative;
+    display: grid;
+    min-block-size: 0;
+  }
+
+  /* Sobre la orilla de abajo de su foto, lejos de su cara */
+  .photo {
+    position: absolute;
+    inset-block-end: 2.25rem;
+    inset-inline-start: 50%;
+    box-shadow: var(--shadow-badge);
+    white-space: nowrap;
+    translate: -50%;
+  }
+
+  .looks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    scroll-margin-block-start: 8rem;
+  }
+
+  .failed {
+    color: var(--color-status-danger-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @media (width >= 43.75rem) {
+    /* El formulario es largo: su foto acompaña al deslizar. */
+    .scene {
+      position: sticky;
+      inset-block-start: 0;
+      align-self: start;
+      block-size: min(100%, 100dvh - 1.75rem);
+    }
+
+    .ground {
+      display: grid;
+      background-color: var(--color-wave);
+    }
+
+    .photo {
+      inset-block-end: 2.75rem;
+    }
+  }
+}

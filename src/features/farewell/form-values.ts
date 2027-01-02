@@ -38,3 +38,11 @@ export function parseDate({ precision, day, month, year }: FarewellValues, today
   if (!/^([1-9]|1[0-2])$/.test(month ?? "")) return { iso: null, errors: { month: t.form.monthMissing } };
   return valid(`${year}-${month!.padStart(2, "0")}-01`, "year");
 }
+
+/** Una fecha guardada, como la pide `DateFields`; `missing`: lo que se ofrece si no hay. */
+export const dateValues = (iso: string | null, precision: FarewellPrecision | null, missing: FarewellPrecision): FarewellValues => ({
+  precision: iso && precision ? precision : missing,
+  day: iso && precision === "day" ? iso : undefined,
+  month: iso && precision === "month" ? String(Number(iso.slice(5, 7))) : undefined,
+  year: iso && precision !== "day" ? iso.slice(0, 4) : undefined,
+});

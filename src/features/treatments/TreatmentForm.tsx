@@ -10,6 +10,7 @@ import { Boxes, Picks } from "@/features/forms/Boxes";
 import { VetPanel } from "@/features/forms/BoxPanels";
 import { Extras } from "@/features/forms/Extras";
 import { FormMessage } from "@/features/forms/FormMessage";
+import columns from "@/features/forms/Columns.module.css";
 import phrase from "@/features/forms/Phrase.module.css";
 import { useFocusResult } from "@/features/forms/useFocusResult";
 import { getMessages } from "@/i18n";
@@ -489,14 +490,14 @@ function Fields({ action: submit, animalId, today, active, initialValues, replac
   );
 
   return (
-    <form ref={formRef} id={id} noValidate className={`${phrase.form} ${styles.form}`} onSubmit={onSubmit} onKeyDown={onKeyDown}>
+    <form ref={formRef} id={id} noValidate className={`${phrase.form} ${columns.form}`} onSubmit={onSubmit} onKeyDown={onKeyDown}>
       {problem.status === "error" ? <FormMessage state={problem} /> : null}
-      <div className={styles.columns}>
-        <div className={styles.part}>{medicine}</div>
-        <div className={styles.part} data-side="end">
+      <div className={columns.columns}>
+        <div className={columns.part}>{medicine}</div>
+        <div className={columns.part} data-side="end">
           {hours}
         </div>
-        <div className={styles.part}>
+        <div className={columns.part}>
           {rest}
           <Extras
             items={[
@@ -515,7 +516,7 @@ function Fields({ action: submit, animalId, today, active, initialValues, replac
             ]}
           />
         </div>
-        <div className={styles.part} data-side="end">
+        <div className={columns.part} data-side="end">
           <TreatmentSummary values={values} today={today} replacesName={replacesName} />
         </div>
       </div>

@@ -14,8 +14,8 @@ type AddPhotoProps = {
   animalId: string;
   /** Festejo al que pertenece («birthday-2»); sin él, queda solo en «Todas». */
   milestone?: string;
-  /** `icon`: solo la cámara, junto a la foto, en celular y tableta. `name`: con texto, junto a sus datos en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `memory`: en el perfil de recuerdo. */
-  look: "icon" | "name" | "tab" | "tile" | "sheet" | "memory";
+  /** `icon`: solo la cámara, junto a la foto, en celular y tableta. `name`: con texto, junto a sus datos en escritorio. `tab`: arriba en la pestaña. `tile`: cuadro de un festejo. `sheet`: al elegir la foto de un festejo. `strip`: primer cuadro de una tira de fotos. */
+  look: "icon" | "name" | "tab" | "tile" | "sheet" | "strip";
   /** Nombre completo cuando el texto visible no basta. */
   label?: string;
   className?: string;
@@ -43,7 +43,7 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
   });
   const content = children ?? (
     <>
-      <Icon name={look === "memory" ? "images" : "camera"} />
+      <Icon name="camera" />
       {t.addPhoto}
     </>
   );
@@ -79,15 +79,22 @@ export function AddPhoto({ animalId, milestone, look, label, className, children
         <Button variant="neutral" onClick={open}>
           {content}
         </Button>
+      ) : look === "strip" ? (
+        <button type="button" className={styles.addStrip} aria-label={t.addPhoto} onClick={open}>
+          <span>
+            <Icon name="imageUp" />
+          </span>
+          {t.addShort}
+        </button>
       ) : look === "tile" ? (
         <button type="button" className={styles.add} aria-label={label} onClick={open}>
           {content}
         </button>
       ) : (
         <Button
-          variant={look === "memory" ? "secondary" : look === "tab" ? "neutral" : undefined}
+          variant={look === "tab" ? "neutral" : undefined}
           size={look === "tab" ? "sm" : undefined}
-          block={look === "memory" ? "mobile" : look === "sheet"}
+          block={look === "sheet"}
           className={className}
           onClick={open}
         >

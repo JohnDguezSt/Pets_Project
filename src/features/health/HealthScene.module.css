@@ -1,0 +1,81 @@
+@layer components {
+  .scene {
+    position: relative;
+    block-size: 9.375rem;
+    color: var(--color-sky-text);
+  }
+
+  .text {
+    max-inline-size: 8.75rem;
+    padding-block-start: var(--space-5);
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  /* El corte recto de los dos queda detrás de la hoja. */
+  .pet,
+  .art {
+    position: absolute;
+    animation: var(--animation-rise-in) var(--motion-card-in) var(--easing-standard) backwards;
+  }
+
+  .pet {
+    inset-block-end: -1.625rem;
+    inset-inline-end: 3.75rem;
+    inline-size: 9.375rem;
+  }
+
+  .pet[data-face] {
+    inset-block-end: -0.75rem;
+    inline-size: 8rem;
+  }
+
+  .art {
+    inset-block-end: -0.625rem;
+    inset-inline-end: 0;
+    inline-size: 5.5rem;
+    block-size: auto;
+  }
+
+  @media (width < 80rem) {
+    .rest {
+      position: absolute;
+      overflow: hidden;
+      inline-size: 0.0625rem;
+      block-size: 0.0625rem;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (width >= 43.75rem) {
+    .scene {
+      block-size: 10.625rem;
+    }
+
+    .text {
+      max-inline-size: 26rem;
+      padding-block-start: var(--space-2);
+      padding-inline-start: 4rem;
+      font-size: var(--font-size-18);
+    }
+
+    .pet {
+      inset-block-end: -2.75rem;
+      inset-inline-end: 7.5rem;
+      inline-size: 14.75rem;
+    }
+
+    .pet[data-face] {
+      inset-block-end: -1rem;
+      inline-size: 11rem;
+    }
+
+    .art {
+      inset-inline-end: 1.875rem;
+      inline-size: 8.625rem;
+    }
+  }
+}

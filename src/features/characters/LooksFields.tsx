@@ -106,17 +106,19 @@ export function LookTiles({
  * Cómo saldrá en la app, o qué falta para saberlo. `peek`: en celular y tablet
  * se asoma aquí, porque la vista previa queda hasta arriba.
  */
-function Preview({ name, character, needs, peek }: { name: string; character: string | null; needs: "color" | "look" | null; peek: boolean }) {
+function Preview({ name, character, needs, peek, memory }: { name: string; character: string | null; needs: "color" | "look" | null; peek: boolean; memory: boolean }) {
   const t = getMessages().looks.preview;
   const [title, text] = character
-    ? [t.ready(name), t.readyText]
+    ? memory
+      ? [t.memory(name), t.memoryText]
+      : [t.ready(name), t.readyText]
     : needs
       ? [needs === "color" ? t.needsColor : t.needsLook, t.needsText]
-      : [t.onItsWay, t.onItsWayText];
+      : [t.onItsWay, memory ? t.memoryOnItsWay : t.onItsWayText];
   return (
     <div>
       {peek && character ? (
-        <div key={character} className={`${styles.peek} enterCalm`} style={{ marginBlockEnd: `calc(${-BELOW_CUT} * var(--peek))` }}>
+        <div key={character} className={`${styles.peek} enterCalm`} data-always={memory || undefined} style={{ marginBlockEnd: `calc(${-BELOW_CUT} * var(--peek))` }}>
           <CharacterImage character={character} />
         </div>
       ) : null}
@@ -141,6 +143,7 @@ export function LooksFields({
   name,
   color: initialColor,
   looksLike,
+  memory = false,
 }: {
   /** Prefijo de los ids, único por formulario. */
   uid: string;
@@ -152,6 +155,8 @@ export function LooksFields({
   name: string;
   color?: string;
   looksLike?: string;
+  /** De quien ya falleció: acompaña su altar. */
+  memory?: boolean;
 }) {
   const t = getMessages().looks;
   const id = `${uid}looks`;
@@ -183,7 +188,8 @@ export function LooksFields({
         <Preview
           name={name}
           character={readyCharacter({ species, breed, looksLike: shown ? look : null, color })}
-          peek={!shown}
+          peek={memory || !shown}
+          memory={memory}
           needs={!color ? "color" : !known && !look ? "look" : null}
         />
       ) : null}

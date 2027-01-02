@@ -1,39 +1,5 @@
 /* Registrar un tratamiento: cuadros alineados, en dos columnas cuando caben (maqueta aprobada el 1 ene 2027). */
 @layer components {
-  .form {
-    container-type: inline-size;
-  }
-
-  .columns,
-  .part {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-3);
-  }
-
-  /*
-   * Dos columnas, cada una a su ritmo: lo que sigue queda pegado a lo de arriba
-   * de su columna sin cambiar el orden en que se lee y se recorre.
-   */
-  @container (inline-size >= 37rem) {
-    .columns {
-      display: flow-root;
-      margin-block-end: calc(-1 * var(--space-3));
-    }
-
-    .part {
-      float: inline-start;
-      clear: inline-start;
-      inline-size: calc(50% - var(--space-1-5));
-      margin-block-end: var(--space-3);
-    }
-
-    .part[data-side="end"] {
-      float: inline-end;
-      clear: inline-end;
-    }
-  }
-
   /* ---------- Cuánto por toma ---------- */
   .amount {
     display: grid;

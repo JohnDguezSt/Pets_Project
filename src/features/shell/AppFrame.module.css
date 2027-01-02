@@ -30,6 +30,24 @@
     --page-air: 28rem;
   }
 
+  /* Al arreglar un altar todo cabe en la ventana: la noche llega hasta abajo. */
+  .frame:has(> main:not([style*="display"]) [data-spills][data-editing]) {
+    --pet-wave: calc(max(33rem, 100dvh) + 10rem);
+  }
+
+  @media (width >= 64rem) {
+    .frame:has(> main:not([style*="display"]) [data-spills][data-editing]) {
+      overflow: clip;
+    }
+  }
+
+  /* Y sus botones toman el lugar del menú. */
+  @media (width < 64rem) {
+    .frame:has(> main:not([style*="display"]) [data-spills][data-editing]) > nav {
+      visibility: hidden;
+    }
+  }
+
   /* Al volver con el navegador (BackMotion), el cielo que llega también aparece. */
   .frame[data-back] > :not(main, nav, [data-menu-column], [inert]) {
     animation: var(--animation-fade-in) var(--motion-screen-in) var(--easing-standard) backwards;

@@ -1,33 +1,28 @@
 import type { ReactNode } from "react";
-import { Icon } from "@/design-system/icons";
-import { Alert, Block, Facts } from "@/design-system/patterns";
-import { ButtonLink } from "@/design-system/primitives";
+import { Alert } from "@/design-system/patterns";
 import { candlesLit, firstAltar, toysFor } from "@/domain/animals/altar";
-import { formatMicrochip } from "@/domain/animals/microchip";
-import { splitAlerts } from "@/domain/conditions/conditions";
-import { lifeYears } from "@/domain/animals/remembrance";
 import { AltarBoard } from "@/features/altar/AltarBoard";
-import { CopyButton } from "@/features/animals/CopyButton";
 import { speciesIcon } from "@/features/animals/species-icon";
-import { conditionLabel } from "@/features/conditions/format";
-import { AddPhoto } from "@/features/gallery/AddPhoto";
-import { PhotoCarousel, PhotoThumb } from "@/features/gallery/Gallery";
+import { characterOf, missingLook } from "@/features/characters/character";
+import { PhotoCarousel } from "@/features/gallery/Gallery";
 import type { PhotoView } from "@/features/gallery/gallery-context";
-import { formatRecordDate } from "@/features/health/format";
+import { LandscapeColumn, LandscapeColumns } from "@/features/shell/Landscape";
 import { getMessages } from "@/i18n";
 import type { Altar } from "@/server/altar";
 import type { AnimalDetail } from "@/server/animals";
 import type { Condition } from "@/server/conditions";
 import styles from "./Memory.module.css";
-import { UndoFarewell } from "./UndoFarewell";
+import { PetDetails } from "./PetDetails";
+import { PhotoStrip } from "./PhotoStrip";
+import { ReturnPet } from "./ReturnPet";
 
-/** Fotos en «Sus fotos»; las demás están en su pestaña. */
-const SHOWN_PHOTOS = 8;
+/** Palabras que ya no caben en grande. */
+const LONG_WORDS = 140;
 
 /**
- * El perfil de quien falleció (maqueta aprobada el 25 dic 2026): su altar o su
- * foto, sus años, las palabras de despedida, sus fotos y todo su historial.
- * Sin «Registrar» ni publicidad.
+ * El perfil de quien falleció (maqueta aprobada el 1 ene 2027): su altar o su
+ * foto sobre la noche, sus años, las palabras de despedida, sus fotos, sus datos
+ * y todo su historial. Sin «Registrar» ni publicidad.
  */
 export function Memory({
   animal,
@@ -53,47 +48,35 @@ export function Memory({
   tabs: ReactNode;
 }) {
   const t = getMessages().farewell.memory;
-  const profile = getMessages().animalProfile;
-  const years = [lifeYears(animal.birthDate, animal.deceasedOn), lived].filter(Boolean).join(" · ");
-  const date = (iso: string | null, precision: AnimalDetail["birthDatePrecision"]) =>
-    iso && precision ? formatRecordDate(iso, precision, "short") : null;
-  const facts: { label: string; value: ReactNode }[] = [
-    { label: t.born, value: date(animal.birthDate, animal.birthDatePrecision) },
-    { label: t.died, value: date(animal.deceasedOn, animal.deceasedPrecision) },
-    { label: t.breed, value: animal.breed },
-    { label: profile.marks, value: animal.marks },
-    { label: getMessages().conditions.title, value: [...conditions.map(conditionLabel), ...splitAlerts(animal.alerts)].join("\n") },
-    {
-      label: profile.microchip,
-      value: animal.microchip ? (
-        <span className={styles.chip}>
-          {formatMicrochip(animal.microchip)}
-          <CopyButton text={animal.microchip} />
-        </span>
-      ) : null,
-    },
-  ];
-  const known = facts.filter(({ value }) => value !== null && value !== "");
-  const edit = `/mis-mascotas/${animal.id}/despedir`;
+  const from = animal.birthDate?.slice(0, 4);
+  const to = animal.deceasedOn?.slice(0, 4);
+  const span = from && to && from !== to ? t.years(from, to) : (to ?? from);
+  const years = span && lived ? `${span}, ${lived.charAt(0).toLowerCase()}${lived.slice(1)}` : (span ?? lived);
+  const words = animal.farewellWords;
 
   return (
     <AltarBoard
       // Al llegar para arreglarlo, el editor se abre aunque Next conserve la página anterior.
       key={String(startEditing)}
       animalId={animal.id}
-      pet={{ name: animal.name, photos: photos.map((photo) => photo.large), icon: speciesIcon(animal.careGroup) }}
+      pet={{ name: animal.name, photos: photos.map((photo) => photo.large), icon: speciesIcon(animal.careGroup), character: characterOf(animal) }}
       altar={altar}
       lit={altar !== null && candlesLit(altar.candlesLitAt, new Date())}
       first={firstAltar(animal.careGroup)}
       toys={toysFor(animal.careGroup)}
       canKeep={animal.canKeep}
       startEditing={startEditing && animal.canKeep}
+      unknownLook={missingLook(animal) !== null}
       photo={<PhotoCarousel className={styles.photo} showAge />}
       intro={
         <>
           <h1 className={styles.name}>{animal.name}</h1>
           {years ? <p className={styles.years}>{years}</p> : null}
-          {animal.farewellWords ? <blockquote className={styles.words}>«{animal.farewellWords}»</blockquote> : null}
+          {words ? (
+            <blockquote className={styles.words} data-long={words.length > LONG_WORDS || undefined}>
+              «{words}»
+            </blockquote>
+          ) : null}
           {pending ? (
             <Alert tone="warning" announce="polite">
               {pending}
@@ -101,42 +84,21 @@ export function Memory({
           ) : null}
         </>
       }
-      aside={
-        <>
-          <Block tone="white" title={t.details} id="memory-details">
-            {known.length > 0 ? <Facts rows={known} /> : <p>{t.noDetails}</p>}
-            {animal.isTutor ? (
-              <ButtonLink href={edit} variant="secondary">
-                <Icon name="pencil" />
-                {t.edit}
-              </ButtonLink>
-            ) : null}
-          </Block>
-          {animal.isTutor ? <UndoFarewell animalId={animal.id} /> : null}
-        </>
-      }
     >
-      {photos.length > 0 || animal.canKeep ? (
-        <Block tone="tint">
-          <div className={styles.photosHead}>
-            <h2 className={styles.heading}>{t.photosTitle}</h2>
-            {animal.canKeep ? <AddPhoto animalId={animal.id} look="memory" /> : null}
-          </div>
-          {photos.length > 0 ? (
-            <ul role="list" className={styles.photos}>
-              {photos.slice(0, SHOWN_PHOTOS).map((photo) => (
-                <li key={photo.id}>
-                  <PhotoThumb id={photo.id} label={photo.title} />
-                  {photo.title}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.noPhotos}>{t.noPhotos}</p>
-          )}
-        </Block>
-      ) : null}
-      {tabs}
+      <LandscapeColumns wide>
+        <LandscapeColumn>
+          <PhotoStrip animalId={animal.id} photos={photos} canAdd={animal.canKeep} />
+          <div className={styles.tabs}>{tabs}</div>
+        </LandscapeColumn>
+        <LandscapeColumn>
+          <PetDetails animal={animal} conditions={conditions} editHref={animal.canKeep ? `/mis-mascotas/${animal.id}/editar` : undefined} />
+          {animal.isTutor ? (
+            <div className={styles.undo}>
+              <ReturnPet animalId={animal.id} />
+            </div>
+          ) : null}
+        </LandscapeColumn>
+      </LandscapeColumns>
     </AltarBoard>
   );
 }

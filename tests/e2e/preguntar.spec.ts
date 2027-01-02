@@ -14,6 +14,15 @@ test.beforeEach(({}, testInfo) => {
 
 const titulo = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
 const tarjeta = (page: Page, name: string) => page.getByRole("group", { name, exact: true });
+/** Lo demás de cada una (su fuente y qué responder) está al abrirla. */
+const abrir = async (page: Page, name: string) => {
+  await expect(tarjeta(page, name)).toBeVisible();
+  const ver = tarjeta(page, name).getByRole("button", { expanded: false });
+  if (await ver.count()) await ver.click();
+  return tarjeta(page, name);
+};
+const llevar = (page: Page, name: string) => tarjeta(page, name).getByRole("button", { name: `Llevar a la cita: ${name}` });
+const TITULO = "Para preguntar al veterinario";
 const aviso = (page: Page, text: string) => page.locator("[aria-live]").filter({ hasText: text });
 
 test("se responde a cada una, se guarda y se puede deshacer", async ({ page }) => {
@@ -21,21 +30,21 @@ test("se responde a cada una, se guarda y se puede deshacer", async ({ page }) =
   const id = await registrarMascota(page, { nombre: "Canela", especie: "Perro" });
   await page.goto(`/mis-mascotas/${id}`);
   await page.getByRole("link", { name: /Para preguntar a su veterinario.*3 vacunas/ }).click();
-  await expect(titulo(page, "Vacunas y revisiones de Canela")).toBeVisible();
+  await expect(titulo(page, TITULO)).toBeVisible();
   await expect(page.getByText("No sabemos su edad")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Norma oficial mexicana/ })).toHaveAttribute("href", /dof\.gob\.mx/);
+  await expect(page.getByRole("link", { name: /Fuente: Norma oficial mexicana/ }).filter({ visible: true }).first()).toHaveAttribute("href", /dof\.gob\.mx/);
   await sinViolaciones(page);
 
-  await tarjeta(page, "Rabia").getByRole("button", { name: "Preguntar" }).click();
+  await llevar(page, "Rabia").click();
   await expect(aviso(page, "Guardada en sus preguntas")).toBeVisible();
-  await expect(page.getByText("1 guardada para su próxima visita.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "1 pregunta va a su cita" })).toBeVisible();
 
-  await tarjeta(page, "Leptospirosis").getByRole("button", { name: "No le toca" }).click();
+  await (await abrir(page, "Leptospirosis")).getByRole("button", { name: "No le toca" }).click();
   await expect(tarjeta(page, "Leptospirosis")).toHaveCount(0);
-  await expect(titulo(page, "Vacunas y revisiones de Canela")).toBeFocused();
+  await expect(titulo(page, TITULO)).toBeFocused();
   await expect(aviso(page, "Ya no la sugerimos")).toBeVisible();
 
-  await tarjeta(page, "Múltiple").getByRole("button", { name: "Ya la tiene" }).click();
+  await (await abrir(page, "Múltiple")).getByRole("button", { name: "Ya la tiene" }).click();
   const ventana = page.getByRole("dialog");
   await expect(ventana.getByRole("heading", { name: /¿Sabes cuándo se la pusieron\?/ })).toBeVisible();
   await sinViolaciones(page);
@@ -45,7 +54,7 @@ test("se responde a cada una, se guarda y se puede deshacer", async ({ page }) =
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  await expect(tarjeta(page, "Rabia").getByRole("button", { name: "En sus preguntas" })).toHaveAttribute("aria-pressed", "true");
+  await expect(llevar(page, "Rabia")).toHaveAttribute("aria-pressed", "true");
   await expect(tarjeta(page, "Múltiple")).toHaveCount(0);
   await expect(page.getByText("Leptospirosis, dijiste que no")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -59,7 +68,7 @@ test("la fecha se anota desde ahí, y la vacuna queda resuelta", async ({ page }
   await crearCuentaConfirmada(page, correoDePrueba("preguntar-fecha"));
   const id = await registrarMascota(page, { nombre: "Canela", especie: "Perro" });
   await page.goto(`/mis-mascotas/${id}/preguntar`);
-  await tarjeta(page, "Rabia").getByRole("button", { name: "Ya la tiene" }).click();
+  await (await abrir(page, "Rabia")).getByRole("button", { name: "Ya la tiene" }).click();
   await page.getByRole("dialog").getByRole("link", { name: /Sí, más o menos/ }).click();
   await expect(page.getByRole("button", { name: "Rabia", exact: true })).toHaveAttribute("aria-pressed", "true");
   await fechaEnFrase(page, "¿Cuándo se la pusieron?", "2026-01-10");
@@ -93,7 +102,7 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
     await ventana.getByRole("button", { name: "Guardar" }).click();
     await expect(ventana).toBeHidden();
   };
-  await page.getByRole("button", { name: "Agregar la primera" }).click();
+  await page.getByRole("button", { name: "Enfermedad", exact: true }).click();
   await expect(ventana.getByText("Qué cambia con esto")).toBeVisible();
   await ventana.getByRole("button", { name: "Escribirlo" }).click();
   await ventana.getByRole("combobox", { name: /^¿(Qué tiene|A qué|Qué le pasó)/ }).fill("Diabetes");
@@ -105,7 +114,7 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   await ventana.getByRole("radio", { name: "Es sospecha mía" }).check();
   await expect(ventana.getByText("Suma una pregunta")).toBeVisible();
   await guardar();
-  await expect(page.getByText("Suma una pregunta para confirmarla.")).toBeVisible();
+  await expect(page.getByText("Falta que lo confirme su veterinario")).toBeVisible();
   await page.getByRole("button", { name: "Alergia", exact: true }).click();
   await ventana.getByRole("radio", { name: "Reacción" }).check();
   await ventana.getByRole("button", { name: "Escribirlo" }).click();
@@ -114,7 +123,7 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   await ventana.getByLabel(/^Nota/).fill("Se le hinchó la cara");
   await guardar();
   await expect(page.getByText("Guardado: ajustamos sus revisiones")).toBeVisible();
-  await page.getByRole("link", { name: "Ver 5 para preguntar" }).click();
+  await page.getByRole("link", { name: /^5 cosas para preguntar/ }).click();
   await expect(tarjeta(page, "Confirmar: diabetes").getByText("Por tu sospecha")).toBeVisible();
   await expect(tarjeta(page, "Cómo ponerle las próximas vacunas")).toBeVisible();
   await expect(page.getByText("Ya tuvo una reacción a una vacuna. Se le hinchó la cara.")).toBeVisible();
@@ -126,12 +135,12 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   await parte(editar, "¿Quién lo dijo?");
   await editar.getByRole("radio", { name: "Su veterinario" }).check();
   await page.getByRole("dialog").getByRole("button", { name: "Guardar" }).click();
-  await expect(page.getByText("Control completo de su diabetes, cada 6 meses")).toBeVisible();
+  await expect(page.getByText("Para preguntar: control completo de su diabetes, cada 6 meses")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByText("Guardado: ajustamos sus revisiones").filter({ visible: true })).toHaveCount(0, { timeout: 10_000 });
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("antecedentes.png"), fullPage: true });
-  await page.getByRole("link", { name: "Ver 5 para preguntar" }).click();
+  await page.getByRole("link", { name: /^5 cosas para preguntar/ }).click();
   await expect(tarjeta(page, "Confirmar: diabetes")).toHaveCount(0);
   await expect(page.getByText("Tiene diabetes.")).toBeVisible();
   await sinViolaciones(page);
@@ -139,7 +148,7 @@ test("cómo vive cambia la lista, y sus antecedentes también", async ({ page },
   await page.setViewportSize({ width: 390, height: 844 });
   await sinViolaciones(page);
   await page.screenshot({ path: info.outputPath("lista-celular.png"), fullPage: true });
-  await tarjeta(page, "Control completo de su diabetes").getByRole("button", { name: "Ya se hizo" }).click();
+  await (await abrir(page, "Control completo de su diabetes")).getByRole("button", { name: "Ya se hizo" }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Menos de 6 meses/ }).click();
   await expect(page.getByText("Control completo de su diabetes, ya se hizo")).toBeVisible();
   await page.waitForLoadState("networkidle");
@@ -159,7 +168,7 @@ test("lo ajeno no se abre, y las especies sin lista no la ofrecen", async ({ pag
   const ajena = await otra.newPage();
   await crearCuentaConfirmada(ajena, correoDePrueba("preguntar-ajena"));
   await ajena.goto(`/mis-mascotas/${id}/preguntar`);
-  await expect(ajena.getByText("Vacunas y revisiones de Copo")).toHaveCount(0);
+  await expect(ajena.getByText("Para preguntar")).toHaveCount(0);
   await otra.close();
 });
 
@@ -174,7 +183,7 @@ test("lo marcado va a la cita: al agendar y a una que ya existe", async ({ page 
 
   // Sin marcar nada, la cita empieza con todas.
   await page.goto(`/mis-mascotas/${id}/preguntar`);
-  await expect(page.getByText("Si no marcas ninguna, la cita las lleva todas.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Agendar cita con todas" })).toBeVisible();
   await page.getByRole("link", { name: "Agendar cita" }).click();
   // Lleva vacunas y también lo del gusano del corazón: no va solo a vacunarse.
   await expect(page.getByRole("radio", { name: "Revisión general" })).toBeChecked();
@@ -182,8 +191,8 @@ test("lo marcado va a la cita: al agendar y a una que ya existe", async ({ page 
 
   // Al volver y marcar dos, y tocar el botón enseguida, llegan solo esas.
   await page.goBack();
-  await tarjeta(page, "Rabia").getByRole("button", { name: "Preguntar" }).click();
-  await tarjeta(page, "Leptospirosis").getByRole("button", { name: "Preguntar" }).click();
+  await llevar(page, "Rabia").click();
+  await llevar(page, "Leptospirosis").click();
   await page.getByRole("link", { name: "Agendar cita" }).click();
   await expect(quitar(rabia)).toBeVisible();
   await expect(quitar(lepto)).toBeVisible();

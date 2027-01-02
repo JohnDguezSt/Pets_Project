@@ -185,6 +185,9 @@ test("se marca qué incluye la múltiple, al registrar y al corregir, y deja de 
   // Sin saberlo, se sigue sugiriendo, con el enlace para marcarlo.
   await page.goto(`/mis-mascotas/${id}/preguntar`);
   const lepto = page.getByRole("group", { name: "Leptospirosis", exact: true });
+  await expect(lepto).toBeVisible();
+  const ver = lepto.getByRole("button", { expanded: false });
+  if (await ver.count()) await ver.click();
   await expect(lepto.getByText("¿Ya venía en «Múltiple»")).toBeVisible();
   await sinViolaciones(page);
   await lepto.getByRole("link", { name: "Marcar qué incluye: Múltiple" }).click();

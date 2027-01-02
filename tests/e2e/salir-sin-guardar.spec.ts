@@ -108,14 +108,14 @@ test("editar mascota: los antecedentes se abren encima y lo escrito sigue ahí",
   await sinViolaciones(page);
 
   // Anotar uno no toca el formulario de atrás; dejarlo a medias pregunta.
-  await ventana.getByRole("button", { name: /Agregar/ }).first().click();
+  await ventana.getByRole("button", { name: "Enfermedad", exact: true }).click();
   const nuevo = page.getByRole("dialog", { name: "Antecedente de Hela" });
   await nuevo.getByRole("button", { name: "Escribirlo" }).click();
   await nuevo.getByRole("combobox").first().fill("Otitis");
   await nuevo.getByRole("button", { name: "Cerrar" }).click();
   await seguir(page);
   await nuevo.getByRole("button", { name: "Guardar" }).click();
-  await expect(ventana.getByRole("heading", { name: "Otitis" })).toBeVisible();
+  await expect(ventana.getByRole("button", { name: "Editar Otitis" })).toBeVisible();
   await expect(aviso(page)).toBeHidden();
   await ventana.getByRole("button", { name: "Seguir editando" }).click();
   await expect(ventana).toBeHidden();

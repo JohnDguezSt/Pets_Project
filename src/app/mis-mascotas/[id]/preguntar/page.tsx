@@ -6,6 +6,9 @@ import { hasCare } from "@/domain/care/suggest";
 import { DetailLoading } from "@/features/animals/DetailPage";
 import { carePet } from "@/features/care/care-pet";
 import { CareBoard } from "@/features/care/CareBoard";
+import { diaryPet } from "@/features/diary/diary-pet";
+import { HomeSky } from "@/features/home/HomeSky";
+import { SkyClock } from "@/features/home/SkyClock";
 import { upcomingVisit } from "@/features/visits/visit-view";
 import { AppShell } from "@/features/shell/AppShell";
 import { getMessages } from "@/i18n";
@@ -22,7 +25,16 @@ export const metadata: Metadata = { title: getMessages().care.pageTitle, robots:
 /** Vacunas y revisiones para preguntar al veterinario, según la especie, la edad, la raza, sus antecedentes y cómo vive. */
 export default function CarePage(props: PageProps<"/mis-mascotas/[id]/preguntar">) {
   return (
-    <AppShell current="pets" tabBar>
+    <AppShell
+      current="pets"
+      tabBar
+      backdrop={
+        <>
+          <HomeSky place="health" />
+          <SkyClock />
+        </>
+      }
+    >
       <Suspense fallback={<DetailLoading />}>
         <Care {...props} />
       </Suspense>
@@ -45,10 +57,10 @@ async function Care({ params }: PageProps<"/mis-mascotas/[id]/preguntar">) {
       animal={{
         id: animal.id,
         name: animal.name,
-        photoUrl: animal.photoUrl,
         female: animal.sex === "female",
         sterilized: animal.sterilized === "yes",
       }}
+      looks={diaryPet(animal)}
       pet={pet}
       state={state}
       treatments={treatments.filter((item) => item.status === "active").map((item) => item.medication)}

@@ -4,17 +4,19 @@ import { type CSSProperties, useEffect, useId, useState } from "react";
 import { type IconName, IconShape } from "@/design-system/icons";
 import { ToastArea, useToast } from "@/design-system/patterns";
 import type { AltarDesign } from "@/domain/animals/altar";
+import { CharacterImage } from "@/features/characters/CharacterGroup";
 import { getMessages } from "@/i18n";
 import styles from "./Altar.module.css";
 import { Bouquet, Candle, detailArt, Garland, Tables, toyArt } from "./drawings";
 
 /** Lo que cambia de una mascota a otra en el dibujo. Con varias fotos, el marco las va cambiando. */
-export type AltarPet = { name: string; photos: readonly string[]; icon: IconName };
+export type AltarPet = { name: string; photos: readonly string[]; icon: IconName; /** Su ilustración, si ya se sabe cuál. */ character: string | null };
 
 /** Dónde va cada juguete según cuántos hay: siempre centrados. */
 const TOY_PLACES = [[], [400], [355, 445], [310, 400, 490]] as const;
-/** El marco: un arco más ancho que alto. */
-const ARCH = "M310 275V205Q310 118 400 118T490 205V275Q490 283 482 283H318Q310 283 310 275Z";
+/** El marco es lo principal: su foto cuadrada, completa, con las esquinas de arriba en arco. */
+const FRAME = { x: 290, y: 63, size: 220 };
+const ARCH = "M290 275V150C290 92 336 63 400 63S510 92 510 150V275Q510 283 502 283H298Q290 283 290 275Z";
 /** Cada cuánto cambia la foto. */
 const TURN_MS = 6000;
 
@@ -64,17 +66,13 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
               <stop offset="1" stopColor="#ff9a1f" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <g className={styles.glow}>
-            <circle cx="400" cy="235" r="330" fill="#262344" />
-            <circle cx="400" cy="235" r="255" fill="#332b50" />
-            <circle cx="400" cy="235" r="185" fill="#463656" />
-          </g>
+          <circle className={styles.glow} cx="400" cy="200" r="310" fill={`url(#${uid}halo)`} />
           {details.includes("papel_picado") ? <Garland /> : null}
           <Tables />
 
           <path d={ARCH} fill="#ffd27a" stroke="#c98a3a" strokeWidth="16" strokeLinejoin="round" />
           {photos.length === 0 ? (
-            <g transform="translate(352 160) scale(4)" color="#17172b" fill="none" stroke="#17172b" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+            <g transform="translate(352 132) scale(4)" color="#17172b" fill="none" stroke="#17172b" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
               <IconShape name={pet.icon} />
             </g>
           ) : (
@@ -84,11 +82,12 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
                   <image
                     key={url}
                     href={url}
-                    x="305"
-                    y="113"
-                    width="190"
-                    height="175"
-                    preserveAspectRatio="xMidYMid slice"
+                    x={FRAME.x}
+                    y={FRAME.y}
+                    width={FRAME.size}
+                    height={FRAME.size}
+                    // Si no es cuadrada, se recorta por abajo y no por la cabeza.
+                    preserveAspectRatio="xMidYMin slice"
                     className={styles.photo}
                     data-shown={index === current || undefined}
                   />
@@ -99,10 +98,10 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
 
           {flowers ? (
             <>
-              <g transform="translate(270 288) scale(.9)">
+              <g transform="translate(244 288) scale(.9)">
                 <Bouquet flower={flowers} />
               </g>
-              <g transform="translate(530 288) scale(.9)">
+              <g transform="translate(556 288) scale(.9)">
                 <Bouquet flower={flowers} mirror />
               </g>
             </>
@@ -121,10 +120,14 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
             </g>
           ))}
 
-          <rect x="-400" y="446" width="1600" height="20" fill="#121124" />
-          {details.includes("plato") ? <g transform="translate(272 454) scale(1.45)">{detailArt.plato}</g> : null}
+          {details.includes("plato") ? <g transform="translate(272 446) scale(1.45)">{detailArt.plato}</g> : null}
           {details.includes("collar") ? <g transform="translate(528 454)">{detailArt.collar}</g> : null}
         </svg>
+        {pet.character ? (
+          <span key={pet.character} className={`${styles.companion} enterCalm`}>
+            <CharacterImage character={pet.character} />
+          </span>
+        ) : null}
         {many ? (
           <button
             type="button"
@@ -145,10 +148,10 @@ export function AltarScene({ design, lit, pet }: { design: AltarDesign; lit: boo
 /** Lugar (x) y altura de cada vela. */
 function candlePlaces(candles: AltarDesign["candles"]): [x: number, height: number][] {
   if (candles === 0) return [];
-  if (candles === 1) return [[214, 74]];
+  if (candles === 1) return [[180, 74]];
   const pair: [number, number][] = [
-    [200, 82],
-    [600, 82],
+    [166, 82],
+    [634, 82],
   ];
-  return candles === 2 ? pair : [...pair, [236, 54], [564, 54]];
+  return candles === 2 ? pair : [...pair, [204, 54], [596, 54]];
 }

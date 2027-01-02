@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./Block.module.css";
 
-export type BlockTone = "tint" | "cool" | "accent" | "white" | "ink" | "adopted";
+export type BlockTone = "tint" | "cool" | "accent" | "white" | "ink" | "adopted" | "soft";
 
 /** Bloque de color con esquinas amplias: agrupa datos, campos o acciones en ventanas y detalles. */
 export function Block({
