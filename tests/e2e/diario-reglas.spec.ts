@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Mood, Sign } from "../../src/domain/diary/diary";
 import { type DayNote, summarize } from "../../src/domain/diary/summary";
+import { doneByDay } from "../../src/features/diary/days";
 
 /** Reglas puras de la frase del diario: no necesitan navegador. */
 const HOY = "2027-01-01";
@@ -35,4 +36,17 @@ test("mal: algo en dos de los últimos tres días, y sigue", () => {
 test("dos entradas del mismo día son un solo día, y un día bueno después quita el aviso", () => {
   expect(estado(dia(HOY, "low"), dia(HOY, "off"), dia("2026-12-29"), dia("2026-12-28"))).toBe("some");
   expect(estado(dia(HOY, "usual"), dia("2026-12-31", "low"), dia("2026-12-30", "low"))).toBe("better");
+});
+
+test("un paseo marcado a mano no se pierde porque ese día haya comidas", () => {
+  const marca = { day: HOY, kind: "walk", name: "", moment: "morning", markedAt: `${HOY}T16:00:00Z` } as const;
+  const dias = doneByDay({
+    animalId: "a",
+    walks: [],
+    meals: [{ day: HOY, time: "08:00", food: "Croquetas", portion: "" }],
+    chores: [marca],
+    pets: [],
+    timeZone: "America/Mazatlan",
+  });
+  expect(dias.get(HOY)?.map((item) => item.type).sort()).toEqual(["meal", "walk"]);
 });

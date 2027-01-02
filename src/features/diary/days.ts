@@ -57,6 +57,8 @@ export function doneByDay({
       at: time,
     });
   }
+  // Aquí los días solo traen paseos cronometrados.
+  const timed = new Map([...days].map(([day, list]) => [day, list.length]));
   for (const meal of meals) {
     add(meal.day, {
       key: `meal-${meal.day}-${meal.time}`,
@@ -68,7 +70,6 @@ export function doneByDay({
     });
   }
   // Un paseo cronometrado deja marcada su rutina: esa marca ya está contada, con su duración.
-  const timed = new Map([...days].map(([day, list]) => [day, list.length]));
   for (const chore of chores) {
     const kind = routineKind(chore.kind);
     const left = kind === "walk" ? (timed.get(chore.day) ?? 0) : 0;
