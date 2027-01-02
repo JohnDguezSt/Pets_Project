@@ -15,7 +15,7 @@ export type Walk = {
 };
 
 /** Los paseos de una mascota desde un momento, el último primero. RLS: solo con vínculo activo. */
-export async function listWalks(animalId: string, since: Date): Promise<Walk[]> {
+export async function listWalks(animalId: string, since: Date, limit = 1000): Promise<Walk[]> {
   if (!z.uuid().safeParse(animalId).success) return [];
   const supabase = await createSupabaseServerClient();
   const user = await getCurrentUser();
@@ -26,7 +26,8 @@ export async function listWalks(animalId: string, since: Date): Promise<Walk[]> 
       .eq("one.animal_id", animalId)
       .eq("status", "active")
       .gte("started_at", since.toISOString())
-      .order("started_at", { ascending: false }),
+      .order("started_at", { ascending: false })
+      .limit(limit),
     user && getMyAccount(user.id),
   ]);
   if (error) throw new Error(`No se pudieron leer los paseos: ${error.code}`);

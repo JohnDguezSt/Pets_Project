@@ -187,6 +187,28 @@ test("en computadora: anotar uno que ya pasó, en una ventana al centro", async 
   expect(moviendose).toBe(0);
 });
 
+test("un paseo guardado se ve en su diario, con su duración", async ({ page }) => {
+  test.slow();
+  await page.setViewportSize(TELEFONO);
+  const id = await conPaseo(page, "paseo-diario");
+  await paseo(page).click();
+  await ventana(page).getByRole("button", { name: "Ya regresamos, anotar el tiempo" }).click();
+  await ventana(page).getByRole("button", { name: "Listo" }).click();
+  await expect(paseo(page)).not.toHaveAccessibleName("Paseo, hoy");
+
+  await page.goto(`/mis-mascotas/${id}/diario`);
+  await expect(page.getByRole("heading", { name: "Su semana" })).toBeVisible();
+  // «Su semana» va dos veces según el ancho: sus dibujos no pueden compartir identificadores, o salen cortados.
+  expect(await page.evaluate(() => [...document.querySelectorAll("svg [id]")].map((node) => node.id).filter((one, n, all) => all.indexOf(one) !== n))).toEqual([]);
+  await page.getByRole("button", { name: /^Ver: .*Sin anotar cómo estuvo/ }).click();
+  const dia = page.getByRole("dialog");
+  await expect(dia.getByRole("listitem")).toContainText(["Paseo"]);
+  await expect(dia.getByRole("listitem")).toContainText(["30 min"]);
+  await sinViolaciones(page);
+  await dia.getByRole("button", { name: "Anotar cómo estuvo" }).click();
+  await expect(page.getByRole("dialog", { name: "¿Cómo está Thor?" })).toBeVisible();
+});
+
 test("desde Inicio: el paseo se comienza en lugar de marcarse", async ({ page }) => {
   test.slow();
   await page.setViewportSize(TELEFONO);

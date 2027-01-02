@@ -153,6 +153,136 @@
     }
   }
 
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-block-start: var(--space-1);
+  }
+
+  .step:nth-child(even) .chips {
+    justify-content: flex-end;
+  }
+
+  .chip {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    padding: var(--space-1) var(--space-2-5) var(--space-1) var(--space-1-5);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    font-size: var(--font-size-13);
+    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+  }
+
+  .chip img,
+  .chip svg {
+    display: block;
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+
+    /* El dibujo de una rutina se sale un poco de su caja: no se recorta. */
+    overflow: visible;
+    object-fit: contain;
+  }
+
+  .untold {
+    opacity: 0.55;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+  }
+
+  .filter {
+    flex: none;
+    min-block-size: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-card);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    font-size: var(--font-size-15);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+  }
+
+  .filter[aria-pressed="true"] {
+    background-color: var(--color-menu-bg);
+    color: var(--color-menu-text);
+  }
+
+  .none {
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+
+  .dayBody {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-1) var(--space-5);
+    overflow-wrap: anywhere;
+  }
+
+  .dayPhoto {
+    justify-self: center;
+    max-inline-size: 100%;
+    max-block-size: 14rem;
+    border-radius: var(--radius-tile);
+  }
+
+  .doneList {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .doneItem {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-2-5) var(--space-4) var(--space-2-5) var(--space-2-5);
+    border-radius: var(--radius-soft);
+    background-color: var(--color-surface-card);
+  }
+
+  .doneItem b,
+  .doneItem strong {
+    font-family: var(--font-display);
+    font-size: var(--font-size-17);
+  }
+
+  .doneItem small {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-14);
+  }
+
+  .doneArt {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-art);
+  }
+
+  .doneArt img,
+  .doneArt svg {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    overflow: visible;
+    object-fit: contain;
+  }
+
   @media (width >= 43.75rem) {
     .path {
       --node: 7.5rem;
